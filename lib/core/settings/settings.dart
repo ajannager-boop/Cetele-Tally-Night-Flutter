@@ -15,10 +15,19 @@ final appSettingsProvider = Provider<AppSettings>(
 );
 
 class AppSettings {
-  const AppSettings({required this.locale, required this.themeMode});
+  const AppSettings({
+    required this.locale,
+    required this.themeMode,
+    required this.sound,
+    required this.vibration,
+    required this.keepScreenOn,
+  });
 
   final Locale? locale;
   final ThemeMode themeMode;
+  final bool sound;
+  final bool vibration;
+  final bool keepScreenOn;
 }
 
 class SettingsRepository {
@@ -27,8 +36,8 @@ class SettingsRepository {
   final SharedPreferences _preferences;
 
   AppSettings read() {
-    final language = _preferences.getString('language') ?? 'system';
-    final theme = _preferences.getString('theme') ?? 'dark';
+    final language = _string('language', 'system');
+    final theme = _string('theme', 'dark');
 
     return AppSettings(
       locale: switch (language) {
@@ -42,6 +51,25 @@ class SettingsRepository {
         'dark' => ThemeMode.dark,
         _ => ThemeMode.dark,
       },
+      sound: _boolean('sound', true),
+      vibration: _boolean('vibration', true),
+      keepScreenOn: _boolean('keep_screen_on', false),
     );
+  }
+
+  String _string(String key, String fallback) {
+    try {
+      return _preferences.getString(key) ?? fallback;
+    } on TypeError {
+      return fallback;
+    }
+  }
+
+  bool _boolean(String key, bool fallback) {
+    try {
+      return _preferences.getBool(key) ?? fallback;
+    } on TypeError {
+      return fallback;
+    }
   }
 }

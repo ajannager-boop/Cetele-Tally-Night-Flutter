@@ -1,0 +1,171 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+part 'app_database.g.dart';
+
+class Players extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get firstName => text()();
+  TextColumn get lastName => text().withDefault(const Constant(''))();
+  IntColumn get colorIndex => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+}
+
+class GameSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get gameType => text()();
+  TextColumn get configJson => text().withDefault(const Constant('{}'))();
+  TextColumn get status => text().withDefault(const Constant('ACTIVE'))();
+  IntColumn get createdAt => integer()();
+  IntColumn get finishedAt => integer().nullable()();
+}
+
+@TableIndex(name: 'session_players_player_id_idx', columns: {#playerId})
+class SessionPlayers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sessionId => integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get playerId => integer().references(Players, #id, onDelete: KeyAction.cascade)();
+  IntColumn get seatOrder => integer()();
+  IntColumn get teamIndex => integer().nullable()();
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+        {sessionId, playerId},
+      ];
+}
+
+@TableIndex(name: 'rounds_session_round_idx', columns: {#sessionId, #roundIndex}, unique: true)
+class Rounds extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sessionId => integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get roundIndex => integer()();
+  TextColumn get metaJson => text().withDefault(const Constant('{}'))();
+  TextColumn get note => text().nullable()();
+  IntColumn get createdAt => integer()();
+}
+
+@TableIndex(name: 'score_entries_session_player_idx', columns: {#sessionPlayerId})
+class ScoreEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get roundId => integer().references(Rounds, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sessionPlayerId => integer().references(SessionPlayers, #id, onDelete: KeyAction.cascade)();
+  IntColumn get points => integer()();
+  TextColumn get breakdownJson => text().withDefault(const Constant('{}'))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+        {roundId, sessionPlayerId},
+      ];
+}
+
+@TableIndex(name: 'penalty_entries_round_idx', columns: {#roundId})
+@TableIndex(name: 'penalty_entries_session_player_idx', columns: {#sessionPlayerId})
+class PenaltyEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get roundId => integer().references(Rounds, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sessionPlayerId => integer().references(SessionPlayers, #id, onDelete: KeyAction.cascade)();
+  TextColumn get typeKey => text()();
+  TextColumn get label => text()();
+  IntColumn get points => integer()();
+  IntColumn get createdAt => integer()();
+}
+
+class CustomSeries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get taskKeysJson => text()();
+  IntColumn get createdAt => integer()();
+}
+
+class CustomGames extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get configJson => text()();
+  IntColumn get createdAt => integer()();
+}
+
+@TableIndex(name: 'audit_logs_session_idx', columns: {#sessionId})
+class AuditLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get sessionId => integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get roundIndex => integer()();
+  IntColumn get playerId => integer()();
+  TextColumn get field => text()();
+  IntColumn get oldPoints => integer()();
+  IntColumn get newPoints => integer()();
+  IntColumn get createdAt => integer()();
+}
+
+@DriftDatabase(tables: [
+  Players,
+  GameSessions,
+  SessionPlayers,
+  Rounds,
+  ScoreEntries,
+  PenaltyEntries,
+  CustomSeries,
+  CustomGames,
+  AuditLogs,
+], daos: [PlayerDao])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(driftDatabase(name: 'cetele'));
+  AppDatabase.forTesting(super.executor);
+
+  @override
+  PlayerDao get playerDao => PlayerDao(this);
+
+  @override
+  int get schemaVersion => 5;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (migrator) async => migrator.createAll(),
+        onUpgrade: (migrator, from, to) async {
+          if (from < 5) {
+            await migrator.addColumn(players, players.archived);
+          }
+        },
+        beforeOpen: (details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+}
+
+@DriftAccessor(tables: [Players])
+class PlayerDao extends DatabaseAccessor<AppDatabase> with _$PlayerDaoMixin {
+  PlayerDao(super.db);
+
+  Stream<List<Player>> watchActive() => (select(players)
+        ..where((player) => player.archived.equals(false))
+        ..orderBy([
+          (player) => OrderingTerm(expression: player.firstName),
+          (player) => OrderingTerm(expression: player.lastName),
+        ]))
+      .watch();
+
+  Stream<int> watchActiveCount() {
+    final count = players.id.count();
+    return (selectOnly(players)
+          ..addColumns([count])
+          ..where(players.archived.equals(false)))
+        .watchSingle()
+        .map((row) => row.read(count) ?? 0);
+  }
+
+  Future<List<Player>> getAllOnce() => select(players).get();
+
+  Future<Player?> getById(int id) => (select(players)..where((p) => p.id.equals(id))).getSingleOrNull();
+
+  Future<int> insertPlayer(PlayersCompanion player) => into(players).insert(player);
+
+  Future<void> updatePlayer(Player player) => update(players).replace(player);
+
+  Future<void> archive(int id) async {
+    await (update(players)..where((p) => p.id.equals(id))).write(
+      const PlayersCompanion(archived: Value(true)),
+    );
+  }
+}

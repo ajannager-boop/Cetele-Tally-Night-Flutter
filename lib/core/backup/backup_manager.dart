@@ -1,0 +1,605 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../db/app_database.dart';
+
+const maxBackupBytes = 10 * 1024 * 1024;
+const _backupVersion = 1;
+const _tableNames = [
+  'players',
+  'sessions',
+  'sessionPlayers',
+  'rounds',
+  'scores',
+  'penalties',
+  'customSeries',
+  'customGames',
+  'auditLogs',
+];
+
+class BackupPreview {
+  const BackupPreview({
+    required this.playerCount,
+    required this.gameCount,
+    required this.activeGameCount,
+    required this.roundCount,
+  });
+
+  final int playerCount;
+  final int gameCount;
+  final int activeGameCount;
+  final int roundCount;
+}
+
+class BackupDocument {
+  const BackupDocument(this.tables);
+
+  final Map<String, List<Map<String, Object?>>> tables;
+
+  Map<String, Object?> toJson() => {
+        'version': _backupVersion,
+        'app': 'cetele',
+        for (final name in _tableNames) name: tables[name],
+      };
+
+  BackupPreview get preview => BackupPreview(
+        playerCount: tables['players']!.length,
+        gameCount: tables['sessions']!.length,
+        activeGameCount: tables['sessions']!
+            .where((row) => row['status'] == 'ACTIVE')
+            .length,
+        roundCount: tables['rounds']!.length,
+      );
+}
+
+abstract final class BackupManager {
+  static Future<String> exportJson(AppDatabase db) async {
+    final document = await db.transaction(() async {
+      final tables = <String, List<Map<String, Object?>>>{
+        'players':
+            (await db.select(db.players).get()).map(_playerJson).toList(),
+        'sessions':
+            (await db.select(db.gameSessions).get()).map(_sessionJson).toList(),
+        'sessionPlayers': (await db.select(db.sessionPlayers).get())
+            .map(_sessionPlayerJson)
+            .toList(),
+        'rounds': (await db.select(db.rounds).get()).map(_roundJson).toList(),
+        'scores':
+            (await db.select(db.scoreEntries).get()).map(_scoreJson).toList(),
+        'penalties': (await db.select(db.penaltyEntries).get())
+            .map(_penaltyJson)
+            .toList(),
+        'customSeries': (await db.select(db.customSeries).get())
+            .map(_customSeriesJson)
+            .toList(),
+        'customGames': (await db.select(db.customGames).get())
+            .map(_customGameJson)
+            .toList(),
+        'auditLogs':
+            (await db.select(db.auditLogs).get()).map(_auditJson).toList(),
+      };
+      return BackupDocument(tables);
+    });
+    return const JsonEncoder.withIndent('  ').convert(document.toJson());
+  }
+
+  static BackupDocument? parseAndValidate(String text) {
+    if (utf8.encode(text).length > maxBackupBytes || _exceedsMaxDepth(text)) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic> ||
+          decoded['app'] != 'cetele' ||
+          decoded['version'] is! int ||
+          decoded['version'] != _backupVersion) {
+        return null;
+      }
+
+      final tables = <String, List<Map<String, Object?>>>{};
+      for (final name in _tableNames) {
+        final value = decoded[name];
+        if (value is! List) return null;
+        final rows = <Map<String, Object?>>[];
+        for (final item in value) {
+          if (item is! Map<String, dynamic>) return null;
+          rows.add(_normalizeRow(name, item));
+        }
+        tables[name] = rows;
+      }
+      final backup = BackupDocument(tables);
+      return _validate(backup) ? backup : null;
+    } on FormatException {
+      return null;
+    } on TypeError {
+      return null;
+    } on ArgumentError {
+      return null;
+    }
+  }
+
+  static BackupPreview? previewJson(String text) =>
+      parseAndValidate(text)?.preview;
+
+  static Future<bool> importJson(AppDatabase db, String text) async {
+    final backup = parseAndValidate(text);
+    if (backup == null) return false;
+    try {
+      await db.transaction(() async {
+        await db.delete(db.auditLogs).go();
+        await db.delete(db.penaltyEntries).go();
+        await db.delete(db.scoreEntries).go();
+        await db.delete(db.rounds).go();
+        await db.delete(db.sessionPlayers).go();
+        await db.delete(db.gameSessions).go();
+        await db.delete(db.customSeries).go();
+        await db.delete(db.customGames).go();
+        await db.delete(db.players).go();
+
+        for (final row in backup.tables['players']!) {
+          await db.into(db.players).insert(_playerCompanion(row));
+        }
+        for (final row in backup.tables['sessions']!) {
+          await db.into(db.gameSessions).insert(_sessionCompanion(row));
+        }
+        for (final row in backup.tables['sessionPlayers']!) {
+          await db.into(db.sessionPlayers).insert(_sessionPlayerCompanion(row));
+        }
+        for (final row in backup.tables['rounds']!) {
+          await db.into(db.rounds).insert(_roundCompanion(row));
+        }
+        for (final row in backup.tables['scores']!) {
+          await db.into(db.scoreEntries).insert(_scoreCompanion(row));
+        }
+        for (final row in backup.tables['penalties']!) {
+          await db.into(db.penaltyEntries).insert(_penaltyCompanion(row));
+        }
+        for (final row in backup.tables['customSeries']!) {
+          await db.into(db.customSeries).insert(_customSeriesCompanion(row));
+        }
+        for (final row in backup.tables['customGames']!) {
+          await db.into(db.customGames).insert(_customGameCompanion(row));
+        }
+        for (final row in backup.tables['auditLogs']!) {
+          await db.into(db.auditLogs).insert(_auditCompanion(row));
+        }
+      });
+      return true;
+    } on Exception {
+      return false;
+    }
+  }
+
+  static Map<String, Object?> _normalizeRow(
+    String table,
+    Map<String, dynamic> input,
+  ) {
+    final row = <String, Object?>{};
+    int integer(String key) => _requiredIntDynamic(input, key);
+    String string(String key) => _requiredStringDynamic(input, key);
+    int? nullableInteger(String key) => _optionalNullableInt(input, key);
+    String? nullableString(String key) => _optionalNullableString(input, key);
+    switch (table) {
+      case 'players':
+        row['id'] = integer('id');
+        row['firstName'] = string('firstName');
+        row['lastName'] = _optionalString(input, 'lastName', '');
+        row['colorIndex'] = _optionalInt(input, 'colorIndex', 0);
+        row['createdAt'] = _optionalInt(input, 'createdAt', 0);
+        row['archived'] = _optionalBool(input, 'archived', false);
+      case 'sessions':
+        row['id'] = integer('id');
+        row['gameType'] = string('gameType');
+        row['configJson'] = _optionalString(input, 'configJson', '{}');
+        row['status'] = _optionalString(input, 'status', 'ACTIVE');
+        row['createdAt'] = _optionalInt(input, 'createdAt', 0);
+        row['finishedAt'] = nullableInteger('finishedAt');
+      case 'sessionPlayers':
+        row['id'] = integer('id');
+        row['sessionId'] = integer('sessionId');
+        row['playerId'] = integer('playerId');
+        row['seatOrder'] = integer('seatOrder');
+        row['teamIndex'] = nullableInteger('teamIndex');
+      case 'rounds':
+        row['id'] = integer('id');
+        row['sessionId'] = integer('sessionId');
+        row['roundIndex'] = integer('roundIndex');
+        row['metaJson'] = _optionalString(input, 'metaJson', '{}');
+        row['note'] = nullableString('note');
+        row['createdAt'] = _optionalInt(input, 'createdAt', 0);
+      case 'scores':
+        row['id'] = integer('id');
+        row['roundId'] = integer('roundId');
+        row['sessionPlayerId'] = integer('sessionPlayerId');
+        row['points'] = integer('points');
+        row['breakdownJson'] = _optionalString(input, 'breakdownJson', '{}');
+        row['createdAt'] = _optionalInt(input, 'createdAt', 0);
+        row['updatedAt'] = _optionalInt(input, 'updatedAt', 0);
+      case 'penalties':
+        row['id'] = integer('id');
+        row['roundId'] = integer('roundId');
+        row['sessionPlayerId'] = integer('sessionPlayerId');
+        row['typeKey'] = string('typeKey');
+        row['label'] = string('label');
+        row['points'] = integer('points');
+        row['createdAt'] = _optionalInt(input, 'createdAt', 0);
+      case 'customSeries':
+        row['id'] = integer('id');
+        row['name'] = string('name');
+        row['taskKeysJson'] = _optionalString(input, 'taskKeysJson', '');
+        row['createdAt'] = _optionalInt(input, 'createdAt', 0);
+      case 'customGames':
+        row['id'] = integer('id');
+        row['name'] = string('name');
+        row['configJson'] = _optionalString(input, 'configJson', '');
+        row['createdAt'] = _optionalInt(input, 'createdAt', 0);
+      case 'auditLogs':
+        row['id'] = integer('id');
+        row['sessionId'] = integer('sessionId');
+        row['roundIndex'] = integer('roundIndex');
+        row['playerId'] = integer('playerId');
+        row['field'] = _optionalString(input, 'field', 'score');
+        row['oldPoints'] = integer('oldPoints');
+        row['newPoints'] = integer('newPoints');
+        row['createdAt'] = _optionalInt(input, 'createdAt', 0);
+    }
+    return row;
+  }
+
+  static bool _validate(BackupDocument backup) {
+    final players = backup.tables['players']!;
+    final sessions = backup.tables['sessions']!;
+    final members = backup.tables['sessionPlayers']!;
+    final rounds = backup.tables['rounds']!;
+    final scores = backup.tables['scores']!;
+    final penalties = backup.tables['penalties']!;
+    final series = backup.tables['customSeries']!;
+    final games = backup.tables['customGames']!;
+    final audit = backup.tables['auditLogs']!;
+
+    for (final name in _tableNames) {
+      final seen = <int>{};
+      for (final row in backup.tables[name]!) {
+        final id = _requiredInt(row, 'id');
+        if (id <= 0 || !seen.add(id)) {
+          return false;
+        }
+      }
+    }
+    if (players.any((row) =>
+        _requiredString(row, 'firstName').trim().isEmpty ||
+        _requiredInt(row, 'colorIndex') < 0 ||
+        _requiredInt(row, 'createdAt') < 0)) {
+      return false;
+    }
+    if (sessions.any((row) =>
+        _requiredString(row, 'gameType').trim().isEmpty ||
+        !const {'ACTIVE', 'FINISHED'}
+            .contains(_requiredString(row, 'status')) ||
+        _requiredInt(row, 'createdAt') < 0 ||
+        (_nullableInt(row['finishedAt']) ?? 0) < 0)) {
+      return false;
+    }
+    if (series.any((row) =>
+        _requiredString(row, 'name').trim().isEmpty ||
+        _requiredInt(row, 'createdAt') < 0)) {
+      return false;
+    }
+    if (games.any((row) =>
+        _requiredString(row, 'name').trim().isEmpty ||
+        _requiredInt(row, 'createdAt') < 0)) {
+      return false;
+    }
+
+    final playerIds = players.map((row) => _requiredInt(row, 'id')).toSet();
+    final sessionIds = sessions.map((row) => _requiredInt(row, 'id')).toSet();
+    final membersById = {
+      for (final row in members) _requiredInt(row, 'id'): row
+    };
+    final roundsById = {for (final row in rounds) _requiredInt(row, 'id'): row};
+    final memberKeys = <String>{};
+    final seatKeys = <String>{};
+    for (final row in members) {
+      final sessionId = _requiredInt(row, 'sessionId');
+      final playerId = _requiredInt(row, 'playerId');
+      final seat = _requiredInt(row, 'seatOrder');
+      final team = _nullableInt(row['teamIndex']);
+      if (!sessionIds.contains(sessionId) ||
+          !playerIds.contains(playerId) ||
+          seat < 0 ||
+          (team != null && team < 0) ||
+          !memberKeys.add('$sessionId:$playerId') ||
+          !seatKeys.add('$sessionId:$seat')) {
+        return false;
+      }
+    }
+    final roundKeys = <String>{};
+    for (final row in rounds) {
+      final sessionId = _requiredInt(row, 'sessionId');
+      final index = _requiredInt(row, 'roundIndex');
+      if (!sessionIds.contains(sessionId) ||
+          index < 0 ||
+          _requiredInt(row, 'createdAt') < 0 ||
+          !roundKeys.add('$sessionId:$index')) {
+        return false;
+      }
+    }
+    final scoreKeys = <String>{};
+    for (final row in scores) {
+      final round = roundsById[_requiredInt(row, 'roundId')];
+      final member = membersById[_requiredInt(row, 'sessionPlayerId')];
+      if (round == null ||
+          member == null ||
+          _requiredInt(round, 'sessionId') !=
+              _requiredInt(member, 'sessionId') ||
+          _requiredInt(row, 'createdAt') < 0 ||
+          _requiredInt(row, 'updatedAt') < 0 ||
+          !scoreKeys.add('${row['roundId']}:${row['sessionPlayerId']}')) {
+        return false;
+      }
+    }
+    for (final row in penalties) {
+      final round = roundsById[_requiredInt(row, 'roundId')];
+      final member = membersById[_requiredInt(row, 'sessionPlayerId')];
+      if (round == null ||
+          member == null ||
+          _requiredInt(round, 'sessionId') !=
+              _requiredInt(member, 'sessionId') ||
+          _requiredInt(row, 'createdAt') < 0) {
+        return false;
+      }
+    }
+    for (final row in audit) {
+      if (!sessionIds.contains(_requiredInt(row, 'sessionId')) ||
+          _requiredInt(row, 'roundIndex') < 0 ||
+          _requiredInt(row, 'createdAt') < 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static bool _exceedsMaxDepth(String text, [int maxDepth = 100]) {
+    var depth = 0;
+    var inString = false;
+    var escaped = false;
+    for (final char in text.codeUnits) {
+      final code = String.fromCharCode(char);
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (code == r'\') {
+          escaped = true;
+        } else if (code == '"') {
+          inString = false;
+        }
+      } else if (code == '"') {
+        inString = true;
+      } else if (code == '{' || code == '[') {
+        if (++depth > maxDepth) return true;
+      } else if ((code == '}' || code == ']') && depth > 0) {
+        depth--;
+      }
+    }
+    return false;
+  }
+
+  static int _requiredInt(Map<String, Object?> row, String key) {
+    final value = row[key];
+    if (value is! int) throw FormatException('Expected integer: $key');
+    return value;
+  }
+
+  static int _requiredIntDynamic(Map<String, dynamic> row, String key) {
+    final value = row[key];
+    if (value is! int) throw FormatException('Expected integer: $key');
+    return value;
+  }
+
+  static String _requiredStringDynamic(Map<String, dynamic> row, String key) {
+    final value = row[key];
+    if (value is! String) throw FormatException('Expected string: $key');
+    return value;
+  }
+
+  static String _requiredString(Map<String, Object?> row, String key) {
+    final value = row[key];
+    if (value is! String) throw FormatException('Expected string: $key');
+    return value;
+  }
+
+  static String _optionalString(
+      Map<String, dynamic> row, String key, String fallback) {
+    if (!row.containsKey(key) || row[key] == null) return fallback;
+    final value = row[key];
+    if (value is! String) throw FormatException('Expected string: $key');
+    return value;
+  }
+
+  static int _optionalInt(Map<String, dynamic> row, String key, int fallback) {
+    if (!row.containsKey(key) || row[key] == null) return fallback;
+    final value = row[key];
+    if (value is! int) throw FormatException('Expected integer: $key');
+    return value;
+  }
+
+  static bool _optionalBool(
+      Map<String, dynamic> row, String key, bool fallback) {
+    if (!row.containsKey(key) || row[key] == null) return fallback;
+    final value = row[key];
+    if (value is! bool) throw FormatException('Expected boolean: $key');
+    return value;
+  }
+
+  static int? _optionalNullableInt(Map<String, dynamic> row, String key) {
+    if (!row.containsKey(key) || row[key] == null) return null;
+    final value = row[key];
+    if (value is! int) throw FormatException('Expected integer: $key');
+    return value;
+  }
+
+  static String? _optionalNullableString(Map<String, dynamic> row, String key) {
+    if (!row.containsKey(key) || row[key] == null) return null;
+    final value = row[key];
+    if (value is! String) throw FormatException('Expected string: $key');
+    return value;
+  }
+
+  static int? _nullableInt(Object? value) =>
+      value == null ? null : value as int;
+
+  static Map<String, Object?> _playerJson(Player row) => {
+        'id': row.id,
+        'firstName': row.firstName,
+        'lastName': row.lastName,
+        'colorIndex': row.colorIndex,
+        'createdAt': row.createdAt,
+        'archived': row.archived,
+      };
+  static Map<String, Object?> _sessionJson(GameSession row) => {
+        'id': row.id,
+        'gameType': row.gameType,
+        'configJson': row.configJson,
+        'status': row.status,
+        'createdAt': row.createdAt,
+        'finishedAt': row.finishedAt,
+      };
+  static Map<String, Object?> _sessionPlayerJson(SessionPlayer row) => {
+        'id': row.id,
+        'sessionId': row.sessionId,
+        'playerId': row.playerId,
+        'seatOrder': row.seatOrder,
+        'teamIndex': row.teamIndex,
+      };
+  static Map<String, Object?> _roundJson(Round row) => {
+        'id': row.id,
+        'sessionId': row.sessionId,
+        'roundIndex': row.roundIndex,
+        'metaJson': row.metaJson,
+        'note': row.note,
+        'createdAt': row.createdAt,
+      };
+  static Map<String, Object?> _scoreJson(ScoreEntry row) => {
+        'id': row.id,
+        'roundId': row.roundId,
+        'sessionPlayerId': row.sessionPlayerId,
+        'points': row.points,
+        'breakdownJson': row.breakdownJson,
+        'createdAt': row.createdAt,
+        'updatedAt': row.updatedAt,
+      };
+  static Map<String, Object?> _penaltyJson(PenaltyEntry row) => {
+        'id': row.id,
+        'roundId': row.roundId,
+        'sessionPlayerId': row.sessionPlayerId,
+        'typeKey': row.typeKey,
+        'label': row.label,
+        'points': row.points,
+        'createdAt': row.createdAt,
+      };
+  static Map<String, Object?> _customSeriesJson(CustomSery row) => {
+        'id': row.id,
+        'name': row.name,
+        'taskKeysJson': row.taskKeysJson,
+        'createdAt': row.createdAt,
+      };
+  static Map<String, Object?> _customGameJson(CustomGame row) => {
+        'id': row.id,
+        'name': row.name,
+        'configJson': row.configJson,
+        'createdAt': row.createdAt,
+      };
+  static Map<String, Object?> _auditJson(AuditLog row) => {
+        'id': row.id,
+        'sessionId': row.sessionId,
+        'roundIndex': row.roundIndex,
+        'playerId': row.playerId,
+        'field': row.field,
+        'oldPoints': row.oldPoints,
+        'newPoints': row.newPoints,
+        'createdAt': row.createdAt,
+      };
+
+  static PlayersCompanion _playerCompanion(Map<String, Object?> r) =>
+      PlayersCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        firstName: _requiredString(r, 'firstName'),
+        lastName: Value(_requiredString(r, 'lastName')),
+        colorIndex: Value(_requiredInt(r, 'colorIndex')),
+        createdAt: _requiredInt(r, 'createdAt'),
+        archived: Value(r['archived']! as bool),
+      );
+  static GameSessionsCompanion _sessionCompanion(Map<String, Object?> r) =>
+      GameSessionsCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        gameType: _requiredString(r, 'gameType'),
+        configJson: Value(_requiredString(r, 'configJson')),
+        status: Value(_requiredString(r, 'status')),
+        createdAt: _requiredInt(r, 'createdAt'),
+        finishedAt: Value(_nullableInt(r['finishedAt'])),
+      );
+  static SessionPlayersCompanion _sessionPlayerCompanion(
+          Map<String, Object?> r) =>
+      SessionPlayersCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        sessionId: _requiredInt(r, 'sessionId'),
+        playerId: _requiredInt(r, 'playerId'),
+        seatOrder: _requiredInt(r, 'seatOrder'),
+        teamIndex: Value(_nullableInt(r['teamIndex'])),
+      );
+  static RoundsCompanion _roundCompanion(Map<String, Object?> r) =>
+      RoundsCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        sessionId: _requiredInt(r, 'sessionId'),
+        roundIndex: _requiredInt(r, 'roundIndex'),
+        metaJson: Value(_requiredString(r, 'metaJson')),
+        note: Value(r['note'] as String?),
+        createdAt: _requiredInt(r, 'createdAt'),
+      );
+  static ScoreEntriesCompanion _scoreCompanion(Map<String, Object?> r) =>
+      ScoreEntriesCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        roundId: _requiredInt(r, 'roundId'),
+        sessionPlayerId: _requiredInt(r, 'sessionPlayerId'),
+        points: _requiredInt(r, 'points'),
+        breakdownJson: Value(_requiredString(r, 'breakdownJson')),
+        createdAt: _requiredInt(r, 'createdAt'),
+        updatedAt: _requiredInt(r, 'updatedAt'),
+      );
+  static PenaltyEntriesCompanion _penaltyCompanion(Map<String, Object?> r) =>
+      PenaltyEntriesCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        roundId: _requiredInt(r, 'roundId'),
+        sessionPlayerId: _requiredInt(r, 'sessionPlayerId'),
+        typeKey: _requiredString(r, 'typeKey'),
+        label: _requiredString(r, 'label'),
+        points: _requiredInt(r, 'points'),
+        createdAt: _requiredInt(r, 'createdAt'),
+      );
+  static CustomSeriesCompanion _customSeriesCompanion(Map<String, Object?> r) =>
+      CustomSeriesCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        name: _requiredString(r, 'name'),
+        taskKeysJson: _requiredString(r, 'taskKeysJson'),
+        createdAt: _requiredInt(r, 'createdAt'),
+      );
+  static CustomGamesCompanion _customGameCompanion(Map<String, Object?> r) =>
+      CustomGamesCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        name: _requiredString(r, 'name'),
+        configJson: _requiredString(r, 'configJson'),
+        createdAt: _requiredInt(r, 'createdAt'),
+      );
+  static AuditLogsCompanion _auditCompanion(Map<String, Object?> r) =>
+      AuditLogsCompanion.insert(
+        id: Value(_requiredInt(r, 'id')),
+        sessionId: _requiredInt(r, 'sessionId'),
+        roundIndex: _requiredInt(r, 'roundIndex'),
+        playerId: _requiredInt(r, 'playerId'),
+        field: _requiredString(r, 'field'),
+        oldPoints: _requiredInt(r, 'oldPoints'),
+        newPoints: _requiredInt(r, 'newPoints'),
+        createdAt: _requiredInt(r, 'createdAt'),
+      );
+}

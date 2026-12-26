@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -45,11 +46,28 @@ class _SplashScreenState extends State<SplashScreen> {
       child: Scaffold(
         backgroundColor: BrandColors.green,
         body: SizedBox.expand(
-          child: Image.asset(
-            'assets/images/cetele_loading.gif',
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            semanticLabel: l10n.loadingMessage,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final height = constraints.maxHeight;
+              final splashWidth = kIsWeb
+                  ? (width < height * (720 / 1560)
+                      ? width
+                      : height * (720 / 1560))
+                  : width;
+              final splashHeight = kIsWeb ? splashWidth * (1560 / 720) : height;
+
+              return Center(
+                child: Image.asset(
+                  'assets/images/cetele_loading.gif',
+                  width: splashWidth,
+                  height: splashHeight,
+                  fit: kIsWeb ? BoxFit.fill : BoxFit.cover,
+                  gaplessPlayback: true,
+                  semanticLabel: l10n.loadingMessage,
+                ),
+              );
+            },
           ),
         ),
       ),
