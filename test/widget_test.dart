@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:drift/native.dart';
 
 import 'package:cetele/app.dart';
+import 'package:cetele/core/db/app_database.dart';
+import 'package:cetele/core/db/providers.dart';
 import 'package:cetele/core/settings/settings.dart';
 
 Future<void> pumpApp(
@@ -14,10 +17,19 @@ Future<void> pumpApp(
 }) async {
   SharedPreferences.setMockInitialValues(initialValues);
   final preferences = await SharedPreferences.getInstance();
+  final database = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    await database.close();
+  });
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(preferences),
+        appDatabaseProvider.overrideWithValue(database),
+      ],
       child: CeteleApp(skipSplash: skipSplash),
     ),
   );

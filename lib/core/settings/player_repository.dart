@@ -20,7 +20,11 @@ class PlayerRepository {
     final existing = await _dao.getAllOnce();
     final colorIndex = existing.isEmpty
         ? 0
-        : (existing.map((player) => player.colorIndex).reduce((a, b) => a > b ? a : b) + 1) % colorCount;
+        : (existing
+                    .map((player) => player.colorIndex)
+                    .reduce((a, b) => a > b ? a : b) +
+                1) %
+            colorCount;
     return _dao.insertPlayer(
       PlayersCompanion.insert(
         firstName: normalizedFirst,
@@ -42,7 +46,8 @@ class PlayerRepository {
 
   Future<void> archive(PlayerRecord player) => _dao.archive(player.id);
 
-  Future<bool> isDuplicate(String firstName, String lastName, {int? excludeId}) async {
+  Future<bool> isDuplicate(String firstName, String lastName,
+      {int? excludeId}) async {
     final key = normalizedNameKey(firstName, lastName);
     if (key.isEmpty) return false;
     final all = await _dao.getAllOnce();
@@ -52,7 +57,13 @@ class PlayerRepository {
         normalizedNameKey(existing.firstName, existing.lastName) == key);
   }
 
-  static String normalizeSpaces(String value) => value.trim().replaceAll(RegExp(r'\s+'), ' ');
+  Future<List<PlayerRecord>> loadActiveOnce() async => (await _dao.getAllOnce())
+      .where((player) => !player.archived)
+      .map(_toRecord)
+      .toList();
+
+  static String normalizeSpaces(String value) =>
+      value.trim().replaceAll(RegExp(r'\s+'), ' ');
 
   static String normalizedNameKey(String firstName, String lastName) {
     final normalized = normalizeSpaces('$firstName $lastName');

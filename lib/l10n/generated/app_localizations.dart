@@ -112,6 +112,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Brewing tea…'**
   String get loadingMessage;
+
+  /// No description provided for @continueGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueGame;
+
+  /// No description provided for @otherActiveGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Other active games ({count})'**
+  String otherActiveGames(Object count);
+
+  /// No description provided for @gameRoundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rounds'**
+  String gameRoundCount(Object count);
+
+  /// No description provided for @players.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get players;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statistics;
+
+  /// No description provided for @tools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get tools;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @playerListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get playerListTitle;
+
+  /// No description provided for @addPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add player'**
+  String get addPlayer;
+
+  /// No description provided for @editPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit player'**
+  String get editPlayer;
+
+  /// No description provided for @firstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get firstName;
+
+  /// No description provided for @lastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get lastName;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @archivePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove player'**
+  String get archivePlayer;
+
+  /// No description provided for @archivePlayerConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to archive this player?'**
+  String get archivePlayerConfirm;
+
+  /// No description provided for @duplicatePlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'A player with this name already exists.'**
+  String get duplicatePlayer;
+
+  /// No description provided for @requiredName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name is required.'**
+  String get requiredName;
+
+  /// No description provided for @noPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no players yet.'**
+  String get noPlayers;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Player profile'**
+  String get profile;
+
+  /// No description provided for @completedGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed games'**
+  String get completedGames;
+
+  /// No description provided for @wins.
+  ///
+  /// In en, this message translates to:
+  /// **'Wins'**
+  String get wins;
+
+  /// No description provided for @headToHead.
+  ///
+  /// In en, this message translates to:
+  /// **'Head to head'**
+  String get headToHead;
+
+  /// No description provided for @noHeadToHead.
+  ///
+  /// In en, this message translates to:
+  /// **'No completed games together yet.'**
+  String get noHeadToHead;
+
+  /// No description provided for @activeGameDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {count} rounds'**
+  String activeGameDate(Object count, Object date);
+
+  /// No description provided for @deleteGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete game'**
+  String get deleteGame;
+
+  /// No description provided for @deleteGameConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to delete this active game?'**
+  String get deleteGameConfirm;
+
+  /// No description provided for @loadingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load content.'**
+  String get loadingError;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @gameNameKut.
+  ///
+  /// In en, this message translates to:
+  /// **'Americano'**
+  String get gameNameKut;
+
+  /// No description provided for @gameNameKing.
+  ///
+  /// In en, this message translates to:
+  /// **'King'**
+  String get gameNameKing;
+
+  /// No description provided for @gameNameOkey101.
+  ///
+  /// In en, this message translates to:
+  /// **'101 Okey'**
+  String get gameNameOkey101;
+
+  /// No description provided for @gameNameClassicOkey.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Okey'**
+  String get gameNameClassicOkey;
+
+  /// No description provided for @gameNameBatak.
+  ///
+  /// In en, this message translates to:
+  /// **'Batak'**
+  String get gameNameBatak;
+
+  /// No description provided for @gameNamePisti.
+  ///
+  /// In en, this message translates to:
+  /// **'Pişti'**
+  String get gameNamePisti;
+
+  /// No description provided for @gameNameTavla.
+  ///
+  /// In en, this message translates to:
+  /// **'Backgammon'**
+  String get gameNameTavla;
+
+  /// No description provided for @gameNameCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom game'**
+  String get gameNameCustom;
 }
 
 class _AppLocalizationsDelegate
