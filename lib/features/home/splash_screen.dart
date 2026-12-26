@@ -44,25 +44,12 @@ class _SplashScreenState extends State<SplashScreen> {
       onTap: _finish,
       child: Scaffold(
         backgroundColor: BrandColors.green,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/images/cetele_loading.gif',
-                width: 280,
-                height: 280,
-                fit: BoxFit.contain,
-                gaplessPlayback: true,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                l10n.loadingMessage,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: BrandColors.cream,
-                ),
-              ),
-            ],
+        body: SizedBox.expand(
+          child: Image.asset(
+            'assets/images/cetele_loading.gif',
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            semanticLabel: l10n.loadingMessage,
           ),
         ),
       ),

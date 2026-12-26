@@ -38,7 +38,8 @@ void main() {
 
   testWidgets('splash advances after three seconds', (tester) async {
     await pumpApp(tester);
-    expect(find.text('Brewing tea…'), findsOneWidget);
+    final splashImage = tester.widget<Image>(find.byType(Image));
+    expect(splashImage.fit, BoxFit.cover);
 
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
@@ -48,9 +49,9 @@ void main() {
 
   testWidgets('splash can be skipped with a tap', (tester) async {
     await pumpApp(tester);
-    expect(find.text('Brewing tea…'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
 
-    await tester.tap(find.text('Brewing tea…'));
+    await tester.tap(find.byType(Image));
     await tester.pump();
 
     expect(find.text('Tally Night'), findsOneWidget);
