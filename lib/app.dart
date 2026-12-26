@@ -1,0 +1,31 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/settings/settings.dart';
+import 'core/theme/app_theme.dart';
+import 'features/home/home_screen.dart';
+import 'features/home/splash_screen.dart';
+import 'l10n/generated/app_localizations.dart';
+
+class CeteleApp extends ConsumerWidget {
+  const CeteleApp({super.key, this.skipSplash = false});
+
+  final bool skipSplash;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(appSettingsProvider);
+
+    return MaterialApp(
+      title: 'Çetele - Tally Night',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: settings.themeMode,
+      locale: settings.locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: skipSplash ? const HomeScreen() : const SplashScreen(),
+    );
+  }
+}

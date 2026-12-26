@@ -1,0 +1,58 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:cetele/app.dart';
+import 'package:cetele/core/settings/settings.dart';
+
+Future<void> pumpApp(
+  WidgetTester tester, {
+  Map<String, Object> initialValues = const {},
+  bool skipSplash = false,
+}) async {
+  SharedPreferences.setMockInitialValues(initialValues);
+  final preferences = await SharedPreferences.getInstance();
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+      child: CeteleApp(skipSplash: skipSplash),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('home screen shows the localized title', (tester) async {
+    await pumpApp(tester, initialValues: {'language': 'tr'}, skipSplash: true);
+
+    expect(find.text('Çetele'), findsOneWidget);
+  });
+
+  testWidgets('dark theme is the default', (tester) async {
+    await pumpApp(tester, skipSplash: true);
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('splash advances after three seconds', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Brewing tea…'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+
+    expect(find.text('Tally Night'), findsOneWidget);
+  });
+
+  testWidgets('splash can be skipped with a tap', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Brewing tea…'), findsOneWidget);
+
+    await tester.tap(find.text('Brewing tea…'));
+    await tester.pump();
+
+    expect(find.text('Tally Night'), findsOneWidget);
+  });
+}
