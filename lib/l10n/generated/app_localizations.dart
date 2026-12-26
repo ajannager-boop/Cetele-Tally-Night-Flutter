@@ -340,6 +340,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom game'**
   String get gameNameCustom;
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game setup'**
+  String get setupTitle;
+
+  /// No description provided for @setupPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose players'**
+  String get setupPlayers;
+
+  /// No description provided for @setupOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Game options'**
+  String get setupOptions;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @gameMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get gameMode;
+
+  /// No description provided for @startGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Start game'**
+  String get startGame;
+
+  /// No description provided for @invalidPlayerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a valid number of players for this game.'**
+  String get invalidPlayerCount;
+
+  /// No description provided for @roundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {count}'**
+  String roundLabel(Object count);
+
+  /// No description provided for @saveRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Save round'**
+  String get saveRound;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @finishGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish game'**
+  String get finishGame;
+
+  /// No description provided for @resultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game result'**
+  String get resultTitle;
+
+  /// No description provided for @tieResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Tie game'**
+  String get tieResult;
+
+  /// No description provided for @winnerResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner'**
+  String get winnerResult;
+
+  /// No description provided for @totals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get totals;
+
+  /// No description provided for @shareResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Share result'**
+  String get shareResult;
+
+  /// No description provided for @copyResultText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy result text'**
+  String get copyResultText;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @manualScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter score'**
+  String get manualScore;
+
+  /// No description provided for @kingMadeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'King made'**
+  String get kingMadeResult;
+
+  /// No description provided for @earlyFinishNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This game ended early.'**
+  String get earlyFinishNote;
+
+  /// No description provided for @scoreValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Score for {name}'**
+  String scoreValue(Object name);
+
+  /// No description provided for @modeChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Choice'**
+  String get modeChoice;
+
+  /// No description provided for @modeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get modeFixed;
+
+  /// No description provided for @modeSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single'**
+  String get modeSingle;
+
+  /// No description provided for @modeTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get modeTeams;
+
+  /// No description provided for @modeAuction.
+  ///
+  /// In en, this message translates to:
+  /// **'Auction'**
+  String get modeAuction;
+
+  /// No description provided for @modeKozMaca.
+  ///
+  /// In en, this message translates to:
+  /// **'Koz match'**
+  String get modeKozMaca;
+
+  /// No description provided for @modeGommeli.
+  ///
+  /// In en, this message translates to:
+  /// **'Trump'**
+  String get modeGommeli;
+
+  /// No description provided for @modeSelectable.
+  ///
+  /// In en, this message translates to:
+  /// **'Selectable'**
+  String get modeSelectable;
+
+  /// No description provided for @modeSequential.
+  ///
+  /// In en, this message translates to:
+  /// **'Sequential'**
+  String get modeSequential;
+
+  /// No description provided for @roundSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Round saved'**
+  String get roundSaved;
+
+  /// No description provided for @confirmFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish this game?'**
+  String get confirmFinish;
+
+  /// No description provided for @confirmUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last round?'**
+  String get confirmUndo;
+
+  /// No description provided for @confirmDeletePenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this penalty?'**
+  String get confirmDeletePenalty;
+
+  /// No description provided for @rematch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch'**
+  String get rematch;
+
+  /// No description provided for @homeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen'**
+  String get homeButton;
+
+  /// No description provided for @returnToGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to game'**
+  String get returnToGame;
+
+  /// No description provided for @penalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Penalty'**
+  String get penalty;
+
+  /// No description provided for @penalties.
+  ///
+  /// In en, this message translates to:
+  /// **'Penalties'**
+  String get penalties;
+
+  /// No description provided for @leader.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader'**
+  String get leader;
+
+  /// No description provided for @leadsBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} leads by {points}'**
+  String leadsBy(Object name, Object points);
+
+  /// No description provided for @noLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'No leader'**
+  String get noLeader;
+
+  /// No description provided for @gameNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Game not found.'**
+  String get gameNotFound;
+
+  /// No description provided for @goHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home screen'**
+  String get goHome;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share result.'**
+  String get shareFailed;
+
+  /// No description provided for @copiedClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get copiedClipboard;
+
+  /// No description provided for @sectionEl.
+  ///
+  /// In en, this message translates to:
+  /// **'El'**
+  String get sectionEl;
+
+  /// No description provided for @sectionKupa.
+  ///
+  /// In en, this message translates to:
+  /// **'Cups'**
+  String get sectionKupa;
+
+  /// No description provided for @sectionErkek.
+  ///
+  /// In en, this message translates to:
+  /// **'Men'**
+  String get sectionErkek;
+
+  /// No description provided for @sectionKiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Women'**
+  String get sectionKiz;
+
+  /// No description provided for @sectionKoz.
+  ///
+  /// In en, this message translates to:
+  /// **'Trump'**
+  String get sectionKoz;
+
+  /// No description provided for @sectionRifki.
+  ///
+  /// In en, this message translates to:
+  /// **'Rifki'**
+  String get sectionRifki;
+
+  /// No description provided for @sectionSonIki.
+  ///
+  /// In en, this message translates to:
+  /// **'Last two'**
+  String get sectionSonIki;
+
+  /// No description provided for @currentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section: {name}'**
+  String currentSection(Object name);
+
+  /// No description provided for @remainingPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining points: {points}'**
+  String remainingPoints(Object points);
+
+  /// No description provided for @teamLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Team {number}'**
+  String teamLabel(Object number);
+
+  /// No description provided for @saveInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid score.'**
+  String get saveInvalid;
+
+  /// No description provided for @confirmFinishDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The winner is decided from the current totals.'**
+  String get confirmFinishDesc;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
+
+  /// No description provided for @addPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add penalty'**
+  String get addPenalty;
 }
 
 class _AppLocalizationsDelegate

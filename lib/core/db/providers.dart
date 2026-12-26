@@ -19,6 +19,12 @@ final sessionRepositoryProvider = Provider<SessionRepository>(
   (ref) => SessionRepository(ref.watch(appDatabaseProvider)),
 );
 
+/// Oturum snapshot'ını (her oyuncu kaydı + scorer durumu) sağlar.
+/// Testlerde hata/bulunamadı senaryolarını desteklemek için family provider.
+final sessionSnapshotProvider = FutureProvider.family<SessionSnapshot?, int>((ref, sessionId) async {
+  return ref.watch(sessionRepositoryProvider).loadSnapshot(sessionId);
+});
+
 final customDefinitionRepositoryProvider = Provider<CustomDefinitionRepository>(
   (ref) => CustomDefinitionRepository(ref.watch(appDatabaseProvider)),
 );

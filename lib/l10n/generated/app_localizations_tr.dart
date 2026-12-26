@@ -136,4 +136,203 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gameNameCustom => 'Özel oyun';
+
+  @override
+  String get setupTitle => 'Oyun kurulumu';
+
+  @override
+  String get setupPlayers => 'Oyuncuları seç';
+
+  @override
+  String get setupOptions => 'Oyun seçenekleri';
+
+  @override
+  String get next => 'İleri';
+
+  @override
+  String get back => 'Geri';
+
+  @override
+  String get gameMode => 'Mod';
+
+  @override
+  String get startGame => 'Oyunu başlat';
+
+  @override
+  String get invalidPlayerCount => 'Bu oyun için geçerli oyuncu sayısını seç.';
+
+  @override
+  String roundLabel(Object count) {
+    return '$count. el';
+  }
+
+  @override
+  String get saveRound => 'Eli kaydet';
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String get finishGame => 'Oyunu bitir';
+
+  @override
+  String get resultTitle => 'Oyun sonucu';
+
+  @override
+  String get tieResult => 'Beraberlik';
+
+  @override
+  String get winnerResult => 'Kazanan';
+
+  @override
+  String get totals => 'Toplamlar';
+
+  @override
+  String get shareResult => 'Sonucu paylaş';
+
+  @override
+  String get copyResultText => 'Sonuç metnini kopyala';
+
+  @override
+  String get copied => 'Kopyalandı';
+
+  @override
+  String get manualScore => 'Skor gir';
+
+  @override
+  String get kingMadeResult => 'King yaptı';
+
+  @override
+  String get earlyFinishNote => 'Oyun erken bitirildi.';
+
+  @override
+  String scoreValue(Object name) {
+    return '$name için skor';
+  }
+
+  @override
+  String get modeChoice => 'Seçimli';
+
+  @override
+  String get modeFixed => 'Sabit';
+
+  @override
+  String get modeSingle => 'Tekli';
+
+  @override
+  String get modeTeams => 'Eşli';
+
+  @override
+  String get modeAuction => 'İhale';
+
+  @override
+  String get modeKozMaca => 'Koz maçı';
+
+  @override
+  String get modeGommeli => 'Gömmeli';
+
+  @override
+  String get modeSelectable => 'Seçilebilir';
+
+  @override
+  String get modeSequential => 'Sıralı';
+
+  @override
+  String get roundSaved => 'El kaydedildi';
+
+  @override
+  String get confirmFinish => 'Oyunu bitirmek istediğinize emin misiniz?';
+
+  @override
+  String get confirmUndo => 'Son eli geri almak istediğinize emin misiniz?';
+
+  @override
+  String get confirmDeletePenalty =>
+      'Bu cezayı silmek istediğinize emin misiniz?';
+
+  @override
+  String get rematch => 'Rövanş';
+
+  @override
+  String get homeButton => 'Ana sayfa';
+
+  @override
+  String get returnToGame => 'Oyuna geri dön';
+
+  @override
+  String get penalty => 'Ceza';
+
+  @override
+  String get penalties => 'Ceza';
+
+  @override
+  String get leader => 'Önde';
+
+  @override
+  String leadsBy(Object name, Object points) {
+    return '$name $points puan önde';
+  }
+
+  @override
+  String get noLeader => 'Lider yok';
+
+  @override
+  String get gameNotFound => 'Oyun bulunamadı.';
+
+  @override
+  String get goHome => 'Ana sayfaya dön';
+
+  @override
+  String get shareFailed => 'Sonuç paylaşılamadı.';
+
+  @override
+  String get copiedClipboard => 'Panoya kopyalandı';
+
+  @override
+  String get sectionEl => 'El';
+
+  @override
+  String get sectionKupa => 'Kupa';
+
+  @override
+  String get sectionErkek => 'Erkek';
+
+  @override
+  String get sectionKiz => 'Kız';
+
+  @override
+  String get sectionKoz => 'Koz';
+
+  @override
+  String get sectionRifki => 'Rıfkı';
+
+  @override
+  String get sectionSonIki => 'Son İki';
+
+  @override
+  String currentSection(Object name) {
+    return 'Bölüm: $name';
+  }
+
+  @override
+  String remainingPoints(Object points) {
+    return 'Kalan puan: $points';
+  }
+
+  @override
+  String teamLabel(Object number) {
+    return 'Takım $number';
+  }
+
+  @override
+  String get saveInvalid => 'Geçerli bir skor girin.';
+
+  @override
+  String get confirmFinishDesc => 'Kazanan mevcut toplamlardan belirlenir.';
+
+  @override
+  String get finish => 'Bitir';
+
+  @override
+  String get addPenalty => 'Ceza ekle';
 }

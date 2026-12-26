@@ -1,0 +1,160 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/db/providers.dart';
+import '../../core/db/session_repository.dart';
+import '../../core/model/game_definitions.dart';
+import '../../core/model/game_type.dart';
+import '../../core/theme/brand_background.dart';
+import '../../core/widgets/common_widgets.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../game/generic_game_screen.dart';
+import '../result/result_content.dart';
+
+class ResultScreen extends ConsumerStatefulWidget {
+  const ResultScreen({super.key, required this.sessionId, this.earlyFinish = false});
+  final int sessionId;
+  final bool earlyFinish;
+
+  @override
+  ConsumerState<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends ConsumerState<ResultScreen> {
+  final DoubleTapGuard _guard = DoubleTapGuard();
+
+  bool _isFinished(SessionSnapshot snap, GameType type) {
+    final ids = snap.playersSeatOrder.map((p) => p.id).toList();
+    final totals = snap.totalsByPlayerId;
+    final expected = GameDefinitions.expectedRounds(type, snap.config);
+    final reachedHands = expected > 0 && snap.scoredRoundCount >= expected;
+    final targetReached = GameDefinitions.targetReached(type, snap.config, totals);
+    final tiedAtTarget = GameDefinitions.isTiedAtTarget(type, snap.config, ids, totals);
+    return reachedHands || (targetReached && !tiedAtTarget);
+  }
+
+  Future<void> _shareResult(SessionSnapshot snap, GameType type, AppLocalizations l10n) async {
+    if (_guard.isBusy) return;
+    await _guard.run(() async {
+      final text = ResultContent(
+        type: type,
+        config: snap.config,
+        players: snap.playersSeatOrder,
+        totals: snap.totalsByPlayerId,
+        earlyFinish: widget.earlyFinish,
+      ).shareText(l10n);
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.copiedClipboard)));
+    });
+  }
+
+  Future<void> _rematch() async {
+    if (_guard.isBusy) return;
+    await _guard.run(() async {
+      final created = await ref.read(sessionRepositoryProvider).rematch(widget.sessionId);
+      if (!mounted || created == null) return;
+      await Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => GenericGameScreen(sessionId: created.$1)),
+        (route) => route.isFirst,
+      );
+    });
+  }
+
+  Widget _notFoundBody(AppLocalizations l10n) => Center(
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+    Text(l10n.gameNotFound),
+    const SizedBox(height: 16),
+    TextButton(
+        onPressed: () =>
+            Navigator.of(context).popUntil((route) => route.isFirst),
+        child: Text(l10n.goHome))
+  ]));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final snapshotAsync = ref.watch(sessionSnapshotProvider(widget.sessionId));
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.resultTitle)),
+      body: BrandBackground(
+        child: SafeArea(
+          child: snapshotAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, s) => Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(l10n.loadingError),
+                  const SizedBox(height: 16),
+                  TextButton(
+                      onPressed: () => ref.invalidate(sessionSnapshotProvider(widget.sessionId)),
+                      child: Text(l10n.retry))
+                ],
+              ),
+            ),
+            data: (snap) => snap == null
+                ? _notFoundBody(l10n)
+                : _resultBody(snap, l10n),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _resultBody(SessionSnapshot snap, AppLocalizations l10n) {
+    final type = GameType.fromStorageKey(snap.session.gameType);
+    if (type == null) return _notFoundBody(l10n);
+    final isFinished = _isFinished(snap, type);
+    final effectiveEarlyFinish = widget.earlyFinish || !isFinished;
+
+    final content = ResultContent(
+      type: type,
+      config: snap.config,
+      players: snap.playersSeatOrder,
+      totals: snap.totalsByPlayerId,
+      earlyFinish: effectiveEarlyFinish,
+    );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Text(l10n.roundLabel(snap.scoredRoundCount + 1),
+                style: Theme.of(context).textTheme.headlineMedium,
+                textAlign: TextAlign.center),
+          ),
+          BrandCard(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(children: [
+                const SizedBox(height: 8),
+                content,
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    FilledButton.tonal(
+                        onPressed: () => _shareResult(snap, type, l10n),
+                        child: Text(l10n.copyResultText)),
+                    FilledButton(
+                        onPressed: () =>
+                            Navigator.of(context).popUntil((route) => route.isFirst),
+                        child: Text(l10n.homeButton)),
+                    FilledButton(onPressed: _rematch, child: Text(l10n.rematch)),
+                  ],
+                ),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

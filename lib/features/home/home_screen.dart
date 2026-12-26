@@ -8,7 +8,9 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../game/generic_game_screen.dart';
 import '../players/players_screen.dart';
+import '../setup/generic_setup_screen.dart';
 
 final activeGamesProvider = FutureProvider<List<ActiveSessionSummary>>(
   (ref) => ref.watch(sessionRepositoryProvider).loadActiveSummaries(limit: 10),
@@ -198,7 +200,7 @@ class _ActiveGameCard extends ConsumerWidget {
       onTap: () => AppNavigator.pushUnique<void>(
           context,
           'game-${summary.session.id}',
-          (_) => GameSelectionScreen(resumeGameId: summary.session.id)),
+          (_) => GenericGameScreen(sessionId: summary.session.id)),
       child: Row(children: [
         Icon(_gameIcon(GameType.fromStorageKey(summary.session.gameType)),
             color: Theme.of(context).colorScheme.primary),
@@ -291,6 +293,11 @@ class GameSelectionScreen extends StatelessWidget {
                     if (types[index] == GameType.kut) {
                       AppNavigator.pushUnique<void>(
                           context, 'players', (_) => const PlayersScreen());
+                    } else {
+                      AppNavigator.pushUnique<void>(
+                          context,
+                          'setup-${types[index].storageKey}',
+                          (_) => GenericSetupScreen(type: types[index]));
                     }
                   },
                   child: Row(children: [

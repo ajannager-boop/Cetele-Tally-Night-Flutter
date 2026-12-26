@@ -136,4 +136,204 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameNameCustom => 'Custom game';
+
+  @override
+  String get setupTitle => 'Game setup';
+
+  @override
+  String get setupPlayers => 'Choose players';
+
+  @override
+  String get setupOptions => 'Game options';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get gameMode => 'Mode';
+
+  @override
+  String get startGame => 'Start game';
+
+  @override
+  String get invalidPlayerCount =>
+      'Choose a valid number of players for this game.';
+
+  @override
+  String roundLabel(Object count) {
+    return 'Round $count';
+  }
+
+  @override
+  String get saveRound => 'Save round';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get finishGame => 'Finish game';
+
+  @override
+  String get resultTitle => 'Game result';
+
+  @override
+  String get tieResult => 'Tie game';
+
+  @override
+  String get winnerResult => 'Winner';
+
+  @override
+  String get totals => 'Totals';
+
+  @override
+  String get shareResult => 'Share result';
+
+  @override
+  String get copyResultText => 'Copy result text';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get manualScore => 'Enter score';
+
+  @override
+  String get kingMadeResult => 'King made';
+
+  @override
+  String get earlyFinishNote => 'This game ended early.';
+
+  @override
+  String scoreValue(Object name) {
+    return 'Score for $name';
+  }
+
+  @override
+  String get modeChoice => 'Choice';
+
+  @override
+  String get modeFixed => 'Fixed';
+
+  @override
+  String get modeSingle => 'Single';
+
+  @override
+  String get modeTeams => 'Teams';
+
+  @override
+  String get modeAuction => 'Auction';
+
+  @override
+  String get modeKozMaca => 'Koz match';
+
+  @override
+  String get modeGommeli => 'Trump';
+
+  @override
+  String get modeSelectable => 'Selectable';
+
+  @override
+  String get modeSequential => 'Sequential';
+
+  @override
+  String get roundSaved => 'Round saved';
+
+  @override
+  String get confirmFinish => 'Finish this game?';
+
+  @override
+  String get confirmUndo => 'Undo the last round?';
+
+  @override
+  String get confirmDeletePenalty => 'Delete this penalty?';
+
+  @override
+  String get rematch => 'Rematch';
+
+  @override
+  String get homeButton => 'Home screen';
+
+  @override
+  String get returnToGame => 'Return to game';
+
+  @override
+  String get penalty => 'Penalty';
+
+  @override
+  String get penalties => 'Penalties';
+
+  @override
+  String get leader => 'Leader';
+
+  @override
+  String leadsBy(Object name, Object points) {
+    return '$name leads by $points';
+  }
+
+  @override
+  String get noLeader => 'No leader';
+
+  @override
+  String get gameNotFound => 'Game not found.';
+
+  @override
+  String get goHome => 'Go to home screen';
+
+  @override
+  String get shareFailed => 'Could not share result.';
+
+  @override
+  String get copiedClipboard => 'Copied to clipboard';
+
+  @override
+  String get sectionEl => 'El';
+
+  @override
+  String get sectionKupa => 'Cups';
+
+  @override
+  String get sectionErkek => 'Men';
+
+  @override
+  String get sectionKiz => 'Women';
+
+  @override
+  String get sectionKoz => 'Trump';
+
+  @override
+  String get sectionRifki => 'Rifki';
+
+  @override
+  String get sectionSonIki => 'Last two';
+
+  @override
+  String currentSection(Object name) {
+    return 'Section: $name';
+  }
+
+  @override
+  String remainingPoints(Object points) {
+    return 'Remaining points: $points';
+  }
+
+  @override
+  String teamLabel(Object number) {
+    return 'Team $number';
+  }
+
+  @override
+  String get saveInvalid => 'Enter a valid score.';
+
+  @override
+  String get confirmFinishDesc =>
+      'The winner is decided from the current totals.';
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get addPenalty => 'Add penalty';
 }
