@@ -35,8 +35,12 @@ class SessionSnapshot {
   final Map<int, int> sessionPlayerIdByPlayerId;
   final List<SessionRoundSnapshot> rounds;
 
-  List<SessionRoundSnapshot> get scoredRounds =>
-      rounds.where((round) => round.scoresByPlayerId.isNotEmpty).toList();
+  // King Tek Başına "ignored" elinde skor yazılmaz; tur kingMade
+  // meta'sıyla skorlu sayılır (Android ile aynı).
+  List<SessionRoundSnapshot> get scoredRounds => rounds
+      .where((round) =>
+          round.scoresByPlayerId.isNotEmpty || round.meta['kingMade'] == '1')
+      .toList();
 
   int get scoredRoundCount => scoredRounds.length;
 

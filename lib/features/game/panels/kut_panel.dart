@@ -5,6 +5,7 @@ import 'package:cetele/core/model/player.dart';
 import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/l10n/generated/app_localizations.dart';
 import 'package:cetele/features/kut/kut_engine.dart';
+import 'package:cetele/features/kut/kut_task_names.dart';
 
 /// Küt / Amerikano giriş paneli (§4.1 + §5 Küt oyun).
 ///
@@ -19,6 +20,7 @@ class KutPanel extends StatefulWidget {
     required this.l,
     required this.onSave,
     this.roundIndex = 0,
+    this.playedMetas = const [],
     this.restoreMeta,
   });
 
@@ -27,6 +29,9 @@ class KutPanel extends StatefulWidget {
   final AppLocalizations l;
   final void Function(Map<int, int> scores, Map<String, String> meta) onSave;
   final int roundIndex;
+
+  /// Oynanmış ellerin meta'ları: görev takibi bunlardan türetilir.
+  final List<Map<String, String>> playedMetas;
   final Map<String, String>? restoreMeta;
 
   @override
@@ -58,7 +63,7 @@ class _KutPanelState extends State<KutPanel> {
     final meta = widget.restoreMeta;
     if (meta == null) return;
     final task = meta['task'];
-    if (task != null && _taskKeys().contains(task)) {
+    if (task != null && _allTaskKeys().contains(task)) {
       _taskKey = task;
     }
     final speaker = int.tryParse(meta['speaker'] ?? '');
@@ -82,20 +87,47 @@ class _KutPanelState extends State<KutPanel> {
     }
   }
 
-  List<String> _taskKeys() {
+  /// Serinin görevleri + otomatik son el (final_round).
+  List<String> _allTaskKeys() {
     final tasksRaw = widget.config['tasks'];
     if (tasksRaw != null && tasksRaw.isNotEmpty) {
-      return tasksRaw.split(',')
+      final tasks = tasksRaw
+          .split(',')
           .where((k) => k.isNotEmpty && k != KutEngine.finalKey)
           .toSet()
           .toList();
+      return [...tasks, KutEngine.finalKey];
     }
     final seriesId = int.tryParse(widget.config['series'] ?? '');
-    if (seriesId == null || seriesId < 1 || seriesId > 6) return const [];
-    final series = KutEngine.seriesById(seriesId);
-    return series.taskKeys
-        .where((k) => k != KutEngine.finalKey)
-        .toList();
+    final series = KutEngine.seriesById(
+        (seriesId == null || seriesId < 1 || seriesId > 6) ? 1 : seriesId);
+    return [...series.taskKeys, KutEngine.finalKey];
+  }
+
+  Set<String> get _playedTasks => {
+        for (final meta in widget.playedMetas)
+          if ((meta['task'] ?? '').isNotEmpty) meta['task']!,
+      };
+
+  bool get _sequential =>
+      (widget.config['mode'] ?? 'SELECTABLE') == 'SEQUENTIAL';
+
+  /// Seçilebilir görevler: oynanmışlar çıkılır; final tüm görevler
+  /// bitmeden kilitli; sıralı modda sıradaki tek görev.
+  List<String> _availableTaskKeys() {
+    final all = _allTaskKeys();
+    final played = _playedTasks;
+    final remaining = all.where((k) => !played.contains(k)).toList();
+    if (_sequential) {
+      return remaining.isEmpty ? const [] : [remaining.first];
+    }
+    final regularRemaining =
+        remaining.where((k) => k != KutEngine.finalKey).toList();
+    return [
+      ...regularRemaining,
+      if (regularRemaining.isEmpty && remaining.contains(KutEngine.finalKey))
+        KutEngine.finalKey,
+    ];
   }
 
   void _setTask(String? task) {
@@ -107,8 +139,7 @@ class _KutPanelState extends State<KutPanel> {
     final seats = widget.players.map((p) => p.id).toList();
     if (seats.isEmpty) return 0;
     final firstRaw = widget.config['firstSpeaker'];
-    final first =
-        int.tryParse(firstRaw ?? '') ?? seats.first;
+    final first = int.tryParse(firstRaw ?? '') ?? seats.first;
     return KutEngine.speakerPlayerId(seats, first, widget.roundIndex + 1);
   }
 
@@ -116,7 +147,12 @@ class _KutPanelState extends State<KutPanel> {
     setState(() => _outcome = outcome);
   }
 
-  bool get _taskSelected => _taskKey != null;
+  bool get _taskSelected =>
+      _sequential ? _availableTaskKeys().isNotEmpty : _taskKey != null;
+
+  String? get _effectiveTaskKey => _sequential
+      ? (_availableTaskKeys().isEmpty ? null : _availableTaskKeys().first)
+      : _taskKey;
   bool get _saveEnabled =>
       _taskSelected &&
       widget.players.every((p) {
@@ -138,41 +174,32 @@ class _KutPanelState extends State<KutPanel> {
       if (_bitirdiIds.contains(p.id)) v = 0;
       scores[p.id] = v;
     }
-    final bonusEnabled = widget.config['speakerBonus'] == 'true';
-    if (bonusEnabled) {
-      final bonus = KutEngine.speakerBonusPoints(
-        enabled: true,
-        bonusPoints: int.tryParse(widget.config['speakerBonusPoints'] ?? '') ??
-            KutEngine.defaultSpeakerBonusPoints,
-        outcome: switch (_outcome) {
-          'finished' => KutSpeakerOutcome.finished,
-          'notOpened' => KutSpeakerOutcome.notOpened,
-          _ => KutSpeakerOutcome.opened,
-        },
-      );
-      final speakerId = _computeSpeakerId();
-      scores[speakerId] = (scores[speakerId] ?? 0) + bonus;
-    }
+    // Konuşan bonusu skora gömülmez; ayrı kalem (speaker_bonus) olarak
+    // oyun ekranı yazar, undo'da silinir.
     return scores;
   }
 
   Map<String, String> _buildMeta() => {
-        'task': _taskKey ?? '',
+        'task': _effectiveTaskKey ?? '',
         'speaker': _computeSpeakerId().toString(),
-        'mode': widget.config['mode'] ?? '',
+        'mode': widget.config['mode'] ?? 'SELECTABLE',
         'speakerOutcome': _outcome,
       };
 
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
-    final taskKeys = _taskKeys();
-    final taskLabel = _taskKey ?? l.kutTaskHint;
+    final taskKeys = _availableTaskKeys();
+    final effectiveTask =
+        _sequential && taskKeys.isNotEmpty ? taskKeys.first : _taskKey;
+    final lang = Localizations.localeOf(context).languageCode;
+    final taskLabel = effectiveTask == null
+        ? l.kutTaskHint
+        : kutTaskName(effectiveTask, lang);
     final speakerId = _computeSpeakerId();
-    final speakerName =
-        widget.players.any((p) => p.id == speakerId)
-            ? widget.players.firstWhere((p) => p.id == speakerId).fullName
-            : '';
+    final speakerName = widget.players.any((p) => p.id == speakerId)
+        ? widget.players.firstWhere((p) => p.id == speakerId).fullName
+        : '';
     final bonusEnabled = widget.config['speakerBonus'] == 'true';
     return BrandCard(
       child: Padding(
@@ -182,21 +209,24 @@ class _KutPanelState extends State<KutPanel> {
           children: [
             Text(taskLabel, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              key: ValueKey('kut-task-$_taskKey'),
-              initialValue: _taskKey ?? (taskKeys.isEmpty ? null : taskKeys.first),
-              decoration: InputDecoration(
-                  labelText: l.kutTaskLabel(taskLabel), hintText: l.kutTaskHint),
-              items: [
-                const DropdownMenuItem<String>(value: null, child: Text('-')),
-                for (final k in taskKeys)
-                  DropdownMenuItem<String>(
-                      value: k, child: Text(k)),
-              ],
-              onChanged: (v) => _setTask(v),
-            ),
+            if (_sequential)
+              Text(taskLabel, style: Theme.of(context).textTheme.bodyLarge)
+            else
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final k in taskKeys)
+                    ChoiceChip(
+                      label: Text(kutTaskName(k, lang)),
+                      selected: _taskKey == k,
+                      onSelected: (_) => _setTask(k),
+                    ),
+                ],
+              ),
             const SizedBox(height: 8),
-            Text(l.kutCurrentSpeaker(speakerName), style: Theme.of(context).textTheme.bodySmall),
+            Text(l.kutCurrentSpeaker(speakerName),
+                style: Theme.of(context).textTheme.bodySmall),
             if (bonusEnabled) ...[
               const SizedBox(height: 8),
               Wrap(
@@ -205,10 +235,10 @@ class _KutPanelState extends State<KutPanel> {
                 children: _outcomeOptions.map((o) {
                   return ChoiceChip(
                     label: Text(switch (o) {
-                          'finished' => l.kutOutcomeFinished,
-                          'notOpened' => l.kutOutcomeNotOpened,
-                          _ => l.kutOutcomeOpened,
-                        }),
+                      'finished' => l.kutOutcomeFinished,
+                      'notOpened' => l.kutOutcomeNotOpened,
+                      _ => l.kutOutcomeOpened,
+                    }),
                     selected: _outcome == o,
                     onSelected: (v) => _chooseOutcome(o),
                   );
@@ -223,7 +253,9 @@ class _KutPanelState extends State<KutPanel> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: _saveEnabled ? () => widget.onSave(_computeScores(), _buildMeta()) : null,
+                onPressed: _saveEnabled
+                    ? () => widget.onSave(_computeScores(), _buildMeta())
+                    : null,
                 child: Text(l.saveRound),
               ),
             ),
@@ -244,6 +276,7 @@ class _KutPanelState extends State<KutPanel> {
           Expanded(
             child: TextField(
               controller: c,
+              onChanged: (_) => setState(() {}),
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
@@ -254,7 +287,7 @@ class _KutPanelState extends State<KutPanel> {
           Padding(
             padding: const EdgeInsets.only(left: 8),
             child: ChoiceChip(
-              label: const Text('Bitir'),
+              label: Text(widget.l.kutFinishChip),
               selected: _bitirdiIds.contains(p.id),
               onSelected: (v) => setState(() {
                 if (v) {

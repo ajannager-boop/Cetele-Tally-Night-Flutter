@@ -88,14 +88,18 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
 
         final config = Map<String, String>.from(_config);
         config['firstSpeaker'] = _firstSpeakerId.toString();
-        if (_selectedSeries == 'custom') {
+        if (_selectedSeries.startsWith('custom:')) {
           final series = await ref
               .read(customDefinitionRepositoryProvider)
-              .getSeries(_selectedCustomSeriesId ?? -1);
+              .getSeries(_selectedCustomSeriesId ??
+                  int.tryParse(_selectedSeries.split(':').last) ??
+                  -1);
           if (series != null) {
             config['customSeries'] = series.id.toString();
-            config['customName'] = series.name;
+            config['customName'] =
+                series.name.replaceAll(RegExp(r'[;=]'), ' ');
             config['tasks'] = series.taskKeysJson;
+            config.remove('series');
           }
         } else {
           config['series'] = _selectedSeries;

@@ -23,7 +23,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
   var _step = 0;
   var _starting = false;
   late Map<String, String> _config = GameDefinitions.defaultsFor(widget.type);
-  final Set<int> _selected = {};
+  // Koltuk sırası = seçim sırası (eşli takımlar buna göre kurulur).
+  final List<int> _selected = [];
 
   List<(String, String)> _modeOptions(AppLocalizations l10n) => switch (widget.type) {
         GameType.king => [('choice', l10n.modeChoice), ('fixed', l10n.modeFixed)],
@@ -35,7 +36,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
 
   void _toggle(PlayerRecord player, bool selected) => setState(() {
         if (selected) {
-          _selected.add(player.id);
+          if (!_selected.contains(player.id)) _selected.add(player.id);
         } else {
           _selected.remove(player.id);
         }
@@ -48,7 +49,9 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     try {
       final allPlayers =
           await ref.read(playerRepositoryProvider).loadActiveOnce();
-      final players = allPlayers.where((p) => _selected.contains(p.id)).toList();
+      final byId = {for (final p in allPlayers) p.id: p};
+      final players =
+          _selected.map((id) => byId[id]).whereType<PlayerRecord>().toList();
       final created = await ref.read(sessionRepositoryProvider).createSession(gameType: widget.type.storageKey, playersSeatOrder: players, config: _config);
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil<void>(

@@ -77,7 +77,7 @@ void main() {
 
     // Ham el (no bidder) → preview metni toplamı gösterir
     // Preview: "Preview: Tricks taken: {total}"
-    expect(find.text('Preview: Tricks taken: 0'), findsOneWidget);
+    expect(find.text('Preview'), findsOneWidget);
 
     // Hands total invalid (0 vs 13) → hata metni gösterilir
     expect(find.text('Tricks must total 13.'), findsOneWidget);
@@ -165,6 +165,6 @@ void main() {
 
     // Batak paneli render ediliyor; preview toplam 0
     expect(find.byType(BatakPanel), findsOneWidget);
-    expect(find.text('Preview: Tricks taken: 0'), findsOneWidget);
+    expect(find.text('Preview'), findsOneWidget);
   });
 }

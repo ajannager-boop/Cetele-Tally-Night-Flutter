@@ -9,13 +9,9 @@ import 'package:material_ui/material_ui.dart';
 /// Reuse: `PistiEngine.scoreHand` for scoring and `PistiEngine.validate` for
 /// the strict physical-limit checks. Exactly two sides are always shown.
 ///
-/// Meta `sides` format (parseable, stores every per-side input field):
-///   "0:p=3,v=1,a=2,j=0,s=1,k=0,m=1,c=26|1:p=1,v=0,a=2,j=1,s=0,k=1,m=0,c=26"
-///   - leading side index (0 or 1), then fields separated by ',':
-///     p=pistiCount, v=valePistiCount, a=aceCount, j=jackCount,
-///     s=hasSinek2 (0/1), k=hasKaro10 (0/1), m=mostCards (0/1, the effective
-///     value after auto-resolution when both cardsTaken are entered),
-///     c=cardsTaken (0..52, or '-' when unset). Sides separated by '|'.
+/// Meta Android formatı: yalnız `sides` anahtarı,
+/// "side0=p:v:a:j:s:k:m:cards:N|side1=..." (ayraç '|' zorunlu; meta
+/// kodlaması ';' ile ayırır). cards yoksa "cards:null".
 class PistiPanel extends StatefulWidget {
   const PistiPanel({
     super.key,
@@ -44,7 +40,8 @@ class _PistiPanelState extends State<PistiPanel> {
   static const _aceJackMax = 4;
   static const _cardsMax = 52;
 
-  bool get _isTeams => widget.players.length == 4;
+  bool get _isTeams =>
+      widget.config['mode'] == 'teams' && widget.players.length == 4;
 
   // Per-side input state (index 0 = Side 1, index 1 = Side 2).
   final List<int> _pisti = List.filled(2, 0);
@@ -68,56 +65,27 @@ class _PistiPanelState extends State<PistiPanel> {
   void _applyRestore() {
     final meta = widget.restoreMeta;
     if (meta == null) return;
-    final mode = meta['mode'];
-    if (mode != null && mode != (_isTeams ? 'teams' : 'single')) return;
     final sides = meta['sides'];
     if (sides == null || sides.isEmpty) return;
-    final entries = sides.split('|');
+    final entries = sides.split(RegExp(r'[;|]'));
     for (var i = 0; i < entries.length && i < 2; i++) {
-      final sideStr = entries[i];
-      if (!sideStr.startsWith('$i:')) continue;
-      final ints = <String, int>{};
-      final bools = <String, bool>{};
-      for (final pair in sideStr.substring(2).split(',')) {
-        final eq = pair.indexOf('=');
-        if (eq < 0) continue;
-        final k = pair.substring(0, eq);
-        final v = pair.substring(eq + 1);
-        switch (k) {
-          case 'p':
-            ints['p'] = int.tryParse(v) ?? 0;
-            break;
-          case 'v':
-            ints['v'] = int.tryParse(v) ?? 0;
-            break;
-          case 'a':
-            ints['a'] = int.tryParse(v) ?? 0;
-            break;
-          case 'j':
-            ints['j'] = int.tryParse(v) ?? 0;
-            break;
-          case 's':
-            bools['s'] = v == '1';
-            break;
-          case 'k':
-            bools['k'] = v == '1';
-            break;
-          case 'm':
-            ints['m'] = v == '1' ? 1 : 0;
-            break;
-          case 'c':
-            if (v != '-') ints['c'] = int.tryParse(v) ?? 0;
-            break;
-        }
-      }
-      _pisti[i] = ints['p'] ?? 0;
-      _valePisti[i] = ints['v'] ?? 0;
-      _ace[i] = ints['a'] ?? 0;
-      _jack[i] = ints['j'] ?? 0;
-      _sinek2[i] = bools['s'] ?? false;
-      _karo10[i] = bools['k'] ?? false;
-      _mostCards[i] = ints['m'] == 1;
-      _cardsTaken[i] = ints.containsKey('c') ? ints['c'] : null;
+      final body = entries[i].contains('=')
+          ? entries[i].substring(entries[i].indexOf('=') + 1)
+          : entries[i];
+      final fields = body.split(':');
+      if (fields.length < 8) continue;
+      int f(int idx) => int.tryParse(fields[idx]) ?? 0;
+      _pisti[i] = f(0);
+      _valePisti[i] = f(1);
+      _ace[i] = f(2);
+      _jack[i] = f(3);
+      _sinek2[i] = fields[4] == '1';
+      _karo10[i] = fields[5] == '1';
+      _mostCards[i] = fields[6] == '1';
+      // Android: "cards:N" / "cards:null" iki alan; eski tek alan da okunur.
+      final cardsRaw = fields.length > 8 ? fields[8] : fields[7];
+      final cards = int.tryParse(cardsRaw);
+      _cardsTaken[i] = (cards != null && cards >= 0) ? cards : null;
     }
   }
 
@@ -192,23 +160,13 @@ class _PistiPanelState extends State<PistiPanel> {
   Map<String, String> meta() {
     String sideString(int side) {
       final c = _cardsTaken[side];
-      return '$side'
-          ':p=${_pisti[side]},v=${_valePisti[side]},a=${_ace[side]},j=${_jack[side]}'
-          ',s=${_sinek2[side] ? 1 : 0},k=${_karo10[side] ? 1 : 0}'
-          ',m=${_effectiveMostCards(side) ? 1 : 0}'
-          ',c=${c ?? '-'}';
+      return 'side$side=${_pisti[side]}:${_valePisti[side]}:${_ace[side]}'
+          ':${_jack[side]}:${_sinek2[side] ? 1 : 0}:${_karo10[side] ? 1 : 0}'
+          ':${_effectiveMostCards(side) ? 1 : 0}'
+          ':${c != null ? 'cards:$c' : 'cards:null'}';
     }
-    return {
-      'mode': _isTeams ? 'teams' : 'single',
-      'pistiPoints': widget.config['pistiPoints'] ?? '10',
-      'valePistiPoints': widget.config['pistiValePoints'] ?? '20',
-      'acePoints': widget.config['pistiAcePoints'] ?? '1',
-      'jackPoints': widget.config['pistiJackPoints'] ?? '1',
-      'sinek2Points': widget.config['pistiSinek2Points'] ?? '2',
-      'karo10Points': widget.config['pistiKaro10Points'] ?? '3',
-      'mostCardsPoints': widget.config['pistiMostCardsPoints'] ?? '3',
-      'sides': '${sideString(0)}|${sideString(1)}',
-    };
+
+    return {'sides': '${sideString(0)}|${sideString(1)}'};
   }
 
   Set<PistiValidationError> _errors() => PistiEngine.validate(
@@ -234,7 +192,8 @@ class _PistiPanelState extends State<PistiPanel> {
           'Card points do not match the declared combination.',
       };
 
-  Widget _countRow(String label, int value, int max, ValueChanged<int> onChanged,
+  Widget _countRow(
+      String label, int value, int max, ValueChanged<int> onChanged,
       {double width = 170}) {
     return SizedBox(
       width: width,
@@ -284,8 +243,7 @@ class _PistiPanelState extends State<PistiPanel> {
                       children: [
                         _countRow(l.pistiCount, _pisti[side], _pistiMax,
                             (v) => setState(() => _pisti[side] = v)),
-                        _countRow(l.valePisti, _valePisti[side],
-                            _valePistiMax,
+                        _countRow(l.valePisti, _valePisti[side], _valePistiMax,
                             (v) => setState(() => _valePisti[side] = v)),
                         _countRow(l.aceCount, _ace[side], _aceJackMax,
                             (v) => setState(() => _ace[side] = v)),
@@ -329,8 +287,8 @@ class _PistiPanelState extends State<PistiPanel> {
                             children: [
                               Checkbox(
                                 value: _mostCards[side],
-                                onChanged: (v) =>
-                                    setState(() => _mostCards[side] = v ?? false),
+                                onChanged: (v) => setState(
+                                    () => _mostCards[side] = v ?? false),
                               ),
                               Text(l.mostCards),
                             ],
@@ -368,25 +326,20 @@ class _PistiPanelState extends State<PistiPanel> {
                   style: Theme.of(context)
                       .textTheme
                       .bodySmall
-                      ?.copyWith(
-                          color: Theme.of(context).colorScheme.error)),
+                      ?.copyWith(color: Theme.of(context).colorScheme.error)),
               const SizedBox(height: 4),
               ...errors.map((e) => Padding(
                     padding: const EdgeInsets.only(left: 12, top: 2),
                     child: Text('• ${_errorLabel(e)}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                                color: Theme.of(context).colorScheme.error)),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.error)),
                   )),
               const SizedBox(height: 4),
               Text(l.fixErrors,
                   style: Theme.of(context)
                       .textTheme
                       .bodySmall
-                      ?.copyWith(
-                          color: Theme.of(context).colorScheme.error)),
+                      ?.copyWith(color: Theme.of(context).colorScheme.error)),
               const SizedBox(height: 8),
             ],
             SizedBox(

@@ -31,6 +31,20 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final reachedHands = expected > 0 && snap.scoredRoundCount >= expected;
     final targetReached = GameDefinitions.targetReached(type, snap.config, totals);
     final tiedAtTarget = GameDefinitions.isTiedAtTarget(type, snap.config, ids, totals);
+    if (snap.config.containsKey(GameDefinitions.keyKingMadeWinner)) {
+      return true;
+    }
+    if (type == GameType.okeyClassic && snap.config['endMode'] == 'race') {
+      final offset = GameDefinitions.startOffset(type, snap.config);
+      if (GameDefinitions.isTeams(type, snap.config) &&
+          snap.config['teamScoring'] == 'team' &&
+          ids.length == 4) {
+        return GameDefinitions.teamTotals(ids, totals)
+            .values
+            .any((v) => v + offset <= 0);
+      }
+      return ids.any((id) => (totals[id] ?? 0) + offset <= 0);
+    }
     return reachedHands || (targetReached && !tiedAtTarget);
   }
 

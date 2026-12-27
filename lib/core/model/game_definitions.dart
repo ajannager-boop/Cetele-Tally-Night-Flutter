@@ -287,7 +287,7 @@ abstract final class GameDefinitions {
       switch (type) {
         GameType.custom => _readInt(config['start'], 0),
         GameType.okeyClassic when config['endMode'] == 'race' =>
-          _readInt(config['startPoints'], 0),
+          _readInt(config['startPoints'], 0).clamp(0, 1000000),
         _ => 0,
       };
 
@@ -322,11 +322,15 @@ abstract final class GameDefinitions {
     }
     if (type == GameType.custom) return decodePresetList(config['penalties']);
     if (type == GameType.kut) {
-      final points = _readInt(config['islerPenalty'], 25).clamp(0, 1000);
+      // Anahtar yoksa/negatifse eski davranış 50 (yeni varsayılan 25
+      // kurulumda açıkça yazılır).
+      final stored = int.tryParse(config['islerPenalty'] ?? '');
+      final points =
+          (stored != null && stored >= 0 ? stored : 50).clamp(0, 1000);
       return [
         PenaltyPreset(
           typeKey: 'isler_atma',
-          label: 'İş',
+          label: 'isler_atma',
           points: points,
         ),
       ];

@@ -110,28 +110,87 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
 
   /// Panellerin sağladığı skorları/metayı kaydet; bitiş/geri-al davranışı
   /// tek yerdir.
-  Future<void> _panelSave(Map<int, int> scores, Map<String, String> meta) async {
+  Future<void> _panelSave(
+      Map<int, int> scores, Map<String, String> meta) async {
     if (_guard.isBusy) return;
     await _guard.run(() => _commitRound(scores, meta));
   }
 
   /// Round + skorları yazar, bitiş kontrolü yapar, Geri-al snackbar'ı gösterir.
-  Future<void> _commitRound(Map<int, int> scores, Map<String, String> meta) async {
+  Future<void> _commitRound(
+      Map<int, int> scores, Map<String, String> meta) async {
     final snapshot = await _repo.loadSnapshot(widget.sessionId);
     if (snapshot == null) return;
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     final roundIndex = snapshot.scoredRoundCount + 1;
+    // King Tek Başına (§4.2): meta kingMade=1 + counts'tan yapan bulunur.
+    // ignored: elin skorları yazılmaz, oyun biter. counted: skorlar
+    // yazılır, oyun biter. celebrate (eski oturum varsayılanı): oyun sürer.
+    final type = GameType.fromStorageKey(snapshot.session.gameType);
+    int? kingMakerId;
+    if (type == GameType.king && meta['kingMade'] == '1') {
+      final threshold = (int.tryParse(snapshot.config['threshold'] ?? '') ?? 10)
+          .clamp(1, 13)
+          .toInt();
+      for (final part in (meta['counts'] ?? '').split(',')) {
+        final seg = part.split(':');
+        if (seg.length != 2) continue;
+        final id = int.tryParse(seg[0]);
+        final count = int.tryParse(seg[1]);
+        if (id != null && count != null && count >= threshold) {
+          kingMakerId = id;
+          break;
+        }
+      }
+    }
+    final kingMadeRule = snapshot.config['kingMadeRule'] ?? 'celebrate';
+    final finishKingMade = kingMakerId != null && kingMadeRule != 'celebrate';
+    final ignoreKingHand = kingMakerId != null && kingMadeRule == 'ignored';
     final roundId = await _repo.createRound(
         sessionId: widget.sessionId, roundIndex: roundIndex, meta: meta);
-    await _repo.saveScores(
-        roundId: roundId,
-        sessionPlayerIdByPlayerId: snapshot.sessionPlayerIdByPlayerId,
-        scoresByPlayerId: scores);
+    if (!ignoreKingHand) {
+      await _repo.saveScores(
+          roundId: roundId,
+          sessionPlayerIdByPlayerId: snapshot.sessionPlayerIdByPlayerId,
+          scoresByPlayerId: scores);
+    }
+    // Küt konuşan bonusu ayrı kalemdir (speaker_bonus); undo silinir.
+    if (type == GameType.kut && snapshot.config['speakerBonus'] == 'true') {
+      final speakerId = int.tryParse(meta['speaker'] ?? '');
+      final memberId = speakerId == null
+          ? null
+          : snapshot.sessionPlayerIdByPlayerId[speakerId];
+      final storedBonus =
+          int.tryParse(snapshot.config['speakerBonusPoints'] ?? '');
+      final bonusPoints =
+          (storedBonus != null && storedBonus >= 0 ? storedBonus : 50)
+              .clamp(0, 1000)
+              .toInt();
+      final bonus = switch (meta['speakerOutcome']) {
+        'finished' => -bonusPoints,
+        'notOpened' => bonusPoints,
+        _ => 0,
+      };
+      if (memberId != null && bonus != 0) {
+        await _repo.addPenalty(
+            roundId: roundId,
+            sessionPlayerId: memberId,
+            typeKey: 'speaker_bonus',
+            label: 'speaker_bonus',
+            points: bonus);
+      }
+    }
+    if (finishKingMade) {
+      await _repo.updateConfig(widget.sessionId, {
+        ...snapshot.config,
+        GameDefinitions.keyKingMadeWinner: kingMakerId.toString(),
+      });
+    }
     ref.invalidate(sessionSnapshotProvider(widget.sessionId));
     final fresh = await _repo.loadSnapshot(widget.sessionId);
     if (fresh == null) return;
-    final finished = _shouldFinish(fresh);
+    final finished = finishKingMade || _shouldFinish(fresh);
     if (finished) {
       await _repo.finishSession(widget.sessionId);
       if (mounted) {
@@ -139,7 +198,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         AppNavigator.pushUnique<void>(
             context,
             'result-${widget.sessionId}',
-            (_) => ResultScreen(sessionId: widget.sessionId, earlyFinish: false));
+            (_) =>
+                ResultScreen(sessionId: widget.sessionId, earlyFinish: false));
       }
       return;
     }
@@ -162,13 +222,12 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       if (type == GameType.kut) {
         // Küt geri alma: tur kalır, skorlar + bonus silinir, işler
         // cezaları kalır; aynı el yeniden girilir.
-        final cands = snapshot.rounds
-            .where((r) => r.scoresByPlayerId.isNotEmpty);
+        final cands =
+            snapshot.rounds.where((r) => r.scoresByPlayerId.isNotEmpty);
         if (cands.isEmpty) return;
         final latest =
             cands.reduce((a, b) => a.roundIndex > b.roundIndex ? a : b);
-        final undone = await _repo.undoLatestKutRound(
-            widget.sessionId,
+        final undone = await _repo.undoLatestKutRound(widget.sessionId,
             expectedRoundIndex: expectedRoundIndex ?? latest.roundIndex);
         if (undone == null) return;
         _pendingPanelRestore = Map<String, String>.from(latest.meta);
@@ -180,15 +239,14 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         });
         return;
       }
-      final cands = snapshot.rounds.where((r) =>
-          r.scoresByPlayerId.isNotEmpty || r.meta['kingMade'] == '1');
+      final cands = snapshot.rounds.where(
+          (r) => r.scoresByPlayerId.isNotEmpty || r.meta['kingMade'] == '1');
       if (cands.isEmpty) return;
       final latest =
           cands.reduce((a, b) => a.roundIndex > b.roundIndex ? a : b);
       final captured = Map<int, int>.from(latest.scoresByPlayerId);
       final capturedMeta = Map<String, String>.from(latest.meta);
-      final undone = await _repo.undoLatestScoredRound(
-          widget.sessionId,
+      final undone = await _repo.undoLatestScoredRound(widget.sessionId,
           expectedRoundIndex: expectedRoundIndex ?? latest.roundIndex);
       if (undone == null) return;
       _pendingRestore = captured;
@@ -215,6 +273,19 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         GameDefinitions.isTiedAtTarget(type, config, ids, totals);
     if (expected > 0 && snap.scoredRoundCount >= expected) return true;
     if (targetReached && !tiedAtTarget) return true;
+    // Klasik yarış (§4.4): bitiş startPoints'e bakar, endValue'ya değil;
+    // anahtar yoksa ofset 0. Yeni eşli hesapta takım toplamı.
+    if (type == GameType.okeyClassic && config['endMode'] == 'race') {
+      final offset = GameDefinitions.startOffset(type, config);
+      if (GameDefinitions.isTeams(type, config) &&
+          config['teamScoring'] == 'team' &&
+          ids.length == 4) {
+        return GameDefinitions.teamTotals(ids, totals)
+            .values
+            .any((v) => v + offset <= 0);
+      }
+      return ids.any((id) => (totals[id] ?? 0) + offset <= 0);
+    }
     return false;
   }
 
@@ -267,7 +338,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         AppNavigator.pushUnique<void>(
             context,
             'result-${widget.sessionId}',
-            (_) => ResultScreen(sessionId: widget.sessionId, earlyFinish: true));
+            (_) =>
+                ResultScreen(sessionId: widget.sessionId, earlyFinish: true));
       }
     });
   }
@@ -287,7 +359,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       final config = snapshot.config;
       if (type == null) return;
       final winners = GameDefinitions.winners(type, config, ids, totals);
-      final tied = winners.length != 1;
+      final tied = winners.isEmpty ||
+        (GameDefinitions.isTeams(type, config)
+            ? winners.length == ids.length
+            : winners.length > 1);
       final names = players
           .where((p) => winners.contains(p.id))
           .map((p) => p.fullName)
@@ -337,12 +412,17 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       );
     }
     if (type == GameType.okeyClassic && snap.config['endMode'] == 'race') {
-      final start = int.tryParse(snap.config['startPoints'] ?? '20') ?? 20;
-      final displayed = snap.playersSeatOrder
-          .map((p) => start + (snap.totalsByPlayerId[p.id] ?? 0))
-          .toList()
-        ..sort();
-      final lowest = displayed.isEmpty ? 0 : displayed.first;
+      final start = GameDefinitions.startOffset(type, snap.config);
+      final ids = snap.playersSeatOrder.map((p) => p.id).toList();
+      final rawValues = GameDefinitions.isTeams(type!, snap.config) &&
+              snap.config['teamScoring'] == 'team' &&
+              ids.length == 4
+          ? GameDefinitions.teamTotals(ids, snap.totalsByPlayerId)
+              .values
+              .toList()
+          : ids.map((id) => snap.totalsByPlayerId[id] ?? 0).toList();
+      rawValues.sort();
+      final lowest = start + (rawValues.isEmpty ? 0 : rawValues.first);
       return Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: Text(l.remainingPoints(lowest),
@@ -353,7 +433,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     return const SizedBox.shrink();
   }
 
-  Widget _scoreField(PlayerRecord p, List<PenaltyPreset> quick, AppLocalizations l) {
+  Widget _scoreField(
+      PlayerRecord p, List<PenaltyPreset> quick, AppLocalizations l) {
     final c = _controllerFor(p.id);
     return BrandCard(
       child: Padding(
@@ -372,7 +453,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                 ),
                 validator: (v) {
                   final val = v ?? '';
-                  if (val.isNotEmpty && (int.tryParse(val)?.abs() ?? 0) > 1000000) {
+                  if (val.isNotEmpty &&
+                      (int.tryParse(val)?.abs() ?? 0) > 1000000) {
                     return l.saveInvalid;
                   }
                   return null;
@@ -385,8 +467,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                     child: ChoiceChip(
                       label: Text('+${pen.points}'),
                       selected: (int.tryParse(c.text) ?? 0) >= pen.points,
-                      onSelected: (_) => setState(
-                          () => c.text = '${(int.tryParse(c.text) ?? 0) + pen.points}'),
+                      onSelected: (_) => setState(() => c.text =
+                          '${(int.tryParse(c.text) ?? 0) + pen.points}'),
                     ),
                   )),
           ],
@@ -406,8 +488,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.penalties,
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(l.penalties, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             ...snap.playersSeatOrder.map((player) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -420,13 +501,12 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           decoration: InputDecoration(
-                              labelText: l.penalty,
-                              hintText: l.addPenalty),
+                              labelText: l.penalty, hintText: l.addPenalty),
                           items: presets
                               .map((pr) => DropdownMenuItem<String>(
-                                value: pr.typeKey,
-                                child: Text('${pr.label} ±${pr.points}'),
-                              ))
+                                    value: pr.typeKey,
+                                    child: Text('${pr.label} ±${pr.points}'),
+                                  ))
                               .toList(),
                           onChanged: (value) {
                             final preset = presets.firstWhere(
@@ -443,11 +523,13 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: presets.map((p) => FilterChip(
-                    label: Text('+${p.points} ${p.label}'),
-                    selected: false,
-                    onSelected: (_) {},
-                  )).toList(),
+              children: presets
+                  .map((p) => FilterChip(
+                        label: Text('+${p.points} ${p.label}'),
+                        selected: false,
+                        onSelected: (_) {},
+                      ))
+                  .toList(),
             ),
           ],
         ),
@@ -583,28 +665,28 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   }
 
   Widget _loadingBody(AppLocalizations l) => Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         const CircularProgressIndicator(),
         const SizedBox(height: 16),
         Text(l.loadingMessage),
       ]));
 
   Widget _errorBody(AppLocalizations l) => Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-    Text(l.loadingError),
-    const SizedBox(height: 16),
-    TextButton(onPressed: () => _refresh(), child: Text(l.retry))
-  ]));
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(l.loadingError),
+        const SizedBox(height: 16),
+        TextButton(onPressed: () => _refresh(), child: Text(l.retry))
+      ]));
 
   Widget _notFoundBody(AppLocalizations l) => Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-    Text(l.gameNotFound),
-    const SizedBox(height: 16),
-    TextButton(
-        onPressed: () =>
-            Navigator.of(context).popUntil((route) => route.isFirst),
-        child: Text(l.goHome))
-  ]));
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(l.gameNotFound),
+        const SizedBox(height: 16),
+        TextButton(
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+            child: Text(l.goHome))
+      ]));
 
   bool _hasPanel(GameType? type) =>
       type == GameType.kut ||
@@ -631,6 +713,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           config: config,
           l: l,
           roundIndex: snap.scoredRoundCount,
+          playedMetas: snap.scoredRounds.map((r) => r.meta).toList(),
           restoreMeta: _pendingPanelRestore,
           onSave: save),
       GameType.king => KingPanel(
@@ -639,6 +722,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           config: config,
           l: l,
           scoredRoundCount: snap.scoredRoundCount,
+          playedMetas: snap.scoredRounds.map((r) => r.meta).toList(),
           restoreMeta: _pendingPanelRestore,
           onSave: save),
       GameType.batak => BatakPanel(
@@ -678,6 +762,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           config: config,
           l: l,
           roundIndex: snap.scoredRoundCount,
+          totalsByPlayerId: snap.totalsByPlayerId,
+          crawfordPlayed:
+              snap.scoredRounds.any((r) => r.meta['crawford'] == '1'),
           restoreMeta: _pendingPanelRestore,
           onSave: save),
       _ => const SizedBox.shrink(),

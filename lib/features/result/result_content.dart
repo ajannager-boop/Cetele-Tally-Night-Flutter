@@ -19,9 +19,22 @@ class ResultContent extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final ids = players.map((player) => player.id).toList();
     final winners = GameDefinitions.winners(type, config, ids, totals);
-    final tied = winners.length != 1;
+    final tied = winners.isEmpty ||
+        (GameDefinitions.isTeams(type, config)
+            ? winners.length == ids.length
+            : winners.length > 1);
     final teams = GameDefinitions.isTeams(type, config) && ids.length == 4;
-    final teamTotals = teams ? GameDefinitions.teamTotals(ids, totals) : const <int, int>{};
+    final offset = GameDefinitions.startOffset(type, config);
+    final displayed = GameDefinitions.displayedTotals(type, config, totals);
+    final teamTotals = teams
+        ? GameDefinitions.teamTotals(ids, totals).map((k, v) => MapEntry(
+            k,
+            v +
+                (type == GameType.okeyClassic &&
+                        config['teamScoring'] == 'team'
+                    ? offset
+                    : 0)))
+        : const <int, int>{};
     final kingMade = type == GameType.king && config.containsKey(GameDefinitions.keyKingMadeWinner);
     final ranking = GameDefinitions.ranking(type, config, ids, totals);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -34,7 +47,7 @@ class ResultContent extends StatelessWidget {
       ...ranking.map((id) {
         final player = players.firstWhere((item) => item.id == id);
         final isWinner = winners.contains(id);
-        return BrandCard(child: Row(children: [PlayerAvatar(label: player.initials, colorIndex: player.colorIndex), const SizedBox(width: 12), Expanded(child: Text(player.fullName, style: TextStyle(fontWeight: isWinner ? FontWeight.bold : FontWeight.normal))), if (isWinner) Icon(Icons.emoji_events, color: Theme.of(context).colorScheme.primary), Text('${totals[id] ?? 0}', style: Theme.of(context).textTheme.titleMedium)]));
+        return BrandCard(child: Row(children: [PlayerAvatar(label: player.initials, colorIndex: player.colorIndex), const SizedBox(width: 12), Expanded(child: Text(player.fullName, style: TextStyle(fontWeight: isWinner ? FontWeight.bold : FontWeight.normal))), if (isWinner) Icon(Icons.emoji_events, color: Theme.of(context).colorScheme.primary), Text('${displayed[id] ?? 0}', style: Theme.of(context).textTheme.titleMedium)]));
       }),
     ]);
   }
@@ -44,7 +57,7 @@ class ResultContent extends StatelessWidget {
     final winners = GameDefinitions.winners(type, config, ids, totals);
     final isTie = winners.length != 1;
     final names = players.where((p) => winners.contains(p.id)).map((p) => p.fullName).join(', ');
-    final ordered = GameDefinitions.ranking(type, config, ids, totals).map((id) => '${players.firstWhere((p) => p.id == id).fullName}: ${totals[id] ?? 0}').join('\n');
+    final ordered = GameDefinitions.ranking(type, config, ids, totals).map((id) => '${players.firstWhere((p) => p.id == id).fullName}: ${GameDefinitions.displayedTotals(type, config, totals)[id] ?? 0}').join('\n');
     if (isTie) return '${l10n.tieResult}\n$ordered';
     return '$names\n$ordered';
   }

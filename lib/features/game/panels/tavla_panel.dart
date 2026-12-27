@@ -4,12 +4,16 @@ import 'package:cetele/l10n/generated/app_localizations.dart';
 import 'package:cetele/features/tavla/tavla_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Tavla giriş paneli (§4.7 + §5 Giriş panelleri).
+/// Tavla giriş paneli (§4.7). Android paneliyle aynı akış:
+/// kazanan çiplerle seçilir (ön seçim yok), tip çipleri config'e göre
+/// (katmerli yalnız açıksa, pas yalnız küp açık ve kilitli değilse),
+/// küp seçici yalnız küp açık ve kilitli değilken görünür.
 ///
-/// Reuse: `TavlaEngine.pointsFor`, `TavlaEngine.pointsFromConfig`,
-/// `TavlaEngine.cubeValues` for scoring. Giriş: kazanır + tip + küp;
-/// kaybeden 0. Panel her turda ValueKey ile yeniden kurulur, undo sonrası
-/// restoreMeta uygulanır.
+/// Eski oturum fallback'i: cube/katmerli/crawford anahtarları yoksa üçü
+/// de açık (yeni varsayılan geleneksel üçü kapalı). Crawford/ölü küp
+/// toplamlar + oynanmış Crawford elinden türetilir; kilitliyken küp 1,
+/// pas yok, meta'ya crawford=1/deadCube=1 yazılır (aksi halde anahtar
+/// yok). Pas bir tiptir: puan = normal baz × teklif öncesi küp.
 class TavlaPanel extends StatefulWidget {
   const TavlaPanel({
     super.key,
@@ -18,6 +22,8 @@ class TavlaPanel extends StatefulWidget {
     required this.l,
     required this.onSave,
     this.roundIndex = 0,
+    this.totalsByPlayerId = const {},
+    this.crawfordPlayed = false,
     this.restoreMeta,
   });
 
@@ -26,6 +32,8 @@ class TavlaPanel extends StatefulWidget {
   final AppLocalizations l;
   final void Function(Map<int, int> scores, Map<String, String> meta) onSave;
   final int roundIndex;
+  final Map<int, int> totalsByPlayerId;
+  final bool crawfordPlayed;
   final Map<String, String>? restoreMeta;
 
   @override
@@ -33,21 +41,52 @@ class TavlaPanel extends StatefulWidget {
 }
 
 class _TavlaPanelState extends State<TavlaPanel> {
-  static const _cubeValues = [1, 2, 4, 8, 16, 32, 64];
-  static const _typeOptions = [TavlaEngine.typeNormal, TavlaEngine.typeMars];
-
   int? _winnerId;
   String _type = TavlaEngine.typeNormal;
   int _cube = 1;
-  bool _drop = false;
+
+  TavlaRules get _rules => TavlaEngine.rulesFromConfig(widget.config);
+  TavlaPoints get _points => TavlaEngine.pointsFromConfig(widget.config);
+
+  int get _target => widget.config['endMode'] == 'target'
+      ? (int.tryParse(widget.config['endValue'] ?? '') ?? 0)
+      : 0;
+
+  bool get _bothAtMatchPoint =>
+      _target > 1 &&
+      widget.players
+              .where((p) => (widget.totalsByPlayerId[p.id] ?? 0) == _target - 1)
+              .length >=
+          2;
+
+  bool get _deadCubeGame => _rules.crawford && _rules.cube && _bothAtMatchPoint;
+
+  bool get _crawfordGame =>
+      _rules.crawford &&
+      _rules.cube &&
+      _target > 1 &&
+      !_bothAtMatchPoint &&
+      !widget.crawfordPlayed &&
+      widget.players
+          .any((p) => (widget.totalsByPlayerId[p.id] ?? 0) == _target - 1);
+
+  bool get _cubeLocked => _crawfordGame || _deadCubeGame;
+  int get _effectiveCube => _cubeLocked || !_rules.cube ? 1 : _cube;
+
+  List<String> get _typeOptions => [
+        TavlaEngine.typeNormal,
+        TavlaEngine.typeMars,
+        if (_rules.katmerli) TavlaEngine.typeKatmerli,
+        if (_rules.cube && !_cubeLocked) TavlaEngine.typeDrop,
+      ];
 
   @override
   void initState() {
     super.initState();
     _applyRestore();
+    if (!_typeOptions.contains(_type)) _type = TavlaEngine.typeNormal;
   }
 
-  /// Undo sonrası dolu form (§5): geri alınan elin meta'su geri yüklenir.
   void _applyRestore() {
     final meta = widget.restoreMeta;
     if (meta == null) return;
@@ -56,36 +95,38 @@ class _TavlaPanelState extends State<TavlaPanel> {
       _winnerId = winner;
     }
     final type = meta['type'];
-    if (type != null && _typeOptions.contains(type)) {
+    if (type != null && TavlaEngine.types.contains(type)) {
       _type = type;
     }
     final cube = int.tryParse(meta['cube'] ?? '');
-    if (cube != null && _cubeValues.contains(cube)) {
+    if (cube != null && TavlaEngine.cubeValues.contains(cube)) {
       _cube = cube;
     }
-    _drop = meta['deadCube'] == '1';
   }
 
-  bool get _saveEnabled => _winnerId != null && _winnerId! >= 0;
+  bool get _saveEnabled => _winnerId != null;
 
-  Map<int, int> _computeScores() {
-    final playerIds = widget.players.map((p) => p.id).toList();
-    // drop ise cube 1 (normal baz = 1); tip normal, küp 1
-    final effectiveCube = _drop ? 1 : _cube;
-    final effectiveType = _drop ? TavlaEngine.typeNormal : _type;
-    final points = TavlaEngine.pointsFor(effectiveType, effectiveCube);
-    final scores = <int, int>{
-      for (final id in playerIds) id: 0,
-    };
-    scores[_winnerId!] = points;
-    return scores;
-  }
+  int get _winnerPoints =>
+      TavlaEngine.pointsFor(_type, _effectiveCube, _points);
+
+  Map<int, int> _computeScores() => {
+        for (final p in widget.players)
+          p.id: p.id == _winnerId ? _winnerPoints : 0,
+      };
 
   Map<String, String> _buildMeta() => {
-        'winner': _winnerId?.toString() ?? '',
+        'winner': _winnerId.toString(),
         'type': _type,
-        'cube': _cube.toString(),
-        'deadCube': _drop ? '1' : '0',
+        'cube': _effectiveCube.toString(),
+        if (_crawfordGame) 'crawford': '1',
+        if (_deadCubeGame) 'deadCube': '1',
+      };
+
+  String _typeLabel(String type) => switch (type) {
+        TavlaEngine.typeMars => 'Mars',
+        TavlaEngine.typeKatmerli => 'Katmerli',
+        TavlaEngine.typeDrop => 'Pas',
+        _ => 'Normal',
       };
 
   @override
@@ -97,44 +138,70 @@ class _TavlaPanelState extends State<TavlaPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            DropdownButtonFormField<int?>(
-              key: ValueKey('tavla-winner-$_winnerId'),
-              initialValue: _winnerId,
-              decoration: InputDecoration(labelText: l.bidder),
-              items: [
-                const DropdownMenuItem<int?>(value: null, child: Text('-')),
-                ...widget.players.map((p) => DropdownMenuItem<int?>(
-                    value: p.id, child: Text(p.fullName))),
+            Text('Kazanan', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final p in widget.players)
+                  ChoiceChip(
+                    label: Text(p.fullName),
+                    selected: _winnerId == p.id,
+                    onSelected: (_) => setState(() => _winnerId = p.id),
+                  ),
               ],
-              onChanged: (v) => setState(() => _winnerId = v),
             ),
+            const SizedBox(height: 12),
+            Text('Tip', style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              key: ValueKey('tavla-type-$_type'),
-              initialValue: _type,
-              decoration: const InputDecoration(labelText: 'Tip'),
-              items: _typeOptions
-                  .map((t) => DropdownMenuItem<String>(
-                      value: t, child: Text(_typeLabel(t))))
-                  .toList(),
-              onChanged: (v) => setState(() => _type = v ?? _type),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final t in _typeOptions)
+                  ChoiceChip(
+                    label: Text(_typeLabel(t)),
+                    selected: _type == t,
+                    onSelected: (_) => setState(() => _type = t),
+                  ),
+              ],
             ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<int>(
-              key: ValueKey('tavla-cube-$_cube'),
-              initialValue: _cube,
-              decoration: const InputDecoration(labelText: 'Küp'),
-              items: _cubeValues
-                  .map((v) => DropdownMenuItem<int>(value: v, child: Text('$v')))
-                  .toList(),
-              onChanged: (v) => setState(() => _cube = v ?? _cube),
-            ),
-            CheckboxListTile(
-              title: const Text('Pas (küp yok)'),
-              value: _drop,
-              onChanged: (v) => setState(() => _drop = v ?? false),
-            ),
-            const Divider(),
+            if (_rules.cube && !_cubeLocked) ...[
+              const SizedBox(height: 12),
+              Text('Küp', style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final v in TavlaEngine.cubeValues)
+                    ChoiceChip(
+                      label: Text('$v'),
+                      selected: _cube == v,
+                      onSelected: (_) => setState(() => _cube = v),
+                    ),
+                ],
+              ),
+            ],
+            if (_cubeLocked) ...[
+              const SizedBox(height: 12),
+              Text(_deadCubeGame ? 'Ölü küp' : 'Crawford eli',
+                  style: Theme.of(context).textTheme.bodySmall),
+            ],
+            if (_winnerId != null) ...[
+              const Divider(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(widget.players
+                      .firstWhere((p) => p.id == _winnerId)
+                      .fullName),
+                  Text('$_winnerPoints',
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -150,6 +217,4 @@ class _TavlaPanelState extends State<TavlaPanel> {
       ),
     );
   }
-
-  String _typeLabel(String type) => type == TavlaEngine.typeMars ? 'Mars' : 'Normal';
 }
