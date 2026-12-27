@@ -13,7 +13,10 @@ import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'panels/batak_panel.dart';
 import 'panels/king_panel.dart';
+import 'panels/okey101_panel.dart';
+import 'panels/okey_classic_panel.dart';
 import 'panels/pisti_panel.dart';
+import 'panels/tavla_panel.dart';
 import '../result/result_screen.dart';
 
 /// Skorsuz oyun ekranı iskeleti (§5): oturum snapshot'ı yüklenir, oyuncu
@@ -582,7 +585,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   bool _hasPanel(GameType? type) =>
       type == GameType.king ||
       type == GameType.batak ||
-      type == GameType.pisti;
+      type == GameType.pisti ||
+      type == GameType.okey101 ||
+      type == GameType.okeyClassic ||
+      type == GameType.tavla;
 
   /// Oyuna özel giriş paneli (§5 Giriş panelleri); panelli oyunlarda jenerik
   /// skor formu yerine gösterilir. Anahtar tur indeksine bağlıdır, böylece
@@ -615,6 +621,30 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           players: players,
           config: config,
           l: l,
+          restoreMeta: _pendingPanelRestore,
+          onSave: save),
+      GameType.okey101 => Okey101Panel(
+          key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
+          players: players,
+          config: config,
+          l: l,
+          roundIndex: snap.scoredRoundCount,
+          restoreMeta: _pendingPanelRestore,
+          onSave: save),
+      GameType.okeyClassic => OkeyClassicPanel(
+          key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
+          players: players,
+          config: config,
+          l: l,
+          roundIndex: snap.scoredRoundCount,
+          restoreMeta: _pendingPanelRestore,
+          onSave: save),
+      GameType.tavla => TavlaPanel(
+          key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
+          players: players,
+          config: config,
+          l: l,
+          roundIndex: snap.scoredRoundCount,
           restoreMeta: _pendingPanelRestore,
           onSave: save),
       _ => const SizedBox.shrink(),
