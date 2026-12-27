@@ -797,4 +797,158 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guideTavla =>
       'Goal:\nThe highest score wins (default target 5).\nPlayers:\nExactly 2 players.\nHand types:\nNormal 1, mars 2, katmerli 3 points (adjustable).\nCube:\nWhen the cube is on it can be offered; accepted doubles the stake by the cube value, a pass counts as normal.\nCrawford:\nWhen a player is one point from the target the cube is locked for one round; dead cube is included.\nEnding:\nReaching the target or the round limit wins.';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageSystem => 'System';
+
+  @override
+  String get settingsLanguageTr => 'Türkçe';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsSound => 'Sound';
+
+  @override
+  String get settingsVibration => 'Vibration';
+
+  @override
+  String get settingsKeepScreenOn => 'Keep screen on';
+
+  @override
+  String get settingsBackup => 'Backup';
+
+  @override
+  String get backupExport => 'Export backup';
+
+  @override
+  String get backupImport => 'Import backup';
+
+  @override
+  String get backupExported => 'Backup saved.';
+
+  @override
+  String get backupExportFailed => 'Could not save the backup.';
+
+  @override
+  String get backupImportFailed => 'Could not import the backup.';
+
+  @override
+  String get backupImported => 'Backup restored.';
+
+  @override
+  String get backupInvalid => 'The backup file is invalid.';
+
+  @override
+  String get backupTooLarge => 'The file exceeds the 10 MB limit.';
+
+  @override
+  String get backupPreviewTitle => 'Import backup';
+
+  @override
+  String backupPreviewPlayers(Object count) {
+    return 'Players: $count';
+  }
+
+  @override
+  String backupPreviewGames(Object count) {
+    return 'Games: $count';
+  }
+
+  @override
+  String backupPreviewActive(Object count) {
+    return 'Active games: $count';
+  }
+
+  @override
+  String backupPreviewRounds(Object count) {
+    return 'Rounds: $count';
+  }
+
+  @override
+  String get backupOverwriteWarning =>
+      'All existing data will be replaced by this backup.';
+
+  @override
+  String get backupImportConfirm => 'Import';
+
+  @override
+  String get settingsFeedback => 'Feedback';
+
+  @override
+  String get settingsPrivacy => 'Privacy policy';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String versionLabel(Object version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get privacyOpenFailed => 'Could not open the link.';
+
+  @override
+  String get feedbackTitle => 'Feedback';
+
+  @override
+  String get feedbackCategory => 'Category';
+
+  @override
+  String get feedbackCategorySuggestion => 'Suggestion';
+
+  @override
+  String get feedbackCategoryComplaint => 'Complaint';
+
+  @override
+  String get feedbackCategoryOther => 'Other';
+
+  @override
+  String get feedbackName => 'Name (optional)';
+
+  @override
+  String get feedbackMessage => 'Message';
+
+  @override
+  String get feedbackMessageRequired => 'Message is required.';
+
+  @override
+  String get feedbackSend => 'Send';
+
+  @override
+  String get feedbackSuccess => 'Thank you!';
+
+  @override
+  String get feedbackSuccessDesc => 'Your feedback has been sent.';
+
+  @override
+  String get feedbackError => 'Could not send the feedback.';
+
+  @override
+  String get feedbackSendEmail => 'Send by email';
+
+  @override
+  String get feedbackEmailFailed => 'Could not open the email app.';
+
+  @override
+  String feedbackSubject(Object category) {
+    return 'Çetele feedback: $category';
+  }
 }

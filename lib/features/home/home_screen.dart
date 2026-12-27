@@ -13,6 +13,7 @@ import '../guide/guide_screen.dart';
 import '../history/history_screen.dart';
 import '../kut/kut_setup_screen.dart';
 import '../players/players_screen.dart';
+import '../settings/settings_screen.dart';
 import '../setup/generic_setup_screen.dart';
 import '../statistics/statistics_screen.dart';
 import '../tools/tools_screen.dart';
@@ -54,7 +55,15 @@ class HomeScreen extends ConsumerWidget {
                                   style: theme.textTheme.headlineMedium)),
                           IconButton(
                               tooltip: l10n.settings,
-                              onPressed: () {},
+                              onPressed: () async {
+                                await AppNavigator.pushUnique<void>(
+                                    context,
+                                    'settings',
+                                    (_) => const SettingsScreen());
+                                if (context.mounted) {
+                                  ref.invalidate(activeGamesProvider);
+                                }
+                              },
                               icon: const Icon(Icons.settings_outlined)),
                         ]),
                         const SizedBox(height: 22),

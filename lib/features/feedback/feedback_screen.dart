@@ -1,0 +1,302 @@
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/app_links.dart';
+import '../../core/theme/brand_background.dart';
+import '../../core/widgets/common_widgets.dart';
+import '../../l10n/generated/app_localizations.dart';
+
+/// Formspree isteklerinde kullanılan istemci (testlerde MockClient geçilir).
+final feedbackClientProvider = Provider<http.Client>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return client;
+});
+
+/// `device` alanını üretir: uygulama+sürüm, platform sürümü, model, dil (§5).
+/// Testlerde sabit bir üretici geçilir (platform kanalları testte yok).
+typedef FeedbackDeviceBuilder = Future<String> Function(String localeCode);
+
+final feedbackDeviceBuilderProvider =
+    Provider<FeedbackDeviceBuilder>((ref) => buildFeedbackDeviceDescription);
+
+Future<String> buildFeedbackDeviceDescription(String localeCode) async {
+  var app = 'Çetele';
+  try {
+    final info = await PackageInfo.fromPlatform();
+    app = '${info.appName} ${info.version}';
+  } catch (_) {
+    // Platform kanalı yoksa uygulama adıyla devam et.
+  }
+  var platform = defaultTargetPlatform.name;
+  var model = '';
+  try {
+    final plugin = DeviceInfoPlugin();
+    if (kIsWeb) {
+      final web = await plugin.webBrowserInfo;
+      platform = 'Web ${web.browserName.name}';
+      model = web.platform ?? '';
+    } else {
+      switch (defaultTargetPlatform) {
+        case TargetPlatform.android:
+          final info = await plugin.androidInfo;
+          platform = 'Android ${info.version.release}';
+          model = info.model;
+        case TargetPlatform.iOS:
+          final info = await plugin.iosInfo;
+          platform = 'iOS ${info.systemVersion}';
+          model = info.utsname.machine;
+        case TargetPlatform.windows:
+          final info = await plugin.windowsInfo;
+          platform = 'Windows ${info.productName}';
+          model = info.computerName;
+        case TargetPlatform.macOS:
+          final info = await plugin.macOsInfo;
+          platform = 'macOS ${info.osRelease}';
+          model = info.model;
+        case TargetPlatform.linux:
+          final info = await plugin.linuxInfo;
+          platform = 'Linux ${info.name}';
+          model = info.machineId ?? '';
+        case TargetPlatform.fuchsia:
+          platform = 'Fuchsia';
+      }
+    }
+  } catch (_) {
+    // Cihaz bilgisi alınamazsa platform adıyla devam et.
+  }
+  return [
+    app,
+    platform,
+    if (model.isNotEmpty) model,
+    localeCode,
+  ].join(' · ');
+}
+
+enum _FeedbackStatus { form, sending, success, failure }
+
+class FeedbackScreen extends ConsumerStatefulWidget {
+  const FeedbackScreen({super.key});
+
+  @override
+  ConsumerState<FeedbackScreen> createState() => _FeedbackScreenState();
+}
+
+class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
+  final _guard = DoubleTapGuard();
+  final _nameController = TextEditingController();
+  final _messageController = TextEditingController();
+  String _category = 'suggestion';
+  _FeedbackStatus _status = _FeedbackStatus.form;
+  bool _showRequired = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  String _categoryLabel(AppLocalizations l10n) => switch (_category) {
+        'complaint' => l10n.feedbackCategoryComplaint,
+        'other' => l10n.feedbackCategoryOther,
+        _ => l10n.feedbackCategorySuggestion,
+      };
+
+  Future<void> _send() async {
+    if (_guard.isBusy) return;
+    final l10n = AppLocalizations.of(context)!;
+    final message = _messageController.text.trim();
+    if (message.isEmpty) {
+      setState(() => _showRequired = true);
+      return;
+    }
+    final localeCode = Localizations.localeOf(context).languageCode;
+    setState(() => _showRequired = false);
+    await _guard.run(() async {
+      setState(() => _status = _FeedbackStatus.sending);
+      var ok = false;
+      try {
+        final device =
+            await ref.read(feedbackDeviceBuilderProvider)(localeCode);
+        final response = await ref.read(feedbackClientProvider).post(
+              Uri.parse(formspreeFeedbackUrl),
+              headers: const {'Accept': 'application/json'},
+              body: {
+                'category': _category,
+                'name': _nameController.text.trim(),
+                'message': message,
+                'device': device,
+                '_subject': l10n.feedbackSubject(_categoryLabel(l10n)),
+              },
+            ).timeout(const Duration(seconds: 10));
+        ok = response.statusCode >= 200 && response.statusCode < 300;
+      } catch (_) {
+        ok = false;
+      }
+      if (!mounted) return;
+      setState(() =>
+          _status = ok ? _FeedbackStatus.success : _FeedbackStatus.failure);
+    });
+  }
+
+  Future<void> _sendByEmail() async {
+    final l10n = AppLocalizations.of(context)!;
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final message = _messageController.text.trim();
+    final device = await ref.read(feedbackDeviceBuilderProvider)(localeCode);
+    final uri = Uri(
+      scheme: 'mailto',
+      path: feedbackEmail,
+      queryParameters: {
+        'subject': l10n.feedbackSubject(_categoryLabel(l10n)),
+        'body': '$message\n\n$device',
+      },
+    );
+    var opened = false;
+    try {
+      opened = await launchUrl(uri);
+    } catch (_) {
+      opened = false;
+    }
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.feedbackEmailFailed)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.feedbackTitle)),
+      body: BrandBackground(
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: switch (_status) {
+                _FeedbackStatus.success => _successView(l10n),
+                _FeedbackStatus.failure => _failureView(l10n),
+                _ => _formView(l10n),
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _formView(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final sending = _status == _FeedbackStatus.sending;
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Text(l10n.feedbackCategory, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (value, label) in [
+              ('suggestion', l10n.feedbackCategorySuggestion),
+              ('complaint', l10n.feedbackCategoryComplaint),
+              ('other', l10n.feedbackCategoryOther),
+            ])
+              ChoiceChip(
+                label: Text(label),
+                selected: _category == value,
+                onSelected: sending
+                    ? null
+                    : (_) => setState(() => _category = value),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _nameController,
+          enabled: !sending,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(labelText: l10n.feedbackName),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _messageController,
+          enabled: !sending,
+          minLines: 4,
+          maxLines: 8,
+          decoration: InputDecoration(
+            labelText: l10n.feedbackMessage,
+            errorText: _showRequired ? l10n.feedbackMessageRequired : null,
+          ),
+          onChanged: (_) {
+            if (_showRequired) setState(() => _showRequired = false);
+          },
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: sending ? null : _send,
+          child: sending
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(l10n.feedbackSend),
+        ),
+      ],
+    );
+  }
+
+  Widget _successView(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.check_circle_outline,
+              size: 64, color: theme.colorScheme.primary),
+          const SizedBox(height: 16),
+          Text(l10n.feedbackSuccess, style: theme.textTheme.headlineMedium),
+          const SizedBox(height: 8),
+          Text(l10n.feedbackSuccessDesc, textAlign: TextAlign.center),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+            child: Text(l10n.homeButton),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _failureView(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 64, color: theme.colorScheme.error),
+          const SizedBox(height: 16),
+          Text(l10n.feedbackError,
+              style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
+          const SizedBox(height: 24),
+          FilledButton(onPressed: _send, child: Text(l10n.retry)),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: _sendByEmail,
+            child: Text(l10n.feedbackSendEmail),
+          ),
+        ],
+      ),
+    );
+  }
+}

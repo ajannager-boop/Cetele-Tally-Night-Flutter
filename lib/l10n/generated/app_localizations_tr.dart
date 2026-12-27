@@ -796,4 +796,158 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get guideTavla =>
       'Amaç:\nEn yüksek puana ulaşan kazanır (varsayılan hedef 5).\nOyuncular:\nTam 2 oyuncu.\nEl tipleri:\nNormal 1, mars 2, katmerli 3 puan değerindedir (ayarlanabilir).\nKüp:\nKüp açıksa teklif edilir; kabul edilirse puan küp değeriyle çarpılır, pas geçilirse normal sayılır.\nCrawford:\nHedefe bir kalan oyuncu için küp bir el yasaklanır; ölü küp de bu kurala dahildir.\nBitiş:\nHedefe ulaşan veya el sayısı dolan kazanır.';
+
+  @override
+  String get settingsLanguage => 'Dil';
+
+  @override
+  String get settingsLanguageSystem => 'Sistem';
+
+  @override
+  String get settingsLanguageTr => 'Türkçe';
+
+  @override
+  String get settingsLanguageEn => 'English';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get settingsThemeSystem => 'Sistem';
+
+  @override
+  String get settingsThemeLight => 'Açık';
+
+  @override
+  String get settingsThemeDark => 'Koyu';
+
+  @override
+  String get settingsSound => 'Ses';
+
+  @override
+  String get settingsVibration => 'Titreşim';
+
+  @override
+  String get settingsKeepScreenOn => 'Ekranı açık tut';
+
+  @override
+  String get settingsBackup => 'Yedek';
+
+  @override
+  String get backupExport => 'Yedeği dışa aktar';
+
+  @override
+  String get backupImport => 'Yedeği içe aktar';
+
+  @override
+  String get backupExported => 'Yedek kaydedildi.';
+
+  @override
+  String get backupExportFailed => 'Yedek kaydedilemedi.';
+
+  @override
+  String get backupImportFailed => 'Yedek içe aktarılamadı.';
+
+  @override
+  String get backupImported => 'Yedek geri yüklendi.';
+
+  @override
+  String get backupInvalid => 'Yedek dosyası geçersiz.';
+
+  @override
+  String get backupTooLarge => 'Dosya 10 MB sınırını aşıyor.';
+
+  @override
+  String get backupPreviewTitle => 'Yedeği içe aktar';
+
+  @override
+  String backupPreviewPlayers(Object count) {
+    return 'Oyuncu: $count';
+  }
+
+  @override
+  String backupPreviewGames(Object count) {
+    return 'Oyun: $count';
+  }
+
+  @override
+  String backupPreviewActive(Object count) {
+    return 'Aktif oyun: $count';
+  }
+
+  @override
+  String backupPreviewRounds(Object count) {
+    return 'El: $count';
+  }
+
+  @override
+  String get backupOverwriteWarning =>
+      'Mevcut verilerin tamamı bu yedekle değiştirilecek.';
+
+  @override
+  String get backupImportConfirm => 'İçe aktar';
+
+  @override
+  String get settingsFeedback => 'Geri bildirim';
+
+  @override
+  String get settingsPrivacy => 'Gizlilik politikası';
+
+  @override
+  String get settingsAbout => 'Hakkında';
+
+  @override
+  String versionLabel(Object version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get privacyOpenFailed => 'Bağlantı açılamadı.';
+
+  @override
+  String get feedbackTitle => 'Geri bildirim';
+
+  @override
+  String get feedbackCategory => 'Kategori';
+
+  @override
+  String get feedbackCategorySuggestion => 'Öneri';
+
+  @override
+  String get feedbackCategoryComplaint => 'Şikayet';
+
+  @override
+  String get feedbackCategoryOther => 'Diğer';
+
+  @override
+  String get feedbackName => 'İsim (isteğe bağlı)';
+
+  @override
+  String get feedbackMessage => 'Mesaj';
+
+  @override
+  String get feedbackMessageRequired => 'Mesaj alanı boş bırakılamaz.';
+
+  @override
+  String get feedbackSend => 'Gönder';
+
+  @override
+  String get feedbackSuccess => 'Teşekkürler!';
+
+  @override
+  String get feedbackSuccessDesc => 'Geri bildirimin gönderildi.';
+
+  @override
+  String get feedbackError => 'Geri bildirim gönderilemedi.';
+
+  @override
+  String get feedbackSendEmail => 'E-postayla gönder';
+
+  @override
+  String get feedbackEmailFailed => 'E-posta uygulaması açılamadı.';
+
+  @override
+  String feedbackSubject(Object category) {
+    return 'Çetele geri bildirim: $category';
+  }
 }

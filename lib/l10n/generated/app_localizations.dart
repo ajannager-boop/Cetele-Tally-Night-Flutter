@@ -1535,6 +1535,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goal:\nThe highest score wins (default target 5).\nPlayers:\nExactly 2 players.\nHand types:\nNormal 1, mars 2, katmerli 3 points (adjustable).\nCube:\nWhen the cube is on it can be offered; accepted doubles the stake by the cube value, a pass counts as normal.\nCrawford:\nWhen a player is one point from the target the cube is locked for one round; dead cube is included.\nEnding:\nReaching the target or the round limit wins.'**
   String get guideTavla;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsLanguageSystem;
+
+  /// No description provided for @settingsLanguageTr.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkçe'**
+  String get settingsLanguageTr;
+
+  /// No description provided for @settingsLanguageEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEn;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get settingsSound;
+
+  /// No description provided for @settingsVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get settingsVibration;
+
+  /// No description provided for @settingsKeepScreenOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep screen on'**
+  String get settingsKeepScreenOn;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settingsBackup;
+
+  /// No description provided for @backupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get backupExport;
+
+  /// No description provided for @backupImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup'**
+  String get backupImport;
+
+  /// No description provided for @backupExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved.'**
+  String get backupExported;
+
+  /// No description provided for @backupExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the backup.'**
+  String get backupExportFailed;
+
+  /// No description provided for @backupImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not import the backup.'**
+  String get backupImportFailed;
+
+  /// No description provided for @backupImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored.'**
+  String get backupImported;
+
+  /// No description provided for @backupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup file is invalid.'**
+  String get backupInvalid;
+
+  /// No description provided for @backupTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file exceeds the 10 MB limit.'**
+  String get backupTooLarge;
+
+  /// No description provided for @backupPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup'**
+  String get backupPreviewTitle;
+
+  /// No description provided for @backupPreviewPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Players: {count}'**
+  String backupPreviewPlayers(Object count);
+
+  /// No description provided for @backupPreviewGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games: {count}'**
+  String backupPreviewGames(Object count);
+
+  /// No description provided for @backupPreviewActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active games: {count}'**
+  String backupPreviewActive(Object count);
+
+  /// No description provided for @backupPreviewRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds: {count}'**
+  String backupPreviewRounds(Object count);
+
+  /// No description provided for @backupOverwriteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'All existing data will be replaced by this backup.'**
+  String get backupOverwriteWarning;
+
+  /// No description provided for @backupImportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get backupImportConfirm;
+
+  /// No description provided for @settingsFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get settingsFeedback;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionLabel(Object version);
+
+  /// No description provided for @privacyOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get privacyOpenFailed;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get feedbackCategory;
+
+  /// No description provided for @feedbackCategorySuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get feedbackCategorySuggestion;
+
+  /// No description provided for @feedbackCategoryComplaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaint'**
+  String get feedbackCategoryComplaint;
+
+  /// No description provided for @feedbackCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get feedbackCategoryOther;
+
+  /// No description provided for @feedbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get feedbackName;
+
+  /// No description provided for @feedbackMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get feedbackMessage;
+
+  /// No description provided for @feedbackMessageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Message is required.'**
+  String get feedbackMessageRequired;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you!'**
+  String get feedbackSuccess;
+
+  /// No description provided for @feedbackSuccessDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feedback has been sent.'**
+  String get feedbackSuccessDesc;
+
+  /// No description provided for @feedbackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the feedback.'**
+  String get feedbackError;
+
+  /// No description provided for @feedbackSendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send by email'**
+  String get feedbackSendEmail;
+
+  /// No description provided for @feedbackEmailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the email app.'**
+  String get feedbackEmailFailed;
+
+  /// No description provided for @feedbackSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Çetele feedback: {category}'**
+  String feedbackSubject(Object category);
 }
 
 class _AppLocalizationsDelegate
