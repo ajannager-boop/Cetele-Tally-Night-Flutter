@@ -21,8 +21,9 @@ flutter run -d android
   gereklidir (repoda mevcut). Çevrimdışı önbellek: `web/service_worker.js`
   (`precache_manifest.json`'ı önbelleğe alır) ve `web/flutter_bootstrap.js`.
   Firebase Hosting ayarı: [`firebase.json`](firebase.json); SPA rewrite +
-  cache başlıkları. Deploy: `firebase use --add` ardından
-  `firebase deploy --only hosting` (kullanıcı onayıyla).
+  cache başlıkları. Canlı adres: **https://cetele-tally-night.web.app**
+  (`cetele-tally-night` projesi, `.firebaserc`). Güncelleme:
+  `firebase deploy --only hosting`.
 - Android: `flutter build appbundle --release`. Mağaza imzası için
   `android/key.properties` (örnek: `android/key.properties.example`,
   `.gitignore`'da) — Play'de mevcut upload keystore'u ile imzalanır.

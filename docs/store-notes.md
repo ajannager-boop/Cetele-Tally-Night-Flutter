@@ -24,11 +24,10 @@
   cache başlıkları (`index.html` / `flutter_bootstrap.js` / `service_worker.js` /
   `precache_manifest.json` / `flutter_service_worker.js` → no-cache;
   `*.js`/`*.wasm` → 1 saat; `/assets/**` → 1 gün).
-- Hosting projesi bağlama (deploy kullanıcı onayıyla ayrıca yapılır, bu paket
-  deploy etmez):
-  1. `firebase login`
-  2. `firebase use --add` (Elver / kendi Hosting projesini seç)
-  3. `firebase deploy --only hosting`
+- Hosting projesi `.firebaserc` ile bağlıdır (`default` → `cetele-tally-night`).
+  Canlı URL: **https://cetele-tally-night.web.app**. Güncelleme için:
+  1. `flutter build web --release --web-content-hash --no-web-resources-cdn`
+  2. `firebase deploy --only hosting`
 - PWA manifesti: `web/manifest.json` — ad, kısa ad, `id`, `start_url`, `scope`,
   `display: standalone`, `theme_color` / `background_color: #06130B`,
   192/512 + maskable ikonlar. `index.html` içinde `theme-color` meta etiketi var.
