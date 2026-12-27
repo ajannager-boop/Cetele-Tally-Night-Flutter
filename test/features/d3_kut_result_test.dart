@@ -170,7 +170,7 @@ void main() {
     expect(snap.session.status, 'ACTIVE');
     expect(snap.totalsByPlayerId, {1: 40, 2: 10, 3: 30, 4: 20});
 
-    await tester.tap(find.text('Next round'));
+    await tester.tap(find.text('Next Game'));
     await settle(tester);
     expect(find.text('Round result'), findsNothing);
     // Sonraki el: oynanan görev düştü, diğeri seçilebilir, final kilitli.

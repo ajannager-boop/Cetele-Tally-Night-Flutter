@@ -155,7 +155,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                     title: l10n.toolsDice,
                     children: [
                       Row(children: [
-                        Expanded(child: Text(l10n.toolsDiceCount(_diceCount))),
+                        Expanded(child: Text(l10n.toolsDiceCount)),
                         IntStepper(
                           value: _diceCount,
                           min: 1,

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/providers.dart';
+import '../../core/settings/feedback_service.dart';
+import '../../core/settings/settings.dart';
 import '../../core/db/session_repository.dart';
 import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
@@ -59,6 +61,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
 
   @override
   void dispose() {
+    _feedback().releaseKeepScreenOn();
     for (final c in _controllers.values) {
       c.dispose();
     }
@@ -66,6 +69,23 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   }
 
   SessionRepository get _repo => ref.read(sessionRepositoryProvider);
+
+  /// Ayarlar hazır değilse (test) sessiz varsayılanlarla geri bildirim.
+  FeedbackService _feedback() {
+    try {
+      return FeedbackService(ref.read(appSettingsProvider));
+    } catch (_) {
+      return FeedbackService(const AppSettings(
+        locale: null,
+        themeMode: ThemeMode.dark,
+        language: 'system',
+        theme: 'dark',
+        sound: false,
+        vibration: false,
+        keepScreenOn: false,
+      ));
+    }
+  }
 
   TextEditingController _controllerFor(int playerId) =>
       _controllers.putIfAbsent(playerId, TextEditingController.new);
@@ -169,6 +189,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final kingMadeRule = snapshot.config['kingMadeRule'] ?? 'celebrate';
     final finishKingMade = kingMakerId != null && kingMadeRule != 'celebrate';
     final ignoreKingHand = kingMakerId != null && kingMadeRule == 'ignored';
+    await _feedback().scoreSaved();
     final roundId = await _repo.createRound(
         sessionId: widget.sessionId, roundIndex: roundIndex, meta: meta);
     if (!ignoreKingHand) {
@@ -384,6 +405,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           label: preset.label,
           points: preset.points);
       ref.invalidate(sessionSnapshotProvider(widget.sessionId));
+      await _feedback().penaltyAdded();
       await _refresh();
     });
   }
@@ -982,6 +1004,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     _pendingPanelRestore = widget.restoreMeta;
     _restoreForScoredCount = widget.restoreForScoredCount;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _feedback().applyKeepScreenOn();
       await _refresh();
       setState(() => _firstLoad = false);
     });

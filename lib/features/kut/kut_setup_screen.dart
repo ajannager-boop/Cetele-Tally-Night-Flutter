@@ -305,7 +305,8 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                   _ => l10n.kutSeriesName6,
                 }),
                 subtitle: Text(
-                    '${KutEngine.totalRounds(KutEngine.seriesById(id))} el'),
+                    l10n.gameRoundCount(
+                        KutEngine.totalRounds(KutEngine.seriesById(id)))),
               ),
             for (final s in customSeriesAsync.value ?? const <CustomSery>[])
               RadioListTile<String>(
@@ -313,7 +314,10 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(s.name),
                 subtitle: Text(
-                    '${s.taskKeysJson.split(',').where((k) => k.isNotEmpty).length} görev'),
+                    l10n.kutTaskCount(s.taskKeysJson
+                        .split(',')
+                        .where((k) => k.isNotEmpty)
+                        .length)),
                 secondary: IconButton(
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () => _confirmDeleteSeries(l10n, s),
@@ -469,12 +473,12 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
               Expanded(
                   child: Text(byId[_seatOrder[i]]?.fullName ?? '')),
               IconButton(
-                tooltip: 'Yukarı',
+                tooltip: l10n.kutMoveUp,
                 onPressed: i == 0 ? null : () => _move(i, i - 1),
                 icon: const Icon(Icons.arrow_upward),
               ),
               IconButton(
-                tooltip: 'Aşağı',
+                tooltip: l10n.kutMoveDown,
                 onPressed: i == _seatOrder.length - 1
                     ? null
                     : () => _move(i, i + 1),

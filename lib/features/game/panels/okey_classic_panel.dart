@@ -102,10 +102,10 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
       };
 
   String _finishTypeLabel(String type) => switch (type) {
-        TileOkeyScoring.classicNormal => 'Normal',
-        TileOkeyScoring.classicOkey => 'Okey',
-        TileOkeyScoring.classicPairs => 'Çift',
-        _ => 'Çift okey',
+        TileOkeyScoring.classicNormal => widget.l.okeyFinishNormal,
+        TileOkeyScoring.classicOkey => widget.l.okeyFinishOkey,
+        TileOkeyScoring.classicPairs => widget.l.okeyClassicFinishPairs,
+        _ => widget.l.okeyClassicFinishPairsOkey,
       };
 
   Widget _playerChips({
@@ -141,16 +141,18 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Bitiren', style: Theme.of(context).textTheme.titleSmall),
+            Text(l.okeyFinisherTitle,
+                style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             _playerChips(
-              noneLabel: 'Bitiren yok',
+              noneLabel: l.okeyNoFinisher,
               selected: _finisherId,
               onSelect: (id) => setState(() => _finisherId = id),
             ),
             if (_finisherId != null) ...[
               const SizedBox(height: 12),
-              Text('Bitiş tipi', style: Theme.of(context).textTheme.titleSmall),
+              Text(l.okey101FinishTypeTitle,
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -167,10 +169,11 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
             ],
             if (_indicatorEnabled) ...[
               const SizedBox(height: 12),
-              Text('Gösteren', style: Theme.of(context).textTheme.titleSmall),
+              Text(l.okeyIndicatorSelect,
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               _playerChips(
-                noneLabel: 'Gösteren yok',
+                noneLabel: l.panelNoIndicator,
                 selected: _indicatorId,
                 onSelect: (id) => setState(() => _indicatorId = id),
               ),

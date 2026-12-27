@@ -123,10 +123,10 @@ class _TavlaPanelState extends State<TavlaPanel> {
       };
 
   String _typeLabel(String type) => switch (type) {
-        TavlaEngine.typeMars => 'Mars',
-        TavlaEngine.typeKatmerli => 'Katmerli',
-        TavlaEngine.typeDrop => 'Pas',
-        _ => 'Normal',
+        TavlaEngine.typeMars => widget.l.tavlaTypeMars,
+        TavlaEngine.typeKatmerli => widget.l.tavlaTypeKatmerli,
+        TavlaEngine.typeDrop => widget.l.tavlaTypeDrop,
+        _ => widget.l.tavlaTypeNormal,
       };
 
   @override
@@ -138,7 +138,8 @@ class _TavlaPanelState extends State<TavlaPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Kazanan', style: Theme.of(context).textTheme.titleSmall),
+            Text(l.tavlaWinnerTitle,
+                style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -153,7 +154,8 @@ class _TavlaPanelState extends State<TavlaPanel> {
               ],
             ),
             const SizedBox(height: 12),
-            Text('Tip', style: Theme.of(context).textTheme.titleSmall),
+            Text(l.tavlaTypeTitle,
+                style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -169,7 +171,8 @@ class _TavlaPanelState extends State<TavlaPanel> {
             ),
             if (_rules.cube && !_cubeLocked) ...[
               const SizedBox(height: 12),
-              Text('Küp', style: Theme.of(context).textTheme.titleSmall),
+              Text(l.tavlaCubeTitle,
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -186,7 +189,7 @@ class _TavlaPanelState extends State<TavlaPanel> {
             ],
             if (_cubeLocked) ...[
               const SizedBox(height: 12),
-              Text(_deadCubeGame ? 'Ölü küp' : 'Crawford eli',
+              Text(_deadCubeGame ? l.panelDeadCube : l.panelCrawfordGame,
                   style: Theme.of(context).textTheme.bodySmall),
             ],
             if (_winnerId != null) ...[

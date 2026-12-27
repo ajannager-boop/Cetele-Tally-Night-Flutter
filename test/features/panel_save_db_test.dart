@@ -217,9 +217,9 @@ void main() {
         type: GameType.okey101, playerCount: 4, config: config);
     await tapText(tester, 'Player1', nth: 1); // bitiren (0=toplam kartı)
     // Diğer üç oyuncu çift açmadı.
-    await tapText(tester, 'Çift açmadı', nth: 0);
-    await tapText(tester, 'Çift açmadı', nth: 1);
-    await tapText(tester, 'Çift açmadı', nth: 2);
+    await tapText(tester, 'Did Not Open Pairs', nth: 0);
+    await tapText(tester, 'Did Not Open Pairs', nth: 1);
+    await tapText(tester, 'Did Not Open Pairs', nth: 2);
     await save(tester);
     final snap = await h.snapshot();
     expect(snap.totalsByPlayerId, {1: -101, 2: 404, 3: 404, 4: 404});
@@ -249,9 +249,9 @@ void main() {
   testWidgets('Tavla geleneksel: küp/pas yok, mars 2 puan', (tester) async {
     final h = await startGame(tester, type: GameType.tavla, playerCount: 2);
     expect(find.text('64'), findsNothing);
-    expect(find.text('Pas'), findsNothing);
+    expect(find.text('Pass (drop)'), findsNothing);
     await tapText(tester, 'Player1', nth: 1);
-    await tapText(tester, 'Mars');
+    await tapText(tester, 'Gammon');
     await save(tester);
     final snap = await h.snapshot();
     expect(snap.totalsByPlayerId, {1: 2, 2: 0});
@@ -268,7 +268,7 @@ void main() {
         playerCount: 2,
         config: const {'endMode': 'target', 'endValue': '5'});
     await tapText(tester, 'Player1', nth: 1);
-    await tapText(tester, 'Pas');
+    await tapText(tester, 'Pass (drop)');
     await tapText(tester, '4');
     await save(tester);
     final snap = await h.snapshot();

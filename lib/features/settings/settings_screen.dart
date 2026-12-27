@@ -110,7 +110,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(l10n.backupImportConfirm),
+              child: Text(l10n.backupImport),
             ),
           ],
         ),

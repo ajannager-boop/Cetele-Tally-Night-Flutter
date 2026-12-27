@@ -67,20 +67,20 @@ void main() {
       // King Made kural başlığı + üç ChoiceChip görünür (kırpılma regresyonu:
       // seçenekler kesilmemeli, hepsi render edilmeli)
       expect(find.text('King made rule'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Ignore'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Count'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Celebrate'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Trump Points Ignored + Game Ends (King Alone)'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Trump Points Count + Game Ends'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Celebrate Only (Game Continues to 20)'), findsOneWidget);
 
-      // Varsayılan 'Ignore' seçili
+      // Varsayılan 'Trump Points Ignored + Game Ends (King Alone)' seçili
       final ignoreChip = tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Ignore'));
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Trump Points Ignored + Game Ends (King Alone)'));
       expect(ignoreChip.selected, isTrue);
 
-      await tester.tap(find.text('Count'));
+      await tester.tap(find.text('Trump Points Count + Game Ends'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       final countChip = tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Count'));
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Trump Points Count + Game Ends'));
       expect(countChip.selected, isTrue);
     } finally {
       // playersProvider (Drift stream) aboneliği kapanmadan db.close()

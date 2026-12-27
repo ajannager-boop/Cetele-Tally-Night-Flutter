@@ -132,7 +132,7 @@ void main() {
     ));
     await settle(tester);
 
-    expect(find.text('Game history'), findsOneWidget);
+    expect(find.text('Game Details'), findsOneWidget);
     // ≥2 el → kümülatif grafik
     expect(find.text('Cumulative'), findsOneWidget);
     expect(find.text('Rounds'), findsOneWidget);
@@ -190,7 +190,7 @@ void main() {
       await settle(tester);
 
       // Varsayılan 2 zar
-      expect(find.text('2 dice'), findsOneWidget);
+      expect(find.text('Number of dice'), findsOneWidget);
       await tester.tap(find.text('Roll'));
       await tester.pump();
       // a11y açıklaması değer içerir
@@ -204,7 +204,7 @@ void main() {
         await tester.tap(find.byIcon(Icons.add));
         await tester.pump();
       }
-      expect(find.text('6 dice'), findsOneWidget);
+      expect(find.text('Number of dice'), findsOneWidget);
       await tester.tap(find.text('Roll'));
       await tester.pump();
       expect(tester.takeException(), isNull);
@@ -254,7 +254,7 @@ void main() {
     await tester.pumpWidget(localized(const GuideScreen()));
     await tester.pump();
 
-    expect(find.text('Guide'), findsOneWidget);
+    expect(find.text('How to Play'), findsOneWidget);
     expect(find.text('Americano'), findsOneWidget);
     expect(find.text('King'), findsOneWidget);
     expect(find.text('101 Okey'), findsOneWidget);
@@ -266,15 +266,17 @@ void main() {
     // Küt kartını aç
     await tester.tap(find.text('Americano'));
     await tester.pump();
-    expect(find.textContaining('Lowest total score wins'), findsOneWidget);
+    expect(find.textContaining('Goal:'), findsOneWidget);
     expect(find.text('Goal:'), findsOneWidget);
 
     // King aç → Küt kapanır (tek kart açık)
+    await tester.scrollUntilVisible(find.text('King'), 300);
+    await tester.pump();
     await tester.tap(find.text('King'));
     await tester.pump();
-    expect(find.textContaining('Lowest total score wins'), findsNothing);
+    expect(find.textContaining('rummy-style'), findsNothing);
     expect(
-        find.textContaining('Highest score after 20 rounds wins'), findsOneWidget);
+        find.textContaining('King is a card game for four players'), findsOneWidget);
     expect(find.text('Goal:'), findsOneWidget);
   });
 

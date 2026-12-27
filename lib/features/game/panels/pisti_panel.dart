@@ -176,20 +176,21 @@ class _PistiPanelState extends State<PistiPanel> {
       );
 
   String _errorLabel(PistiValidationError e) => switch (e) {
-        PistiValidationError.countOutOfRange => 'Counts out of range.',
-        PistiValidationError.cardsTotal => 'Cards taken must total 52.',
+        PistiValidationError.countOutOfRange =>
+            widget.l.pistiErrorCountOutOfRange,
+        PistiValidationError.cardsTotal => widget.l.pistiErrorCardsTotal,
         PistiValidationError.aceJackTotal =>
-          'Aces and jacks exceed 4 in total.',
+          widget.l.pistiErrorAceJackTotal,
         PistiValidationError.specialCard =>
-          '2 of clubs and 10 of diamonds must appear once each.',
+          widget.l.pistiErrorSpecialCard,
         PistiValidationError.mostCardsDuplicate =>
-          'Most cards cannot be awarded to both sides.',
+          widget.l.pistiErrorMostCardsDuplicate,
         PistiValidationError.valePistiJacks =>
-          'Vale pişti requires at least twice as many jacks.',
+          widget.l.pistiErrorValePistiJacks,
         PistiValidationError.cardsTooFew =>
-          'Cards taken too few for the claimed points.',
+          widget.l.pistiErrorCardsTooFew,
         PistiValidationError.pointsTotal =>
-          'Card points do not match the declared combination.',
+          widget.l.pistiErrorPointsTotal,
       };
 
   Widget _countRow(

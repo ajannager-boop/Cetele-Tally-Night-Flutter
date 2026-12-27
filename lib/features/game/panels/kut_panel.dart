@@ -56,7 +56,6 @@ Future<KutRoundResultAction?> showKutRoundResultDialog(
   required Map<int, int> totalsByPlayerId,
 }) {
   final l = AppLocalizations.of(context)!;
-  final lang = Localizations.localeOf(context).languageCode;
   final ranked = [...players]..sort((a, b) {
       final byTotal =
           (totalsByPlayerId[a.id] ?? 0).compareTo(totalsByPlayerId[b.id] ?? 0);
@@ -77,7 +76,7 @@ Future<KutRoundResultAction?> showKutRoundResultDialog(
             children: [
               Text(l.kutRoundOfTotal(roundIndex, totalRounds),
                   style: Theme.of(dialogContext).textTheme.labelLarge),
-              Text(l.kutTaskLabel(kutTaskName(taskKey, lang)),
+              Text(l.kutTaskLabel(kutTaskName(l, taskKey)),
                   style: Theme.of(dialogContext).textTheme.titleMedium),
               const SizedBox(height: 12),
               Row(children: [
@@ -334,10 +333,9 @@ class _KutPanelState extends State<KutPanel> {
     final taskKeys = _availableTaskKeys();
     final effectiveTask =
         _sequential && taskKeys.isNotEmpty ? taskKeys.first : _taskKey;
-    final lang = Localizations.localeOf(context).languageCode;
     final taskLabel = effectiveTask == null
         ? l.kutTaskHint
-        : kutTaskName(effectiveTask, lang);
+        : kutTaskName(l, effectiveTask);
     final speakerId = _computeSpeakerId();
     final speakerName = widget.players.any((p) => p.id == speakerId)
         ? widget.players.firstWhere((p) => p.id == speakerId).fullName
@@ -368,7 +366,7 @@ class _KutPanelState extends State<KutPanel> {
                   children: [
                     for (final k in taskKeys)
                       ChoiceChip(
-                        label: Text(kutTaskName(k, lang)),
+                        label: Text(kutTaskName(l, k)),
                         selected: _taskKey == k,
                         onSelected: (_) => _setTask(k),
                       ),

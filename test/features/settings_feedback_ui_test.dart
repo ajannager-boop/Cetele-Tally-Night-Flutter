@@ -172,7 +172,7 @@ void main() {
       ));
       await settle(tester);
 
-      await tester.tap(find.text('Export backup'));
+      await tester.tap(find.text('Export'));
       await settle(tester);
 
       expect(fake.savedFileName, 'cetele-yedek.json');
@@ -210,7 +210,7 @@ void main() {
       ));
       await settle(tester);
 
-      await tester.tap(find.text('Import backup'));
+      await tester.tap(find.text('Import'));
       await settle(tester);
 
       // Önizleme diyaloğu sayıları + üzerine yazma uyarısı
@@ -262,7 +262,7 @@ void main() {
     ));
     await settle(tester);
 
-    await tester.tap(find.text('Import backup'));
+    await tester.tap(find.text('Import'));
     await settle(tester);
 
     expect(find.text('The backup file is invalid.'), findsOneWidget);
@@ -293,10 +293,10 @@ void main() {
     ));
     await settle(tester);
 
-    await tester.tap(find.text('Import backup'));
+    await tester.tap(find.text('Import'));
     await settle(tester);
 
-    expect(find.text('The file exceeds the 10 MB limit.'), findsOneWidget);
+    expect(find.text('File is too large (max 10 MB).'), findsOneWidget);
   });
 
   testWidgets('geri bildirim: Formspree alanlarıyla gönderilir', (
@@ -332,7 +332,7 @@ void main() {
     // Mesaj zorunlu: boşken gönderilmez
     await tester.tap(find.text('Send'));
     await tester.pump();
-    expect(find.text('Message is required.'), findsOneWidget);
+    expect(find.text('Please write a message'), findsOneWidget);
     expect(captured, isNull);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'Complaint'));
@@ -385,7 +385,7 @@ void main() {
     await tester.tap(find.text('Send'));
     await settle(tester);
 
-    expect(find.text('Could not send the feedback.'), findsOneWidget);
+    expect(find.text('Could not send the message. Check your connection and try again.'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Send by email'), findsOneWidget);
   });

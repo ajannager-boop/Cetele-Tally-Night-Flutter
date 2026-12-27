@@ -161,20 +161,21 @@ class _Okey101PanelState extends State<Okey101Panel> {
       };
 
   String _statusLabel(String status) => switch (status) {
-        TileOkeyScoring.statusOpen => 'Açtı',
-        TileOkeyScoring.statusPairs => 'Çift',
-        TileOkeyScoring.statusNotOpen => 'Açmadı',
-        TileOkeyScoring.statusPairsNotOpen => 'Çift açmadı',
+        TileOkeyScoring.statusOpen => widget.l.okey101StatusOpen,
+        TileOkeyScoring.statusPairs => widget.l.okey101StatusPairs,
+        TileOkeyScoring.statusNotOpen => widget.l.okey101StatusNotopen,
+        TileOkeyScoring.statusPairsNotOpen =>
+            widget.l.okey101StatusPairsNotopen,
         _ => status,
       };
 
   String _finishTypeLabel(String type) => switch (type) {
-        TileOkeyScoring.finishNormal => 'Normal',
-        TileOkeyScoring.finishOkey => 'Okey',
-        TileOkeyScoring.finishPairs => 'Çift',
-        TileOkeyScoring.finishPairsOkey => 'Çift okey',
-        TileOkeyScoring.finishElden => 'Elden',
-        TileOkeyScoring.finishEldenOkey => 'Elden okey',
+        TileOkeyScoring.finishNormal => widget.l.okey101FinishNormal,
+        TileOkeyScoring.finishOkey => widget.l.okey101FinishOkey,
+        TileOkeyScoring.finishPairs => widget.l.okey101FinishPairs,
+        TileOkeyScoring.finishPairsOkey => widget.l.okey101FinishPairsOkey,
+        TileOkeyScoring.finishElden => widget.l.okey101FinishElden,
+        TileOkeyScoring.finishEldenOkey => widget.l.okey101FinishEldenOkey,
         _ => type,
       };
 
@@ -188,14 +189,15 @@ class _Okey101PanelState extends State<Okey101Panel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Bitiren', style: Theme.of(context).textTheme.titleSmall),
+            Text(l.okeyFinisherTitle,
+                style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Bitiren yok'),
+                  label: Text(l.okey101NoFinisher),
                   selected: _finisherId == null,
                   onSelected: (_) => setState(() => _finisherId = null),
                 ),
@@ -209,7 +211,8 @@ class _Okey101PanelState extends State<Okey101Panel> {
             ),
             if (_finisherId != null) ...[
               const SizedBox(height: 12),
-              Text('Bitiş tipi', style: Theme.of(context).textTheme.titleSmall),
+              Text(l.okey101FinishTypeTitle,
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -282,7 +285,7 @@ class _Okey101PanelState extends State<Okey101Panel> {
             const SizedBox(height: 6),
             Row(
               children: [
-                const Expanded(child: Text('Kalan taş')),
+                Expanded(child: Text(widget.l.panelRemainingTiles)),
                 SizedBox(
                   width: 110,
                   child: IntStepper(
@@ -294,7 +297,7 @@ class _Okey101PanelState extends State<Okey101Panel> {
                   ),
                 ),
                 const SizedBox(width: 16),
-                const Text('Okey'),
+                Text(widget.l.panelJokersLeft),
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 90,
