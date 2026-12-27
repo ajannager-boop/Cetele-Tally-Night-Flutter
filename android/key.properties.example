@@ -1,0 +1,7 @@
+# Kopyalayıp android/key.properties olarak kaydedin (repoya commit etmeyin;
+# .gitignore key.properties, *.keystore ve *.jks dosyalarını dışlar).
+# Play'de mevcut uygulamanın güncellenmesi için aynı upload keystore kullanılır.
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=upload
+storeFile=C:/yol/upload-keystore.jks

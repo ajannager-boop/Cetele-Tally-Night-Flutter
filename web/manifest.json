@@ -1,7 +1,9 @@
 {
     "name": "Çetele - Tally Night",
     "short_name": "Çetele",
+    "id": "/",
     "start_url": ".",
+    "scope": "/",
     "display": "standalone",
     "background_color": "#06130B",
     "theme_color": "#06130B",
@@ -12,12 +14,14 @@
         {
             "src": "icons/Icon-192.png",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-512.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-maskable-192.png",

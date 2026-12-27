@@ -20,6 +20,7 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Çetele - Tally Night skor defteri.">
+  <meta name="theme-color" content="#06130B">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the
@@ -55,5 +56,13 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Çevrimdışı açılış için özel service worker (web/service_worker.js).
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('service_worker.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

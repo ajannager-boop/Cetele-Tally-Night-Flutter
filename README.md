@@ -1,6 +1,6 @@
 ﻿# Çetele - Tally Night
 
-Flutter iskeleti için Paket 0 çalışma alanı. Başlangıç platformları Android ve web'dir.
+Çetele skor defterinin Flutter sürümü (Android + iOS + PWA).
 
 ## Geliştirme
 
@@ -14,4 +14,19 @@ flutter run -d android
 
 Ürün şartnamesi: [`cetele-flutter-tasima-sartnamesi.md`](cetele-flutter-tasima-sartnamesi.md).
 
-Bu paket uygulama iskeletini, temayı, yerelleştirme başlangıcını, tercih okumasını ve ana sayfa yer tutucusunu içerir.
+## Yayın / build
+
+- Web (PWA): `flutter build web --release --web-content-hash --no-web-resources-cdn`
+  → `build/web/`. Drift web için `web/sqlite3.wasm` ve `web/drift_worker.js`
+  gereklidir (repoda mevcut). Çevrimdışı önbellek: `web/service_worker.js`
+  (`precache_manifest.json`'ı önbelleğe alır) ve `web/flutter_bootstrap.js`.
+  Firebase Hosting ayarı: [`firebase.json`](firebase.json); SPA rewrite +
+  cache başlıkları. Deploy: `firebase use --add` ardından
+  `firebase deploy --only hosting` (kullanıcı onayıyla).
+- Android: `flutter build appbundle --release`. Mağaza imzası için
+  `android/key.properties` (örnek: `android/key.properties.example`,
+  `.gitignore`'da) — Play'de mevcut upload keystore'u ile imzalanır.
+- iOS: `ios/` Xcode projesi; bundle ID `com.nagerlabs.cetele`. İkonlar
+  `dart run tool/generate_ios_icons.dart` ile üretilir.
+- Mağaza adımları, veri güvenliği/gizlilik etiketi ve çevrimdışı test notu:
+  [`docs/store-notes.md`](docs/store-notes.md).

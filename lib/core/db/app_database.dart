@@ -111,7 +111,16 @@ class AuditLogs extends Table {
   AuditLogs,
 ], daos: [PlayerDao])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(driftDatabase(name: 'cetele'));
+  AppDatabase()
+      : super(driftDatabase(
+          name: 'cetele',
+          // Web: sqlite3.wasm + drift_worker.js web/ klasöründen servis edilir
+          // (Paket 13). Yerel platformlarda bu seçenekler yok sayılır.
+          web: DriftWebOptions(
+            sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+            driftWorker: Uri.parse('drift_worker.js'),
+          ),
+        ));
   AppDatabase.forTesting(super.executor);
 
   @override
