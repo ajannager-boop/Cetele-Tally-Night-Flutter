@@ -37,50 +37,57 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final db = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(db.close);
     final playerRepo = PlayerRepository(db.playerDao);
     for (var i = 1; i <= 4; i++) {
       await playerRepo.addPlayer('Player$i', '');
     }
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
-      child: localized(const GenericSetupScreen(type: GameType.king)),
-    ));
-    await settle(tester);
+    try {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: localized(const GenericSetupScreen(type: GameType.king)),
+      ));
+      await settle(tester);
 
-    // Adım 0: oyuncu seçimi
-    expect(find.text('Choose players'), findsOneWidget);
+      // Adım 0: oyuncu seçimi
+      expect(find.text('Choose players'), findsOneWidget);
 
-    // 4 oyuncuyu seç (King için geçerli sayı)
-    for (var i = 1; i <= 4; i++) {
-      await tester.tap(find.text('Player$i'));
+      // 4 oyuncuyu seç (King için geçerli sayı)
+      for (var i = 1; i <= 4; i++) {
+        await tester.tap(find.text('Player$i'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+      }
+
+      // Seçenekler adımına geç
+      await tester.tap(find.text('Next'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
+
+      // King Made kural başlığı + üç ChoiceChip görünür (kırpılma regresyonu:
+      // seçenekler kesilmemeli, hepsi render edilmeli)
+      expect(find.text('King made rule'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Ignore'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Count'), findsOneWidget);
+      expect(find.widgetWithText(ChoiceChip, 'Celebrate'), findsOneWidget);
+
+      // Varsayılan 'Ignore' seçili
+      final ignoreChip = tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Ignore'));
+      expect(ignoreChip.selected, isTrue);
+
+      await tester.tap(find.text('Count'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      final countChip = tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Count'));
+      expect(countChip.selected, isTrue);
+    } finally {
+      // playersProvider (Drift stream) aboneliği kapanmadan db.close()
+      // FakeAsync içinde bekleyen Timer.run'ları bekler; önce ağacı sök.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await db.close();
     }
-
-    // Seçenekler adımına geç
-    await tester.tap(find.text('Next'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-
-    // King Made kural başlığı + üç ChoiceChip görünür (kırpılma regresyonu:
-    // seçenekler kesilmemeli, hepsi render edilmeli)
-    expect(find.text('King made rule'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Ignore'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Count'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Celebrate'), findsOneWidget);
-
-    // Varsayılan 'Ignore' seçili
-    final ignoreChip =
-        tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Ignore'));
-    expect(ignoreChip.selected, isTrue);
-
-    await tester.tap(find.text('Count'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    final countChip = tester
-        .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Count'));
-    expect(countChip.selected, isTrue);
   });
 }

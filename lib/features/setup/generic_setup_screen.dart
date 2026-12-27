@@ -46,7 +46,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     if (_starting) return;
     setState(() => _starting = true);
     try {
-      final allPlayers = await ref.read(playerRepositoryProvider).players.first;
+      final allPlayers =
+          await ref.read(playerRepositoryProvider).loadActiveOnce();
       final players = allPlayers.where((p) => _selected.contains(p.id)).toList();
       final created = await ref.read(sessionRepositoryProvider).createSession(gameType: widget.type.storageKey, playersSeatOrder: players, config: _config);
       if (!mounted) return;

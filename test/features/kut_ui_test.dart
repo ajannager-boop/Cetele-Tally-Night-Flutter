@@ -14,6 +14,16 @@ import 'package:cetele/features/game/generic_game_screen.dart';
 import 'package:cetele/features/game/panels/kut_panel.dart';
 import 'package:cetele/l10n/generated/app_localizations.dart';
 
+/// Küt oturum config'i (kurulum ekranının yazdığı varsayılanlar; §4.1).
+const Map<String, String> kutConfig = {
+  'mode': 'SELECTABLE',
+  'series': '1',
+  'firstSpeaker': '1',
+  'islerPenalty': '25',
+  'speakerBonus': 'false',
+  'speakerBonusPoints': '50',
+};
+
 /// Localization'lı bir MaterialApp sarıcı: AppLocalizations.of(context)!
 /// çağrıları widget testlerinde null dönmesin diye gerekli.
 Widget localized(Widget child) => MaterialApp(
@@ -58,7 +68,7 @@ void main() {
         PlayerRecord(id: 3, firstName: 'Player3'),
         PlayerRecord(id: 4, firstName: 'Player4'),
       ],
-      config: GameDefinitions.defaultsFor(GameType.kut),
+      config: kutConfig,
       createdAt: 200,
     );
 
@@ -93,7 +103,7 @@ void main() {
         PlayerRecord(id: 2, firstName: 'Player2'),
         PlayerRecord(id: 3, firstName: 'Player3'),
       ],
-      config: GameDefinitions.defaultsFor(GameType.kut),
+      config: kutConfig,
       createdAt: 200,
     );
 
@@ -118,7 +128,7 @@ void main() {
         PlayerRecord(id: 2, firstName: 'Player2'),
         PlayerRecord(id: 3, firstName: 'Player3'),
       ],
-      config: GameDefinitions.defaultsFor(GameType.kut),
+      config: kutConfig,
       createdAt: 200,
     );
 
@@ -190,7 +200,7 @@ void main() {
         PlayerRecord(id: 3, firstName: 'Player3'),
         PlayerRecord(id: 4, firstName: 'Player4'),
       ],
-      config: GameDefinitions.defaultsFor(GameType.kut),
+      config: kutConfig,
       createdAt: 200,
     );
 
@@ -217,11 +227,10 @@ void main() {
     expect(snapshot?.session.status, 'FINISHED');
 
     // En düşük toplam kazanır (winnerHighest = false)
-    final config = GameDefinitions.defaultsFor(GameType.kut);
     final totals = snapshot!.totalsByPlayerId;
     final winnerIds = GameDefinitions.winners(
       GameType.kut,
-      config,
+      kutConfig,
       [for (final player in snapshot.playersSeatOrder) player.id],
       totals,
     );

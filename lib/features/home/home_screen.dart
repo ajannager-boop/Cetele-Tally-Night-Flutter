@@ -9,9 +9,13 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
+import '../guide/guide_screen.dart';
+import '../history/history_screen.dart';
 import '../kut/kut_setup_screen.dart';
 import '../players/players_screen.dart';
 import '../setup/generic_setup_screen.dart';
+import '../statistics/statistics_screen.dart';
+import '../tools/tools_screen.dart';
 
 final activeGamesProvider = FutureProvider<List<ActiveSessionSummary>>(
   (ref) => ref.watch(sessionRepositoryProvider).loadActiveSummaries(limit: 10),
@@ -109,15 +113,24 @@ class HomeScreen extends ConsumerWidget {
                               _HomeAction(
                                   icon: Icons.history,
                                   label: l10n.history,
-                                  onTap: () {}),
+                                  onTap: () => AppNavigator.pushUnique<void>(
+                                      context,
+                                      'history',
+                                      (_) => const HistoryScreen())),
                               _HomeAction(
                                   icon: Icons.query_stats,
                                   label: l10n.statistics,
-                                  onTap: () {}),
+                                  onTap: () => AppNavigator.pushUnique<void>(
+                                      context,
+                                      'statistics',
+                                      (_) => const StatisticsScreen())),
                               _HomeAction(
                                   icon: Icons.handyman_outlined,
                                   label: l10n.tools,
-                                  onTap: () {}),
+                                  onTap: () => AppNavigator.pushUnique<void>(
+                                      context,
+                                      'tools',
+                                      (_) => const ToolsScreen())),
                             ],
                           )
                         else ...[
@@ -131,15 +144,24 @@ class HomeScreen extends ConsumerWidget {
                           _HomeAction(
                               icon: Icons.history,
                               label: l10n.history,
-                              onTap: () {}),
+                              onTap: () => AppNavigator.pushUnique<void>(
+                                  context,
+                                  'history',
+                                  (_) => const HistoryScreen())),
                           _HomeAction(
                               icon: Icons.query_stats,
                               label: l10n.statistics,
-                              onTap: () {}),
+                              onTap: () => AppNavigator.pushUnique<void>(
+                                  context,
+                                  'statistics',
+                                  (_) => const StatisticsScreen())),
                           _HomeAction(
                               icon: Icons.handyman_outlined,
                               label: l10n.tools,
-                              onTap: () {}),
+                              onTap: () => AppNavigator.pushUnique<void>(
+                                  context,
+                                  'tools',
+                                  (_) => const ToolsScreen())),
                         ],
                       ]),
                     ),
@@ -211,7 +233,7 @@ class _ActiveGameCard extends ConsumerWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(names, maxLines: 2, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 4),
-          Text(l10n.activeGameDate(date, summary.roundCount),
+          Text(l10n.activeGameDate(summary.roundCount, date),
               style: Theme.of(context).textTheme.bodySmall)
         ])),
         IconButton(
@@ -288,26 +310,48 @@ class GameSelectionScreen extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: 900),
               child: ListView.builder(
                 padding: const EdgeInsets.all(20),
-                itemCount: types.length,
-                itemBuilder: (context, index) => BrandCard(
-                  onTap: () {
-                    if (types[index] == GameType.kut) {
-                      AppNavigator.pushUnique<void>(
-                          context, 'kut-setup', (_) => const KutSetupScreen());
-                    } else {
-                      AppNavigator.pushUnique<void>(
-                          context,
-                          'setup-${types[index].storageKey}',
-                          (_) => GenericSetupScreen(type: types[index]));
-                    }
-                  },
-                  child: Row(children: [
-                    Icon(_gameIcon(types[index])),
-                    const SizedBox(width: 14),
-                    Expanded(child: Text(names[index])),
-                    const Icon(Icons.chevron_right)
-                  ]),
-                ),
+                itemCount: types.length + 1,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: BrandCard(
+                        onTap: () => AppNavigator.pushUnique<void>(
+                            context, 'guide', (_) => const GuideScreen()),
+                        child: Row(children: [
+                          Icon(Icons.menu_book_outlined,
+                              color: Theme.of(context).colorScheme.primary),
+                          const SizedBox(width: 14),
+                          Expanded(child: Text(l10n.guideTitle)),
+                          const Icon(Icons.chevron_right)
+                        ]),
+                      ),
+                    );
+                  }
+                  final type = types[index - 1];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: BrandCard(
+                      onTap: () {
+                        if (type == GameType.kut) {
+                          AppNavigator.pushUnique<void>(context, 'kut-setup',
+                              (_) => const KutSetupScreen());
+                        } else {
+                          AppNavigator.pushUnique<void>(
+                              context,
+                              'setup-${type.storageKey}',
+                              (_) => GenericSetupScreen(type: type));
+                        }
+                      },
+                      child: Row(children: [
+                        Icon(_gameIcon(type)),
+                        const SizedBox(width: 14),
+                        Expanded(child: Text(names[index - 1])),
+                        const Icon(Icons.chevron_right)
+                      ]),
+                    ),
+                  );
+                },
               ),
             ),
           ),

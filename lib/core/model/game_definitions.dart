@@ -104,15 +104,7 @@ abstract final class GameDefinitions {
           'tavlaMarsPoints': '2',
           'tavlaKatmerliPoints': '3',
         },
-      GameType.kut => const {
-          'mode': 'SELECTABLE',
-          'series': '1',
-          'firstSpeaker': '1',
-          'islerPenalty': '25',
-          'speakerBonus': 'false',
-          'speakerBonusPoints': '50',
-        },
-      GameType.custom => const <String, String>{},
+      GameType.kut || GameType.custom => const <String, String>{},
     };
     return Map.unmodifiable(values);
   }
@@ -286,6 +278,30 @@ abstract final class GameDefinitions {
     final lowest = values.reduce((a, b) => a < b ? a : b);
     return highest > target &&
         values.where((value) => value == lowest).length > 1;
+  }
+
+  /// Display-only starting offset (never written into stored totals):
+  /// Özel `start` and Klasik yarış `startPoints`. Missing keys fall back to 0
+  /// (legacy behaviour, §4.4/§4.8).
+  static int startOffset(GameType? type, Map<String, String> config) =>
+      switch (type) {
+        GameType.custom => _readInt(config['start'], 0),
+        GameType.okeyClassic when config['endMode'] == 'race' =>
+          _readInt(config['startPoints'], 0),
+        _ => 0,
+      };
+
+  /// Totals with the display offset applied (history detail/statistics).
+  static Map<int, int> displayedTotals(
+    GameType? type,
+    Map<String, String> config,
+    Map<int, int> totals,
+  ) {
+    final offset = startOffset(type, config);
+    if (offset == 0) return totals;
+    return {
+      for (final entry in totals.entries) entry.key: entry.value + offset,
+    };
   }
 
   static List<PenaltyPreset> penaltyPresets(

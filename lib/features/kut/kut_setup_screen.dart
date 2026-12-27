@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/db/providers.dart';
-import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
 import '../../core/theme/brand_background.dart';
@@ -34,7 +33,16 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   var _starting = false;
   final _guard = DoubleTapGuard();
   final List<int> _seatOrder = [];
-  final Map<String, String> _config = GameDefinitions.defaultsFor(GameType.kut);
+  // Küt varsayılanları GameDefinitions.defaultsFor'da yoktur (altın test:
+  // "Küt and Custom have no invented defaults"); kurulum ekranı kendi
+  // varsayılanlarını taşır (§4.1).
+  final Map<String, String> _config = {
+    'mode': 'SELECTABLE',
+    'series': '1',
+    'islerPenalty': '25',
+    'speakerBonus': 'false',
+    'speakerBonusPoints': '50',
+  };
   int? _firstSpeakerId;
   String _selectedSeries = '1';
   int? _selectedCustomSeriesId;
@@ -70,7 +78,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
       setState(() => _starting = true);
       try {
         final allPlayers =
-            await ref.read(playerRepositoryProvider).players.first;
+            await ref.read(playerRepositoryProvider).loadActiveOnce();
         final byId = {for (final p in allPlayers) p.id: p};
         final players = _seatOrder
             .map((id) => byId[id])

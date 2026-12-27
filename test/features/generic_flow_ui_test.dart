@@ -39,43 +39,50 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final db = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(db.close);
     final playerRepo = PlayerRepository(db.playerDao);
     for (var i = 1; i <= 4; i++) {
       await playerRepo.addPlayer('Player$i', '');
     }
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
-      child: localized(const GenericSetupScreen(type: GameType.king)),
-    ));
-    await settle(tester);
+    try {
+      await tester.pumpWidget(ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: localized(const GenericSetupScreen(type: GameType.king)),
+      ));
+      await settle(tester);
 
-    // Adım 0: oyuncu seçimi
-    expect(find.text('Choose players'), findsOneWidget);
-    expect(find.text('Next'), findsOneWidget);
+      // Adım 0: oyuncu seçimi
+      expect(find.text('Choose players'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
 
-    // 4 oyuncuyu seç (King için geçerli sayı)
-    for (var i = 1; i <= 4; i++) {
-      await tester.tap(find.text('Player$i'));
+      // 4 oyuncuyu seç (King için geçerli sayı)
+      for (var i = 1; i <= 4; i++) {
+        await tester.tap(find.text('Player$i'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+      }
+
+      // Adım 2'ye geç
+      await tester.tap(find.text('Next'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
+
+      // Adım 1: seçenekler + mod dropdown
+      expect(find.text('Game options'), findsOneWidget);
+      expect(find.text('Mode'), findsOneWidget);
+      expect(find.text('Choice'), findsOneWidget);
+
+      // Oyunu başlat → oyun ekranı açılır, tur etiketi görünür
+      await tester.tap(find.text('Start game'));
+      await settle(tester, 6);
+      expect(find.text('Round 1'), findsOneWidget);
+    } finally {
+      // playersProvider (Drift stream) aboneliği kapanmadan db.close()
+      // FakeAsync içinde bekleyen Timer.run'ları bekler; önce ağacı sök.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await db.close();
     }
-
-    // Adım 2'ye geç
-    await tester.tap(find.text('Next'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-
-    // Adım 1: seçenekler + mod dropdown
-    expect(find.text('Game options'), findsOneWidget);
-    expect(find.text('Mode'), findsOneWidget);
-    expect(find.text('Choice'), findsOneWidget);
-
-    // Oyunu başlat → oyun ekranı açılır, tur etiketi görünür
-    await tester.tap(find.text('Start game'));
-    await settle(tester, 6);
-    expect(find.text('Round 1'), findsOneWidget);
   });
 
   testWidgets('snackbar undo: tur kaydet → Geri al → form geri yüklenir', (tester) async {
@@ -95,10 +102,12 @@ void main() {
     ];
 
     final sessions = SessionRepository(db);
+    // Özel oyun = panelli oyunlar dışındaki jenerik manuel skor formu
+    // (Pişti, Batak vb. artık kendi panelini kullanır; §5).
     final (sessionId, _) = await sessions.createSession(
-      gameType: 'PISTI',
+      gameType: GameType.custom.storageKey,
       playersSeatOrder: players,
-      config: GameDefinitions.defaultsFor(GameType.pisti),
+      config: GameDefinitions.defaultsFor(GameType.custom),
       createdAt: 200,
     );
 

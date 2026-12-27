@@ -235,7 +235,7 @@ class _PistiPanelState extends State<PistiPanel> {
       };
 
   Widget _countRow(String label, int value, int max, ValueChanged<int> onChanged,
-      {double width = 110}) {
+      {double width = 170}) {
     return SizedBox(
       width: width,
       child: Row(

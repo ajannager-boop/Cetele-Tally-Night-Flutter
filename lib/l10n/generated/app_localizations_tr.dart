@@ -631,4 +631,169 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kutSaveRoundTask => 'Eli kaydet';
+
+  @override
+  String get historyAll => 'Tümü';
+
+  @override
+  String get historyEmpty => 'Henüz bitmiş oyun yok.';
+
+  @override
+  String get historyDetailTitle => 'Oyun geçmişi';
+
+  @override
+  String historyOffset(Object points) {
+    return 'Başlangıç ofseti: $points';
+  }
+
+  @override
+  String get historyCumulative => 'Kümülatif';
+
+  @override
+  String get historyRounds => 'Eller';
+
+  @override
+  String get historyEditRound => 'Eli düzenle';
+
+  @override
+  String get historyEditHistory => 'Düzenleme geçmişi';
+
+  @override
+  String get historyNoEdits => 'Henüz düzenleme yok.';
+
+  @override
+  String historyAuditEntry(
+      Object name, Object newValue, Object oldValue, Object round) {
+    return 'El $round · $name: $oldValue → $newValue';
+  }
+
+  @override
+  String historyKingBalance(Object total) {
+    return 'King sıfır dengesi: $total';
+  }
+
+  @override
+  String historyRoundLine(Object penalty, Object score, Object total) {
+    return '$score ($penalty) = $total';
+  }
+
+  @override
+  String get statsTotalGames => 'Toplam oyun';
+
+  @override
+  String get statsTotalRounds => 'Toplam el';
+
+  @override
+  String get statsUniquePlayers => 'Benzersiz oyuncu';
+
+  @override
+  String get statsMostPlayed => 'En çok oynanan';
+
+  @override
+  String get statsPlayed => 'Oynanan';
+
+  @override
+  String get statsBest => 'En iyi';
+
+  @override
+  String get statsWorst => 'En kötü';
+
+  @override
+  String get statsAverage => 'Ortalama';
+
+  @override
+  String get statsGames => 'Oyun';
+
+  @override
+  String get toolsDice => 'Zar';
+
+  @override
+  String toolsDiceCount(Object count) {
+    return '$count zar';
+  }
+
+  @override
+  String get toolsRoll => 'At';
+
+  @override
+  String toolsDiceResult(Object values) {
+    return 'Zar sonucu: $values';
+  }
+
+  @override
+  String get toolsCoin => 'Yazı tura';
+
+  @override
+  String get toolsHeads => 'Yazı';
+
+  @override
+  String get toolsTails => 'Tura';
+
+  @override
+  String get toolsFlip => 'At';
+
+  @override
+  String get toolsTimer => 'Sayaç';
+
+  @override
+  String toolsMinutes(Object count) {
+    return '$count dk';
+  }
+
+  @override
+  String get toolsStart => 'Başlat';
+
+  @override
+  String get toolsPause => 'Duraklat';
+
+  @override
+  String get toolsReset => 'Sıfırla';
+
+  @override
+  String get toolsTimerDone => 'Süre doldu!';
+
+  @override
+  String get toolsNamePicker => 'İsim seçici';
+
+  @override
+  String get toolsPick => 'Seç';
+
+  @override
+  String get toolsNamePickerEmpty => 'Önce oyuncu ekle.';
+
+  @override
+  String toolsPickedName(Object name) {
+    return 'Seçilen: $name';
+  }
+
+  @override
+  String get guideTitle => 'Rehber';
+
+  @override
+  String get guideKut =>
+      'Amaç:\nEn düşük toplam puana ulaşan kazanır.\nOyuncular:\nEn az 2 oyuncu; 3–5 oyuncu önerilir. Koltuk sırası düzenlenebilir, ilk konuşan seçilir.\nSeriler:\n6 hazır seri ya da özel seri kullanılır. Her seride görevlerin ardından final eli (Elden Bitiş) oynanır.\nGörevler:\nSeçmeli modda görevler oyun sırasında seçilir; final eli tüm görevler bitmeden kilitlidir. Sıralı modda sıra sabittir.\nPuanlama:\nHer oyuncu el sonucunu kendisi girer; yalnız rakam kullanılır, boş alan geçersizdir. Bitiren oyuncu 0 yazar.\nİşler cezası:\nİş atan oyuncuya el başına belirlenen ceza eklenir.\nKonuşan bonusu:\nAçıksa konuşan bitirirse bonus düşülür, açamazsa eklenir.\nBitiş:\nOyun otomatik bitmez; son el sonrasında veya erken \'Oyunu bitir\' ile tamamlanır.';
+
+  @override
+  String get guideKing =>
+      'Amaç:\n20 el sonunda en yüksek puana ulaşan kazanır.\nBölümler:\nEl, Kupa, Erkek, Kız, Koz, Rıfkı ve Son İki bölümleri sırayla oynanır.\nPuanlar:\nEl, Kupa, Erkek, Kız, Rıfkı ve Son İki eksi (ceza) puandır; Koz artı puandır.\nSeçimli mod:\nSeçen oyuncu bölümü belirler; ceza ve koz hakları sınırlıdır. İlk 4 elde koz seçilemez.\nKing Tek Başına:\nKoz elinde yeterli el alan King yapar; kurala göre el yok sayılır, sayılır ya da kutlanır.\nBitiş:\nSabit sırada 20 el oynanır veya oyun erken bitirilebilir.';
+
+  @override
+  String get guideOkey101 =>
+      'Amaç:\nEli bitiren en az cezayı alır; diğer oyuncular kalan taşlara göre ceza yazar.\nOyuncular:\nTekli 2–4 oyuncu; eşli tam 4 oyuncu. Eşli takımlar koltuk sırasına göre kurulur.\nElde bitiş:\nBitiren ceza yazmaz; diğerleri durumlarına göre (açtı, açamadı, çift açtı...) ceza alır.\nÇarpanlar:\nNormal ×1; okey, çift veya elden bitiş ×2; okeyli çift ya da elden ×4.\nDeste biterse:\nKurala göre yarım ceza uygulanır veya herkes 0 yazar.\nKazanan:\nTeklide en yüksek cezayı alanlar kaybeder; eşlide düşük takım toplamı kazanır.\nCeza kalemleri:\nİşlek taş, okey atma, geri toplama ve okey alınması ayrı ceza olarak eklenebilir.';
+
+  @override
+  String get guideClassicOkey =>
+      'Amaç:\nYarışta başlangıç puanından sıfıra ilk düşen kaybeder; sabit elde en yüksek toplam kazanır.\nOyuncular:\nTekli 2–4 oyuncu; eşli tam 4 oyuncu.\nPuanlama:\nEli bitiren 0 alır; diğerleri el tipine göre düşme puanı yazar.\nDüşme bazı:\nProfil (1/2, 2/4 veya özel) el tipi çarpanıyla çarpılır.\nGösterge:\nAçıksa gösteren oyuncu dışındakiler gösterge puanı yazar.\nBitiş:\nSabit el sayısı dolunca veya yarışta biri sıfıra ulaşınca oyun biter.';
+
+  @override
+  String get guideBatak =>
+      'Amaç:\nEn yüksek puana ulaşan kazanır.\nModlar:\nİhale (4), eşli (4), koz maça (4) ve gömmeli (3).\nİhale:\nİhaleci aldığı el sayısına göre puan alır; ihaleyi yapamazsa ceza yazar.\nEller:\nHer elde alınan el toplamı 13 (gömmeli 16) olmalıdır.\nYandan batma:\nİhaleci dışında el alamayanlar kurala göre ceza yazar.\nKoz maça:\nSözlü kozdan az el alan ya da kozu geçen ceza yazar; sözsüzde her el ×10 puandır.\nBitiş:\nBelirlenen el sayısı dolunca veya hedefe ulaşınca oyun biter.';
+
+  @override
+  String get guidePisti =>
+      'Amaç:\nEn yüksek puana ulaşan kazanır (varsayılan hedef 101).\nOyuncular:\nTekli tam 2 oyuncu; eşli tam 4 oyuncu.\nPişti:\nAynı sayıda kartla pişti yapılır; vale piştisi daha değerlidir.\nPuanlar:\nPişti 10, vale piştisi 20; as, vale, sinek 2, karo 10 ve en çok kart puanları eklenir.\nKart sayısı:\nEn çok kartı alan taraf puan alır; eşitlikte kimse puan almaz.\nBitiş:\nHedefe ulaşan kazanır; hedefte beraberlikte bir el daha oynanır.';
+
+  @override
+  String get guideTavla =>
+      'Amaç:\nEn yüksek puana ulaşan kazanır (varsayılan hedef 5).\nOyuncular:\nTam 2 oyuncu.\nEl tipleri:\nNormal 1, mars 2, katmerli 3 puan değerindedir (ayarlanabilir).\nKüp:\nKüp açıksa teklif edilir; kabul edilirse puan küp değeriyle çarpılır, pas geçilirse normal sayılır.\nCrawford:\nHedefe bir kalan oyuncu için küp bir el yasaklanır; ölü küp de bu kurala dahildir.\nBitiş:\nHedefe ulaşan veya el sayısı dolan kazanır.';
 }

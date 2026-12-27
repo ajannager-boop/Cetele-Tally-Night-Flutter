@@ -632,4 +632,169 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kutSaveRoundTask => 'Save round';
+
+  @override
+  String get historyAll => 'All';
+
+  @override
+  String get historyEmpty => 'No finished games yet.';
+
+  @override
+  String get historyDetailTitle => 'Game history';
+
+  @override
+  String historyOffset(Object points) {
+    return 'Starting offset: $points';
+  }
+
+  @override
+  String get historyCumulative => 'Cumulative';
+
+  @override
+  String get historyRounds => 'Rounds';
+
+  @override
+  String get historyEditRound => 'Edit round';
+
+  @override
+  String get historyEditHistory => 'Edit history';
+
+  @override
+  String get historyNoEdits => 'No edits yet.';
+
+  @override
+  String historyAuditEntry(
+      Object name, Object newValue, Object oldValue, Object round) {
+    return 'Round $round · $name: $oldValue → $newValue';
+  }
+
+  @override
+  String historyKingBalance(Object total) {
+    return 'King zero balance: $total';
+  }
+
+  @override
+  String historyRoundLine(Object penalty, Object score, Object total) {
+    return '$score ($penalty) = $total';
+  }
+
+  @override
+  String get statsTotalGames => 'Total games';
+
+  @override
+  String get statsTotalRounds => 'Total rounds';
+
+  @override
+  String get statsUniquePlayers => 'Unique players';
+
+  @override
+  String get statsMostPlayed => 'Most played';
+
+  @override
+  String get statsPlayed => 'Played';
+
+  @override
+  String get statsBest => 'Best';
+
+  @override
+  String get statsWorst => 'Worst';
+
+  @override
+  String get statsAverage => 'Average';
+
+  @override
+  String get statsGames => 'Games';
+
+  @override
+  String get toolsDice => 'Dice';
+
+  @override
+  String toolsDiceCount(Object count) {
+    return '$count dice';
+  }
+
+  @override
+  String get toolsRoll => 'Roll';
+
+  @override
+  String toolsDiceResult(Object values) {
+    return 'Dice result: $values';
+  }
+
+  @override
+  String get toolsCoin => 'Coin flip';
+
+  @override
+  String get toolsHeads => 'Heads';
+
+  @override
+  String get toolsTails => 'Tails';
+
+  @override
+  String get toolsFlip => 'Flip';
+
+  @override
+  String get toolsTimer => 'Timer';
+
+  @override
+  String toolsMinutes(Object count) {
+    return '$count min';
+  }
+
+  @override
+  String get toolsStart => 'Start';
+
+  @override
+  String get toolsPause => 'Pause';
+
+  @override
+  String get toolsReset => 'Reset';
+
+  @override
+  String get toolsTimerDone => 'Time\'s up!';
+
+  @override
+  String get toolsNamePicker => 'Name picker';
+
+  @override
+  String get toolsPick => 'Pick';
+
+  @override
+  String get toolsNamePickerEmpty => 'Add a player first.';
+
+  @override
+  String toolsPickedName(Object name) {
+    return 'Picked: $name';
+  }
+
+  @override
+  String get guideTitle => 'Guide';
+
+  @override
+  String get guideKut =>
+      'Goal:\nLowest total score wins.\nPlayers:\nAt least 2 players; 3–5 recommended. Seat order can be rearranged and the first speaker is chosen.\nSeries:\nUse one of 6 preset series or a custom series. Tasks are followed by the final round.\nTasks:\nIn selectable mode tasks are chosen during play; the final round is locked until all tasks are done. In sequential mode the order is fixed.\nScoring:\nEach player enters their round score; digits only, empty is invalid. A player who finishes enters 0.\nWork penalty:\nA player who misses a task gets the configured penalty added per round.\nSpeaker bonus:\nWhen on, the speaker gets the bonus deducted if they finish, added if they fail.\nEnding:\nThe game never ends automatically; finish after the last round or early with \'Finish now\'.';
+
+  @override
+  String get guideKing =>
+      'Goal:\nHighest score after 20 rounds wins.\nSections:\nEl, Kupa, Erkek, Kız, Koz, Rıfkı and Son İki are played in order.\nPoints:\nEl, Kupa, Erkek, Kız, Rıfkı and Son İki are minus (penalty) points; Koz is plus points.\nChoice mode:\nThe selector picks the section; penalty and trump rights are limited. No trump in the first 4 rounds.\nKing Alone:\nTaking enough tricks in the trump round makes a King; according to the rule the round is ignored, counted or celebrated.\nEnding:\n20 rounds are played in the fixed order, or the game can be finished early.';
+
+  @override
+  String get guideOkey101 =>
+      'Goal:\nThe player who finishes gets the least penalty; the others are penalised by remaining tiles.\nPlayers:\n2–4 players in single mode; exactly 4 in teams mode. Teams are formed by seat order.\nFinishing:\nThe finisher gets no penalty; the others are scored by status (opened, not opened, double opened...).\nMultipliers:\nNormal ×1; joker, pairs or hand finish ×2; joker pairs or hand finish ×4.\nDeck runs out:\nDepending on the rule half penalty applies, or everybody scores 0.\nWinner:\nIn single mode the highest penalties lose; in teams mode the lower team total wins.\nPenalty items:\nIdle tile, joker discard, take back and joker taken can be added as separate penalties.';
+
+  @override
+  String get guideClassicOkey =>
+      'Goal:\nIn race mode the first to drop from the starting score to zero loses; in fixed mode the highest total wins.\nPlayers:\n2–4 players in single mode; exactly 4 in teams mode.\nScoring:\nThe finisher scores 0; the others get the drop points for the hand type.\nDrop base:\nThe profile (1/2, 2/4 or custom) is multiplied by the hand multiplier.\nIndicator:\nWhen on, everyone except the indicator player gets indicator points.\nEnding:\nThe game ends when the fixed hand count is reached or a player reaches zero in race mode.';
+
+  @override
+  String get guideBatak =>
+      'Goal:\nThe highest score wins.\nModes:\nAuction (4), teams (4), trump match (4) and buried (3).\nAuction:\nThe bidder scores by tricks taken; failing the bid gives a penalty.\nTricks:\nTricks taken in a round must total 13 (16 in buried mode).\nSide bust:\nPlayers other than the bidder who take no tricks get a penalty by rule.\nTrump match:\nTaking fewer tricks than the contract or exceeding it gives a penalty; without a contract each trick is ×10 points.\nEnding:\nThe game ends after the set number of rounds or when the target is reached.';
+
+  @override
+  String get guidePisti =>
+      'Goal:\nThe highest score wins (default target 101).\nPlayers:\nExactly 2 in single mode; exactly 4 in teams mode.\nPişti:\nMatching the top card makes a pişti; a jack pişti is worth more.\nPoints:\nPişti 10, jack pişti 20; ace, jack, clubs 2, diamonds 10 and most cards points are added.\nCard count:\nThe side with most cards scores; a tie gives nobody points.\nEnding:\nReaching the target wins; a tie at the target plays one more hand.';
+
+  @override
+  String get guideTavla =>
+      'Goal:\nThe highest score wins (default target 5).\nPlayers:\nExactly 2 players.\nHand types:\nNormal 1, mars 2, katmerli 3 points (adjustable).\nCube:\nWhen the cube is on it can be offered; accepted doubles the stake by the cube value, a pass counts as normal.\nCrawford:\nWhen a player is one point from the target the cube is locked for one round; dead cube is included.\nEnding:\nReaching the target or the round limit wins.';
 }

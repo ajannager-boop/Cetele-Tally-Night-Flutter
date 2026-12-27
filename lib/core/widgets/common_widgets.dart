@@ -130,16 +130,31 @@ class IntStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    Widget button(IconData icon, bool enabled, VoidCallback onTap) => InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(8),
+          child: SizedBox(
+            width: 30,
+            height: 32,
+            child: Icon(
+              icon,
+              size: 20,
+              color: enabled
+                  ? colors.onSurface
+                  : colors.onSurface.withValues(alpha: .38),
+            ),
+          ),
+        );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-            icon: const Icon(Icons.remove),
-            onPressed: value > min ? () => onChanged(value - 1) : null),
-        Text('$value'),
-        IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: value < max ? () => onChanged(value + 1) : null),
+        button(Icons.remove, value > min, () => onChanged(value - 1)),
+        SizedBox(
+            width: 28,
+            child: FittedBox(
+                fit: BoxFit.scaleDown, child: Text('$value'))),
+        button(Icons.add, value < max, () => onChanged(value + 1)),
       ],
     );
   }

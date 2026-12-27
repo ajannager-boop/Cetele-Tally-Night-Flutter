@@ -1252,6 +1252,289 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save round'**
   String get kutSaveRoundTask;
+
+  /// No description provided for @historyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get historyAll;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No finished games yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyDetailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game history'**
+  String get historyDetailTitle;
+
+  /// No description provided for @historyOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting offset: {points}'**
+  String historyOffset(Object points);
+
+  /// No description provided for @historyCumulative.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative'**
+  String get historyCumulative;
+
+  /// No description provided for @historyRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get historyRounds;
+
+  /// No description provided for @historyEditRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit round'**
+  String get historyEditRound;
+
+  /// No description provided for @historyEditHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit history'**
+  String get historyEditHistory;
+
+  /// No description provided for @historyNoEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'No edits yet.'**
+  String get historyNoEdits;
+
+  /// No description provided for @historyAuditEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} · {name}: {oldValue} → {newValue}'**
+  String historyAuditEntry(
+      Object name, Object newValue, Object oldValue, Object round);
+
+  /// No description provided for @historyKingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'King zero balance: {total}'**
+  String historyKingBalance(Object total);
+
+  /// No description provided for @historyRoundLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} ({penalty}) = {total}'**
+  String historyRoundLine(Object penalty, Object score, Object total);
+
+  /// No description provided for @statsTotalGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Total games'**
+  String get statsTotalGames;
+
+  /// No description provided for @statsTotalRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Total rounds'**
+  String get statsTotalRounds;
+
+  /// No description provided for @statsUniquePlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Unique players'**
+  String get statsUniquePlayers;
+
+  /// No description provided for @statsMostPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Most played'**
+  String get statsMostPlayed;
+
+  /// No description provided for @statsPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get statsPlayed;
+
+  /// No description provided for @statsBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get statsBest;
+
+  /// No description provided for @statsWorst.
+  ///
+  /// In en, this message translates to:
+  /// **'Worst'**
+  String get statsWorst;
+
+  /// No description provided for @statsAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get statsAverage;
+
+  /// No description provided for @statsGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get statsGames;
+
+  /// No description provided for @toolsDice.
+  ///
+  /// In en, this message translates to:
+  /// **'Dice'**
+  String get toolsDice;
+
+  /// No description provided for @toolsDiceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dice'**
+  String toolsDiceCount(Object count);
+
+  /// No description provided for @toolsRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll'**
+  String get toolsRoll;
+
+  /// No description provided for @toolsDiceResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Dice result: {values}'**
+  String toolsDiceResult(Object values);
+
+  /// No description provided for @toolsCoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Coin flip'**
+  String get toolsCoin;
+
+  /// No description provided for @toolsHeads.
+  ///
+  /// In en, this message translates to:
+  /// **'Heads'**
+  String get toolsHeads;
+
+  /// No description provided for @toolsTails.
+  ///
+  /// In en, this message translates to:
+  /// **'Tails'**
+  String get toolsTails;
+
+  /// No description provided for @toolsFlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get toolsFlip;
+
+  /// No description provided for @toolsTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get toolsTimer;
+
+  /// No description provided for @toolsMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String toolsMinutes(Object count);
+
+  /// No description provided for @toolsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get toolsStart;
+
+  /// No description provided for @toolsPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get toolsPause;
+
+  /// No description provided for @toolsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get toolsReset;
+
+  /// No description provided for @toolsTimerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time\'s up!'**
+  String get toolsTimerDone;
+
+  /// No description provided for @toolsNamePicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Name picker'**
+  String get toolsNamePicker;
+
+  /// No description provided for @toolsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick'**
+  String get toolsPick;
+
+  /// No description provided for @toolsNamePickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a player first.'**
+  String get toolsNamePickerEmpty;
+
+  /// No description provided for @toolsPickedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked: {name}'**
+  String toolsPickedName(Object name);
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide'**
+  String get guideTitle;
+
+  /// No description provided for @guideKut.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal:\nLowest total score wins.\nPlayers:\nAt least 2 players; 3–5 recommended. Seat order can be rearranged and the first speaker is chosen.\nSeries:\nUse one of 6 preset series or a custom series. Tasks are followed by the final round.\nTasks:\nIn selectable mode tasks are chosen during play; the final round is locked until all tasks are done. In sequential mode the order is fixed.\nScoring:\nEach player enters their round score; digits only, empty is invalid. A player who finishes enters 0.\nWork penalty:\nA player who misses a task gets the configured penalty added per round.\nSpeaker bonus:\nWhen on, the speaker gets the bonus deducted if they finish, added if they fail.\nEnding:\nThe game never ends automatically; finish after the last round or early with \'Finish now\'.'**
+  String get guideKut;
+
+  /// No description provided for @guideKing.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal:\nHighest score after 20 rounds wins.\nSections:\nEl, Kupa, Erkek, Kız, Koz, Rıfkı and Son İki are played in order.\nPoints:\nEl, Kupa, Erkek, Kız, Rıfkı and Son İki are minus (penalty) points; Koz is plus points.\nChoice mode:\nThe selector picks the section; penalty and trump rights are limited. No trump in the first 4 rounds.\nKing Alone:\nTaking enough tricks in the trump round makes a King; according to the rule the round is ignored, counted or celebrated.\nEnding:\n20 rounds are played in the fixed order, or the game can be finished early.'**
+  String get guideKing;
+
+  /// No description provided for @guideOkey101.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal:\nThe player who finishes gets the least penalty; the others are penalised by remaining tiles.\nPlayers:\n2–4 players in single mode; exactly 4 in teams mode. Teams are formed by seat order.\nFinishing:\nThe finisher gets no penalty; the others are scored by status (opened, not opened, double opened...).\nMultipliers:\nNormal ×1; joker, pairs or hand finish ×2; joker pairs or hand finish ×4.\nDeck runs out:\nDepending on the rule half penalty applies, or everybody scores 0.\nWinner:\nIn single mode the highest penalties lose; in teams mode the lower team total wins.\nPenalty items:\nIdle tile, joker discard, take back and joker taken can be added as separate penalties.'**
+  String get guideOkey101;
+
+  /// No description provided for @guideClassicOkey.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal:\nIn race mode the first to drop from the starting score to zero loses; in fixed mode the highest total wins.\nPlayers:\n2–4 players in single mode; exactly 4 in teams mode.\nScoring:\nThe finisher scores 0; the others get the drop points for the hand type.\nDrop base:\nThe profile (1/2, 2/4 or custom) is multiplied by the hand multiplier.\nIndicator:\nWhen on, everyone except the indicator player gets indicator points.\nEnding:\nThe game ends when the fixed hand count is reached or a player reaches zero in race mode.'**
+  String get guideClassicOkey;
+
+  /// No description provided for @guideBatak.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal:\nThe highest score wins.\nModes:\nAuction (4), teams (4), trump match (4) and buried (3).\nAuction:\nThe bidder scores by tricks taken; failing the bid gives a penalty.\nTricks:\nTricks taken in a round must total 13 (16 in buried mode).\nSide bust:\nPlayers other than the bidder who take no tricks get a penalty by rule.\nTrump match:\nTaking fewer tricks than the contract or exceeding it gives a penalty; without a contract each trick is ×10 points.\nEnding:\nThe game ends after the set number of rounds or when the target is reached.'**
+  String get guideBatak;
+
+  /// No description provided for @guidePisti.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal:\nThe highest score wins (default target 101).\nPlayers:\nExactly 2 in single mode; exactly 4 in teams mode.\nPişti:\nMatching the top card makes a pişti; a jack pişti is worth more.\nPoints:\nPişti 10, jack pişti 20; ace, jack, clubs 2, diamonds 10 and most cards points are added.\nCard count:\nThe side with most cards scores; a tie gives nobody points.\nEnding:\nReaching the target wins; a tie at the target plays one more hand.'**
+  String get guidePisti;
+
+  /// No description provided for @guideTavla.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal:\nThe highest score wins (default target 5).\nPlayers:\nExactly 2 players.\nHand types:\nNormal 1, mars 2, katmerli 3 points (adjustable).\nCube:\nWhen the cube is on it can be offered; accepted doubles the stake by the cube value, a pass counts as normal.\nCrawford:\nWhen a player is one point from the target the cube is locked for one round; dead cube is included.\nEnding:\nReaching the target or the round limit wins.'**
+  String get guideTavla;
 }
 
 class _AppLocalizationsDelegate
