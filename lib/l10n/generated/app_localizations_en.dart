@@ -456,4 +456,180 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get suitClubs => 'Clubs';
+
+  @override
+  String get kutSeatOrder => 'Seat order';
+
+  @override
+  String get kutFirstSpeaker => 'First speaker';
+
+  @override
+  String get kutReady => 'Ready';
+
+  @override
+  String get kutShuffle => 'Shuffle';
+
+  @override
+  String get kutSummary => 'Summary';
+
+  @override
+  String get kutSeries => 'Series';
+
+  @override
+  String get kutCustomSeries => 'Custom series';
+
+  @override
+  String get kutCustomSeriesCreate => 'Create custom series';
+
+  @override
+  String get kutCustomSeriesName => 'Series name';
+
+  @override
+  String get kutCustomSeriesNameRequired => 'Series name is required.';
+
+  @override
+  String get kutCustomSeriesAtLeastOneTask => 'Select at least one task.';
+
+  @override
+  String get kutIslerPenalty => 'İş penalty';
+
+  @override
+  String get kutSpeakerBonus => 'Speaker bonus';
+
+  @override
+  String get kutSpeakerBonusPoints => 'Bonus points';
+
+  @override
+  String get kutWarningOutOfRange => '3–5 players suggested.';
+
+  @override
+  String get kutTask => 'Task';
+
+  @override
+  String get kutTaskHint => 'No task selected';
+
+  @override
+  String get kutFinal => 'Finish by hand';
+
+  @override
+  String get kutFinalLocked => 'Final is locked until all tasks are done.';
+
+  @override
+  String get kutSpeakerLabel => 'Speaker';
+
+  @override
+  String get kutScoreEntry => 'Enter score';
+
+  @override
+  String get kutFinishChip => 'Finish';
+
+  @override
+  String get kutRoundPenalty => 'Round penalty';
+
+  @override
+  String get kutTotalLabel => 'Total';
+
+  @override
+  String get kutOutcomeFinished => 'Finished';
+
+  @override
+  String get kutOutcomeOpened => 'Opened';
+
+  @override
+  String get kutOutcomeNotOpened => 'Not opened';
+
+  @override
+  String get kutOutcomeSelect => 'Speaker outcome';
+
+  @override
+  String get kutFinishNow => 'Finish now';
+
+  @override
+  String get kutNextRound => 'Next round';
+
+  @override
+  String get kutEditScores => 'Edit scores';
+
+  @override
+  String get kutInvalidScores => 'Some fields are invalid.';
+
+  @override
+  String get kutNoTasks => 'No available tasks.';
+
+  @override
+  String get kutSeriesName1 => 'Table Standard';
+
+  @override
+  String get kutSeriesName2 => 'Quick 5';
+
+  @override
+  String get kutSeriesName3 => 'Coffee house';
+
+  @override
+  String get kutSeriesName4 => 'Triples';
+
+  @override
+  String get kutSeriesName5 => 'Advanced';
+
+  @override
+  String get kutSeriesName6 => 'Marathon';
+
+  @override
+  String kutSeriesDetail(Object name) {
+    return 'Series: $name';
+  }
+
+  @override
+  String get kutModeLabel => 'Mode';
+
+  @override
+  String get kutIslerPenaltyPoints => 'İş penalty points';
+
+  @override
+  String get kutBonusEnabled => 'On';
+
+  @override
+  String get kutBonusDisabled => 'Off';
+
+  @override
+  String kutCurrentSpeaker(Object name) {
+    return 'Speaker: $name';
+  }
+
+  @override
+  String kutTaskLabel(Object name) {
+    return 'Task: $name';
+  }
+
+  @override
+  String get kutAvailableTasks => 'Available tasks';
+
+  @override
+  String get kutFinalRound => 'Final round';
+
+  @override
+  String get kutLeaderStar => 'Leader';
+
+  @override
+  String kutCurrentRound(Object count) {
+    return 'Round $count';
+  }
+
+  @override
+  String kutIslerPenaltyChip(Object points) {
+    return 'İş +$points';
+  }
+
+  @override
+  String kutSpeakerBonusChip(Object points) {
+    return 'Bonus $points';
+  }
+
+  @override
+  String kutScoreValue(Object name) {
+    return 'Score for $name';
+  }
+
+  @override
+  String get kutSaveRoundTask => 'Save round';
 }

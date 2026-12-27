@@ -104,7 +104,15 @@ abstract final class GameDefinitions {
           'tavlaMarsPoints': '2',
           'tavlaKatmerliPoints': '3',
         },
-      GameType.kut || GameType.custom => const <String, String>{},
+      GameType.kut => const {
+          'mode': 'SELECTABLE',
+          'series': '1',
+          'firstSpeaker': '1',
+          'islerPenalty': '25',
+          'speakerBonus': 'false',
+          'speakerBonusPoints': '50',
+        },
+      GameType.custom => const <String, String>{},
     };
     return Map.unmodifiable(values);
   }
@@ -116,6 +124,7 @@ abstract final class GameDefinitions {
         GameType.pisti => config['mode'] == 'teams' ? 4 : 2,
         GameType.tavla => 2,
         GameType.custom => _readInt(config['minP'], 2).clamp(1, 20),
+        GameType.kut => 2,
         _ => 2,
       };
 
@@ -126,6 +135,7 @@ abstract final class GameDefinitions {
         GameType.pisti => config['mode'] == 'teams' ? 4 : 2,
         GameType.tavla => 2,
         GameType.custom => _readInt(config['maxP'], 8).clamp(1, 20),
+        GameType.kut => 8,
         _ => 4,
       };
 
@@ -295,6 +305,16 @@ abstract final class GameDefinitions {
       ];
     }
     if (type == GameType.custom) return decodePresetList(config['penalties']);
+    if (type == GameType.kut) {
+      final points = _readInt(config['islerPenalty'], 25).clamp(0, 1000);
+      return [
+        PenaltyPreset(
+          typeKey: 'isler_atma',
+          label: 'İş',
+          points: points,
+        ),
+      ];
+    }
     return const [];
   }
 

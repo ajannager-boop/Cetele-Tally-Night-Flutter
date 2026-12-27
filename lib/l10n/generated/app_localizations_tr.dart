@@ -455,4 +455,180 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get suitClubs => 'Sinek';
+
+  @override
+  String get kutSeatOrder => 'Koltuk sırası';
+
+  @override
+  String get kutFirstSpeaker => 'İlk konuşan';
+
+  @override
+  String get kutReady => 'Hazır';
+
+  @override
+  String get kutShuffle => 'Karıştır';
+
+  @override
+  String get kutSummary => 'Özet';
+
+  @override
+  String get kutSeries => 'Seri';
+
+  @override
+  String get kutCustomSeries => 'Özel seri';
+
+  @override
+  String get kutCustomSeriesCreate => 'Özel seri oluştur';
+
+  @override
+  String get kutCustomSeriesName => 'Seri adı';
+
+  @override
+  String get kutCustomSeriesNameRequired => 'Seri adı zorunlu.';
+
+  @override
+  String get kutCustomSeriesAtLeastOneTask => 'En az bir görev seç.';
+
+  @override
+  String get kutIslerPenalty => 'İşler cezası';
+
+  @override
+  String get kutSpeakerBonus => 'Konuşan bonusu';
+
+  @override
+  String get kutSpeakerBonusPoints => 'Bonus puanı';
+
+  @override
+  String get kutWarningOutOfRange => '3–5 oyuncu önerilir.';
+
+  @override
+  String get kutTask => 'Görev';
+
+  @override
+  String get kutTaskHint => 'Görev seçilmedi';
+
+  @override
+  String get kutFinal => 'Elden Bitiş';
+
+  @override
+  String get kutFinalLocked => 'Final, tüm görevler bitmeden kilitli.';
+
+  @override
+  String get kutSpeakerLabel => 'Konuşan';
+
+  @override
+  String get kutScoreEntry => 'Skor gir';
+
+  @override
+  String get kutFinishChip => 'Bitir';
+
+  @override
+  String get kutRoundPenalty => 'Tur cezası';
+
+  @override
+  String get kutTotalLabel => 'Toplam';
+
+  @override
+  String get kutOutcomeFinished => 'Bitirdi';
+
+  @override
+  String get kutOutcomeOpened => 'Açtı';
+
+  @override
+  String get kutOutcomeNotOpened => 'Açamadı';
+
+  @override
+  String get kutOutcomeSelect => 'Konuşan sonucu';
+
+  @override
+  String get kutFinishNow => 'Şimdi bitir';
+
+  @override
+  String get kutNextRound => 'Sonraki tur';
+
+  @override
+  String get kutEditScores => 'Skorları düzenle';
+
+  @override
+  String get kutInvalidScores => 'Tüm alanlar geçerli değil.';
+
+  @override
+  String get kutNoTasks => 'Kullanılabilir görev yok.';
+
+  @override
+  String get kutSeriesName1 => 'Masa Standardı';
+
+  @override
+  String get kutSeriesName2 => 'Hızlı 5';
+
+  @override
+  String get kutSeriesName3 => 'Kahvehane';
+
+  @override
+  String get kutSeriesName4 => 'Üçlüler';
+
+  @override
+  String get kutSeriesName5 => 'Gelişmiş';
+
+  @override
+  String get kutSeriesName6 => 'Marathon';
+
+  @override
+  String kutSeriesDetail(Object name) {
+    return 'Seri: $name';
+  }
+
+  @override
+  String get kutModeLabel => 'Mod';
+
+  @override
+  String get kutIslerPenaltyPoints => 'İşler cezası puanı';
+
+  @override
+  String get kutBonusEnabled => 'Açık';
+
+  @override
+  String get kutBonusDisabled => 'Kapalı';
+
+  @override
+  String kutCurrentSpeaker(Object name) {
+    return 'Konuşan: $name';
+  }
+
+  @override
+  String kutTaskLabel(Object name) {
+    return 'Görev: $name';
+  }
+
+  @override
+  String get kutAvailableTasks => 'Kullanılabilir görevler';
+
+  @override
+  String get kutFinalRound => 'Final eli';
+
+  @override
+  String get kutLeaderStar => 'Lider';
+
+  @override
+  String kutCurrentRound(Object count) {
+    return '$count. el';
+  }
+
+  @override
+  String kutIslerPenaltyChip(Object points) {
+    return 'İş +$points';
+  }
+
+  @override
+  String kutSpeakerBonusChip(Object points) {
+    return 'Bonus $points';
+  }
+
+  @override
+  String kutScoreValue(Object name) {
+    return '$name için skor';
+  }
+
+  @override
+  String get kutSaveRoundTask => 'Eli kaydet';
 }

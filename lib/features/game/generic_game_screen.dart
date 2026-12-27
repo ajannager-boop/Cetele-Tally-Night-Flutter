@@ -13,6 +13,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'panels/batak_panel.dart';
 import 'panels/king_panel.dart';
+import 'panels/kut_panel.dart';
 import 'panels/okey101_panel.dart';
 import 'panels/okey_classic_panel.dart';
 import 'panels/pisti_panel.dart';
@@ -157,6 +158,28 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     await _guard.run(() async {
       final snapshot = await _repo.loadSnapshot(widget.sessionId);
       if (snapshot == null) return;
+      final type = GameType.fromStorageKey(snapshot.session.gameType);
+      if (type == GameType.kut) {
+        // Küt geri alma: tur kalır, skorlar + bonus silinir, işler
+        // cezaları kalır; aynı el yeniden girilir.
+        final cands = snapshot.rounds
+            .where((r) => r.scoresByPlayerId.isNotEmpty);
+        if (cands.isEmpty) return;
+        final latest =
+            cands.reduce((a, b) => a.roundIndex > b.roundIndex ? a : b);
+        final undone = await _repo.undoLatestKutRound(
+            widget.sessionId,
+            expectedRoundIndex: expectedRoundIndex ?? latest.roundIndex);
+        if (undone == null) return;
+        _pendingPanelRestore = Map<String, String>.from(latest.meta);
+        _formForRound = null;
+        ref.invalidate(sessionSnapshotProvider(widget.sessionId));
+        await _refresh();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _pendingPanelRestore = null);
+        });
+        return;
+      }
       final cands = snapshot.rounds.where((r) =>
           r.scoresByPlayerId.isNotEmpty || r.meta['kingMade'] == '1');
       if (cands.isEmpty) return;
@@ -181,6 +204,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
 
   bool _shouldFinish(SessionSnapshot snap) {
     final type = GameType.fromStorageKey(snap.session.gameType);
+    if (type == GameType.kut) return false;
     if (type == null) return false;
     final config = snap.config;
     final ids = snap.playersSeatOrder.map((p) => p.id).toList();
@@ -583,6 +607,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   ]));
 
   bool _hasPanel(GameType? type) =>
+      type == GameType.kut ||
       type == GameType.king ||
       type == GameType.batak ||
       type == GameType.pisti ||
@@ -600,6 +625,14 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     void save(Map<int, int> scores, Map<String, String> meta) =>
         _panelSave(scores, meta);
     return switch (type) {
+      GameType.kut => KutPanel(
+          key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
+          players: players,
+          config: config,
+          l: l,
+          roundIndex: snap.scoredRoundCount,
+          restoreMeta: _pendingPanelRestore,
+          onSave: save),
       GameType.king => KingPanel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
           players: players,

@@ -9,6 +9,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
+import '../kut/kut_setup_screen.dart';
 import '../players/players_screen.dart';
 import '../setup/generic_setup_screen.dart';
 
@@ -292,7 +293,7 @@ class GameSelectionScreen extends StatelessWidget {
                   onTap: () {
                     if (types[index] == GameType.kut) {
                       AppNavigator.pushUnique<void>(
-                          context, 'players', (_) => const PlayersScreen());
+                          context, 'kut-setup', (_) => const KutSetupScreen());
                     } else {
                       AppNavigator.pushUnique<void>(
                           context,

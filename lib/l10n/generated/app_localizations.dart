@@ -928,6 +928,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clubs'**
   String get suitClubs;
+
+  /// No description provided for @kutSeatOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat order'**
+  String get kutSeatOrder;
+
+  /// No description provided for @kutFirstSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'First speaker'**
+  String get kutFirstSpeaker;
+
+  /// No description provided for @kutReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get kutReady;
+
+  /// No description provided for @kutShuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get kutShuffle;
+
+  /// No description provided for @kutSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get kutSummary;
+
+  /// No description provided for @kutSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Series'**
+  String get kutSeries;
+
+  /// No description provided for @kutCustomSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom series'**
+  String get kutCustomSeries;
+
+  /// No description provided for @kutCustomSeriesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom series'**
+  String get kutCustomSeriesCreate;
+
+  /// No description provided for @kutCustomSeriesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Series name'**
+  String get kutCustomSeriesName;
+
+  /// No description provided for @kutCustomSeriesNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Series name is required.'**
+  String get kutCustomSeriesNameRequired;
+
+  /// No description provided for @kutCustomSeriesAtLeastOneTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one task.'**
+  String get kutCustomSeriesAtLeastOneTask;
+
+  /// No description provided for @kutIslerPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'İş penalty'**
+  String get kutIslerPenalty;
+
+  /// No description provided for @kutSpeakerBonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker bonus'**
+  String get kutSpeakerBonus;
+
+  /// No description provided for @kutSpeakerBonusPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus points'**
+  String get kutSpeakerBonusPoints;
+
+  /// No description provided for @kutWarningOutOfRange.
+  ///
+  /// In en, this message translates to:
+  /// **'3–5 players suggested.'**
+  String get kutWarningOutOfRange;
+
+  /// No description provided for @kutTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get kutTask;
+
+  /// No description provided for @kutTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No task selected'**
+  String get kutTaskHint;
+
+  /// No description provided for @kutFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish by hand'**
+  String get kutFinal;
+
+  /// No description provided for @kutFinalLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Final is locked until all tasks are done.'**
+  String get kutFinalLocked;
+
+  /// No description provided for @kutSpeakerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get kutSpeakerLabel;
+
+  /// No description provided for @kutScoreEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter score'**
+  String get kutScoreEntry;
+
+  /// No description provided for @kutFinishChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get kutFinishChip;
+
+  /// No description provided for @kutRoundPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Round penalty'**
+  String get kutRoundPenalty;
+
+  /// No description provided for @kutTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get kutTotalLabel;
+
+  /// No description provided for @kutOutcomeFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get kutOutcomeFinished;
+
+  /// No description provided for @kutOutcomeOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get kutOutcomeOpened;
+
+  /// No description provided for @kutOutcomeNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Not opened'**
+  String get kutOutcomeNotOpened;
+
+  /// No description provided for @kutOutcomeSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker outcome'**
+  String get kutOutcomeSelect;
+
+  /// No description provided for @kutFinishNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish now'**
+  String get kutFinishNow;
+
+  /// No description provided for @kutNextRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Next round'**
+  String get kutNextRound;
+
+  /// No description provided for @kutEditScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit scores'**
+  String get kutEditScores;
+
+  /// No description provided for @kutInvalidScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Some fields are invalid.'**
+  String get kutInvalidScores;
+
+  /// No description provided for @kutNoTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No available tasks.'**
+  String get kutNoTasks;
+
+  /// No description provided for @kutSeriesName1.
+  ///
+  /// In en, this message translates to:
+  /// **'Table Standard'**
+  String get kutSeriesName1;
+
+  /// No description provided for @kutSeriesName2.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick 5'**
+  String get kutSeriesName2;
+
+  /// No description provided for @kutSeriesName3.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee house'**
+  String get kutSeriesName3;
+
+  /// No description provided for @kutSeriesName4.
+  ///
+  /// In en, this message translates to:
+  /// **'Triples'**
+  String get kutSeriesName4;
+
+  /// No description provided for @kutSeriesName5.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get kutSeriesName5;
+
+  /// No description provided for @kutSeriesName6.
+  ///
+  /// In en, this message translates to:
+  /// **'Marathon'**
+  String get kutSeriesName6;
+
+  /// No description provided for @kutSeriesDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Series: {name}'**
+  String kutSeriesDetail(Object name);
+
+  /// No description provided for @kutModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get kutModeLabel;
+
+  /// No description provided for @kutIslerPenaltyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'İş penalty points'**
+  String get kutIslerPenaltyPoints;
+
+  /// No description provided for @kutBonusEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get kutBonusEnabled;
+
+  /// No description provided for @kutBonusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get kutBonusDisabled;
+
+  /// No description provided for @kutCurrentSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker: {name}'**
+  String kutCurrentSpeaker(Object name);
+
+  /// No description provided for @kutTaskLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Task: {name}'**
+  String kutTaskLabel(Object name);
+
+  /// No description provided for @kutAvailableTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Available tasks'**
+  String get kutAvailableTasks;
+
+  /// No description provided for @kutFinalRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Final round'**
+  String get kutFinalRound;
+
+  /// No description provided for @kutLeaderStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader'**
+  String get kutLeaderStar;
+
+  /// No description provided for @kutCurrentRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {count}'**
+  String kutCurrentRound(Object count);
+
+  /// No description provided for @kutIslerPenaltyChip.
+  ///
+  /// In en, this message translates to:
+  /// **'İş +{points}'**
+  String kutIslerPenaltyChip(Object points);
+
+  /// No description provided for @kutSpeakerBonusChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bonus {points}'**
+  String kutSpeakerBonusChip(Object points);
+
+  /// No description provided for @kutScoreValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Score for {name}'**
+  String kutScoreValue(Object name);
+
+  /// No description provided for @kutSaveRoundTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Save round'**
+  String get kutSaveRoundTask;
 }
 
 class _AppLocalizationsDelegate
