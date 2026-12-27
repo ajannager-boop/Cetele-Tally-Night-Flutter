@@ -515,5 +515,40 @@
         "type": "int"
       }
     }
-  }
+  },
+  "homeTagline": "Scorebook · Tally Night",
+  "homeNewGameSub": "Choose a game and start",
+  "homeHistorySub": "Completed games",
+  "homeStatisticsSub": "Player and game statistics",
+  "homeSettingsSub": "Language, theme and app settings",
+  "toolsSubtitle": "Dice, coin flip, timer and name picker",
+  "homeFooter": "Tally Night · Scorebook v{version}",
+  "@homeFooter": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "playersRegistered": "{count} players registered",
+  "@playersRegistered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSearchHint": "Search players",
+  "shareColumnPlayer": "PLAYER",
+  "shareColumnScore": "SCORE",
+  "shareWinnerFormat": "Winner: {names}",
+  "@shareWinnerFormat": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFooter": "Çetele · Tally Night",
+  "shareChooserTitle": "Share score"
 }

@@ -10,6 +10,7 @@ import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
 import '../../core/theme/brand_background.dart';
+import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -515,8 +516,9 @@ class _CumulativeChart extends StatelessWidget {
       for (final player in players)
         _ChartSeries(
           label: player.fullName,
-          color: PlayerAvatar
-              .colors[player.colorIndex.abs() % PlayerAvatar.colors.length],
+          color: avatarGradients[
+                  player.colorIndex % avatarGradients.length]
+              .$2,
           values: seriesFor(player.id),
         ),
     ];

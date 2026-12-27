@@ -489,5 +489,40 @@
         "type": "int"
       }
     }
-  }
+  },
+  "homeTagline": "Skor defteri · Tally Night",
+  "homeNewGameSub": "Oyun seç ve başlat",
+  "homeHistorySub": "Tamamlanan oyunlar",
+  "homeStatisticsSub": "Oyuncu ve oyun istatistikleri",
+  "homeSettingsSub": "Dil, tema ve uygulama ayarları",
+  "toolsSubtitle": "Zar, yazı-tura, sayaç ve isim kurası",
+  "homeFooter": "Çetele · Skor Defteri v{version}",
+  "@homeFooter": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "playersRegistered": "{count} oyuncu kayıtlı",
+  "@playersRegistered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "playersSearchHint": "Oyuncu ara",
+  "shareColumnPlayer": "OYUNCU",
+  "shareColumnScore": "PUAN",
+  "shareWinnerFormat": "Kazanan: {names}",
+  "@shareWinnerFormat": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "shareFooter": "Çetele · Skor Defteri",
+  "shareChooserTitle": "Skoru paylaş"
 }

@@ -13,10 +13,17 @@ import '../profile/player_profile_screen.dart';
 final playersProvider = StreamProvider<List<PlayerRecord>>(
     (ref) => ref.watch(playerRepositoryProvider).players);
 
-class PlayersScreen extends ConsumerWidget {
+class PlayersScreen extends ConsumerStatefulWidget {
   const PlayersScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PlayersScreen> createState() => _PlayersScreenState();
+}
+
+class _PlayersScreenState extends ConsumerState<PlayersScreen> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final players = ref.watch(playersProvider);
     return Scaffold(
@@ -30,19 +37,38 @@ class PlayersScreen extends ConsumerWidget {
           child: SafeArea(
               child: Center(
                   child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 850),
+                      constraints: const BoxConstraints(maxWidth: 840),
                       child: players.when(
                         loading: () =>
                             const Center(child: CircularProgressIndicator()),
                         error: (error, stack) =>
                             Center(child: Text(l10n.loadingError)),
-                        data: (items) => items.isEmpty
-                            ? EmptyState(
-                                icon: Icons.people_outline,
-                                message: l10n.noPlayers)
-                            : ListView.builder(
-                                padding: const EdgeInsets.all(16),
-                                itemCount: items.length,
+                        data: (allItems) {
+                          final q = _query.trim().toLowerCase();
+                          final items = q.isEmpty
+                              ? allItems
+                              : allItems
+                                  .where((p) =>
+                                      p.fullName.toLowerCase().contains(q))
+                                  .toList();
+                          return Column(children: [
+                            Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                              child: SearchBar(
+                                hintText: l10n.playersSearchHint,
+                                leading: const Icon(Icons.search),
+                                onChanged: (v) => setState(() => _query = v),
+                              ),
+                            ),
+                            Expanded(
+                              child: items.isEmpty
+                                  ? EmptyState(
+                                      icon: Icons.people_outline,
+                                      message: l10n.noPlayers)
+                                  : ListView.builder(
+                                      padding: const EdgeInsets.all(16),
+                                      itemCount: items.length,
                                 itemBuilder: (context, index) {
                                   final player = items[index];
                                   return BrandCard(
@@ -107,7 +133,10 @@ class PlayersScreen extends ConsumerWidget {
                                                       Text(l10n.archivePlayer))
                                             ]),
                                   ));
-                                }),
+                                      }),
+                            ),
+                          ]);
+                        },
                       ))))),
     );
   }
@@ -187,11 +216,13 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
             width: 420,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               TextField(
+                  restorationId: 'player-first-name',
                   controller: _first,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: l10n.firstName)),
               TextField(
+                  restorationId: 'player-last-name',
                   controller: _last,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: l10n.lastName)),

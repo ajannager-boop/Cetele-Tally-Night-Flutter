@@ -310,7 +310,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 850),
+                constraints: const BoxConstraints(maxWidth: 840),
                 child: Column(
                   children: [
                     Padding(

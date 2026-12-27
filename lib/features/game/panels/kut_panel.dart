@@ -448,6 +448,7 @@ class _KutPanelState extends State<KutPanel> {
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
+              restorationId: 'kut-score-${p.id}',
               controller: c,
               onChanged: (_) => setState(() {}),
               keyboardType: TextInputType.number,

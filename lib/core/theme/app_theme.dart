@@ -30,6 +30,10 @@ abstract final class AppTheme {
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(BrandRadii.card)),
     ),
+    // Android dialogMaxWidth: dialoglar tablette 560dp'yi aşmaz.
+    dialogTheme: const DialogThemeData(
+      constraints: BoxConstraints(maxWidth: 560),
+    ),
     textTheme: _darkTextTheme,
   );
 
@@ -41,6 +45,9 @@ abstract final class AppTheme {
     cardTheme: CardThemeData(
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(BrandRadii.card)),
+    ),
+    dialogTheme: const DialogThemeData(
+      constraints: BoxConstraints(maxWidth: 560),
     ),
     textTheme: _lightTextTheme,
   );

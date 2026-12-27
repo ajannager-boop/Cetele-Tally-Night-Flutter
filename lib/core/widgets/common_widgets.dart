@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import '../theme/brand_background.dart';
+import 'brand_widgets.dart';
 
 class BrandCard extends StatelessWidget {
   const BrandCard(
@@ -16,7 +18,15 @@ class BrandCard extends StatelessWidget {
         color: Theme.of(context)
             .colorScheme
             .surfaceContainer
-            .withValues(alpha: .94),
+            .withValues(alpha: .92),
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(BrandRadii.card),
+          side: BorderSide(
+              color: Theme.of(context)
+                  .colorScheme
+                  .outlineVariant
+                  .withValues(alpha: .7)),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
             onTap: onTap, child: Padding(padding: padding, child: child)),
@@ -32,25 +42,29 @@ class PlayerAvatar extends StatelessWidget {
   final String label;
   final int colorIndex;
   final double radius;
-  static const colors = [
-    Color(0xFF2E7D32),
-    Color(0xFF1565C0),
-    Color(0xFF8E24AA),
-    Color(0xFFEF6C00),
-    Color(0xFF00838F),
-    Color(0xFFC62828),
-    Color(0xFF6D4C41),
-    Color(0xFF558B2F)
-  ];
+
+  /// Android PlayerAvatar: degrade squircle + krem baş harfler.
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-        radius: radius,
-        backgroundColor: colors[colorIndex.abs() % colors.length],
-        foregroundColor: Colors.white,
-        child: Text(label,
-            style:
-                TextStyle(fontWeight: FontWeight.w700, fontSize: radius * .72)),
-      );
+  Widget build(BuildContext context) {
+    final size = radius * 2;
+    final colors =
+        avatarGradients[colorIndex % avatarGradients.length];
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [colors.$1, colors.$2]),
+        borderRadius: BorderRadius.circular(size * 0.34),
+        border: Border.all(color: Colors.white.withValues(alpha: .20)),
+      ),
+      child: Text(label,
+          style: TextStyle(
+              color: BrandColors.cream,
+              fontWeight: FontWeight.w700,
+              fontSize: radius * .72)),
+    );
+  }
 }
 
 class EmptyState extends StatelessWidget {

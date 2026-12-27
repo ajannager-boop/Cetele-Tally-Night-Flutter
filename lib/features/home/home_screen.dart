@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../core/db/providers.dart';
 import '../../core/db/session_repository.dart';
 import '../../core/model/game_type.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
-import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/adaptive.dart';
 import '../../core/widgets/app_navigator.dart';
+import '../../core/widgets/brand_widgets.dart';
+import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
 import '../guide/guide_screen.dart';
@@ -23,6 +27,25 @@ final activeGamesProvider = FutureProvider<List<ActiveSessionSummary>>(
   (ref) => ref.watch(sessionRepositoryProvider).loadActiveSummaries(limit: 10),
 );
 
+final playerCountProvider = StreamProvider<int>(
+  (ref) => ref.watch(playerRepositoryProvider).playerCount,
+);
+
+final appVersionProvider = FutureProvider<String>(
+  (ref) async => (await PackageInfo.fromPlatform()).version,
+);
+
+String gameDisplayName(AppLocalizations l10n, GameType type) => switch (type) {
+      GameType.kut => l10n.gameNameKut,
+      GameType.king => l10n.gameNameKing,
+      GameType.okey101 => l10n.gameNameOkey101,
+      GameType.okeyClassic => l10n.gameNameClassicOkey,
+      GameType.batak => l10n.gameNameBatak,
+      GameType.pisti => l10n.gameNamePisti,
+      GameType.tavla => l10n.gameNameTavla,
+      GameType.custom => l10n.gameNameCustom,
+    };
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -31,65 +54,80 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final activeGames = ref.watch(activeGamesProvider);
-    final wide = MediaQuery.sizeOf(context).width >= 840;
+    final playerCount = ref.watch(playerCountProvider).value ?? 0;
+    final version = ref.watch(appVersionProvider).value;
+    final expanded = Adaptive.isExpanded(context);
+    final wide = Adaptive.isWide(context);
+
+    Future<void> openSettings() async {
+      await AppNavigator.pushUnique<void>(
+          context, 'settings', (_) => const SettingsScreen());
+      if (context.mounted) ref.invalidate(activeGamesProvider);
+    }
+
+    final navCards = <Widget>[
+      _HomeNavCard(
+        icon: Icons.groups_outlined,
+        accent: (BrandColors.green, const Color(0xFF12A150)),
+        title: l10n.players,
+        subtitle: l10n.playersRegistered(playerCount),
+        onTap: () => AppNavigator.pushUnique<void>(
+            context, 'players', (_) => const PlayersScreen()),
+      ),
+      _HomeNavCard(
+        icon: Icons.history,
+        accent: (BrandColors.tea, BrandColors.teaLight),
+        title: l10n.history,
+        subtitle: l10n.homeHistorySub,
+        onTap: () => AppNavigator.pushUnique<void>(
+            context, 'history', (_) => const HistoryScreen()),
+      ),
+      _HomeNavCard(
+        icon: Icons.leaderboard_outlined,
+        accent: (const Color(0xFF8F6B14), BrandColors.gold),
+        title: l10n.statistics,
+        subtitle: l10n.homeStatisticsSub,
+        onTap: () => AppNavigator.pushUnique<void>(
+            context, 'statistics', (_) => const StatisticsScreen()),
+      ),
+      _HomeNavCard(
+        icon: Icons.handyman_outlined,
+        accent: (const Color(0xFF0E5A6E), const Color(0xFF1B9AAA)),
+        title: l10n.tools,
+        subtitle: l10n.toolsSubtitle,
+        onTap: () => AppNavigator.pushUnique<void>(
+            context, 'tools', (_) => const ToolsScreen()),
+      ),
+    ];
 
     return PopScope(
       canPop: false,
       child: Scaffold(
         body: BrandBackground(
           child: SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                child: CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 36),
-                      sliver: SliverList.list(children: [
-                        Row(children: [
-                          Image.asset('assets/images/cetele_icon.png',
-                              width: 42, height: 42),
-                          const SizedBox(width: 12),
-                          Expanded(
-                              child: Text(l10n.homeTitle,
-                                  style: theme.textTheme.headlineMedium)),
-                          IconButton(
-                              tooltip: l10n.settings,
-                              onPressed: () async {
-                                await AppNavigator.pushUnique<void>(context,
-                                    'settings', (_) => const SettingsScreen());
-                                if (context.mounted) {
-                                  ref.invalidate(activeGamesProvider);
-                                }
-                              },
-                              icon: const Icon(Icons.settings_outlined)),
-                        ]),
-                        const SizedBox(height: 22),
-                        BrandCard(
-                          onTap: () => AppNavigator.pushUnique<void>(
-                              context,
-                              'game-selection',
-                              (_) => const GameSelectionScreen()),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 24, vertical: 22),
-                          child: Row(children: [
-                            Icon(Icons.add_circle_outline,
-                                size: 34, color: theme.colorScheme.primary),
-                            const SizedBox(width: 16),
-                            Expanded(
-                                child: Text(l10n.newGame,
-                                    style: theme.textTheme.titleLarge)),
-                            const Icon(Icons.arrow_forward_ios, size: 18),
-                          ]),
-                        ),
-                        const SizedBox(height: 12),
-                        activeGames.when(
-                          loading: () => const Padding(
-                              padding: EdgeInsets.all(18),
-                              child:
-                                  Center(child: CircularProgressIndicator())),
-                          error: (error, stack) => BrandCard(
+            child: AdaptiveContent(
+              maxWidth: Adaptive.gridMaxWidth,
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 36, 20, 28),
+                    sliver: SliverList.list(children: [
+                      _HomeHeader(onSettings: openSettings),
+                      const SizedBox(height: 14),
+                      _NewGameHero(
+                        wide: wide,
+                        onTap: () => AppNavigator.pushUnique<void>(
+                            context,
+                            'game-selection',
+                            (_) => const GameSelectionScreen()),
+                      ),
+                      activeGames.when(
+                        loading: () => const Padding(
+                            padding: EdgeInsets.all(18),
+                            child: Center(child: CircularProgressIndicator())),
+                        error: (error, stack) => Padding(
+                          padding: const EdgeInsets.only(top: 14),
+                          child: BrandCard(
                               child: Row(children: [
                             Expanded(child: Text(l10n.loadingError)),
                             TextButton(
@@ -97,88 +135,278 @@ class HomeScreen extends ConsumerWidget {
                                     ref.invalidate(activeGamesProvider),
                                 child: Text(l10n.retry))
                           ])),
-                          data: (games) => games.isEmpty
-                              ? const SizedBox.shrink()
-                              : _ActiveGames(games: games),
                         ),
-                        const SizedBox(height: 18),
-                        if (wide)
-                          GridView.count(
-                            crossAxisCount: 2,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 3.2,
-                            children: [
-                              _HomeAction(
-                                  icon: Icons.people_outline,
-                                  label: l10n.players,
-                                  onTap: () => AppNavigator.pushUnique<void>(
-                                      context,
-                                      'players',
-                                      (_) => const PlayersScreen())),
-                              _HomeAction(
-                                  icon: Icons.history,
-                                  label: l10n.history,
-                                  onTap: () => AppNavigator.pushUnique<void>(
-                                      context,
-                                      'history',
-                                      (_) => const HistoryScreen())),
-                              _HomeAction(
-                                  icon: Icons.query_stats,
-                                  label: l10n.statistics,
-                                  onTap: () => AppNavigator.pushUnique<void>(
-                                      context,
-                                      'statistics',
-                                      (_) => const StatisticsScreen())),
-                              _HomeAction(
-                                  icon: Icons.handyman_outlined,
-                                  label: l10n.tools,
-                                  onTap: () => AppNavigator.pushUnique<void>(
-                                      context,
-                                      'tools',
-                                      (_) => const ToolsScreen())),
+                        data: (games) => games.isEmpty
+                            ? const SizedBox.shrink()
+                            : _ActiveGames(games: games),
+                      ),
+                      const SizedBox(height: 14),
+                      if (expanded)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 0; i < navCards.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 14),
+                              Expanded(child: navCards[i]),
                             ],
-                          )
-                        else ...[
-                          _HomeAction(
-                              icon: Icons.people_outline,
-                              label: l10n.players,
-                              onTap: () => AppNavigator.pushUnique<void>(
-                                  context,
-                                  'players',
-                                  (_) => const PlayersScreen())),
-                          _HomeAction(
-                              icon: Icons.history,
-                              label: l10n.history,
-                              onTap: () => AppNavigator.pushUnique<void>(
-                                  context,
-                                  'history',
-                                  (_) => const HistoryScreen())),
-                          _HomeAction(
-                              icon: Icons.query_stats,
-                              label: l10n.statistics,
-                              onTap: () => AppNavigator.pushUnique<void>(
-                                  context,
-                                  'statistics',
-                                  (_) => const StatisticsScreen())),
-                          _HomeAction(
-                              icon: Icons.handyman_outlined,
-                              label: l10n.tools,
-                              onTap: () => AppNavigator.pushUnique<void>(
-                                  context,
-                                  'tools',
-                                  (_) => const ToolsScreen())),
-                        ],
-                      ]),
-                    ),
-                  ],
-                ),
+                          ],
+                        )
+                      else ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: navCards[0]),
+                            const SizedBox(width: 14),
+                            Expanded(child: navCards[1]),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: navCards[2]),
+                            const SizedBox(width: 14),
+                            Expanded(child: navCards[3]),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 14),
+                      BrandCard(
+                        onTap: openSettings,
+                        padding: const EdgeInsets.all(16),
+                        child: Row(children: [
+                          const GradientBadge(
+                            colors: (Color(0xFF37474F), Color(0xFF78909C)),
+                            size: 48,
+                            child: Icon(Icons.settings_outlined,
+                                color: BrandColors.cream, size: 26),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(l10n.settings,
+                                      style: theme.textTheme.titleMedium),
+                                  Text(l10n.homeSettingsSub,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                              color: theme.colorScheme
+                                                  .onSurfaceVariant)),
+                                ]),
+                          ),
+                          Icon(Icons.chevron_right,
+                              color: theme.colorScheme.onSurfaceVariant),
+                        ]),
+                      ),
+                      if (version != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: Text(
+                            l10n.homeFooter(version),
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant
+                                    .withValues(alpha: .75)),
+                          ),
+                        ),
+                    ]),
+                  ),
+                ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader({required this.onSettings});
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Row(children: [
+      Container(
+        width: 62,
+        height: 62,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+              colors: [BrandColors.deepGreen, BrandColors.green]),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: BrandColors.gold.withValues(alpha: .35)),
+        ),
+        child:
+            Image.asset('assets/images/cetele_icon.png', width: 56, height: 56),
+      ),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l10n.homeTitle, style: theme.textTheme.displaySmall),
+          Text(l10n.homeTagline,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ]),
+      ),
+      Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: theme.colorScheme.surfaceContainer.withValues(alpha: .85),
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+        ),
+        child: IconButton(
+          tooltip: l10n.settings,
+          onPressed: onSettings,
+          icon: const Icon(Icons.settings_outlined),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Android NewGameHero: yeşil degrade, altın ışıma, çetele çentikleri,
+/// altın hap buton ve çay bardağı görseli.
+class _NewGameHero extends StatelessWidget {
+  const _NewGameHero({required this.wide, required this.onTap});
+  final bool wide;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Card(
+      color: Colors.transparent,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+      child: InkWell(
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [
+              Color(0xFF0B4A24),
+              BrandColors.green,
+              Color(0xFF0E7A3E),
+            ]),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: BrandColors.gold.withValues(alpha: .30)),
+          ),
+          child: Stack(children: [
+            Positioned.fill(
+              child: CustomPaint(painter: _HeroGlowPainter()),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 20, 10, 20),
+              child: Row(children: [
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.newGame,
+                            style: theme.textTheme.headlineLarge
+                                ?.copyWith(color: BrandColors.cream)),
+                        const SizedBox(height: 6),
+                        Text(l10n.homeNewGameSub,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color:
+                                    BrandColors.cream.withValues(alpha: .85))),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 9),
+                          decoration: BoxDecoration(
+                            color: BrandColors.gold,
+                            borderRadius: BorderRadius.circular(50),
+                          ),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.play_arrow,
+                                size: 18, color: Color(0xFF2E1F00)),
+                            const SizedBox(width: 6),
+                            Text(l10n.newGame,
+                                style: theme.textTheme.labelLarge
+                                    ?.copyWith(color: const Color(0xFF2E1F00))),
+                          ]),
+                        ),
+                      ]),
+                ),
+                Image.asset('assets/images/cetele_icon.png',
+                    width: wide ? 150 : 118, height: wide ? 150 : 118),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroGlowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * 0.92, size.height * 0.1);
+    final radius = size.width * 0.55;
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = RadialGradient(colors: [
+          BrandColors.gold.withValues(alpha: .35),
+          Colors.transparent,
+        ]).createShader(Rect.fromCircle(center: center, radius: radius)),
+    );
+    drawTallyMarks(canvas, Offset(size.width * 0.58, size.height * 0.58), 0.55,
+        BrandColors.cream.withValues(alpha: .10));
+  }
+
+  @override
+  bool shouldRepaint(_HeroGlowPainter old) => false;
+}
+
+class _HomeNavCard extends StatelessWidget {
+  const _HomeNavCard({
+    required this.icon,
+    required this.accent,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final IconData icon;
+  final (Color, Color) accent;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return BrandCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 116),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          GradientBadge(
+            colors: accent,
+            size: 48,
+            child: Icon(icon, color: BrandColors.cream, size: 26),
+          ),
+          const SizedBox(height: 10),
+          Text(title, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 2),
+          Text(subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ]),
       ),
     );
   }
@@ -196,23 +424,60 @@ class _ActiveGamesState extends ConsumerState<_ActiveGames> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final first = widget.games.first;
     final otherCount = widget.games.length - 1;
+    final wide = Adaptive.isWide(context);
+    final others = widget.games.skip(1).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-          padding: const EdgeInsets.fromLTRB(4, 18, 4, 4),
-          child: Text(l10n.continueGame,
-              style: Theme.of(context).textTheme.titleMedium)),
+        padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
+        child: Row(children: [
+          Icon(Icons.play_arrow,
+              size: 20,
+              color: theme.brightness == Brightness.dark
+                  ? BrandColors.gold
+                  : theme.colorScheme.secondary),
+          const SizedBox(width: 8),
+          Text(l10n.continueGame, style: theme.textTheme.titleLarge),
+        ]),
+      ),
       _ActiveGameCard(summary: first),
       if (otherCount > 0) ...[
-        TextButton.icon(
-            onPressed: () => setState(() => _expanded = !_expanded),
-            icon: Icon(_expanded ? Icons.expand_less : Icons.expand_more),
-            label: Text(l10n.otherActiveGames(otherCount))),
+        const SizedBox(height: 10),
+        BrandCard(
+          onTap: () => setState(() => _expanded = !_expanded),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(children: [
+            Expanded(
+                child: Text(l10n.otherActiveGames(otherCount),
+                    style: theme.textTheme.titleSmall)),
+            Icon(_expanded ? Icons.expand_less : Icons.expand_more,
+                color: theme.colorScheme.onSurfaceVariant),
+          ]),
+        ),
         if (_expanded)
-          ...widget.games
-              .skip(1)
-              .map((summary) => _ActiveGameCard(summary: summary)),
+          if (wide)
+            for (var i = 0; i < others.length; i += 2)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _ActiveGameCard(summary: others[i])),
+                    const SizedBox(width: 14),
+                    Expanded(
+                        child: i + 1 < others.length
+                            ? _ActiveGameCard(summary: others[i + 1])
+                            : const SizedBox.shrink()),
+                  ],
+                ),
+              )
+          else
+            ...others.map((summary) => Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: _ActiveGameCard(summary: summary),
+                )),
       ],
     ]);
   }
@@ -224,25 +489,44 @@ class _ActiveGameCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final type = GameType.fromStorageKey(summary.session.gameType);
     final date = MaterialLocalizations.of(context).formatMediumDate(
         DateTime.fromMillisecondsSinceEpoch(summary.session.createdAt));
     final names = summary.playersSeatOrder.map((p) => p.fullName).join(' · ');
+    final title =
+        type == null ? l10n.gameNameCustom : gameDisplayName(l10n, type);
     return BrandCard(
       onTap: () => AppNavigator.pushUnique<void>(
           context,
           'game-${summary.session.id}',
           (_) => GenericGameScreen(sessionId: summary.session.id)),
       child: Row(children: [
-        Icon(_gameIcon(GameType.fromStorageKey(summary.session.gameType)),
-            color: Theme.of(context).colorScheme.primary),
+        if (type != null)
+          GradientBadge(
+            colors: gameAccent(type),
+            child: GameGlyph(type: type),
+          )
+        else
+          const GradientBadge(
+            colors: (Color(0xFF5A2E6E), Color(0xFFB06BD9)),
+            child: GameGlyph(type: GameType.custom),
+          ),
         const SizedBox(width: 14),
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(names, maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(title, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 2),
+          Text(names,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 4),
           Text(l10n.activeGameDate(summary.roundCount, date),
-              style: Theme.of(context).textTheme.bodySmall)
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ])),
         IconButton(
             tooltip: l10n.deleteGame,
@@ -273,97 +557,92 @@ class _ActiveGameCard extends ConsumerWidget {
   }
 }
 
-class _HomeAction extends StatelessWidget {
-  const _HomeAction(
-      {required this.icon, required this.label, required this.onTap});
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: BrandCard(
-          onTap: onTap,
-          child: Row(children: [
-            Icon(icon),
-            const SizedBox(width: 12),
-            Expanded(child: Text(label)),
-            const Icon(Icons.chevron_right)
-          ])));
-}
-
 class GameSelectionScreen extends StatelessWidget {
   const GameSelectionScreen({super.key, this.resumeGameId});
   final int? resumeGameId;
+
+  void _open(BuildContext context, GameType type) {
+    if (type == GameType.kut) {
+      AppNavigator.pushUnique<void>(
+          context, 'kut-setup', (_) => const KutSetupScreen());
+    } else if (type == GameType.custom) {
+      AppNavigator.pushUnique<void>(
+          context, 'custom-games', (_) => const CustomGamesScreen());
+    } else {
+      AppNavigator.pushUnique<void>(context, 'setup-${type.storageKey}',
+          (_) => GenericSetupScreen(type: type));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final types = GameType.values;
-    final names = [
-      l10n.gameNameKut,
-      l10n.gameNameKing,
-      l10n.gameNameOkey101,
-      l10n.gameNameClassicOkey,
-      l10n.gameNameBatak,
-      l10n.gameNamePisti,
-      l10n.gameNameTavla,
-      l10n.gameNameCustom
-    ];
+    final theme = Theme.of(context);
+    final width = MediaQuery.sizeOf(context).width;
+    // Android: >=1200dp 4 sütun, genişte 2 sütun, telefonda liste.
+    final columns = width >= 1200 ? 4 : (width >= 600 ? 2 : 1);
+
+    Widget guideCard() => BrandCard(
+          onTap: () => AppNavigator.pushUnique<void>(
+              context, 'guide', (_) => const GuideScreen()),
+          child: Row(children: [
+            const GradientBadge(
+              colors: (Color(0xFF0E5A6E), Color(0xFF1B9AAA)),
+              size: 48,
+              child: Icon(Icons.menu_book_outlined,
+                  color: BrandColors.cream, size: 26),
+            ),
+            const SizedBox(width: 14),
+            Expanded(child: Text(l10n.guideTitle)),
+            const Icon(Icons.chevron_right)
+          ]),
+        );
+
+    Widget gameCard(GameType type) => BrandCard(
+          onTap: () => _open(context, type),
+          child: Row(children: [
+            GradientBadge(
+              colors: gameAccent(type),
+              child: GameGlyph(type: type),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+                child: Text(gameDisplayName(l10n, type),
+                    style: theme.textTheme.titleMedium)),
+            const Icon(Icons.chevron_right)
+          ]),
+        );
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.newGame)),
       body: BrandBackground(
         child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 900),
-              child: ListView.builder(
-                padding: const EdgeInsets.all(20),
-                itemCount: types.length + 1,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    return Padding(
+          child: AdaptiveContent(
+            maxWidth: Adaptive.gridMaxWidth,
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                guideCard(),
+                const SizedBox(height: 10),
+                if (columns == 1)
+                  for (final type in GameType.values)
+                    Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: BrandCard(
-                        onTap: () => AppNavigator.pushUnique<void>(
-                            context, 'guide', (_) => const GuideScreen()),
-                        child: Row(children: [
-                          Icon(Icons.menu_book_outlined,
-                              color: Theme.of(context).colorScheme.primary),
-                          const SizedBox(width: 14),
-                          Expanded(child: Text(l10n.guideTitle)),
-                          const Icon(Icons.chevron_right)
-                        ]),
-                      ),
-                    );
-                  }
-                  final type = types[index - 1];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: BrandCard(
-                      onTap: () {
-                        if (type == GameType.kut) {
-                          AppNavigator.pushUnique<void>(context, 'kut-setup',
-                              (_) => const KutSetupScreen());
-                        } else if (type == GameType.custom) {
-                          AppNavigator.pushUnique<void>(context, 'custom-games',
-                              (_) => const CustomGamesScreen());
-                        } else {
-                          AppNavigator.pushUnique<void>(
-                              context,
-                              'setup-${type.storageKey}',
-                              (_) => GenericSetupScreen(type: type));
-                        }
-                      },
-                      child: Row(children: [
-                        Icon(_gameIcon(type)),
-                        const SizedBox(width: 14),
-                        Expanded(child: Text(names[index - 1])),
-                        const Icon(Icons.chevron_right)
-                      ]),
-                    ),
-                  );
-                },
-              ),
+                      child: gameCard(type),
+                    )
+                else
+                  GridView.count(
+                    crossAxisCount: columns,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: columns == 4 ? 1.9 : 2.6,
+                    children: [
+                      for (final type in GameType.values) gameCard(type)
+                    ],
+                  ),
+              ],
             ),
           ),
         ),
@@ -371,14 +650,3 @@ class GameSelectionScreen extends StatelessWidget {
     );
   }
 }
-
-IconData _gameIcon(GameType? type) => switch (type) {
-      GameType.kut => Icons.layers_outlined,
-      GameType.king => Icons.casino_outlined,
-      GameType.okey101 || GameType.okeyClassic => Icons.grid_4x4,
-      GameType.batak => Icons.style_outlined,
-      GameType.pisti => Icons.favorite_border,
-      GameType.tavla => Icons.casino_outlined,
-      GameType.custom => Icons.edit_note,
-      null => Icons.sports_esports_outlined,
-    };

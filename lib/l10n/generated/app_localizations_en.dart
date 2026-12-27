@@ -1342,4 +1342,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String leaderGap(String name, int gap) {
     return 'Leader: $name · Gap: $gap';
   }
+
+  @override
+  String get homeTagline => 'Scorebook · Tally Night';
+
+  @override
+  String get homeNewGameSub => 'Choose a game and start';
+
+  @override
+  String get homeHistorySub => 'Completed games';
+
+  @override
+  String get homeStatisticsSub => 'Player and game statistics';
+
+  @override
+  String get homeSettingsSub => 'Language, theme and app settings';
+
+  @override
+  String get toolsSubtitle => 'Dice, coin flip, timer and name picker';
+
+  @override
+  String homeFooter(String version) {
+    return 'Tally Night · Scorebook v$version';
+  }
+
+  @override
+  String playersRegistered(int count) {
+    return '$count players registered';
+  }
+
+  @override
+  String get playersSearchHint => 'Search players';
+
+  @override
+  String get shareColumnPlayer => 'PLAYER';
+
+  @override
+  String get shareColumnScore => 'SCORE';
+
+  @override
+  String shareWinnerFormat(String names) {
+    return 'Winner: $names';
+  }
+
+  @override
+  String get shareFooter => 'Çetele · Tally Night';
+
+  @override
+  String get shareChooserTitle => 'Share score';
 }

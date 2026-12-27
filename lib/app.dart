@@ -19,6 +19,7 @@ class CeteleApp extends ConsumerWidget {
 
     return MaterialApp(
       title: 'Çetele - Tally Night',
+      restorationScopeId: 'cetele-app',
       debugShowCheckedModeBanner: false,
       navigatorObservers: [appNavigationObserver],
       theme: AppTheme.light,

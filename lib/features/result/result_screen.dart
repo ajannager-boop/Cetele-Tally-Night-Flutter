@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +11,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
 import '../game/panels/kut_panel.dart';
 import '../result/result_content.dart';
+import '../result/share_card.dart';
 
 class ResultScreen extends ConsumerStatefulWidget {
   const ResultScreen(
@@ -60,17 +60,25 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
       SessionSnapshot snap, GameType type, AppLocalizations l10n) async {
     if (_guard.isBusy) return;
     await _guard.run(() async {
-      final text = ResultContent(
+      final content = ResultContent(
         type: type,
         config: snap.config,
         players: snap.playersSeatOrder,
         totals: snap.totalsByPlayerId,
         earlyFinish: widget.earlyFinish,
-      ).shareText(l10n);
-      await Clipboard.setData(ClipboardData(text: text));
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.copiedClipboard)));
+      await showScoreShareDialog(
+        context,
+        type: type,
+        config: snap.config,
+        players: snap.playersSeatOrder,
+        totals: snap.totalsByPlayerId,
+        fallbackText: content.shareText(l10n),
+        dateText: MaterialLocalizations.of(context).formatMediumDate(
+            DateTime.fromMillisecondsSinceEpoch(
+                snap.session.finishedAt ?? snap.session.createdAt)),
+      );
     });
   }
 
@@ -218,7 +226,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   children: [
                     FilledButton.tonal(
                         onPressed: () => _shareResult(snap, type, l10n),
-                        child: Text(l10n.copyResultText)),
+                        child: Text(l10n.shareResult)),
                     FilledButton(
                         onPressed: () => Navigator.of(context)
                             .popUntil((route) => route.isFirst),

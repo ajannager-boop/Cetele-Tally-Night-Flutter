@@ -2543,6 +2543,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leader: {name} · Gap: {gap}'**
   String leaderGap(String name, int gap);
+
+  /// No description provided for @homeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Scorebook · Tally Night'**
+  String get homeTagline;
+
+  /// No description provided for @homeNewGameSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a game and start'**
+  String get homeNewGameSub;
+
+  /// No description provided for @homeHistorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed games'**
+  String get homeHistorySub;
+
+  /// No description provided for @homeStatisticsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Player and game statistics'**
+  String get homeStatisticsSub;
+
+  /// No description provided for @homeSettingsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Language, theme and app settings'**
+  String get homeSettingsSub;
+
+  /// No description provided for @toolsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dice, coin flip, timer and name picker'**
+  String get toolsSubtitle;
+
+  /// No description provided for @homeFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tally Night · Scorebook v{version}'**
+  String homeFooter(String version);
+
+  /// No description provided for @playersRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} players registered'**
+  String playersRegistered(int count);
+
+  /// No description provided for @playersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search players'**
+  String get playersSearchHint;
+
+  /// No description provided for @shareColumnPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'PLAYER'**
+  String get shareColumnPlayer;
+
+  /// No description provided for @shareColumnScore.
+  ///
+  /// In en, this message translates to:
+  /// **'SCORE'**
+  String get shareColumnScore;
+
+  /// No description provided for @shareWinnerFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner: {names}'**
+  String shareWinnerFormat(String names);
+
+  /// No description provided for @shareFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Çetele · Tally Night'**
+  String get shareFooter;
+
+  /// No description provided for @shareChooserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share score'**
+  String get shareChooserTitle;
 }
 
 class _AppLocalizationsDelegate

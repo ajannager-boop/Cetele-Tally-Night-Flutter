@@ -1341,4 +1341,52 @@ class AppLocalizationsTr extends AppLocalizations {
   String leaderGap(String name, int gap) {
     return 'Lider: $name · Fark: $gap';
   }
+
+  @override
+  String get homeTagline => 'Skor defteri · Tally Night';
+
+  @override
+  String get homeNewGameSub => 'Oyun seç ve başlat';
+
+  @override
+  String get homeHistorySub => 'Tamamlanan oyunlar';
+
+  @override
+  String get homeStatisticsSub => 'Oyuncu ve oyun istatistikleri';
+
+  @override
+  String get homeSettingsSub => 'Dil, tema ve uygulama ayarları';
+
+  @override
+  String get toolsSubtitle => 'Zar, yazı-tura, sayaç ve isim kurası';
+
+  @override
+  String homeFooter(String version) {
+    return 'Çetele · Skor Defteri v$version';
+  }
+
+  @override
+  String playersRegistered(int count) {
+    return '$count oyuncu kayıtlı';
+  }
+
+  @override
+  String get playersSearchHint => 'Oyuncu ara';
+
+  @override
+  String get shareColumnPlayer => 'OYUNCU';
+
+  @override
+  String get shareColumnScore => 'PUAN';
+
+  @override
+  String shareWinnerFormat(String names) {
+    return 'Kazanan: $names';
+  }
+
+  @override
+  String get shareFooter => 'Çetele · Skor Defteri';
+
+  @override
+  String get shareChooserTitle => 'Skoru paylaş';
 }

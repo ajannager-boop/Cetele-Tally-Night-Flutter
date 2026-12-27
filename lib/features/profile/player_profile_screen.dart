@@ -73,7 +73,7 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
             child: SafeArea(
                 child: Center(
                     child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 820),
+                        constraints: const BoxConstraints(maxWidth: 840),
                         child: FutureBuilder<_ProfileStats>(
                             future: _stats,
                             builder: (context, snapshot) {

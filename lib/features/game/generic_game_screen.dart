@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +7,7 @@ import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
 import '../../core/theme/brand_background.dart';
+import '../../core/widgets/adaptive.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -20,6 +20,7 @@ import 'panels/okey_classic_panel.dart';
 import 'panels/pisti_panel.dart';
 import 'panels/tavla_panel.dart';
 import '../result/result_screen.dart';
+import '../result/share_card.dart';
 
 /// Skorsuz oyun ekranı iskeleti (§5): oturum snapshot'ı yüklenir, oyuncu
 /// başına skor girişleri, ceza'lar, geri al/paylaş/şimdi bitim işlemleri
@@ -75,10 +76,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final key = snap.scoredRoundCount;
     if (_formForRound == key) return;
     _formForRound = key;
-    final restore = (_restoreForScoredCount == null ||
-            _restoreForScoredCount == key)
-        ? _pendingRestore
-        : null;
+    final restore =
+        (_restoreForScoredCount == null || _restoreForScoredCount == key)
+            ? _pendingRestore
+            : null;
     for (final p in snap.playersSeatOrder) {
       final c = _controllerFor(p.id);
       c.text = restore == null ? '' : '${restore[p.id] ?? 0}';
@@ -230,12 +231,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       // KutResultScreen); sonraki el / şimdi bitir / skorları düzenle.
       // Dialog guard bırakıldıktan sonra açılır ki düzenle/bitir
       // eylemleri guard'a takılmasın.
-      final round = fresh.rounds
-          .where((r) => r.roundIndex == roundIndex)
-          .firstOrNull;
+      final round =
+          fresh.rounds.where((r) => r.roundIndex == roundIndex).firstOrNull;
       final playerIdByMemberId = {
-        for (final e in fresh.sessionPlayerIdByPlayerId.entries)
-          e.value: e.key,
+        for (final e in fresh.sessionPlayerIdByPlayerId.entries) e.value: e.key,
       };
       final penaltyByPlayerId = <int, int>{};
       final bonusByPlayerId = <int, int>{};
@@ -451,7 +450,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     });
   }
 
-  /// Paylaş: metin kopyalama (PNG kartı result ekranındadır).
+  /// Paylaş: 1080px PNG skor kartı (Android ScoreShare paritesi).
   Future<void> _shareResult() async {
     if (_guard.isBusy) return;
     final l10n = AppLocalizations.of(context)!;
@@ -459,28 +458,28 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       final snapshot = await _repo.loadSnapshot(widget.sessionId);
       if (snapshot == null) return;
       if (!mounted) return;
+      final type = GameType.fromStorageKey(snapshot.session.gameType);
+      if (type == null) return;
       final players = snapshot.playersSeatOrder;
       final ids = players.map((p) => p.id).toList();
       final totals = snapshot.totalsByPlayerId;
-      final type = GameType.fromStorageKey(snapshot.session.gameType);
-      final config = snapshot.config;
-      if (type == null) return;
-      final winners = GameDefinitions.winners(type, config, ids, totals);
-      final tied = winners.isEmpty ||
-          (GameDefinitions.isTeams(type, config)
-              ? winners.length == ids.length
-              : winners.length > 1);
+      final winners =
+          GameDefinitions.winners(type, snapshot.config, ids, totals);
       final names = players
           .where((p) => winners.contains(p.id))
           .map((p) => p.fullName)
           .join(', ');
-      final text = tied
+      final text = winners.isEmpty
           ? l10n.tieResult
-          : '${l10n.winnerResult}: $names\n${l10n.totals}:';
-      await Clipboard.setData(ClipboardData(text: text));
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.copiedClipboard)));
+          : '${l10n.shareWinnerFormat(names)}\n${l10n.totals}:';
+      await showScoreShareDialog(
+        context,
+        type: type,
+        config: snapshot.config,
+        players: players,
+        totals: totals,
+        fallbackText: text,
+      );
     });
   }
 
@@ -604,6 +603,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
             Expanded(
               child: TextFormField(
                 key: ValueKey('score-${p.id}-$_formForRound'),
+                restorationId: 'score-${widget.sessionId}-${p.id}',
                 controller: c,
                 decoration: InputDecoration(
                   labelText: l.scoreValue(p.fullName),
@@ -936,39 +936,35 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   Widget _actionRow(AppLocalizations l, SessionSnapshot snap) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           if (snap.scoredRoundCount > 0)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: FilledButton.tonal(
-                onPressed: () async {
-                  final confirmed = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: Text(l.confirmUndo),
-                      actions: [
-                        TextButton(
-                            onPressed: () => Navigator.pop(context, false),
-                            child: Text(l.cancel)),
-                        FilledButton(
-                            onPressed: () => Navigator.pop(context, true),
-                            child: Text(l.undo)),
-                      ],
-                    ),
-                  );
-                  if (confirmed == true) _undoLatest();
-                },
-                child: Text(l.undo),
-              ),
+            FilledButton.tonal(
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: Text(l.confirmUndo),
+                    actions: [
+                      TextButton(
+                          onPressed: () => Navigator.pop(context, false),
+                          child: Text(l.cancel)),
+                      FilledButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: Text(l.undo)),
+                    ],
+                  ),
+                );
+                if (confirmed == true) _undoLatest();
+              },
+              child: Text(l.undo),
             ),
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilledButton.tonal(
-              onPressed: _shareResult,
-              child: Text(l.shareResult),
-            ),
+          FilledButton.tonal(
+            onPressed: _shareResult,
+            child: Text(l.shareResult),
           ),
           FilledButton.tonal(
             onPressed: _manualFinish,
@@ -1153,53 +1149,77 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         ? GameDefinitions.quickScoreButtons(config)
         : const <PenaltyPreset>[];
     final leaderLine = _leaderLine(l, snap);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    final expanded = Adaptive.isExpanded(context);
+
+    final entry = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!hasPanel)
           Padding(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Text(l.roundLabel(snap.scoredRoundCount + 1),
-                style: Theme.of(context).textTheme.headlineMedium,
-                textAlign: TextAlign.center),
-          ),
-          _buildGameHeader(l, snap),
-          if (leaderLine != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(leaderLine,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.primary)),
-            ),
-          _totalsSection(l, snap),
-          if (!hasPanel)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Form(
-                child: Column(
-                  children: snap.playersSeatOrder
-                      .map((p) => Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: _scoreField(p, quick, l),
-                          ))
-                      .toList(),
-                ),
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Form(
+              child: Column(
+                children: snap.playersSeatOrder
+                    .map((p) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _scoreField(p, quick, l),
+                        ))
+                    .toList(),
               ),
             ),
-          if (hasPanel) _gamePanel(l, snap),
-          _penaltyPanel(l, snap),
-          _actionRow(l, snap),
-          if (!hasPanel)
+          ),
+        if (hasPanel) _gamePanel(l, snap),
+        _penaltyPanel(l, snap),
+        _actionRow(l, snap),
+        if (!hasPanel)
+          Padding(
+            padding: const EdgeInsets.only(top: 24),
+            child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                    onPressed: _saveRound, child: Text(l.saveRound))),
+          ),
+      ],
+    );
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: AdaptiveContent(
+        maxWidth: expanded ? Adaptive.gridMaxWidth : Adaptive.listMaxWidth,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Padding(
-              padding: const EdgeInsets.only(top: 24),
-              child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                      onPressed: _saveRound, child: Text(l.saveRound))),
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Text(l.roundLabel(snap.scoredRoundCount + 1),
+                  style: Theme.of(context).textTheme.headlineMedium,
+                  textAlign: TextAlign.center),
             ),
-        ],
+            _buildGameHeader(l, snap),
+            if (leaderLine != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Text(leaderLine,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.primary)),
+              ),
+            // Android >=840dp: iki sütun (tablo + giriş paneli 400dp).
+            if (expanded)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _totalsSection(l, snap)),
+                  const SizedBox(width: 20),
+                  SizedBox(width: Adaptive.panelWidth, child: entry),
+                ],
+              )
+            else ...[
+              _totalsSection(l, snap),
+              entry,
+            ],
+          ],
+        ),
       ),
     );
   }

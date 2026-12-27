@@ -220,6 +220,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         ),
         const SizedBox(height: 16),
         TextField(
+          restorationId: 'feedback-name',
           controller: _nameController,
           enabled: !sending,
           textInputAction: TextInputAction.next,
@@ -227,6 +228,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         ),
         const SizedBox(height: 12),
         TextField(
+          restorationId: 'feedback-message',
           controller: _messageController,
           enabled: !sending,
           minLines: 4,

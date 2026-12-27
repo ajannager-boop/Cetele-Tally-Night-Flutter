@@ -37,7 +37,7 @@ class CustomGamesScreen extends ConsumerWidget {
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 850),
+              constraints: const BoxConstraints(maxWidth: 840),
               child: StreamBuilder<List<CustomGame>>(
                 stream: repo.watchGames(),
                 builder: (context, snapshot) {
@@ -273,12 +273,13 @@ class _CreateCustomGameScreenState
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 850),
+              constraints: const BoxConstraints(maxWidth: 840),
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
                   TextField(
                     key: const ValueKey('custom-name'),
+                    restorationId: 'custom-name',
                     controller: _name,
                     autofocus: true,
                     decoration: InputDecoration(
@@ -337,6 +338,7 @@ class _CreateCustomGameScreenState
                   if (_endMode != 'free') ...[
                     TextField(
                       key: const ValueKey('custom-end-value'),
+                      restorationId: 'custom-end-value',
                       controller: _endValue,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
@@ -349,6 +351,7 @@ class _CreateCustomGameScreenState
                   ],
                   TextField(
                     key: const ValueKey('custom-start'),
+                    restorationId: 'custom-start',
                     controller: _start,
                     keyboardType: const TextInputType.numberWithOptions(
                       signed: true,
