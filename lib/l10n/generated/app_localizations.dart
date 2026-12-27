@@ -1817,6 +1817,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Çetele feedback: {category}'**
   String feedbackSubject(Object category);
+
+  /// No description provided for @scoreSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Score settings'**
+  String get scoreSettings;
+
+  /// No description provided for @setupIncompatibleMode.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected mode is incompatible with the player count. Change the mode or return to player selection.'**
+  String get setupIncompatibleMode;
+
+  /// No description provided for @handsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of hands'**
+  String get handsCount;
+
+  /// No description provided for @lossRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Loser rule'**
+  String get lossRule;
+
+  /// No description provided for @lossLast1.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 1'**
+  String get lossLast1;
+
+  /// No description provided for @lossLast2.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 2'**
+  String get lossLast2;
+
+  /// No description provided for @penaltyPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Penalty points'**
+  String get penaltyPoints;
+
+  /// No description provided for @pairsNotOpenRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs not opened rule'**
+  String get pairsNotOpenRule;
+
+  /// No description provided for @ruleFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get ruleFlat;
+
+  /// No description provided for @ruleMultiplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplied'**
+  String get ruleMultiplied;
+
+  /// No description provided for @deckOutRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Deck runs out'**
+  String get deckOutRule;
+
+  /// No description provided for @deckFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full penalty'**
+  String get deckFull;
+
+  /// No description provided for @deckHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'Half penalty'**
+  String get deckHalf;
+
+  /// No description provided for @deckCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel hand'**
+  String get deckCancel;
+
+  /// No description provided for @kafaRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Kafa'**
+  String get kafaRule;
+
+  /// No description provided for @optionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get optionOn;
+
+  /// No description provided for @optionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get optionOff;
+
+  /// No description provided for @eldenPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner on hand finish'**
+  String get eldenPartner;
+
+  /// No description provided for @partnerPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Gets penalty'**
+  String get partnerPenalty;
+
+  /// No description provided for @partnerZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores 0'**
+  String get partnerZero;
+
+  /// No description provided for @finisherPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Finisher points'**
+  String get finisherPoints;
+
+  /// No description provided for @notOpenPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Not opened points'**
+  String get notOpenPoints;
+
+  /// No description provided for @jokerLeftPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Joker left points'**
+  String get jokerLeftPoints;
+
+  /// No description provided for @endMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending'**
+  String get endMode;
+
+  /// No description provided for @endRace.
+  ///
+  /// In en, this message translates to:
+  /// **'Race'**
+  String get endRace;
+
+  /// No description provided for @endFixedHands.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed hands'**
+  String get endFixedHands;
+
+  /// No description provided for @endTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target score'**
+  String get endTarget;
+
+  /// No description provided for @endFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get endFree;
+
+  /// No description provided for @endValue.
+  ///
+  /// In en, this message translates to:
+  /// **'End value'**
+  String get endValue;
+
+  /// No description provided for @startPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting points'**
+  String get startPoints;
+
+  /// No description provided for @dropProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop profile'**
+  String get dropProfile;
+
+  /// No description provided for @optionCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get optionCustom;
+
+  /// No description provided for @dropBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop base'**
+  String get dropBase;
+
+  /// No description provided for @indicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicator'**
+  String get indicator;
+
+  /// No description provided for @teamScoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Team scoring'**
+  String get teamScoring;
+
+  /// No description provided for @teamTotalScoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Team total'**
+  String get teamTotalScoring;
+
+  /// No description provided for @individualScoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual'**
+  String get individualScoring;
+
+  /// No description provided for @indicatorPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicator points'**
+  String get indicatorPoints;
+
+  /// No description provided for @scoringProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring profile'**
+  String get scoringProfile;
+
+  /// No description provided for @profileElKadar.
+  ///
+  /// In en, this message translates to:
+  /// **'Per trick'**
+  String get profileElKadar;
+
+  /// No description provided for @profileX10.
+  ///
+  /// In en, this message translates to:
+  /// **'x10'**
+  String get profileX10;
+
+  /// No description provided for @zeroPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Side bust'**
+  String get zeroPenalty;
+
+  /// No description provided for @zeroMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Side bust scoring'**
+  String get zeroMode;
+
+  /// No description provided for @zeroBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid amount'**
+  String get zeroBid;
+
+  /// No description provided for @zeroFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed points'**
+  String get zeroFixed;
+
+  /// No description provided for @zeroOff.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get zeroOff;
+
+  /// No description provided for @kozSoz.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract koz match'**
+  String get kozSoz;
+
+  /// No description provided for @kozOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over-contract penalty'**
+  String get kozOver;
+
+  /// No description provided for @teamDefenderScoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Defending team scoring'**
+  String get teamDefenderScoring;
+
+  /// No description provided for @othersPerTrick.
+  ///
+  /// In en, this message translates to:
+  /// **'Others per trick'**
+  String get othersPerTrick;
+
+  /// No description provided for @zeroFixedPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed side bust points'**
+  String get zeroFixedPoints;
+
+  /// No description provided for @kingFirstFourPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'No trump in first 4 hands'**
+  String get kingFirstFourPenalty;
+
+  /// No description provided for @kingBatanRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Bust threshold'**
+  String get kingBatanRule;
+
+  /// No description provided for @batanMinus10.
+  ///
+  /// In en, this message translates to:
+  /// **'-10 and below'**
+  String get batanMinus10;
+
+  /// No description provided for @batanBelowZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 0'**
+  String get batanBelowZero;
+
+  /// No description provided for @kingThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'King making trick threshold'**
+  String get kingThreshold;
+
+  /// No description provided for @pointsSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'points'**
+  String get pointsSuffix;
+
+  /// No description provided for @pistiPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Pişti points'**
+  String get pistiPoints;
+
+  /// No description provided for @pistiValePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Jack pişti points'**
+  String get pistiValePoints;
+
+  /// No description provided for @pistiAcePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Ace points'**
+  String get pistiAcePoints;
+
+  /// No description provided for @pistiJackPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Jack points'**
+  String get pistiJackPoints;
+
+  /// No description provided for @pistiSinek2Points.
+  ///
+  /// In en, this message translates to:
+  /// **'2 of clubs points'**
+  String get pistiSinek2Points;
+
+  /// No description provided for @pistiKaro10Points.
+  ///
+  /// In en, this message translates to:
+  /// **'10 of diamonds points'**
+  String get pistiKaro10Points;
+
+  /// No description provided for @pistiMostCardsPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Most cards points'**
+  String get pistiMostCardsPoints;
+
+  /// No description provided for @tavlaPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Backgammon rules'**
+  String get tavlaPreset;
+
+  /// No description provided for @presetTraditional.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional'**
+  String get presetTraditional;
+
+  /// No description provided for @presetModern.
+  ///
+  /// In en, this message translates to:
+  /// **'Modern'**
+  String get presetModern;
+
+  /// No description provided for @cube.
+  ///
+  /// In en, this message translates to:
+  /// **'Doubling cube'**
+  String get cube;
+
+  /// No description provided for @katmerli.
+  ///
+  /// In en, this message translates to:
+  /// **'Katmerli'**
+  String get katmerli;
+
+  /// No description provided for @crawford.
+  ///
+  /// In en, this message translates to:
+  /// **'Crawford'**
+  String get crawford;
+
+  /// No description provided for @tavlaNormalPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal points'**
+  String get tavlaNormalPoints;
+
+  /// No description provided for @tavlaMarsPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Mars points'**
+  String get tavlaMarsPoints;
+
+  /// No description provided for @tavlaKatmerliPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Katmerli points'**
+  String get tavlaKatmerliPoints;
+
+  /// No description provided for @customGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom games'**
+  String get customGames;
+
+  /// No description provided for @createCustomGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom game'**
+  String get createCustomGame;
+
+  /// No description provided for @customGameName.
+  ///
+  /// In en, this message translates to:
+  /// **'Game name'**
+  String get customGameName;
+
+  /// No description provided for @customNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Game name is required.'**
+  String get customNameRequired;
+
+  /// No description provided for @noCustomGames.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom games yet.'**
+  String get noCustomGames;
+
+  /// No description provided for @minPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum players'**
+  String get minPlayers;
+
+  /// No description provided for @maxPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum players'**
+  String get maxPlayers;
+
+  /// No description provided for @winnerDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner'**
+  String get winnerDirection;
+
+  /// No description provided for @winnerHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest score'**
+  String get winnerHigh;
+
+  /// No description provided for @winnerLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest score'**
+  String get winnerLow;
+
+  /// No description provided for @startingScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting score'**
+  String get startingScore;
+
+  /// No description provided for @quickButtons.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick buttons'**
+  String get quickButtons;
+
+  /// No description provided for @penaltyPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Penalty presets'**
+  String get penaltyPresets;
+
+  /// No description provided for @presetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get presetLabel;
+
+  /// No description provided for @presetPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get presetPoints;
+
+  /// No description provided for @addPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Add row'**
+  String get addPreset;
+
+  /// No description provided for @deleteCustomGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete custom game'**
+  String get deleteCustomGame;
+
+  /// No description provided for @deleteCustomGameConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this custom game definition? Started games are not affected.'**
+  String get deleteCustomGameConfirm;
+
+  /// No description provided for @playerRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} players'**
+  String playerRange(int min, int max);
+
+  /// No description provided for @customSetupSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Definition options cannot be changed during setup.'**
+  String get customSetupSummary;
+
+  /// No description provided for @selectionOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection order {order}'**
+  String selectionOrder(int order);
 }
 
 class _AppLocalizationsDelegate

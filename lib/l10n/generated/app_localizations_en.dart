@@ -951,4 +951,293 @@ class AppLocalizationsEn extends AppLocalizations {
   String feedbackSubject(Object category) {
     return 'Çetele feedback: $category';
   }
+
+  @override
+  String get scoreSettings => 'Score settings';
+
+  @override
+  String get setupIncompatibleMode =>
+      'The selected mode is incompatible with the player count. Change the mode or return to player selection.';
+
+  @override
+  String get handsCount => 'Number of hands';
+
+  @override
+  String get lossRule => 'Loser rule';
+
+  @override
+  String get lossLast1 => 'Last 1';
+
+  @override
+  String get lossLast2 => 'Last 2';
+
+  @override
+  String get penaltyPoints => 'Penalty points';
+
+  @override
+  String get pairsNotOpenRule => 'Pairs not opened rule';
+
+  @override
+  String get ruleFlat => 'Flat';
+
+  @override
+  String get ruleMultiplied => 'Multiplied';
+
+  @override
+  String get deckOutRule => 'Deck runs out';
+
+  @override
+  String get deckFull => 'Full penalty';
+
+  @override
+  String get deckHalf => 'Half penalty';
+
+  @override
+  String get deckCancel => 'Cancel hand';
+
+  @override
+  String get kafaRule => 'Kafa';
+
+  @override
+  String get optionOn => 'On';
+
+  @override
+  String get optionOff => 'Off';
+
+  @override
+  String get eldenPartner => 'Partner on hand finish';
+
+  @override
+  String get partnerPenalty => 'Gets penalty';
+
+  @override
+  String get partnerZero => 'Scores 0';
+
+  @override
+  String get finisherPoints => 'Finisher points';
+
+  @override
+  String get notOpenPoints => 'Not opened points';
+
+  @override
+  String get jokerLeftPoints => 'Joker left points';
+
+  @override
+  String get endMode => 'Ending';
+
+  @override
+  String get endRace => 'Race';
+
+  @override
+  String get endFixedHands => 'Fixed hands';
+
+  @override
+  String get endTarget => 'Target score';
+
+  @override
+  String get endFree => 'Free';
+
+  @override
+  String get endValue => 'End value';
+
+  @override
+  String get startPoints => 'Starting points';
+
+  @override
+  String get dropProfile => 'Drop profile';
+
+  @override
+  String get optionCustom => 'Custom';
+
+  @override
+  String get dropBase => 'Drop base';
+
+  @override
+  String get indicator => 'Indicator';
+
+  @override
+  String get teamScoring => 'Team scoring';
+
+  @override
+  String get teamTotalScoring => 'Team total';
+
+  @override
+  String get individualScoring => 'Individual';
+
+  @override
+  String get indicatorPoints => 'Indicator points';
+
+  @override
+  String get scoringProfile => 'Scoring profile';
+
+  @override
+  String get profileElKadar => 'Per trick';
+
+  @override
+  String get profileX10 => 'x10';
+
+  @override
+  String get zeroPenalty => 'Side bust';
+
+  @override
+  String get zeroMode => 'Side bust scoring';
+
+  @override
+  String get zeroBid => 'Bid amount';
+
+  @override
+  String get zeroFixed => 'Fixed points';
+
+  @override
+  String get zeroOff => 'None';
+
+  @override
+  String get kozSoz => 'Contract koz match';
+
+  @override
+  String get kozOver => 'Over-contract penalty';
+
+  @override
+  String get teamDefenderScoring => 'Defending team scoring';
+
+  @override
+  String get othersPerTrick => 'Others per trick';
+
+  @override
+  String get zeroFixedPoints => 'Fixed side bust points';
+
+  @override
+  String get kingFirstFourPenalty => 'No trump in first 4 hands';
+
+  @override
+  String get kingBatanRule => 'Bust threshold';
+
+  @override
+  String get batanMinus10 => '-10 and below';
+
+  @override
+  String get batanBelowZero => 'Below 0';
+
+  @override
+  String get kingThreshold => 'King making trick threshold';
+
+  @override
+  String get pointsSuffix => 'points';
+
+  @override
+  String get pistiPoints => 'Pişti points';
+
+  @override
+  String get pistiValePoints => 'Jack pişti points';
+
+  @override
+  String get pistiAcePoints => 'Ace points';
+
+  @override
+  String get pistiJackPoints => 'Jack points';
+
+  @override
+  String get pistiSinek2Points => '2 of clubs points';
+
+  @override
+  String get pistiKaro10Points => '10 of diamonds points';
+
+  @override
+  String get pistiMostCardsPoints => 'Most cards points';
+
+  @override
+  String get tavlaPreset => 'Backgammon rules';
+
+  @override
+  String get presetTraditional => 'Traditional';
+
+  @override
+  String get presetModern => 'Modern';
+
+  @override
+  String get cube => 'Doubling cube';
+
+  @override
+  String get katmerli => 'Katmerli';
+
+  @override
+  String get crawford => 'Crawford';
+
+  @override
+  String get tavlaNormalPoints => 'Normal points';
+
+  @override
+  String get tavlaMarsPoints => 'Mars points';
+
+  @override
+  String get tavlaKatmerliPoints => 'Katmerli points';
+
+  @override
+  String get customGames => 'Custom games';
+
+  @override
+  String get createCustomGame => 'Create custom game';
+
+  @override
+  String get customGameName => 'Game name';
+
+  @override
+  String get customNameRequired => 'Game name is required.';
+
+  @override
+  String get noCustomGames => 'No custom games yet.';
+
+  @override
+  String get minPlayers => 'Minimum players';
+
+  @override
+  String get maxPlayers => 'Maximum players';
+
+  @override
+  String get winnerDirection => 'Winner';
+
+  @override
+  String get winnerHigh => 'Highest score';
+
+  @override
+  String get winnerLow => 'Lowest score';
+
+  @override
+  String get startingScore => 'Starting score';
+
+  @override
+  String get quickButtons => 'Quick buttons';
+
+  @override
+  String get penaltyPresets => 'Penalty presets';
+
+  @override
+  String get presetLabel => 'Label';
+
+  @override
+  String get presetPoints => 'Points';
+
+  @override
+  String get addPreset => 'Add row';
+
+  @override
+  String get deleteCustomGame => 'Delete custom game';
+
+  @override
+  String get deleteCustomGameConfirm =>
+      'Delete this custom game definition? Started games are not affected.';
+
+  @override
+  String playerRange(int min, int max) {
+    return '$min–$max players';
+  }
+
+  @override
+  String get customSetupSummary =>
+      'Definition options cannot be changed during setup.';
+
+  @override
+  String selectionOrder(int order) {
+    return 'Selection order $order';
+  }
 }

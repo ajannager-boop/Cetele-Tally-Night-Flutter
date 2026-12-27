@@ -950,4 +950,293 @@ class AppLocalizationsTr extends AppLocalizations {
   String feedbackSubject(Object category) {
     return 'Çetele geri bildirim: $category';
   }
+
+  @override
+  String get scoreSettings => 'Puan ayarları';
+
+  @override
+  String get setupIncompatibleMode =>
+      'Seçilen mod, oyuncu sayısıyla uyumsuz. Modu değiştirin veya oyuncu seçimine dönün.';
+
+  @override
+  String get handsCount => 'El sayısı';
+
+  @override
+  String get lossRule => 'Kaybeden kuralı';
+
+  @override
+  String get lossLast1 => 'Son 1';
+
+  @override
+  String get lossLast2 => 'Son 2';
+
+  @override
+  String get penaltyPoints => 'Ceza puanı';
+
+  @override
+  String get pairsNotOpenRule => 'Çift açamama kuralı';
+
+  @override
+  String get ruleFlat => 'Sabit';
+
+  @override
+  String get ruleMultiplied => 'Çarpanlı';
+
+  @override
+  String get deckOutRule => 'Deste biterse';
+
+  @override
+  String get deckFull => 'Tam ceza';
+
+  @override
+  String get deckHalf => 'Yarım ceza';
+
+  @override
+  String get deckCancel => 'El iptal';
+
+  @override
+  String get kafaRule => 'Kafa';
+
+  @override
+  String get optionOn => 'Açık';
+
+  @override
+  String get optionOff => 'Kapalı';
+
+  @override
+  String get eldenPartner => 'Elden bitişte eş';
+
+  @override
+  String get partnerPenalty => 'Ceza yazar';
+
+  @override
+  String get partnerZero => '0 yazar';
+
+  @override
+  String get finisherPoints => 'Bitiren puanı';
+
+  @override
+  String get notOpenPoints => 'Açamayan puanı';
+
+  @override
+  String get jokerLeftPoints => 'Elde kalan okey puanı';
+
+  @override
+  String get endMode => 'Bitiş';
+
+  @override
+  String get endRace => 'Yarış';
+
+  @override
+  String get endFixedHands => 'Sabit el';
+
+  @override
+  String get endTarget => 'Hedef puan';
+
+  @override
+  String get endFree => 'Serbest';
+
+  @override
+  String get endValue => 'Bitiş değeri';
+
+  @override
+  String get startPoints => 'Başlangıç puanı';
+
+  @override
+  String get dropProfile => 'Düşme profili';
+
+  @override
+  String get optionCustom => 'Özel';
+
+  @override
+  String get dropBase => 'Düşme bazı';
+
+  @override
+  String get indicator => 'Gösterge';
+
+  @override
+  String get teamScoring => 'Eşli hesaplama';
+
+  @override
+  String get teamTotalScoring => 'Takım toplamı';
+
+  @override
+  String get individualScoring => 'Bireysel';
+
+  @override
+  String get indicatorPoints => 'Gösterge puanı';
+
+  @override
+  String get scoringProfile => 'Puan profili';
+
+  @override
+  String get profileElKadar => 'El kadar';
+
+  @override
+  String get profileX10 => 'x10';
+
+  @override
+  String get zeroPenalty => 'Yandan batma';
+
+  @override
+  String get zeroMode => 'Yandan batma hesabı';
+
+  @override
+  String get zeroBid => 'İhale kadar';
+
+  @override
+  String get zeroFixed => 'Sabit puan';
+
+  @override
+  String get zeroOff => 'Yok';
+
+  @override
+  String get kozSoz => 'Sözlü koz maçı';
+
+  @override
+  String get kozOver => 'Kozu geçme cezası';
+
+  @override
+  String get teamDefenderScoring => 'Savunan takım hesabı';
+
+  @override
+  String get othersPerTrick => 'Diğerleri el başına';
+
+  @override
+  String get zeroFixedPoints => 'Sabit yandan batma puanı';
+
+  @override
+  String get kingFirstFourPenalty => 'İlk 4 el koz yasağı';
+
+  @override
+  String get kingBatanRule => 'Batan sınırı';
+
+  @override
+  String get batanMinus10 => '-10 ve altı';
+
+  @override
+  String get batanBelowZero => '0 altı';
+
+  @override
+  String get kingThreshold => 'King yapma el sınırı';
+
+  @override
+  String get pointsSuffix => 'puanı';
+
+  @override
+  String get pistiPoints => 'Pişti puanı';
+
+  @override
+  String get pistiValePoints => 'Vale piştisi puanı';
+
+  @override
+  String get pistiAcePoints => 'As puanı';
+
+  @override
+  String get pistiJackPoints => 'Vale puanı';
+
+  @override
+  String get pistiSinek2Points => 'Sinek 2 puanı';
+
+  @override
+  String get pistiKaro10Points => 'Karo 10 puanı';
+
+  @override
+  String get pistiMostCardsPoints => 'En çok kart puanı';
+
+  @override
+  String get tavlaPreset => 'Tavla kuralı';
+
+  @override
+  String get presetTraditional => 'Geleneksel';
+
+  @override
+  String get presetModern => 'Modern';
+
+  @override
+  String get cube => 'Katlama küpü';
+
+  @override
+  String get katmerli => 'Katmerli';
+
+  @override
+  String get crawford => 'Crawford';
+
+  @override
+  String get tavlaNormalPoints => 'Normal puan';
+
+  @override
+  String get tavlaMarsPoints => 'Mars puanı';
+
+  @override
+  String get tavlaKatmerliPoints => 'Katmerli puanı';
+
+  @override
+  String get customGames => 'Özel oyunlar';
+
+  @override
+  String get createCustomGame => 'Özel oyun oluştur';
+
+  @override
+  String get customGameName => 'Oyun adı';
+
+  @override
+  String get customNameRequired => 'Oyun adı zorunlu.';
+
+  @override
+  String get noCustomGames => 'Henüz özel oyun yok.';
+
+  @override
+  String get minPlayers => 'En az oyuncu';
+
+  @override
+  String get maxPlayers => 'En çok oyuncu';
+
+  @override
+  String get winnerDirection => 'Kazanan';
+
+  @override
+  String get winnerHigh => 'En yüksek puan';
+
+  @override
+  String get winnerLow => 'En düşük puan';
+
+  @override
+  String get startingScore => 'Başlangıç skoru';
+
+  @override
+  String get quickButtons => 'Hızlı tuşlar';
+
+  @override
+  String get penaltyPresets => 'Ceza presetleri';
+
+  @override
+  String get presetLabel => 'Etiket';
+
+  @override
+  String get presetPoints => 'Puan';
+
+  @override
+  String get addPreset => 'Satır ekle';
+
+  @override
+  String get deleteCustomGame => 'Özel oyunu sil';
+
+  @override
+  String get deleteCustomGameConfirm =>
+      'Bu özel oyun tanımı silinsin mi? Açılmış oyunlar etkilenmez.';
+
+  @override
+  String playerRange(int min, int max) {
+    return '$min–$max oyuncu';
+  }
+
+  @override
+  String get customSetupSummary =>
+      'Tanım seçenekleri kurulumda değiştirilemez.';
+
+  @override
+  String selectionOrder(int order) {
+    return 'Seçim sırası $order';
+  }
 }

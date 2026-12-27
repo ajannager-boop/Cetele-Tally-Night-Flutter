@@ -14,6 +14,7 @@ import '../history/history_screen.dart';
 import '../kut/kut_setup_screen.dart';
 import '../players/players_screen.dart';
 import '../settings/settings_screen.dart';
+import '../setup/custom_games_screen.dart';
 import '../setup/generic_setup_screen.dart';
 import '../statistics/statistics_screen.dart';
 import '../tools/tools_screen.dart';
@@ -56,10 +57,8 @@ class HomeScreen extends ConsumerWidget {
                           IconButton(
                               tooltip: l10n.settings,
                               onPressed: () async {
-                                await AppNavigator.pushUnique<void>(
-                                    context,
-                                    'settings',
-                                    (_) => const SettingsScreen());
+                                await AppNavigator.pushUnique<void>(context,
+                                    'settings', (_) => const SettingsScreen());
                                 if (context.mounted) {
                                   ref.invalidate(activeGamesProvider);
                                 }
@@ -345,6 +344,9 @@ class GameSelectionScreen extends StatelessWidget {
                         if (type == GameType.kut) {
                           AppNavigator.pushUnique<void>(context, 'kut-setup',
                               (_) => const KutSetupScreen());
+                        } else if (type == GameType.custom) {
+                          AppNavigator.pushUnique<void>(context, 'custom-games',
+                              (_) => const CustomGamesScreen());
                         } else {
                           AppNavigator.pushUnique<void>(
                               context,
