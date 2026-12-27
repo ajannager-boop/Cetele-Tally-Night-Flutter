@@ -11,6 +11,9 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'panels/batak_panel.dart';
+import 'panels/king_panel.dart';
+import 'panels/pisti_panel.dart';
 import '../result/result_screen.dart';
 
 /// Skorsuz oyun ekranı iskeleti (§5): oturum snapshot'ı yüklenir, oyuncu
@@ -29,6 +32,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   final DoubleTapGuard _guard = DoubleTapGuard();
   int? _formForRound;
   Map<int, int>? _pendingRestore;
+  Map<String, String>? _pendingPanelRestore;
   SessionSnapshot? _snapshot;
   Object? _loadError;
   bool _firstLoad = true;
@@ -96,36 +100,52 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         }
         scores[p.id] = v;
       }
-      final roundIndex = snapshot.scoredRoundCount + 1;
-      final roundId = await _repo.createRound(
-          sessionId: widget.sessionId, roundIndex: roundIndex);
-      await _repo.saveScores(
-          roundId: roundId,
-          sessionPlayerIdByPlayerId: snapshot.sessionPlayerIdByPlayerId,
-          scoresByPlayerId: scores);
-      ref.invalidate(sessionSnapshotProvider(widget.sessionId));
-      final fresh = await _repo.loadSnapshot(widget.sessionId);
-      if (fresh == null) return;
-      final finished = _shouldFinish(fresh);
-      if (finished) {
-        await _repo.finishSession(widget.sessionId);
-        if (mounted) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          AppNavigator.pushUnique<void>(
-              context,
-              'result-${widget.sessionId}',
-              (_) => ResultScreen(sessionId: widget.sessionId, earlyFinish: false));
-        }
-        return;
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(l10n.roundSaved),
-          action: SnackBarAction(
-              label: l10n.undo, onPressed: () => _undoLatest(roundIndex)),
-        ));
-      }
+      await _commitRound(scores, const {});
     });
+  }
+
+  /// Panellerin sağladığı skorları/metayı kaydet; bitiş/geri-al davranışı
+  /// tek yerdir.
+  Future<void> _panelSave(Map<int, int> scores, Map<String, String> meta) async {
+    if (_guard.isBusy) return;
+    await _guard.run(() => _commitRound(scores, meta));
+  }
+
+  /// Round + skorları yazar, bitiş kontrolü yapar, Geri-al snackbar'ı gösterir.
+  Future<void> _commitRound(Map<int, int> scores, Map<String, String> meta) async {
+    final snapshot = await _repo.loadSnapshot(widget.sessionId);
+    if (snapshot == null) return;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final roundIndex = snapshot.scoredRoundCount + 1;
+    final roundId = await _repo.createRound(
+        sessionId: widget.sessionId, roundIndex: roundIndex, meta: meta);
+    await _repo.saveScores(
+        roundId: roundId,
+        sessionPlayerIdByPlayerId: snapshot.sessionPlayerIdByPlayerId,
+        scoresByPlayerId: scores);
+    ref.invalidate(sessionSnapshotProvider(widget.sessionId));
+    final fresh = await _repo.loadSnapshot(widget.sessionId);
+    if (fresh == null) return;
+    final finished = _shouldFinish(fresh);
+    if (finished) {
+      await _repo.finishSession(widget.sessionId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        AppNavigator.pushUnique<void>(
+            context,
+            'result-${widget.sessionId}',
+            (_) => ResultScreen(sessionId: widget.sessionId, earlyFinish: false));
+      }
+      return;
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(l10n.roundSaved),
+        action: SnackBarAction(
+            label: l10n.undo, onPressed: () => _undoLatest(roundIndex)),
+      ));
+    }
   }
 
   /// Son scored round'u siler; formu geri alınan elin verisiyle doldurur.
@@ -140,14 +160,19 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       final latest =
           cands.reduce((a, b) => a.roundIndex > b.roundIndex ? a : b);
       final captured = Map<int, int>.from(latest.scoresByPlayerId);
+      final capturedMeta = Map<String, String>.from(latest.meta);
       final undone = await _repo.undoLatestScoredRound(
           widget.sessionId,
           expectedRoundIndex: expectedRoundIndex ?? latest.roundIndex);
       if (undone == null) return;
       _pendingRestore = captured;
+      _pendingPanelRestore = capturedMeta;
       _formForRound = null;
       ref.invalidate(sessionSnapshotProvider(widget.sessionId));
       await _refresh();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _pendingPanelRestore = null);
+      });
     });
   }
 
@@ -554,8 +579,51 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         child: Text(l.goHome))
   ]));
 
+  bool _hasPanel(GameType? type) =>
+      type == GameType.king ||
+      type == GameType.batak ||
+      type == GameType.pisti;
+
+  /// Oyuna özel giriş paneli (§5 Giriş panelleri); panelli oyunlarda jenerik
+  /// skor formu yerine gösterilir. Anahtar tur indeksine bağlıdır, böylece
+  /// undo sonrası panel taze duruma döner.
+  Widget _gamePanel(AppLocalizations l, SessionSnapshot snap) {
+    final type = GameType.fromStorageKey(snap.session.gameType);
+    final players = snap.playersSeatOrder;
+    final config = snap.config;
+    void save(Map<int, int> scores, Map<String, String> meta) =>
+        _panelSave(scores, meta);
+    return switch (type) {
+      GameType.king => KingPanel(
+          key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
+          players: players,
+          config: config,
+          l: l,
+          scoredRoundCount: snap.scoredRoundCount,
+          restoreMeta: _pendingPanelRestore,
+          onSave: save),
+      GameType.batak => BatakPanel(
+          key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
+          players: players,
+          config: config,
+          l: l,
+          roundIndex: snap.scoredRoundCount,
+          restoreMeta: _pendingPanelRestore,
+          onSave: save),
+      GameType.pisti => PistiPanel(
+          key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
+          players: players,
+          config: config,
+          l: l,
+          restoreMeta: _pendingPanelRestore,
+          onSave: save),
+      _ => const SizedBox.shrink(),
+    };
+  }
+
   Widget _buildBody(SessionSnapshot snap, AppLocalizations l) {
     final type = GameType.fromStorageKey(snap.session.gameType);
+    final hasPanel = _hasPanel(type);
     final config = snap.config;
     final quick = type == GameType.custom
         ? GameDefinitions.quickScoreButtons(config)
@@ -580,27 +648,31 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                   style: Theme.of(context).textTheme.titleMedium,
                   textAlign: TextAlign.center),
             ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Form(
-              child: Column(
-                children: snap.playersSeatOrder
-                    .map((p) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _scoreField(p, quick, l),
-                        ))
-                    .toList(),
+          if (!hasPanel)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Form(
+                child: Column(
+                  children: snap.playersSeatOrder
+                      .map((p) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _scoreField(p, quick, l),
+                          ))
+                      .toList(),
+                ),
               ),
             ),
-          ),
+          if (hasPanel) _gamePanel(l, snap),
           _penaltyPanel(l, snap),
           _actionRow(l, snap),
-          Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(onPressed: _saveRound, child: Text(l.saveRound))),
-          ),
+          if (!hasPanel)
+            Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                      onPressed: _saveRound, child: Text(l.saveRound))),
+            ),
         ],
       ),
     );

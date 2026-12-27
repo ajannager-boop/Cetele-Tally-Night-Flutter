@@ -712,6 +712,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add penalty'**
   String get addPenalty;
+
+  /// No description provided for @bidder.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidder'**
+  String get bidder;
+
+  /// No description provided for @bid.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid'**
+  String get bid;
+
+  /// No description provided for @trumpSuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Trump suit'**
+  String get trumpSuit;
+
+  /// No description provided for @handCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tricks'**
+  String get handCount;
+
+  /// No description provided for @preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get preview;
+
+  /// No description provided for @rawHands.
+  ///
+  /// In en, this message translates to:
+  /// **'Tricks taken: {count}'**
+  String rawHands(Object count);
+
+  /// No description provided for @bidMade.
+  ///
+  /// In en, this message translates to:
+  /// **'made the bid'**
+  String get bidMade;
+
+  /// No description provided for @bidFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed the bid'**
+  String get bidFailed;
+
+  /// No description provided for @handsMustTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Tricks must total {total}.'**
+  String handsMustTotal(Object total);
+
+  /// No description provided for @sideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Side {number}'**
+  String sideLabel(Object number);
+
+  /// No description provided for @pistiCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pişti'**
+  String get pistiCount;
+
+  /// No description provided for @valePisti.
+  ///
+  /// In en, this message translates to:
+  /// **'Vale pişti'**
+  String get valePisti;
+
+  /// No description provided for @aceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Aces'**
+  String get aceCount;
+
+  /// No description provided for @valeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Jacks'**
+  String get valeCount;
+
+  /// No description provided for @sinek2.
+  ///
+  /// In en, this message translates to:
+  /// **'2 of clubs'**
+  String get sinek2;
+
+  /// No description provided for @karo10.
+  ///
+  /// In en, this message translates to:
+  /// **'10 of diamonds'**
+  String get karo10;
+
+  /// No description provided for @mostCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Most cards'**
+  String get mostCards;
+
+  /// No description provided for @cardsTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards taken'**
+  String get cardsTaken;
+
+  /// No description provided for @fixErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the errors before saving.'**
+  String get fixErrors;
+
+  /// No description provided for @soz.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract'**
+  String get soz;
+
+  /// No description provided for @validationErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors'**
+  String get validationErrors;
+
+  /// No description provided for @pointsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Points: {points}'**
+  String pointsPreview(Object points);
+
+  /// No description provided for @selectorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selector'**
+  String get selectorLabel;
+
+  /// No description provided for @remainingRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights left: {penalties} penalties, {trumps} trumps'**
+  String remainingRights(Object penalties, Object trumps);
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get saveAnyway;
+
+  /// No description provided for @countsMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals do not match (expected {total}). Save anyway?'**
+  String countsMismatch(Object total);
+
+  /// No description provided for @rifkiRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the Rifki taker.'**
+  String get rifkiRequired;
+
+  /// No description provided for @sonIkiRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose both last-two takers.'**
+  String get sonIkiRequired;
+
+  /// No description provided for @kingMadeRule.
+  ///
+  /// In en, this message translates to:
+  /// **'King made rule'**
+  String get kingMadeRule;
+
+  /// No description provided for @kingMadeIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore'**
+  String get kingMadeIgnored;
+
+  /// No description provided for @kingMadeCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get kingMadeCounted;
+
+  /// No description provided for @kingMadeCelebrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Celebrate'**
+  String get kingMadeCelebrate;
+
+  /// No description provided for @suitSpades.
+  ///
+  /// In en, this message translates to:
+  /// **'Spades'**
+  String get suitSpades;
+
+  /// No description provided for @suitHearts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearts'**
+  String get suitHearts;
+
+  /// No description provided for @suitDiamonds.
+  ///
+  /// In en, this message translates to:
+  /// **'Diamonds'**
+  String get suitDiamonds;
+
+  /// No description provided for @suitClubs.
+  ///
+  /// In en, this message translates to:
+  /// **'Clubs'**
+  String get suitClubs;
 }
 
 class _AppLocalizationsDelegate

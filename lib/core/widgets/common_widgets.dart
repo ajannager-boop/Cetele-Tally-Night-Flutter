@@ -113,6 +113,38 @@ class DoubleTapGuard {
   }
 }
 
+/// Compact +/- stepper used by the game entry panels.
+class IntStepper extends StatelessWidget {
+  const IntStepper({
+    super.key,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+  });
+
+  final int value;
+  final int min;
+  final int max;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+            icon: const Icon(Icons.remove),
+            onPressed: value > min ? () => onChanged(value - 1) : null),
+        Text('$value'),
+        IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: value < max ? () => onChanged(value + 1) : null),
+      ],
+    );
+  }
+}
+
 enum FormPhase { idle, validating, submitting, failed }
 
 @immutable

@@ -336,4 +336,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addPenalty => 'Add penalty';
+
+  @override
+  String get bidder => 'Bidder';
+
+  @override
+  String get bid => 'Bid';
+
+  @override
+  String get trumpSuit => 'Trump suit';
+
+  @override
+  String get handCount => 'Tricks';
+
+  @override
+  String get preview => 'Preview';
+
+  @override
+  String rawHands(Object count) {
+    return 'Tricks taken: $count';
+  }
+
+  @override
+  String get bidMade => 'made the bid';
+
+  @override
+  String get bidFailed => 'failed the bid';
+
+  @override
+  String handsMustTotal(Object total) {
+    return 'Tricks must total $total.';
+  }
+
+  @override
+  String sideLabel(Object number) {
+    return 'Side $number';
+  }
+
+  @override
+  String get pistiCount => 'Pişti';
+
+  @override
+  String get valePisti => 'Vale pişti';
+
+  @override
+  String get aceCount => 'Aces';
+
+  @override
+  String get valeCount => 'Jacks';
+
+  @override
+  String get sinek2 => '2 of clubs';
+
+  @override
+  String get karo10 => '10 of diamonds';
+
+  @override
+  String get mostCards => 'Most cards';
+
+  @override
+  String get cardsTaken => 'Cards taken';
+
+  @override
+  String get fixErrors => 'Fix the errors before saving.';
+
+  @override
+  String get soz => 'Contract';
+
+  @override
+  String get validationErrors => 'Errors';
+
+  @override
+  String pointsPreview(Object points) {
+    return 'Points: $points';
+  }
+
+  @override
+  String get selectorLabel => 'Selector';
+
+  @override
+  String remainingRights(Object penalties, Object trumps) {
+    return 'Rights left: $penalties penalties, $trumps trumps';
+  }
+
+  @override
+  String get saveAnyway => 'Save anyway';
+
+  @override
+  String countsMismatch(Object total) {
+    return 'Totals do not match (expected $total). Save anyway?';
+  }
+
+  @override
+  String get rifkiRequired => 'Choose the Rifki taker.';
+
+  @override
+  String get sonIkiRequired => 'Choose both last-two takers.';
+
+  @override
+  String get kingMadeRule => 'King made rule';
+
+  @override
+  String get kingMadeIgnored => 'Ignore';
+
+  @override
+  String get kingMadeCounted => 'Count';
+
+  @override
+  String get kingMadeCelebrate => 'Celebrate';
+
+  @override
+  String get suitSpades => 'Spades';
+
+  @override
+  String get suitHearts => 'Hearts';
+
+  @override
+  String get suitDiamonds => 'Diamonds';
+
+  @override
+  String get suitClubs => 'Clubs';
 }

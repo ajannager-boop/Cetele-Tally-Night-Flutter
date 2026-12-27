@@ -335,4 +335,124 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get addPenalty => 'Ceza ekle';
+
+  @override
+  String get bidder => 'İhaleci';
+
+  @override
+  String get bid => 'İhale';
+
+  @override
+  String get trumpSuit => 'Koz rengi';
+
+  @override
+  String get handCount => 'El';
+
+  @override
+  String get preview => 'Önizleme';
+
+  @override
+  String rawHands(Object count) {
+    return 'Alınan el: $count';
+  }
+
+  @override
+  String get bidMade => 'ihaleyi yaptı';
+
+  @override
+  String get bidFailed => 'ihaleyi yapamadı';
+
+  @override
+  String handsMustTotal(Object total) {
+    return 'El toplamı $total olmalı.';
+  }
+
+  @override
+  String sideLabel(Object number) {
+    return 'Taraf $number';
+  }
+
+  @override
+  String get pistiCount => 'Pişti';
+
+  @override
+  String get valePisti => 'Vale piştisi';
+
+  @override
+  String get aceCount => 'As';
+
+  @override
+  String get valeCount => 'Vale';
+
+  @override
+  String get sinek2 => 'Sinek 2';
+
+  @override
+  String get karo10 => 'Karo 10';
+
+  @override
+  String get mostCards => 'En çok kart';
+
+  @override
+  String get cardsTaken => 'Kart sayısı';
+
+  @override
+  String get fixErrors => 'Kaydetmek için hataları düzeltin.';
+
+  @override
+  String get soz => 'Söz';
+
+  @override
+  String get validationErrors => 'Hatalar';
+
+  @override
+  String pointsPreview(Object points) {
+    return 'Puan: $points';
+  }
+
+  @override
+  String get selectorLabel => 'Seçen';
+
+  @override
+  String remainingRights(Object penalties, Object trumps) {
+    return 'Kalan hak: $penalties ceza, $trumps koz';
+  }
+
+  @override
+  String get saveAnyway => 'Yine de kaydet';
+
+  @override
+  String countsMismatch(Object total) {
+    return 'Toplam beklenen değeri tutmuyor ($total). Yine de kaydedilsin mi?';
+  }
+
+  @override
+  String get rifkiRequired => 'Rıfkıyı alanı seçin.';
+
+  @override
+  String get sonIkiRequired => 'Son İki alanlarını seçin.';
+
+  @override
+  String get kingMadeRule => 'King yapma kuralı';
+
+  @override
+  String get kingMadeIgnored => 'Yok say';
+
+  @override
+  String get kingMadeCounted => 'Say';
+
+  @override
+  String get kingMadeCelebrate => 'Kutla';
+
+  @override
+  String get suitSpades => 'Maça';
+
+  @override
+  String get suitHearts => 'Kupa';
+
+  @override
+  String get suitDiamonds => 'Karo';
+
+  @override
+  String get suitClubs => 'Sinek';
 }

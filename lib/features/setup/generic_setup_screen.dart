@@ -114,6 +114,23 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String>(initialValue: options.any((item) => item.$1 == current) ? current : options.first.$1, decoration: InputDecoration(labelText: l10n.gameMode), items: [for (final (value, label) in options) DropdownMenuItem(value: value, child: Text(label))], onChanged: (value) { if (value != null) setState(() => _config = {..._config, key: value}); }),
         ],
+        if (widget.type == GameType.king) ...[
+          const SizedBox(height: 16),
+          Text(l10n.kingMadeRule, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (value, label) in [('ignored', l10n.kingMadeIgnored), ('counted', l10n.kingMadeCounted), ('celebrate', l10n.kingMadeCelebrate)])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: (_config['kingMadeRule'] ?? 'ignored') == value,
+                  onSelected: (_) => setState(() => _config = {..._config, 'kingMadeRule': value}),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 12),
         BrandCard(child: Text('${l10n.setupPlayers}: ${_selected.length}')),
       ]);
