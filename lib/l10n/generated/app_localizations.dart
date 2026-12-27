@@ -680,7 +680,7 @@ abstract class AppLocalizations {
   /// No description provided for @remainingPoints.
   ///
   /// In en, this message translates to:
-  /// **'Remaining points: {points}'**
+  /// **'Remaining: {points}'**
   String remainingPoints(Object points);
 
   /// No description provided for @teamLabel.
@@ -1253,6 +1253,54 @@ abstract class AppLocalizations {
   /// **'Save round'**
   String get kutSaveRoundTask;
 
+  /// No description provided for @kutRoundResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Round result'**
+  String get kutRoundResultTitle;
+
+  /// No description provided for @kutRoundOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round} / {total}'**
+  String kutRoundOfTotal(int round, int total);
+
+  /// No description provided for @kutRoundPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Round points'**
+  String get kutRoundPoints;
+
+  /// No description provided for @kutBreakdownFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining {remaining} + Penalty {penalty}'**
+  String kutBreakdownFormat(int remaining, int penalty);
+
+  /// No description provided for @kutBreakdownBonusFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker bonus: {points}'**
+  String kutBreakdownBonusFormat(String points);
+
+  /// No description provided for @kutExitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the game?'**
+  String get kutExitTitle;
+
+  /// No description provided for @kutExitConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The game is saved; you can continue from the home screen.'**
+  String get kutExitConfirm;
+
+  /// No description provided for @kutExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get kutExit;
+
   /// No description provided for @historyAll.
   ///
   /// In en, this message translates to:
@@ -1497,7 +1545,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideKut.
   ///
   /// In en, this message translates to:
-  /// **'Goal:\nLowest total score wins.\nPlayers:\nAt least 2 players; 3–5 recommended. Seat order can be rearranged and the first speaker is chosen.\nSeries:\nUse one of 6 preset series or a custom series. Tasks are followed by the final round.\nTasks:\nIn selectable mode tasks are chosen during play; the final round is locked until all tasks are done. In sequential mode the order is fixed.\nScoring:\nEach player enters their round score; digits only, empty is invalid. A player who finishes enters 0.\nWork penalty:\nA player who misses a task gets the configured penalty added per round.\nSpeaker bonus:\nWhen on, the speaker gets the bonus deducted if they finish, added if they fail.\nEnding:\nThe game never ends automatically; finish after the last round or early with \'Finish now\'.'**
+  /// **'Goal:\nLowest total score wins.\nPlayers:\nAt least 2 players; 3–5 recommended. Seat order can be rearranged and the first speaker is chosen.\nSeries:\nUse one of 6 preset series or a custom series. Tasks are followed by the final round.\nTasks:\nIn selectable mode tasks are chosen during play; the final round is locked until all tasks are done. In sequential mode the order is fixed.\nScoring:\nEach player enters their round score; digits only, empty is invalid. A player who finishes enters 0.\nWork penalty:\nA player who misses a task gets the configured penalty added per round.\nSpeaker bonus:\nWhen on, the speaker gets the bonus deducted if they finish, added if they fail.\nEnding:\nWhen all tasks and the final round are played the game ends and the lowest total wins; it can also be finished early with \'Finish now\'.'**
   String get guideKut;
 
   /// No description provided for @guideKing.
@@ -2381,6 +2429,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Selection order {order}'**
   String selectionOrder(int order);
+
+  /// No description provided for @totalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get totalsTitle;
+
+  /// No description provided for @inHandPenalties.
+  ///
+  /// In en, this message translates to:
+  /// **'In-Hand Penalties'**
+  String get inHandPenalties;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @penaltyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete penalty?'**
+  String get penaltyDeleteTitle;
+
+  /// No description provided for @penaltyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The {label} penalty ({points} points) will be deleted.'**
+  String penaltyDeleteConfirm(String label, int points);
+
+  /// No description provided for @penaltyIslekTas.
+  ///
+  /// In en, this message translates to:
+  /// **'Working Tile Discard'**
+  String get penaltyIslekTas;
+
+  /// No description provided for @penaltyOkeyAtma.
+  ///
+  /// In en, this message translates to:
+  /// **'Joker Discard'**
+  String get penaltyOkeyAtma;
+
+  /// No description provided for @penaltyGeriToplama.
+  ///
+  /// In en, this message translates to:
+  /// **'Taking Back Opened Tiles'**
+  String get penaltyGeriToplama;
+
+  /// No description provided for @penaltyOkeyAlinmasi.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Joker Taken'**
+  String get penaltyOkeyAlinmasi;
+
+  /// No description provided for @penaltyElGosterme.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing Hand'**
+  String get penaltyElGosterme;
+
+  /// No description provided for @penaltyIslerAtma.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile Discard'**
+  String get penaltyIslerAtma;
+
+  /// No description provided for @speakerBonusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker Bonus'**
+  String get speakerBonusTitle;
+
+  /// No description provided for @kingSelector.
+  ///
+  /// In en, this message translates to:
+  /// **'Selector: {name}'**
+  String kingSelector(String name);
+
+  /// No description provided for @kingTaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Caller: {name}'**
+  String kingTaker(String name);
+
+  /// No description provided for @kingUnitPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit: {points} points'**
+  String kingUnitPoints(int points);
+
+  /// No description provided for @kingCountsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many tricks/cards each player took'**
+  String get kingCountsHint;
+
+  /// No description provided for @kingRightsChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — Penalty games left: {penalties}, Trump games left: {trumps}'**
+  String kingRightsChoice(String name, int penalties, int trumps);
+
+  /// No description provided for @kingRightsFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — trump rounds left: {count}/2'**
+  String kingRightsFixed(String name, int count);
+
+  /// No description provided for @leaderGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader: {name} · Gap: {gap}'**
+  String leaderGap(String name, int gap);
 }
 
 class _AppLocalizationsDelegate

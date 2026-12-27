@@ -316,7 +316,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String remainingPoints(Object points) {
-    return 'Kalan puan: $points';
+    return 'Kalan: $points';
   }
 
   @override
@@ -633,6 +633,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kutSaveRoundTask => 'Eli kaydet';
 
   @override
+  String get kutRoundResultTitle => 'Tur Sonucu';
+
+  @override
+  String kutRoundOfTotal(int round, int total) {
+    return 'Oyun $round / $total';
+  }
+
+  @override
+  String get kutRoundPoints => 'Tur Puanı';
+
+  @override
+  String kutBreakdownFormat(int remaining, int penalty) {
+    return 'Kalan $remaining + Ceza $penalty';
+  }
+
+  @override
+  String kutBreakdownBonusFormat(String points) {
+    return 'Konuşan bonusu: $points';
+  }
+
+  @override
+  String get kutExitTitle => 'Oyundan çıkılsın mı?';
+
+  @override
+  String get kutExitConfirm =>
+      'Oyun kaydedildi; ana sayfadan devam edebilirsiniz.';
+
+  @override
+  String get kutExit => 'Çık';
+
+  @override
   String get historyAll => 'Tümü';
 
   @override
@@ -771,7 +802,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guideKut =>
-      'Amaç:\nEn düşük toplam puana ulaşan kazanır.\nOyuncular:\nEn az 2 oyuncu; 3–5 oyuncu önerilir. Koltuk sırası düzenlenebilir, ilk konuşan seçilir.\nSeriler:\n6 hazır seri ya da özel seri kullanılır. Her seride görevlerin ardından final eli (Elden Bitiş) oynanır.\nGörevler:\nSeçmeli modda görevler oyun sırasında seçilir; final eli tüm görevler bitmeden kilitlidir. Sıralı modda sıra sabittir.\nPuanlama:\nHer oyuncu el sonucunu kendisi girer; yalnız rakam kullanılır, boş alan geçersizdir. Bitiren oyuncu 0 yazar.\nİşler cezası:\nİş atan oyuncuya el başına belirlenen ceza eklenir.\nKonuşan bonusu:\nAçıksa konuşan bitirirse bonus düşülür, açamazsa eklenir.\nBitiş:\nOyun otomatik bitmez; son el sonrasında veya erken \'Oyunu bitir\' ile tamamlanır.';
+      'Amaç:\nEn düşük toplam puana ulaşan kazanır.\nOyuncular:\nEn az 2 oyuncu; 3–5 oyuncu önerilir. Koltuk sırası düzenlenebilir, ilk konuşan seçilir.\nSeriler:\n6 hazır seri ya da özel seri kullanılır. Her seride görevlerin ardından final eli (Elden Bitiş) oynanır.\nGörevler:\nSeçmeli modda görevler oyun sırasında seçilir; final eli tüm görevler bitmeden kilitlidir. Sıralı modda sıra sabittir.\nPuanlama:\nHer oyuncu el sonucunu kendisi girer; yalnız rakam kullanılır, boş alan geçersizdir. Bitiren oyuncu 0 yazar.\nİşler cezası:\nİş atan oyuncuya el başına belirlenen ceza eklenir.\nKonuşan bonusu:\nAçıksa konuşan bitirirse bonus düşülür, açamazsa eklenir.\nBitiş:\nTüm görevler ve final eli oynanınca oyun biter, en düşük toplam kazanır; \'Şimdi bitir\' ile erken de bitirilebilir.';
 
   @override
   String get guideKing =>
@@ -1238,5 +1269,76 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String selectionOrder(int order) {
     return 'Seçim sırası $order';
+  }
+
+  @override
+  String get totalsTitle => 'Toplam Puanlar';
+
+  @override
+  String get inHandPenalties => 'El İçi Cezalar';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get penaltyDeleteTitle => 'Ceza silinsin mi?';
+
+  @override
+  String penaltyDeleteConfirm(String label, int points) {
+    return '$label cezası ($points puan) silinecek.';
+  }
+
+  @override
+  String get penaltyIslekTas => 'İşlek Taş Atma';
+
+  @override
+  String get penaltyOkeyAtma => 'Okey Atma';
+
+  @override
+  String get penaltyGeriToplama => 'Açtığını Geri Toplama';
+
+  @override
+  String get penaltyOkeyAlinmasi => 'İşlediğin Okeyin Alınması';
+
+  @override
+  String get penaltyElGosterme => 'El Gösterme';
+
+  @override
+  String get penaltyIslerAtma => 'İşler Atma';
+
+  @override
+  String get speakerBonusTitle => 'Konuşan Bonusu';
+
+  @override
+  String kingSelector(String name) {
+    return 'Seçen: $name';
+  }
+
+  @override
+  String kingTaker(String name) {
+    return 'Konuşan: $name';
+  }
+
+  @override
+  String kingUnitPoints(int points) {
+    return 'Birim: $points puan';
+  }
+
+  @override
+  String get kingCountsHint => 'Her oyuncunun aldığı el/kart sayısını girin';
+
+  @override
+  String kingRightsChoice(String name, int penalties, int trumps) {
+    return '$name — Ceza hakkı: $penalties, Koz hakkı: $trumps';
+  }
+
+  @override
+  String kingRightsFixed(String name, int count) {
+    return '$name — kalan koz hakkı: $count/2';
+  }
+
+  @override
+  String leaderGap(String name, int gap) {
+    return 'Lider: $name · Fark: $gap';
   }
 }

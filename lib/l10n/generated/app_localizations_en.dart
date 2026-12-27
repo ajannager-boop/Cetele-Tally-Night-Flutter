@@ -316,7 +316,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String remainingPoints(Object points) {
-    return 'Remaining points: $points';
+    return 'Remaining: $points';
   }
 
   @override
@@ -634,6 +634,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kutSaveRoundTask => 'Save round';
 
   @override
+  String get kutRoundResultTitle => 'Round result';
+
+  @override
+  String kutRoundOfTotal(int round, int total) {
+    return 'Round $round / $total';
+  }
+
+  @override
+  String get kutRoundPoints => 'Round points';
+
+  @override
+  String kutBreakdownFormat(int remaining, int penalty) {
+    return 'Remaining $remaining + Penalty $penalty';
+  }
+
+  @override
+  String kutBreakdownBonusFormat(String points) {
+    return 'Speaker bonus: $points';
+  }
+
+  @override
+  String get kutExitTitle => 'Leave the game?';
+
+  @override
+  String get kutExitConfirm =>
+      'The game is saved; you can continue from the home screen.';
+
+  @override
+  String get kutExit => 'Leave';
+
+  @override
   String get historyAll => 'All';
 
   @override
@@ -772,7 +803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideKut =>
-      'Goal:\nLowest total score wins.\nPlayers:\nAt least 2 players; 3–5 recommended. Seat order can be rearranged and the first speaker is chosen.\nSeries:\nUse one of 6 preset series or a custom series. Tasks are followed by the final round.\nTasks:\nIn selectable mode tasks are chosen during play; the final round is locked until all tasks are done. In sequential mode the order is fixed.\nScoring:\nEach player enters their round score; digits only, empty is invalid. A player who finishes enters 0.\nWork penalty:\nA player who misses a task gets the configured penalty added per round.\nSpeaker bonus:\nWhen on, the speaker gets the bonus deducted if they finish, added if they fail.\nEnding:\nThe game never ends automatically; finish after the last round or early with \'Finish now\'.';
+      'Goal:\nLowest total score wins.\nPlayers:\nAt least 2 players; 3–5 recommended. Seat order can be rearranged and the first speaker is chosen.\nSeries:\nUse one of 6 preset series or a custom series. Tasks are followed by the final round.\nTasks:\nIn selectable mode tasks are chosen during play; the final round is locked until all tasks are done. In sequential mode the order is fixed.\nScoring:\nEach player enters their round score; digits only, empty is invalid. A player who finishes enters 0.\nWork penalty:\nA player who misses a task gets the configured penalty added per round.\nSpeaker bonus:\nWhen on, the speaker gets the bonus deducted if they finish, added if they fail.\nEnding:\nWhen all tasks and the final round are played the game ends and the lowest total wins; it can also be finished early with \'Finish now\'.';
 
   @override
   String get guideKing =>
@@ -1239,5 +1270,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String selectionOrder(int order) {
     return 'Selection order $order';
+  }
+
+  @override
+  String get totalsTitle => 'Totals';
+
+  @override
+  String get inHandPenalties => 'In-Hand Penalties';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get penaltyDeleteTitle => 'Delete penalty?';
+
+  @override
+  String penaltyDeleteConfirm(String label, int points) {
+    return 'The $label penalty ($points points) will be deleted.';
+  }
+
+  @override
+  String get penaltyIslekTas => 'Working Tile Discard';
+
+  @override
+  String get penaltyOkeyAtma => 'Joker Discard';
+
+  @override
+  String get penaltyGeriToplama => 'Taking Back Opened Tiles';
+
+  @override
+  String get penaltyOkeyAlinmasi => 'Your Joker Taken';
+
+  @override
+  String get penaltyElGosterme => 'Showing Hand';
+
+  @override
+  String get penaltyIslerAtma => 'Tile Discard';
+
+  @override
+  String get speakerBonusTitle => 'Speaker Bonus';
+
+  @override
+  String kingSelector(String name) {
+    return 'Selector: $name';
+  }
+
+  @override
+  String kingTaker(String name) {
+    return 'Caller: $name';
+  }
+
+  @override
+  String kingUnitPoints(int points) {
+    return 'Unit: $points points';
+  }
+
+  @override
+  String get kingCountsHint => 'Enter how many tricks/cards each player took';
+
+  @override
+  String kingRightsChoice(String name, int penalties, int trumps) {
+    return '$name — Penalty games left: $penalties, Trump games left: $trumps';
+  }
+
+  @override
+  String kingRightsFixed(String name, int count) {
+    return '$name — trump rounds left: $count/2';
+  }
+
+  @override
+  String leaderGap(String name, int gap) {
+    return 'Leader: $name · Gap: $gap';
   }
 }

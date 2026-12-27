@@ -97,7 +97,7 @@
   "sectionRifki": "Rıfkı",
   "sectionSonIki": "Son İki",
   "currentSection": "Bölüm: {name}",
-  "remainingPoints": "Kalan puan: {points}",
+  "remainingPoints": "Kalan: {points}",
   "teamLabel": "Takım {number}",
   "saveInvalid": "Geçerli bir skor girin.",
   "confirmFinishDesc": "Kazanan mevcut toplamlardan belirlenir.",
@@ -194,6 +194,14 @@
   "kutSpeakerBonusChip": "Bonus {points}",
   "kutScoreValue": "{name} için skor",
   "kutSaveRoundTask": "Eli kaydet",
+  "kutRoundResultTitle": "Tur Sonucu",
+  "kutRoundOfTotal": "Oyun {round} / {total}",
+  "kutRoundPoints": "Tur Puanı",
+  "kutBreakdownFormat": "Kalan {remaining} + Ceza {penalty}",
+  "kutBreakdownBonusFormat": "Konuşan bonusu: {points}",
+  "kutExitTitle": "Oyundan çıkılsın mı?",
+  "kutExitConfirm": "Oyun kaydedildi; ana sayfadan devam edebilirsiniz.",
+  "kutExit": "Çık",
   "historyAll": "Tümü",
   "historyEmpty": "Henüz bitmiş oyun yok.",
   "historyDetailTitle": "Oyun geçmişi",
@@ -234,7 +242,7 @@
   "toolsNamePickerEmpty": "Önce oyuncu ekle.",
   "toolsPickedName": "Seçilen: {name}",
   "guideTitle": "Rehber",
-  "guideKut": "Amaç:\nEn düşük toplam puana ulaşan kazanır.\nOyuncular:\nEn az 2 oyuncu; 3–5 oyuncu önerilir. Koltuk sırası düzenlenebilir, ilk konuşan seçilir.\nSeriler:\n6 hazır seri ya da özel seri kullanılır. Her seride görevlerin ardından final eli (Elden Bitiş) oynanır.\nGörevler:\nSeçmeli modda görevler oyun sırasında seçilir; final eli tüm görevler bitmeden kilitlidir. Sıralı modda sıra sabittir.\nPuanlama:\nHer oyuncu el sonucunu kendisi girer; yalnız rakam kullanılır, boş alan geçersizdir. Bitiren oyuncu 0 yazar.\nİşler cezası:\nİş atan oyuncuya el başına belirlenen ceza eklenir.\nKonuşan bonusu:\nAçıksa konuşan bitirirse bonus düşülür, açamazsa eklenir.\nBitiş:\nOyun otomatik bitmez; son el sonrasında veya erken 'Oyunu bitir' ile tamamlanır.",
+  "guideKut": "Amaç:\nEn düşük toplam puana ulaşan kazanır.\nOyuncular:\nEn az 2 oyuncu; 3–5 oyuncu önerilir. Koltuk sırası düzenlenebilir, ilk konuşan seçilir.\nSeriler:\n6 hazır seri ya da özel seri kullanılır. Her seride görevlerin ardından final eli (Elden Bitiş) oynanır.\nGörevler:\nSeçmeli modda görevler oyun sırasında seçilir; final eli tüm görevler bitmeden kilitlidir. Sıralı modda sıra sabittir.\nPuanlama:\nHer oyuncu el sonucunu kendisi girer; yalnız rakam kullanılır, boş alan geçersizdir. Bitiren oyuncu 0 yazar.\nİşler cezası:\nİş atan oyuncuya el başına belirlenen ceza eklenir.\nKonuşan bonusu:\nAçıksa konuşan bitirirse bonus düşülür, açamazsa eklenir.\nBitiş:\nTüm görevler ve final eli oynanınca oyun biter, en düşük toplam kazanır; 'Şimdi bitir' ile erken de bitirilebilir.",
   "guideKing": "Amaç:\n20 el sonunda en yüksek puana ulaşan kazanır.\nBölümler:\nEl, Kupa, Erkek, Kız, Koz, Rıfkı ve Son İki bölümleri sırayla oynanır.\nPuanlar:\nEl, Kupa, Erkek, Kız, Rıfkı ve Son İki eksi (ceza) puandır; Koz artı puandır.\nSeçimli mod:\nSeçen oyuncu bölümü belirler; ceza ve koz hakları sınırlıdır. İlk 4 elde koz seçilemez.\nKing Tek Başına:\nKoz elinde yeterli el alan King yapar; kurala göre el yok sayılır, sayılır ya da kutlanır.\nBitiş:\nSabit sırada 20 el oynanır veya oyun erken bitirilebilir.",
   "guideOkey101": "Amaç:\nEli bitiren en az cezayı alır; diğer oyuncular kalan taşlara göre ceza yazar.\nOyuncular:\nTekli 2–4 oyuncu; eşli tam 4 oyuncu. Eşli takımlar koltuk sırasına göre kurulur.\nElde bitiş:\nBitiren ceza yazmaz; diğerleri durumlarına göre (açtı, açamadı, çift açtı...) ceza alır.\nÇarpanlar:\nNormal ×1; okey, çift veya elden bitiş ×2; okeyli çift ya da elden ×4.\nDeste biterse:\nKurala göre yarım ceza uygulanır veya herkes 0 yazar.\nKazanan:\nTeklide en yüksek cezayı alanlar kaybeder; eşlide düşük takım toplamı kazanır.\nCeza kalemleri:\nİşlek taş, okey atma, geri toplama ve okey alınması ayrı ceza olarak eklenebilir.",
   "guideClassicOkey": "Amaç:\nYarışta başlangıç puanından sıfıra ilk düşen kaybeder; sabit elde en yüksek toplam kazanır.\nOyuncular:\nTekli 2–4 oyuncu; eşli tam 4 oyuncu.\nPuanlama:\nEli bitiren 0 alır; diğerleri el tipine göre düşme puanı yazar.\nDüşme bazı:\nProfil (1/2, 2/4 veya özel) el tipi çarpanıyla çarpılır.\nGösterge:\nAçıksa gösteren oyuncu dışındakiler gösterge puanı yazar.\nBitiş:\nSabit el sayısı dolunca veya yarışta biri sıfıra ulaşınca oyun biter.",
@@ -380,8 +388,106 @@
   "deleteCustomGame": "Özel oyunu sil",
   "deleteCustomGameConfirm": "Bu özel oyun tanımı silinsin mi? Açılmış oyunlar etkilenmez.",
   "playerRange": "{min}–{max} oyuncu",
-  "@playerRange": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "@playerRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "customSetupSummary": "Tanım seçenekleri kurulumda değiştirilemez.",
   "selectionOrder": "Seçim sırası {order}",
-  "@selectionOrder": {"placeholders": {"order": {"type": "int"}}}
+  "@selectionOrder": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      }
+    }
+  },
+  "totalsTitle": "Toplam Puanlar",
+  "inHandPenalties": "El İçi Cezalar",
+  "delete": "Sil",
+  "penaltyDeleteTitle": "Ceza silinsin mi?",
+  "penaltyDeleteConfirm": "{label} cezası ({points} puan) silinecek.",
+  "@penaltyDeleteConfirm": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "penaltyIslekTas": "İşlek Taş Atma",
+  "penaltyOkeyAtma": "Okey Atma",
+  "penaltyGeriToplama": "Açtığını Geri Toplama",
+  "penaltyOkeyAlinmasi": "İşlediğin Okeyin Alınması",
+  "penaltyElGosterme": "El Gösterme",
+  "penaltyIslerAtma": "İşler Atma",
+  "speakerBonusTitle": "Konuşan Bonusu",
+  "kingSelector": "Seçen: {name}",
+  "@kingSelector": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kingTaker": "Konuşan: {name}",
+  "@kingTaker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kingUnitPoints": "Birim: {points} puan",
+  "@kingUnitPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "kingCountsHint": "Her oyuncunun aldığı el/kart sayısını girin",
+  "kingRightsChoice": "{name} — Ceza hakkı: {penalties}, Koz hakkı: {trumps}",
+  "@kingRightsChoice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "penalties": {
+        "type": "int"
+      },
+      "trumps": {
+        "type": "int"
+      }
+    }
+  },
+  "kingRightsFixed": "{name} — kalan koz hakkı: {count}/2",
+  "@kingRightsFixed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderGap": "Lider: {name} · Fark: {gap}",
+  "@leaderGap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "gap": {
+        "type": "int"
+      }
+    }
+  }
 }

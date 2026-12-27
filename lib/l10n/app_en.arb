@@ -97,7 +97,7 @@
   "sectionRifki": "Rifki",
   "sectionSonIki": "Last two",
   "currentSection": "Section: {name}",
-  "remainingPoints": "Remaining points: {points}",
+  "remainingPoints": "Remaining: {points}",
   "teamLabel": "Team {number}",
   "saveInvalid": "Enter a valid score.",
   "confirmFinishDesc": "The winner is decided from the current totals.",
@@ -193,6 +193,41 @@
   "kutSpeakerBonusChip": "Bonus {points}",
   "kutScoreValue": "Score for {name}",
   "kutSaveRoundTask": "Save round",
+  "kutRoundResultTitle": "Round result",
+  "kutRoundOfTotal": "Round {round} / {total}",
+  "@kutRoundOfTotal": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "kutRoundPoints": "Round points",
+  "kutBreakdownFormat": "Remaining {remaining} + Penalty {penalty}",
+  "@kutBreakdownFormat": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "penalty": {
+        "type": "int"
+      }
+    }
+  },
+  "kutBreakdownBonusFormat": "Speaker bonus: {points}",
+  "@kutBreakdownBonusFormat": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "kutExitTitle": "Leave the game?",
+  "kutExitConfirm": "The game is saved; you can continue from the home screen.",
+  "kutExit": "Leave",
   "historyAll": "All",
   "historyEmpty": "No finished games yet.",
   "historyDetailTitle": "Game history",
@@ -233,7 +268,7 @@
   "toolsNamePickerEmpty": "Add a player first.",
   "toolsPickedName": "Picked: {name}",
   "guideTitle": "Guide",
-  "guideKut": "Goal:\nLowest total score wins.\nPlayers:\nAt least 2 players; 3–5 recommended. Seat order can be rearranged and the first speaker is chosen.\nSeries:\nUse one of 6 preset series or a custom series. Tasks are followed by the final round.\nTasks:\nIn selectable mode tasks are chosen during play; the final round is locked until all tasks are done. In sequential mode the order is fixed.\nScoring:\nEach player enters their round score; digits only, empty is invalid. A player who finishes enters 0.\nWork penalty:\nA player who misses a task gets the configured penalty added per round.\nSpeaker bonus:\nWhen on, the speaker gets the bonus deducted if they finish, added if they fail.\nEnding:\nThe game never ends automatically; finish after the last round or early with 'Finish now'.",
+  "guideKut": "Goal:\nLowest total score wins.\nPlayers:\nAt least 2 players; 3–5 recommended. Seat order can be rearranged and the first speaker is chosen.\nSeries:\nUse one of 6 preset series or a custom series. Tasks are followed by the final round.\nTasks:\nIn selectable mode tasks are chosen during play; the final round is locked until all tasks are done. In sequential mode the order is fixed.\nScoring:\nEach player enters their round score; digits only, empty is invalid. A player who finishes enters 0.\nWork penalty:\nA player who misses a task gets the configured penalty added per round.\nSpeaker bonus:\nWhen on, the speaker gets the bonus deducted if they finish, added if they fail.\nEnding:\nWhen all tasks and the final round are played the game ends and the lowest total wins; it can also be finished early with 'Finish now'.",
   "guideKing": "Goal:\nHighest score after 20 rounds wins.\nSections:\nEl, Kupa, Erkek, Kız, Koz, Rıfkı and Son İki are played in order.\nPoints:\nEl, Kupa, Erkek, Kız, Rıfkı and Son İki are minus (penalty) points; Koz is plus points.\nChoice mode:\nThe selector picks the section; penalty and trump rights are limited. No trump in the first 4 rounds.\nKing Alone:\nTaking enough tricks in the trump round makes a King; according to the rule the round is ignored, counted or celebrated.\nEnding:\n20 rounds are played in the fixed order, or the game can be finished early.",
   "guideOkey101": "Goal:\nThe player who finishes gets the least penalty; the others are penalised by remaining tiles.\nPlayers:\n2–4 players in single mode; exactly 4 in teams mode. Teams are formed by seat order.\nFinishing:\nThe finisher gets no penalty; the others are scored by status (opened, not opened, double opened...).\nMultipliers:\nNormal ×1; joker, pairs or hand finish ×2; joker pairs or hand finish ×4.\nDeck runs out:\nDepending on the rule half penalty applies, or everybody scores 0.\nWinner:\nIn single mode the highest penalties lose; in teams mode the lower team total wins.\nPenalty items:\nIdle tile, joker discard, take back and joker taken can be added as separate penalties.",
   "guideClassicOkey": "Goal:\nIn race mode the first to drop from the starting score to zero loses; in fixed mode the highest total wins.\nPlayers:\n2–4 players in single mode; exactly 4 in teams mode.\nScoring:\nThe finisher scores 0; the others get the drop points for the hand type.\nDrop base:\nThe profile (1/2, 2/4 or custom) is multiplied by the hand multiplier.\nIndicator:\nWhen on, everyone except the indicator player gets indicator points.\nEnding:\nThe game ends when the fixed hand count is reached or a player reaches zero in race mode.",
@@ -379,8 +414,106 @@
   "deleteCustomGame": "Delete custom game",
   "deleteCustomGameConfirm": "Delete this custom game definition? Started games are not affected.",
   "playerRange": "{min}–{max} players",
-  "@playerRange": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}},
+  "@playerRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "customSetupSummary": "Definition options cannot be changed during setup.",
   "selectionOrder": "Selection order {order}",
-  "@selectionOrder": {"placeholders": {"order": {"type": "int"}}}
+  "@selectionOrder": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      }
+    }
+  },
+  "totalsTitle": "Totals",
+  "inHandPenalties": "In-Hand Penalties",
+  "delete": "Delete",
+  "penaltyDeleteTitle": "Delete penalty?",
+  "penaltyDeleteConfirm": "The {label} penalty ({points} points) will be deleted.",
+  "@penaltyDeleteConfirm": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "penaltyIslekTas": "Working Tile Discard",
+  "penaltyOkeyAtma": "Joker Discard",
+  "penaltyGeriToplama": "Taking Back Opened Tiles",
+  "penaltyOkeyAlinmasi": "Your Joker Taken",
+  "penaltyElGosterme": "Showing Hand",
+  "penaltyIslerAtma": "Tile Discard",
+  "speakerBonusTitle": "Speaker Bonus",
+  "kingSelector": "Selector: {name}",
+  "@kingSelector": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kingTaker": "Caller: {name}",
+  "@kingTaker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "kingUnitPoints": "Unit: {points} points",
+  "@kingUnitPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "kingCountsHint": "Enter how many tricks/cards each player took",
+  "kingRightsChoice": "{name} — Penalty games left: {penalties}, Trump games left: {trumps}",
+  "@kingRightsChoice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "penalties": {
+        "type": "int"
+      },
+      "trumps": {
+        "type": "int"
+      }
+    }
+  },
+  "kingRightsFixed": "{name} — trump rounds left: {count}/2",
+  "@kingRightsFixed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderGap": "Leader: {name} · Gap: {gap}",
+  "@leaderGap": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "gap": {
+        "type": "int"
+      }
+    }
+  }
 }

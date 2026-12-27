@@ -11,6 +11,7 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../king/king_engine.dart';
 import 'panels/batak_panel.dart';
 import 'panels/king_panel.dart';
 import 'panels/kut_panel.dart';
@@ -24,8 +25,21 @@ import '../result/result_screen.dart';
 /// başına skor girişleri, ceza'lar, geri al/paylaş/şimdi bitim işlemleri
 /// yönetilir. Yazarlar çift-dokunma korumalıdır.
 class GenericGameScreen extends ConsumerStatefulWidget {
-  const GenericGameScreen({super.key, required this.sessionId});
+  const GenericGameScreen({
+    super.key,
+    required this.sessionId,
+    this.restoreMeta,
+    this.restoreScores,
+    this.restoreForScoredCount,
+  });
   final int sessionId;
+
+  /// Sonuç ekranından son el geri alınınca açılan ekranda, geri alınan
+  /// elin giriş durumu (Android restoredHand paritesi). Yalnız
+  /// [restoreForScoredCount] skorlu el sayısına sahip snapshot'a uygulanır.
+  final Map<String, String>? restoreMeta;
+  final Map<int, int>? restoreScores;
+  final int? restoreForScoredCount;
 
   @override
   ConsumerState<GenericGameScreen> createState() => _GenericGameScreenState();
@@ -37,6 +51,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   int? _formForRound;
   Map<int, int>? _pendingRestore;
   Map<String, String>? _pendingPanelRestore;
+  int? _restoreForScoredCount;
   SessionSnapshot? _snapshot;
   Object? _loadError;
   bool _firstLoad = true;
@@ -60,12 +75,15 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final key = snap.scoredRoundCount;
     if (_formForRound == key) return;
     _formForRound = key;
-    final restore = _pendingRestore;
+    final restore = (_restoreForScoredCount == null ||
+            _restoreForScoredCount == key)
+        ? _pendingRestore
+        : null;
     for (final p in snap.playersSeatOrder) {
       final c = _controllerFor(p.id);
       c.text = restore == null ? '' : '${restore[p.id] ?? 0}';
     }
-    _pendingRestore = null;
+    if (restore != null) _pendingRestore = null;
   }
 
   /// Snapshot yenilenir; hata durumunda UI gösterilir.
@@ -119,6 +137,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   /// Round + skorları yazar, bitiş kontrolü yapar, Geri-al snackbar'ı gösterir.
   Future<void> _commitRound(
       Map<int, int> scores, Map<String, String> meta) async {
+    _pendingRestore = null;
+    _pendingPanelRestore = null;
+    _restoreForScoredCount = null;
     final snapshot = await _repo.loadSnapshot(widget.sessionId);
     if (snapshot == null) return;
     if (!mounted) return;
@@ -203,13 +224,63 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       }
       return;
     }
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.roundSaved),
-        action: SnackBarAction(
-            label: l10n.undo, onPressed: () => _undoLatest(roundIndex)),
-      ));
+    if (!mounted) return;
+    if (type == GameType.kut) {
+      // Küt: snackbar yerine tur sonucu görünümü (Android
+      // KutResultScreen); sonraki el / şimdi bitir / skorları düzenle.
+      // Dialog guard bırakıldıktan sonra açılır ki düzenle/bitir
+      // eylemleri guard'a takılmasın.
+      final round = fresh.rounds
+          .where((r) => r.roundIndex == roundIndex)
+          .firstOrNull;
+      final playerIdByMemberId = {
+        for (final e in fresh.sessionPlayerIdByPlayerId.entries)
+          e.value: e.key,
+      };
+      final penaltyByPlayerId = <int, int>{};
+      final bonusByPlayerId = <int, int>{};
+      for (final penalty in round?.penalties ?? const <Never>[]) {
+        final playerId = playerIdByMemberId[penalty.sessionPlayerId];
+        if (playerId == null) continue;
+        final target = penalty.typeKey == 'speaker_bonus'
+            ? bonusByPlayerId
+            : penaltyByPlayerId;
+        target[playerId] = (target[playerId] ?? 0) + penalty.points;
+      }
+      final players = fresh.playersSeatOrder;
+      final totals = fresh.totalsByPlayerId;
+      final totalRounds = kutAllTaskKeys(fresh.config).length;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        final action = await showKutRoundResultDialog(
+          context,
+          players: players,
+          taskKey: meta['task'] ?? '',
+          roundIndex: roundIndex,
+          totalRounds: totalRounds,
+          roundScores: scores,
+          penaltyByPlayerId: penaltyByPlayerId,
+          speakerBonusByPlayerId: bonusByPlayerId,
+          totalsByPlayerId: totals,
+        );
+        if (!mounted) return;
+        switch (action) {
+          case KutRoundResultAction.editScores:
+            await _undoLatest(roundIndex);
+          case KutRoundResultAction.finishNow:
+            await _manualFinish();
+          case KutRoundResultAction.nextRound:
+          case null:
+            break;
+        }
+      });
+      return;
     }
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(l10n.roundSaved),
+      action: SnackBarAction(
+          label: l10n.undo, onPressed: () => _undoLatest(roundIndex)),
+    ));
   }
 
   /// Son scored round'u siler; formu geri alınan elin verisiyle doldurur.
@@ -231,6 +302,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
             expectedRoundIndex: expectedRoundIndex ?? latest.roundIndex);
         if (undone == null) return;
         _pendingPanelRestore = Map<String, String>.from(latest.meta);
+        _restoreForScoredCount = snapshot.scoredRoundCount - 1;
         _formForRound = null;
         ref.invalidate(sessionSnapshotProvider(widget.sessionId));
         await _refresh();
@@ -251,6 +323,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       if (undone == null) return;
       _pendingRestore = captured;
       _pendingPanelRestore = capturedMeta;
+      _restoreForScoredCount = snapshot.scoredRoundCount - 1;
       _formForRound = null;
       ref.invalidate(sessionSnapshotProvider(widget.sessionId));
       await _refresh();
@@ -262,7 +335,12 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
 
   bool _shouldFinish(SessionSnapshot snap) {
     final type = GameType.fromStorageKey(snap.session.gameType);
-    if (type == GameType.kut) return false;
+    if (type == GameType.kut) {
+      // Küt bitişi: tüm görevler + final eli oynanınca oyun biter
+      // (erken bitirme _manualFinish ile ayrıca çalışır).
+      return kutAllTasksPlayed(
+          snap.config, snap.scoredRounds.map((r) => r.meta));
+    }
     if (type == null) return false;
     final config = snap.config;
     final ids = snap.playersSeatOrder.map((p) => p.id).toList();
@@ -306,6 +384,35 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           typeKey: preset.typeKey,
           label: preset.label,
           points: preset.points);
+      ref.invalidate(sessionSnapshotProvider(widget.sessionId));
+      await _refresh();
+    });
+  }
+
+  /// El içi cezayı sil (onaylı, Android PenaltiesSection ile aynı):
+  /// silince snapshot yenilenir, toplam kartları güncellenir.
+  Future<void> _deletePenalty(
+      AppLocalizations l, int penaltyId, String label, int points) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.penaltyDeleteTitle),
+        content: Text(l.penaltyDeleteConfirm(label, points)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.cancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.delete,
+                  style:
+                      TextStyle(color: Theme.of(context).colorScheme.error))),
+        ],
+      ),
+    );
+    if (confirmed != true || _guard.isBusy) return;
+    await _guard.run(() async {
+      await _repo.deletePenalty(penaltyId);
       ref.invalidate(sessionSnapshotProvider(widget.sessionId));
       await _refresh();
     });
@@ -360,9 +467,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       if (type == null) return;
       final winners = GameDefinitions.winners(type, config, ids, totals);
       final tied = winners.isEmpty ||
-        (GameDefinitions.isTeams(type, config)
-            ? winners.length == ids.length
-            : winners.length > 1);
+          (GameDefinitions.isTeams(type, config)
+              ? winners.length == ids.length
+              : winners.length > 1);
       final names = players
           .where((p) => winners.contains(p.id))
           .map((p) => p.fullName)
@@ -388,34 +495,78 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         GameType.custom => l.gameNameCustom,
       };
 
+  String _kingSectionLabel(AppLocalizations l, String key) => switch (key) {
+        'el' => l.sectionEl,
+        'kupa' => l.sectionKupa,
+        'erkek' => l.sectionErkek,
+        'kiz' => l.sectionKiz,
+        'rifki' => l.sectionRifki,
+        'soniki' => l.sectionSonIki,
+        _ => l.sectionKoz,
+      };
+
+  /// El başlığı (Android HandHeader): King seçimli modda seçen + oyuncu
+  /// başına kalan ceza/koz hakkı; sabit modda bölüm adı + konuşan + birim
+  /// puan + ipucu + kalan koz hakkı. Klasik yarışta kalan puan satırı.
   Widget _buildGameHeader(AppLocalizations l, SessionSnapshot snap) {
     final type = GameType.fromStorageKey(snap.session.gameType);
-    if (type == GameType.king) {
-      final seq = [
-        l.sectionEl,
-        l.sectionKupa,
-        l.sectionErkek,
-        l.sectionKiz,
-        l.sectionKoz,
-        l.sectionRifki,
-        l.sectionSonIki,
-        l.sectionKoz,
-        l.sectionKoz,
-        l.sectionKoz
+    final config = snap.config;
+    final players = snap.playersSeatOrder;
+    final theme = Theme.of(context);
+    final lines = <Widget>[];
+    void rightsLine(String text) => lines.add(Text(text,
+        style: theme.textTheme.bodySmall
+            ?.copyWith(color: theme.colorScheme.onSurfaceVariant)));
+
+    if (type == GameType.king && config['kingMode'] == KingEngine.modeChoice) {
+      final selectorSeat =
+          KingEngine.selectorSeatForHand(snap.scoredRoundCount, players.length);
+      if (selectorSeat >= 0 && selectorSeat < players.length) {
+        lines.add(Text(l.kingSelector(players[selectorSeat].fullName)));
+      }
+      final playedSelections = <(int, String)>[
+        for (final round in snap.scoredRounds)
+          if (int.tryParse(round.meta['selector'] ?? '') != null &&
+              (round.meta['section'] ?? '').isNotEmpty)
+            (int.parse(round.meta['selector']!), round.meta['section']!),
       ];
-      final name = seq[snap.scoredRoundCount % seq.length];
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Text(l.currentSection(name),
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center),
-      );
+      final rights =
+          KingEngine.choiceRightsRemaining(playedSelections, players.length);
+      for (var seat = 0; seat < players.length; seat++) {
+        final (ceza, koz) = rights[seat] ?? (3, 2);
+        rightsLine(l.kingRightsChoice(players[seat].fullName, ceza, koz));
+      }
+    } else if (type == GameType.king) {
+      final sequence = KingEngine.buildSequence(players.length);
+      final def = snap.scoredRoundCount < sequence.length
+          ? sequence[snap.scoredRoundCount]
+          : null;
+      if (def != null) {
+        lines.add(Text(_kingSectionLabel(l, def.section.key),
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600)));
+        if (def.takerSeat >= 0 && def.takerSeat < players.length) {
+          lines.add(Text(l.kingTaker(players[def.takerSeat].fullName)));
+        }
+        lines.add(Text(l.kingUnitPoints(
+            KingEngine.sectionWithPoints(def.section, config).unitPoints)));
+        lines.add(Text(l.kingCountsHint,
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant)));
+        for (var seat = 0; seat < players.length; seat++) {
+          final playedKoz = sequence
+              .take(snap.scoredRoundCount)
+              .where((d) =>
+                  d.section.key == KingEngine.koz.key && d.takerSeat == seat)
+              .length;
+          rightsLine(l.kingRightsFixed(players[seat].fullName, 2 - playedKoz));
+        }
+      }
     }
-    if (type == GameType.okeyClassic && snap.config['endMode'] == 'race') {
-      final start = GameDefinitions.startOffset(type, snap.config);
-      final ids = snap.playersSeatOrder.map((p) => p.id).toList();
-      final rawValues = GameDefinitions.isTeams(type!, snap.config) &&
-              snap.config['teamScoring'] == 'team' &&
+    if (type == GameType.okeyClassic && config['endMode'] == 'race') {
+      final start = GameDefinitions.startOffset(type, config);
+      final ids = players.map((p) => p.id).toList();
+      final rawValues = GameDefinitions.isTeams(type!, config) &&
+              config['teamScoring'] == 'team' &&
               ids.length == 4
           ? GameDefinitions.teamTotals(ids, snap.totalsByPlayerId)
               .values
@@ -423,14 +574,21 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           : ids.map((id) => snap.totalsByPlayerId[id] ?? 0).toList();
       rawValues.sort();
       final lowest = start + (rawValues.isEmpty ? 0 : rawValues.first);
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: Text(l.remainingPoints(lowest),
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center),
-      );
+      lines.add(Text(l.remainingPoints(lowest)));
     }
-    return const SizedBox.shrink();
+    if (lines.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < lines.length; i++) ...[
+            if (i > 0) const SizedBox(height: 4),
+            lines[i],
+          ],
+        ],
+      ),
+    );
   }
 
   Widget _scoreField(
@@ -477,93 +635,302 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     );
   }
 
+  /// Preset etiketi (Android presetLabel): bilinen anahtarlar yerelleşir,
+  /// özel oyun etiketleri olduğu gibi gösterilir.
+  String _presetLabel(AppLocalizations l, PenaltyPreset preset) =>
+      switch (preset.typeKey) {
+        'islek_tas' => l.penaltyIslekTas,
+        'okey_atma' => l.penaltyOkeyAtma,
+        'geri_toplama' => l.penaltyGeriToplama,
+        'okey_alinmasi' => l.penaltyOkeyAlinmasi,
+        'el_gosterme' => l.penaltyElGosterme,
+        'isler_atma' => l.penaltyIslerAtma,
+        _ => preset.label,
+      };
+
+  /// Kayıtlı ceza etiketi (Android storedPenaltyLabel).
+  String _storedPenaltyLabel(
+          AppLocalizations l, String typeKey, String label) =>
+      switch (typeKey) {
+        'islek_tas' => l.penaltyIslekTas,
+        'okey_atma' => l.penaltyOkeyAtma,
+        'geri_toplama' => l.penaltyGeriToplama,
+        'okey_alinmasi' => l.penaltyOkeyAlinmasi,
+        'el_gosterme' => l.penaltyElGosterme,
+        'isler_atma' => l.penaltyIslerAtma,
+        'speaker_bonus' => l.speakerBonusTitle,
+        _ => label,
+      };
+
+  /// El içi cezalar (Android PenaltiesSection): oyuncu satırında preset
+  /// çipleri (dokununca o oyuncuya eklenir), altında bu elin cezaları
+  /// oyuncu/etiket/puan ile ve silme butonuyla listelenir.
   Widget _penaltyPanel(AppLocalizations l, SessionSnapshot snap) {
     final type = GameType.fromStorageKey(snap.session.gameType);
     if (type == null) return const SizedBox.shrink();
     final presets = GameDefinitions.penaltyPresets(type, snap.config);
     if (presets.isEmpty) return const SizedBox.shrink();
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l.penalties, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            ...snap.playersSeatOrder.map((player) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      PlayerAvatar(
-                          label: player.initials,
-                          colorIndex: player.colorIndex),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          decoration: InputDecoration(
-                              labelText: l.penalty, hintText: l.addPenalty),
-                          items: presets
-                              .map((pr) => DropdownMenuItem<String>(
-                                    value: pr.typeKey,
-                                    child: Text('${pr.label} ±${pr.points}'),
-                                  ))
-                              .toList(),
-                          onChanged: (value) {
-                            final preset = presets.firstWhere(
-                                (pr) => pr.typeKey == value,
-                                orElse: () => presets.first);
-                            _addPenalty(player, preset);
-                          },
-                        ),
-                      ),
-                    ],
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final currentRound = snap.rounds
+        .where((r) => r.roundIndex == snap.scoredRoundCount + 1)
+        .lastOrNull;
+    String ownerName(int sessionPlayerId) {
+      for (final entry in snap.sessionPlayerIdByPlayerId.entries) {
+        if (entry.value == sessionPlayerId) {
+          for (final p in snap.playersSeatOrder) {
+            if (p.id == entry.key) return p.fullName;
+          }
+        }
+      }
+      return '';
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.inHandPenalties,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          for (final player in snap.playersSeatOrder) ...[
+            Row(
+              children: [
+                Text(player.fullName,
+                    style: const TextStyle(fontWeight: FontWeight.w500)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final preset in presets) ...[
+                          ActionChip(
+                            label: Text(
+                                '${_presetLabel(l, preset)} (${preset.points})',
+                                style:
+                                    TextStyle(color: colors.onErrorContainer)),
+                            backgroundColor: colors.errorContainer,
+                            side: BorderSide.none,
+                            onPressed: () => _addPenalty(player, preset),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                      ],
+                    ),
                   ),
-                )),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: presets
-                  .map((p) => FilterChip(
-                        label: Text('+${p.points} ${p.label}'),
-                        selected: false,
-                        onSelected: (_) {},
-                      ))
-                  .toList(),
+                ),
+              ],
             ),
+            const SizedBox(height: 8),
           ],
-        ),
+          if (currentRound != null)
+            for (final penalty in currentRound.penalties)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('${ownerName(penalty.sessionPlayerId)}: '
+                        '${_storedPenaltyLabel(l, penalty.typeKey, penalty.label)} '
+                        '${penalty.points}'),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: l.delete,
+                    onPressed: () => _deletePenalty(
+                        l,
+                        penalty.id,
+                        _storedPenaltyLabel(l, penalty.typeKey, penalty.label),
+                        penalty.points),
+                  ),
+                ],
+              ),
+        ],
       ),
     );
   }
 
+  /// Lider satırı (Android leaderUnit): ilk el oynanmadan gösterilmez,
+  /// en iyi toplam tekil değilse (beraberlik) gösterilmez. Fark mutlak
+  /// değerdir; düşük kazanan oyunlarda da pozitif yazılır.
   String? _leaderLine(AppLocalizations l, SessionSnapshot snap) {
     final type = GameType.fromStorageKey(snap.session.gameType);
-    if (type == null) return null;
+    if (type == null || snap.scoredRoundCount == 0) return null;
     final config = snap.config;
     final players = snap.playersSeatOrder;
     if (players.isEmpty) return null;
-    final totals = snap.totalsByPlayerId;
     final high = GameDefinitions.winnerHighest(type, config);
+    final units = <(String, int)>[
+      if (GameDefinitions.isTeams(type, config) && players.length == 4)
+        for (final entry in GameDefinitions.teamTotals(
+                players.map((p) => p.id).toList(), snap.totalsByPlayerId)
+            .entries)
+          (l.teamLabel(entry.key + 1), entry.value)
+      else
+        for (final p in players)
+          (
+            p.fullName,
+            GameDefinitions.displayedTotals(
+                    type, config, snap.totalsByPlayerId)[p.id] ??
+                0
+          ),
+    ];
+    if (units.length < 2) return null;
+    final sorted = [...units]
+      ..sort((a, b) => high ? b.$2.compareTo(a.$2) : a.$2.compareTo(b.$2));
+    if (sorted[0].$2 == sorted[1].$2) return null;
+    return l.leaderGap(sorted[0].$1, (sorted[0].$2 - sorted[1].$2).abs());
+  }
+
+  Widget _rankBadge(int rank, bool leader) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 30),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: leader ? colors.primary : colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(50),
+      ),
+      child: Text('#$rank',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: leader ? colors.onPrimary : colors.onSecondaryContainer)),
+    );
+  }
+
+  /// Toplam kartları (panelin üstünde): oyuncu kartları kazanan yönüne
+  /// göre sıralı, sıralama rozetli; lider (ilk elden sonra, eşlide takım
+  /// kartı) vurgulanır. Gösterilen toplam başlangıç ofsetini içerir
+  /// (Klasik yarış startPoints, Özel start — Android displayTotals);
+  /// eşli takım toplamında ofset yalnız Klasik eşli takım hesabında
+  /// eklenir (Android teamOffset).
+  Widget _totalsSection(AppLocalizations l, SessionSnapshot snap) {
+    final type = GameType.fromStorageKey(snap.session.gameType);
+    if (type == null) return const SizedBox.shrink();
+    final config = snap.config;
+    final players = snap.playersSeatOrder;
+    if (players.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final high = GameDefinitions.winnerHighest(type, config);
+    final displayed =
+        GameDefinitions.displayedTotals(type, config, snap.totalsByPlayerId);
     final teams = GameDefinitions.isTeams(type, config) && players.length == 4;
-    if (teams) {
-      final groups =
-          GameDefinitions.teamTotals(players.map((p) => p.id).toList(), totals);
-      final values = groups.values.toList()..sort();
-      final best = high ? values.last : values.first;
-      if (groups.values.where((v) => v == best).length != 1) return null;
-      final team = groups.entries.firstWhere((e) => e.value == best).key;
-      final other = groups.entries.elementAt(team == 0 ? 1 : 0).value;
-      final diff = best - other;
-      return '${l.teamLabel(team + 1)} leads by $diff';
-    }
-    final values = players.map((p) => totals[p.id] ?? 0).toList()..sort();
-    final best = high ? values.last : values.first;
-    if (values.where((v) => v == best).length != 1) return null;
-    final runnerUp = high ? values[values.length - 2] : values[1];
-    final leaderName =
-        players.firstWhere((p) => (totals[p.id] ?? 0) == best).fullName;
-    return l.leadsBy(leaderName, best - runnerUp);
+    final started = snap.scoredRoundCount > 0;
+
+    int rankOf(int value, Iterable<int> values) =>
+        1 + values.where((v) => high ? v > value : v < value).length;
+
+    final ordered = players.indexed.toList()
+      ..sort((a, b) {
+        final av = displayed[a.$2.id] ?? 0;
+        final bv = displayed[b.$2.id] ?? 0;
+        final byTotal = high ? bv.compareTo(av) : av.compareTo(bv);
+        return byTotal != 0 ? byTotal : a.$1.compareTo(b.$1);
+      });
+
+    Widget totalCard({required bool leader, required Widget child}) => Card(
+          color: leader
+              ? colors.primaryContainer
+              : colors.surfaceContainer.withValues(alpha: .94),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: child),
+        );
+
+    final teamTotals = teams
+        ? GameDefinitions.teamTotals(
+                players.map((p) => p.id).toList(), snap.totalsByPlayerId)
+            .map((team, value) => MapEntry(
+                team,
+                value +
+                    (type == GameType.okeyClassic &&
+                            config['teamScoring'] == 'team'
+                        ? GameDefinitions.startOffset(type, config)
+                        : 0)))
+        : const <int, int>{};
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.totalsTitle,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          if (teams) ...[
+            Row(
+              children: [
+                for (var team = 0; team < 2; team++) ...[
+                  if (team > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: totalCard(
+                      leader: started &&
+                          rankOf(teamTotals[team] ?? 0, teamTotals.values) == 1,
+                      child: Row(
+                        children: [
+                          _rankBadge(
+                              rankOf(teamTotals[team] ?? 0, teamTotals.values),
+                              started &&
+                                  rankOf(teamTotals[team] ?? 0,
+                                          teamTotals.values) ==
+                                      1),
+                          const SizedBox(width: 8),
+                          Expanded(
+                              child: Text(l.teamLabel(team + 1),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold),
+                                  overflow: TextOverflow.ellipsis)),
+                          Text('${teamTotals[team] ?? 0}',
+                              style: theme.textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+          for (final (_, player) in ordered) ...[
+            () {
+              final total = displayed[player.id] ?? 0;
+              final rank = rankOf(total, displayed.values);
+              final leader = started && !teams && rank == 1;
+              return totalCard(
+                leader: leader,
+                child: Row(
+                  children: [
+                    _rankBadge(rank, leader),
+                    const SizedBox(width: 8),
+                    PlayerAvatar(
+                        label: player.initials,
+                        colorIndex: player.colorIndex,
+                        radius: 16),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: Text(player.fullName,
+                            style: TextStyle(
+                                fontWeight:
+                                    leader ? FontWeight.bold : FontWeight.w500),
+                            overflow: TextOverflow.ellipsis)),
+                    Text('$total',
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              );
+            }(),
+            const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    );
   }
 
   Widget _actionRow(AppLocalizations l, SessionSnapshot snap) {
@@ -615,6 +982,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   @override
   void initState() {
     super.initState();
+    _pendingRestore = widget.restoreScores;
+    _pendingPanelRestore = widget.restoreMeta;
+    _restoreForScoredCount = widget.restoreForScoredCount;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _refresh();
       setState(() => _firstLoad = false);
@@ -706,6 +1076,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final config = snap.config;
     void save(Map<int, int> scores, Map<String, String> meta) =>
         _panelSave(scores, meta);
+    final restoreMeta = (_restoreForScoredCount == null ||
+            _restoreForScoredCount == snap.scoredRoundCount)
+        ? _pendingPanelRestore
+        : null;
     return switch (type) {
       GameType.kut => KutPanel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
@@ -714,7 +1088,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           l: l,
           roundIndex: snap.scoredRoundCount,
           playedMetas: snap.scoredRounds.map((r) => r.meta).toList(),
-          restoreMeta: _pendingPanelRestore,
+          restoreMeta: restoreMeta,
           onSave: save),
       GameType.king => KingPanel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
@@ -723,7 +1097,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           l: l,
           scoredRoundCount: snap.scoredRoundCount,
           playedMetas: snap.scoredRounds.map((r) => r.meta).toList(),
-          restoreMeta: _pendingPanelRestore,
+          restoreMeta: restoreMeta,
           onSave: save),
       GameType.batak => BatakPanel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
@@ -731,14 +1105,14 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           config: config,
           l: l,
           roundIndex: snap.scoredRoundCount,
-          restoreMeta: _pendingPanelRestore,
+          restoreMeta: restoreMeta,
           onSave: save),
       GameType.pisti => PistiPanel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
           players: players,
           config: config,
           l: l,
-          restoreMeta: _pendingPanelRestore,
+          restoreMeta: restoreMeta,
           onSave: save),
       GameType.okey101 => Okey101Panel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
@@ -746,7 +1120,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           config: config,
           l: l,
           roundIndex: snap.scoredRoundCount,
-          restoreMeta: _pendingPanelRestore,
+          restoreMeta: restoreMeta,
           onSave: save),
       GameType.okeyClassic => OkeyClassicPanel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
@@ -754,7 +1128,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           config: config,
           l: l,
           roundIndex: snap.scoredRoundCount,
-          restoreMeta: _pendingPanelRestore,
+          restoreMeta: restoreMeta,
           onSave: save),
       GameType.tavla => TavlaPanel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
@@ -765,7 +1139,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           totalsByPlayerId: snap.totalsByPlayerId,
           crawfordPlayed:
               snap.scoredRounds.any((r) => r.meta['crawford'] == '1'),
-          restoreMeta: _pendingPanelRestore,
+          restoreMeta: restoreMeta,
           onSave: save),
       _ => const SizedBox.shrink(),
     };
@@ -795,9 +1169,11 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Text(leaderLine,
-                  style: Theme.of(context).textTheme.titleMedium,
-                  textAlign: TextAlign.center),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary)),
             ),
+          _totalsSection(l, snap),
           if (!hasPanel)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),

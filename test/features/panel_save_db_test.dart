@@ -127,7 +127,7 @@ void main() {
           ...GameDefinitions.defaultsFor(GameType.batak),
           'mode': 'esli'
         });
-    await tapText(tester, 'Player1'); // ihaleci
+    await tapText(tester, 'Player1', nth: 1); // ihaleci (0=toplam kartı)
     // Eller 4,3,3,3 = 13; ihale 90, takım eli 7 < 9 battı.
     await tapStepper(tester, 0, 4);
     await tapStepper(tester, 1, 3);
@@ -215,7 +215,7 @@ void main() {
       ..remove('pairsNotOpenRule');
     final h = await startGame(tester,
         type: GameType.okey101, playerCount: 4, config: config);
-    await tapText(tester, 'Player1'); // bitiren
+    await tapText(tester, 'Player1', nth: 1); // bitiren (0=toplam kartı)
     // Diğer üç oyuncu çift açmadı.
     await tapText(tester, 'Çift açmadı', nth: 0);
     await tapText(tester, 'Çift açmadı', nth: 1);
@@ -234,8 +234,8 @@ void main() {
     }..remove('teamScoring');
     final h = await startGame(tester,
         type: GameType.okeyClassic, playerCount: 4, config: config);
-    await tapText(tester, 'Player1'); // bitiren
-    await tapText(tester, 'Player2', nth: 1); // gösteren
+    await tapText(tester, 'Player1', nth: 1); // bitiren (0=toplam kartı)
+    await tapText(tester, 'Player2', nth: 2); // gösteren (0=toplam,1=bitiren çipleri)
     await save(tester);
     final snap = await h.snapshot();
     // Düşme 2 (eski: eş de düşer), gösterge 1 (rakip takım düşer).
@@ -250,7 +250,7 @@ void main() {
     final h = await startGame(tester, type: GameType.tavla, playerCount: 2);
     expect(find.text('64'), findsNothing);
     expect(find.text('Pas'), findsNothing);
-    await tapText(tester, 'Player1');
+    await tapText(tester, 'Player1', nth: 1);
     await tapText(tester, 'Mars');
     await save(tester);
     final snap = await h.snapshot();
@@ -267,7 +267,7 @@ void main() {
         type: GameType.tavla,
         playerCount: 2,
         config: const {'endMode': 'target', 'endValue': '5'});
-    await tapText(tester, 'Player1');
+    await tapText(tester, 'Player1', nth: 1);
     await tapText(tester, 'Pas');
     await tapText(tester, '4');
     await save(tester);

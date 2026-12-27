@@ -10,10 +10,12 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
+import '../game/panels/kut_panel.dart';
 import '../result/result_content.dart';
 
 class ResultScreen extends ConsumerStatefulWidget {
-  const ResultScreen({super.key, required this.sessionId, this.earlyFinish = false});
+  const ResultScreen(
+      {super.key, required this.sessionId, this.earlyFinish = false});
   final int sessionId;
   final bool earlyFinish;
 
@@ -25,12 +27,18 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   final DoubleTapGuard _guard = DoubleTapGuard();
 
   bool _isFinished(SessionSnapshot snap, GameType type) {
+    if (type == GameType.kut) {
+      return kutAllTasksPlayed(
+          snap.config, snap.scoredRounds.map((r) => r.meta));
+    }
     final ids = snap.playersSeatOrder.map((p) => p.id).toList();
     final totals = snap.totalsByPlayerId;
     final expected = GameDefinitions.expectedRounds(type, snap.config);
     final reachedHands = expected > 0 && snap.scoredRoundCount >= expected;
-    final targetReached = GameDefinitions.targetReached(type, snap.config, totals);
-    final tiedAtTarget = GameDefinitions.isTiedAtTarget(type, snap.config, ids, totals);
+    final targetReached =
+        GameDefinitions.targetReached(type, snap.config, totals);
+    final tiedAtTarget =
+        GameDefinitions.isTiedAtTarget(type, snap.config, ids, totals);
     if (snap.config.containsKey(GameDefinitions.keyKingMadeWinner)) {
       return true;
     }
@@ -48,7 +56,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     return reachedHands || (targetReached && !tiedAtTarget);
   }
 
-  Future<void> _shareResult(SessionSnapshot snap, GameType type, AppLocalizations l10n) async {
+  Future<void> _shareResult(
+      SessionSnapshot snap, GameType type, AppLocalizations l10n) async {
     if (_guard.isBusy) return;
     await _guard.run(() async {
       final text = ResultContent(
@@ -68,51 +77,99 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   Future<void> _rematch() async {
     if (_guard.isBusy) return;
     await _guard.run(() async {
-      final created = await ref.read(sessionRepositoryProvider).rematch(widget.sessionId);
+      final created =
+          await ref.read(sessionRepositoryProvider).rematch(widget.sessionId);
       if (!mounted || created == null) return;
       await Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => GenericGameScreen(sessionId: created.$1)),
+        MaterialPageRoute<void>(
+            builder: (_) => GenericGameScreen(sessionId: created.$1)),
+        (route) => route.isFirst,
+      );
+    });
+  }
+
+  Future<void> _undoLastHand(SessionSnapshot snap, GameType type) async {
+    if (_guard.isBusy) return;
+    await _guard.run(() async {
+      final scored = snap.scoredRounds;
+      if (scored.isEmpty) return;
+      final latest =
+          scored.reduce((a, b) => a.roundIndex > b.roundIndex ? a : b);
+      final restoreMeta = Map<String, String>.from(latest.meta);
+      if (type == GameType.kut && latest.scoresByPlayerId.isNotEmpty) {
+        // Küt paneli skorları meta'daki 'scores' alanından geri yükler.
+        restoreMeta['scores'] = latest.scoresByPlayerId.entries
+            .map((e) => '${e.key}:${e.value}')
+            .join(',');
+      }
+      final repo = ref.read(sessionRepositoryProvider);
+      final undone = type == GameType.kut
+          ? await repo.undoLatestKutRound(widget.sessionId,
+              expectedRoundIndex: latest.roundIndex)
+          : await repo.undoLatestScoredRound(widget.sessionId,
+              expectedRoundIndex: latest.roundIndex);
+      if (undone == null) return;
+      // Repo undo, FINISHED oturumu yeniden açar (reopen) ve King Made
+      // kazanan meta'sını temizler.
+      ref.invalidate(sessionSnapshotProvider(widget.sessionId));
+      if (!mounted) return;
+      await Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+            builder: (_) => GenericGameScreen(
+                  sessionId: widget.sessionId,
+                  restoreMeta: restoreMeta,
+                  restoreScores: Map<int, int>.from(latest.scoresByPlayerId),
+                  restoreForScoredCount: snap.scoredRoundCount - 1,
+                )),
         (route) => route.isFirst,
       );
     });
   }
 
   Widget _notFoundBody(AppLocalizations l10n) => Center(
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-    Text(l10n.gameNotFound),
-    const SizedBox(height: 16),
-    TextButton(
-        onPressed: () =>
-            Navigator.of(context).popUntil((route) => route.isFirst),
-        child: Text(l10n.goHome))
-  ]));
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Text(l10n.gameNotFound),
+        const SizedBox(height: 16),
+        TextButton(
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+            child: Text(l10n.goHome))
+      ]));
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final snapshotAsync = ref.watch(sessionSnapshotProvider(widget.sessionId));
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.resultTitle)),
-      body: BrandBackground(
-        child: SafeArea(
-          child: snapshotAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, s) => Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(l10n.loadingError),
-                  const SizedBox(height: 16),
-                  TextButton(
-                      onPressed: () => ref.invalidate(sessionSnapshotProvider(widget.sessionId)),
-                      child: Text(l10n.retry))
-                ],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.resultTitle)),
+        body: BrandBackground(
+          child: SafeArea(
+            child: snapshotAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, s) => Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(l10n.loadingError),
+                    const SizedBox(height: 16),
+                    TextButton(
+                        onPressed: () => ref.invalidate(
+                            sessionSnapshotProvider(widget.sessionId)),
+                        child: Text(l10n.retry))
+                  ],
+                ),
               ),
+              data: (snap) =>
+                  snap == null ? _notFoundBody(l10n) : _resultBody(snap, l10n),
             ),
-            data: (snap) => snap == null
-                ? _notFoundBody(l10n)
-                : _resultBody(snap, l10n),
           ),
         ),
       ),
@@ -138,12 +195,17 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 24),
-            child: Text(l10n.roundLabel(snap.scoredRoundCount + 1),
-                style: Theme.of(context).textTheme.headlineMedium,
-                textAlign: TextAlign.center),
-          ),
+          if (snap.scoredRoundCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Text(
+                  type == GameType.kut
+                      ? l10n.kutRoundOfTotal(snap.scoredRoundCount,
+                          kutAllTaskKeys(snap.config).length)
+                      : l10n.roundLabel(snap.scoredRoundCount),
+                  style: Theme.of(context).textTheme.headlineMedium,
+                  textAlign: TextAlign.center),
+            ),
           BrandCard(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -158,12 +220,22 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                         onPressed: () => _shareResult(snap, type, l10n),
                         child: Text(l10n.copyResultText)),
                     FilledButton(
-                        onPressed: () =>
-                            Navigator.of(context).popUntil((route) => route.isFirst),
+                        onPressed: () => Navigator.of(context)
+                            .popUntil((route) => route.isFirst),
                         child: Text(l10n.homeButton)),
-                    FilledButton(onPressed: _rematch, child: Text(l10n.rematch)),
+                    FilledButton(
+                        onPressed: _rematch, child: Text(l10n.rematch)),
                   ],
                 ),
+                if (snap.scoredRoundCount > 0) ...[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                        onPressed: () => _undoLastHand(snap, type),
+                        child: Text(l10n.undo)),
+                  ),
+                ],
               ]),
             ),
           ),
