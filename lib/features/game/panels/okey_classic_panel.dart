@@ -1,12 +1,14 @@
 import 'package:cetele/core/model/player.dart';
 import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/l10n/generated/app_localizations.dart';
+import 'package:cetele/features/okey/tile_okey_scoring.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Klasik Okey giriş paneli (§4.4 + §5 Giriş panelleri).
 ///
-/// Reuse: `TileOkeyScoring.scoreClassic` for scoring; config stores finish type,
-/// indicator, drop profile, teams.
+/// Reuse: `TileOkeyScoring.scoreClassic` for scoring. Giriş: bitiren (opsiyonel)
+/// ve bitiş tipi (normal/okey/pairs/pairs_okey). Gösterge pre-selection'i
+/// atlanır (Paket 9 rule).
 class OkeyClassicPanel extends StatefulWidget {
   const OkeyClassicPanel({
     super.key,
@@ -30,9 +32,64 @@ class OkeyClassicPanel extends StatefulWidget {
 }
 
 class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
-  // TODO: Klasik Okey girişi için tahmin/puan girişi UI
-  // TileOkeyScoring.scoreClassic kullanılacak; panel her turda ValueKey ile
-  // yeniden kurulur, undo sonrası restoreMeta uygulanır.
+  static const _finishTypes = [
+    TileOkeyScoring.classicNormal,
+    TileOkeyScoring.classicOkey,
+    TileOkeyScoring.classicPairs,
+    TileOkeyScoring.classicPairsOkey,
+  ];
+
+  int? _finisherId;
+  String _finishType = TileOkeyScoring.classicNormal;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyRestore();
+  }
+
+  /// Undo sonrası dolu form (§5): geri alınan elin meta'su geri yüklenir.
+  void _applyRestore() {
+    final meta = widget.restoreMeta;
+    if (meta == null) return;
+    final finisher = int.tryParse(meta['finisherId'] ?? '');
+    if (finisher != null && widget.players.any((p) => p.id == finisher)) {
+      _finisherId = finisher;
+    }
+    final finishType = meta['finishType'];
+    if (finishType != null && _finishTypes.contains(finishType)) {
+      _finishType = finishType;
+    }
+  }
+
+  bool get _saveEnabled => _finisherId == null || _finisherId! >= 0;
+
+  Map<int, int> _computeScores() {
+    final playerIds = widget.players.map((p) => p.id).toList();
+    final teams = widget.config['mode'] == 'teams' && playerIds.length == 4;
+    final result = TileOkeyScoring.scoreClassic(
+      finisherId: _finisherId,
+      finishType: _finishType,
+      indicatorId: null,
+      seatPlayerIds: playerIds,
+      dropProfile: widget.config['dropProfile'] ?? '2/4',
+      teams: teams,
+      legacyTeamScoring: false,
+    );
+    return {for (final id in playerIds) id: result[id] ?? 0};
+  }
+
+  Map<String, String> _buildMeta() => {
+        'finisherId': _finisherId?.toString() ?? '',
+        'finishType': _finishType,
+      };
+
+  String _finishTypeLabel(String type) => switch (type) {
+        TileOkeyScoring.classicNormal => 'Normal',
+        TileOkeyScoring.classicOkey => 'Okey',
+        TileOkeyScoring.classicPairs => 'Çift',
+        _ => 'Çift okey',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -43,34 +100,36 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.currentSection(''),
-                style: Theme.of(context).textTheme.titleSmall),
+            DropdownButtonFormField<int?>(
+              key: ValueKey('okeyclassic-finisher-$_finisherId'),
+              initialValue: _finisherId,
+              decoration: InputDecoration(labelText: l.bidder),
+              items: [
+                const DropdownMenuItem<int?>(value: null, child: Text('-')),
+                ...widget.players.map((p) => DropdownMenuItem<int?>(
+                    value: p.id, child: Text(p.fullName))),
+              ],
+              onChanged: (v) => setState(() => _finisherId = v),
+            ),
             const SizedBox(height: 8),
-            ...widget.players.map((p) => Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Row(
-                    children: [
-                      PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(p.fullName)),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        width: 80,
-                        child: IntStepper(
-                          value: 0,
-                          min: 0,
-                          max: 100,
-                          onChanged: (_) {}),
-                      ),
-                    ],
-                  ),
-                )),
+            DropdownButtonFormField<String>(
+              key: ValueKey('okeyclassic-finish-$_finishType'),
+              initialValue: _finishType,
+              decoration: const InputDecoration(labelText: 'Bitiş tipi'),
+              items: _finishTypes
+                  .map((t) => DropdownMenuItem<String>(
+                      value: t, child: Text(_finishTypeLabel(t))))
+                  .toList(),
+              onChanged: (v) => setState(() => _finishType = v ?? _finishType),
+            ),
             const Divider(),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () {},
+                onPressed: _saveEnabled
+                    ? () => widget.onSave(_computeScores(), _buildMeta())
+                    : null,
                 child: Text(l.saveRound),
               ),
             ),

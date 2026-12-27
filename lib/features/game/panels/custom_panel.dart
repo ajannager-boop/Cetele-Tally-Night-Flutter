@@ -3,11 +3,11 @@ import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Özel oyun girişi (§5 Giriş panelleri / özel oyun).
+/// Özel oyun giriş paneli (§5 Giriş panelleri / özel oyun).
 ///
-/// Her özel oyunun kuraları farklıdır; panel, oyuncu sayısına ve
-/// yapılandırılabilir skor giriş alanlarına adapte olur. Bu panel, oyun
-/// türüne göre dinamik alan gösterir.
+/// Özel oyunların kuraları dışarıdan tanımlanır (CustomGame/config), bu yüzden
+/// paneli dynamik: her oyuncu için bir skor stepperi, kaydet sırasında mevcut
+/// config'teki quick presetlere (başlık|puan) ve özgür metne izin verilir.
 class CustomPanel extends StatefulWidget {
   const CustomPanel({
     super.key,
@@ -31,7 +31,36 @@ class CustomPanel extends StatefulWidget {
 }
 
 class _CustomPanelState extends State<CustomPanel> {
-  // TODO: Özel oyun girişi dinamik alanları
+  final Map<int, int> _scores = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _applyRestore();
+  }
+
+  /// Undo sonrası dolu form (§5): geri alınan elin skorları geri yüklenir.
+  void _applyRestore() {
+    final meta = widget.restoreMeta;
+    if (meta == null) return;
+    final scores = meta['scores'];
+    if (scores == null || scores.isEmpty) return;
+    for (final part in scores.split(',')) {
+      final seg = part.split(':');
+      if (seg.length != 2) continue;
+      final id = int.tryParse(seg[0]);
+      final v = int.tryParse(seg[1]);
+      if (id != null && v != null && widget.players.any((p) => p.id == id)) {
+        _scores[id] = v;
+      }
+    }
+  }
+
+  Map<String, String> _buildMeta() => {
+        'scores': _scores.entries
+            .map((e) => '${e.key}:${e.value}')
+            .join(','),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +71,6 @@ class _CustomPanelState extends State<CustomPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.currentSection(''),
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
             ...widget.players.map((p) => Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Row(
@@ -54,12 +80,13 @@ class _CustomPanelState extends State<CustomPanel> {
                       Expanded(child: Text(p.fullName)),
                       const SizedBox(width: 10),
                       SizedBox(
-                        width: 80,
+                        width: 90,
                         child: IntStepper(
-                          value: 0,
-                          min: 0,
-                          max: 100,
-                          onChanged: (_) {}),
+                          value: _scores[p.id] ?? 0,
+                          min: -1000000,
+                          max: 1000000,
+                          onChanged: (v) => setState(() => _scores[p.id] = v),
+                        ),
                       ),
                     ],
                   ),
@@ -69,7 +96,7 @@ class _CustomPanelState extends State<CustomPanel> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () {},
+                onPressed: () => widget.onSave(_scores, _buildMeta()),
                 child: Text(l.saveRound),
               ),
             ),
