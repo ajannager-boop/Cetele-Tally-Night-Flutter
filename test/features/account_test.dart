@@ -114,36 +114,31 @@ void main() {
     expect(find.text('Google ile giriş yap'), findsOneWidget);
   });
 
-  test('web girişi popup birincil; engellenirse redirect yedeği', () async {
-    // Popup başarılıysa kullanıcı senkron döner, redirect başlamaz.
+  test('web girişi redirect birincil; popup yok', () async {
+    // Redirect başlar, kullanıcı burada dönmez (dönüşte toplanır).
     var redirectStarted = false;
-    final user = await signInWithWebPopup(
-      popup: () async => const AccountUser(uid: 'u1'),
+    final user = await signInWithWebRedirect(
       redirect: () async => redirectStarted = true,
     );
-    expect(user?.uid, 'u1');
-    expect(redirectStarted, isFalse);
-
-    // Popup engellenirse redirect'e düşülür.
-    final fallback = await signInWithWebPopup(
-      popup: () async =>
-          throw FirebaseAuthException(code: 'popup-blocked'),
-      redirect: () async => redirectStarted = true,
-    );
-    expect(fallback, isNull);
+    expect(user, isNull);
     expect(redirectStarted, isTrue);
 
-    // Kullanıcı popup'ı kapatırsa hata sessiz yutulmaz.
+    // Redirect başlatılamazsa hata sessiz yutulmaz, koduyla taşınır.
     await expectLater(
-      signInWithWebPopup(
-        popup: () async =>
-            throw FirebaseAuthException(code: 'popup-closed-by-user'),
-        redirect: () async {},
+      signInWithWebRedirect(
+        redirect: () async =>
+            throw FirebaseAuthException(code: 'unauthorized-domain'),
       ),
       throwsA(isA<AccountException>()
-          .having((e) => e.error, 'error', AccountError.cancelled)
-          .having((e) => e.code, 'code', 'popup-closed-by-user')),
+          .having((e) => e.error, 'error', AccountError.notConfigured)
+          .having((e) => e.code, 'code', 'unauthorized-domain')),
     );
+
+    // Kaynakta popup girişi kalmadı (canlıda popup-closed-by-user verdi).
+    final source =
+        File('lib/features/account/account_service.dart').readAsStringSync();
+    expect(source, isNot(contains('signInWithPopup')));
+    expect(source, contains('signInWithRedirect'));
   });
 
   test('service worker Firebase Auth işleyicisine dokunmaz', () {

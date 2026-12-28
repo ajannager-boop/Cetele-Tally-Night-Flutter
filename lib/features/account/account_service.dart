@@ -156,19 +156,16 @@ class FirebaseAccountService implements AccountService {
   Future<AccountUser?> signInWithGoogle() async {
     try {
       if (kIsWeb) {
-        // Birincil akış popup: COOP artık same-origin-allow-popups olduğu
-        // için popup ana sayfayla iletişim kurabiliyor (eski
-        // popup-closed-by-user, COOP same-origin iken oluşuyordu).
-        // Redirect akışı canlıda sessizce oturumsuz dönüyordu; popup
-        // sonucu aynı sayfada, senkron olarak verir. Popup engellenirse
-        // redirect'e düşülür; dönüş işareti bırakılır, main() sonucu
-        // getRedirectResult() ile toplar.
+        // Birincil akış redirect: popup, COOP same-origin-allow-popups
+        // olsa bile canlıda yine popup-closed-by-user verdi (kullanıcı
+        // ekran görüntüsü, 2026-12-28). Redirect dönüşündeki sessiz
+        // oturumsuz kalma sınıfı artık kapalı: main() sonucu
+        // authStateChanges dinleyicisinden önce getRedirectResult() ile
+        // toplar, SW auth işleyicisine dokunmaz, kalıcılık LOCAL.
+        // Dönüş işareti bırakılır; splash hesap ekranını açar, oturum
+        // bulunamazsa görünür hata (redirect-no-user) bırakılır.
         await _auth.setPersistence(Persistence.LOCAL);
-        return await signInWithWebPopup(
-          popup: () async {
-            final cred = await _auth.signInWithPopup(_provider);
-            return _map(cred.user);
-          },
+        return await signInWithWebRedirect(
           redirect: () async {
             final prefs = await SharedPreferences.getInstance();
             await prefs.setBool(pendingAccountReturnKey, true);
@@ -260,27 +257,18 @@ class FirebaseAccountService implements AccountService {
   }
 }
 
-/// Web girişini popup ile dener; popup engellenirse/desteklenmezse
-/// redirect akışına düşer (sayfa Google'a yönlenir, kullanıcı burada
-/// dönmez; sonuç dönüşte completeRedirectSignIn() ile toplanır).
-/// Kullanıcı popup'ı kapatırsa hata sessizce yutulmaz, UI'ya taşınır.
-Future<AccountUser?> signInWithWebPopup({
-  required Future<AccountUser?> Function() popup,
+/// Web girişini redirect ile başlatır (sayfa Google'a yönlenir,
+/// kullanıcı burada dönmez; sonuç dönüşte completeRedirectSignIn()
+/// ile toplanır). Popup bilinçli olarak yok: canlıda iki kez
+/// popup-closed-by-user verdi. Başlatma hatası sessizce yutulmaz,
+/// koduyla UI'ya taşınır.
+Future<AccountUser?> signInWithWebRedirect({
   required Future<void> Function() redirect,
 }) async {
   try {
-    return await popup();
+    await redirect();
+    return null;
   } on FirebaseAuthException catch (e) {
-    if (e.code == 'popup-blocked' ||
-        e.code == 'operation-not-supported-in-this-environment') {
-      debugPrint('Çetele popup engellendi (${e.code}), redirect deneniyor');
-      try {
-        await redirect();
-        return null;
-      } on FirebaseAuthException catch (e2) {
-        throw accountExceptionFor(e2.code);
-      }
-    }
     throw accountExceptionFor(e.code);
   }
 }
