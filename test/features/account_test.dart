@@ -82,6 +82,38 @@ Future<Widget> _app(_FakeAccountService service) async {
 }
 
 void main() {
+  test('dil seçimi yoksa varsayılan Türkçe (sistem İngilizce olsa da)',
+      () async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final settings = SettingsRepository(preferences).read();
+    expect(settings.language, 'tr');
+    expect(settings.locale, const Locale('tr'));
+  });
+
+  testWidgets('başlatma sürerken yapılandırma uyarısı gösterilmez',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          accountServiceProvider.overrideWithValue(_FakeAccountService(null)),
+        ],
+        child: const MaterialApp(
+          locale: Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AccountScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.textContaining('yapılandırılmamış'), findsNothing);
+    expect(find.text('Google ile giriş yap'), findsOneWidget);
+  });
+
   test('web girişi redirect akışıdır; sonuç dönüşte toplanır', () async {
     var redirectStarted = false;
     final user = await signInWithWebRedirect(() async {

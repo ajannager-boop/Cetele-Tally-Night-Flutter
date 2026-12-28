@@ -46,6 +46,7 @@ const CORE = ['index.html', 'flutter_bootstrap.js', 'manifest.json', 'favicon.pn
 const NETWORK_FIRST = new Set([
   'index.html',
   'flutter_bootstrap.js',
+  'main.dart.js',
   'precache_manifest.json',
   'manifest.json',
   'version.json',

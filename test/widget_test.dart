@@ -57,7 +57,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pump();
 
-    expect(find.text('Tally Night'), findsOneWidget);
+    expect(find.text('Çetele'), findsOneWidget);
   });
 
   testWidgets('splash can be skipped with a tap', (tester) async {
@@ -67,6 +67,6 @@ void main() {
     await tester.tap(find.byType(Image));
     await tester.pump();
 
-    expect(find.text('Tally Night'), findsOneWidget);
+    expect(find.text('Çetele'), findsOneWidget);
   });
 }

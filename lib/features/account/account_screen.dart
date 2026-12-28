@@ -66,6 +66,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         if (!ref.read(firebaseReadyProvider)) {
           final ready = await ensureFirebaseInitialized();
           ref.read(firebaseReadyProvider.notifier).set(ready);
+          ref.read(firebaseInitFailedProvider.notifier).set(!ready);
           if (!ready) {
             throw const AccountException(
                 AccountError.notConfigured, 'firebase-init-failed');
@@ -147,6 +148,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final userAsync = ref.watch(accountUserProvider);
     final user = userAsync.value;
     final firebaseReady = ref.watch(firebaseReadyProvider);
+    final firebaseInitFailed = ref.watch(firebaseInitFailedProvider);
     final initialAccountError = ref.watch(initialAccountErrorProvider);
 
     return Scaffold(
@@ -216,7 +218,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         minimumSize: const Size.fromHeight(52),
                       ),
                     ),
-                    if (!firebaseReady) ...[
+                    if (!firebaseReady && firebaseInitFailed) ...[
                       const SizedBox(height: 10),
                       Text(
                         l10n.accountErrorNotConfigured,

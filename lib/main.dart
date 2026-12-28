@@ -38,7 +38,14 @@ Future<void> main() async {
 }
 
 Future<void> _initAccount(ProviderContainer container) async {
-  final ready = await ensureFirebaseInitialized();
+  var ready = false;
+  for (var attempt = 0; attempt < 3 && !ready; attempt++) {
+    if (attempt > 0) {
+      await Future<void>.delayed(Duration(seconds: 2 * attempt));
+    }
+    ready = await ensureFirebaseInitialized();
+  }
+  container.read(firebaseInitFailedProvider.notifier).set(!ready);
   if (!ready) return;
   container.read(firebaseReadyProvider.notifier).set(true);
   try {

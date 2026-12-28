@@ -335,6 +335,21 @@ Future<bool> ensureFirebaseInitialized() async {
   return Firebase.apps.isNotEmpty;
 }
 
+/// Firebase başlatma kesin olarak başarısız oldu mu? Başlatma sürerken
+/// false kalır; hesap ekranı "yapılandırılmamış" uyarısını yalnız
+/// kesin başarısızlıkta gösterir (sürerken göstermek kullanıcıyı
+/// yanıltıyordu).
+final firebaseInitFailedProvider =
+    NotifierProvider<FirebaseInitFailedNotifier, bool>(
+        FirebaseInitFailedNotifier.new);
+
+class FirebaseInitFailedNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
 final accountServiceProvider = Provider<AccountService>(
   (ref) => FirebaseAccountService(),
 );
