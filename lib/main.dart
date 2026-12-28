@@ -15,11 +15,24 @@ Future<void> main() async {
   // Firebase başlatılamazsa (çevrimdışı ilk açılış, yapılandırma hatası)
   // uygulama misafir/offline tam çalışır; hesap ekranı durumu söyler.
   var firebaseReady = false;
+  AccountError? initialAccountError;
   try {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     ).timeout(const Duration(seconds: 8));
     firebaseReady = true;
+    // Önceki sürümde popup hatasından redirect'e düşülmüş olabilir. Dönüş
+    // sonucunu ilk kareden önce topla ki oturum durumu UI'da doğru görünsün.
+    // Hata misafir/offline kullanımı engellemez.
+    try {
+      await FirebaseAccountService()
+          .completeRedirectSignIn()
+          .timeout(const Duration(seconds: 8));
+    } on AccountException catch (e) {
+      initialAccountError = e.error;
+    } catch (_) {
+      initialAccountError = AccountError.unknown;
+    }
   } catch (_) {
     firebaseReady = false;
   }
@@ -29,6 +42,7 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         firebaseReadyProvider.overrideWithValue(firebaseReady),
+        initialAccountErrorProvider.overrideWithValue(initialAccountError),
       ],
       child: const CeteleApp(),
     ),

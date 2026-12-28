@@ -40,7 +40,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     } on AccountException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(accountErrorText(AppLocalizations.of(context)!, e.error))),
+        SnackBar(
+            content:
+                Text(accountErrorText(AppLocalizations.of(context)!, e.error))),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -48,8 +50,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Future<void> _signIn() => _run(() async {
-        final user =
-            await ref.read(accountServiceProvider).signInWithGoogle();
+        final user = await ref.read(accountServiceProvider).signInWithGoogle();
         if (!mounted || user == null) return;
         final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -124,6 +125,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final theme = Theme.of(context);
     final user = ref.watch(accountUserProvider).value;
     final firebaseReady = ref.watch(firebaseReadyProvider);
+    final initialAccountError = ref.watch(initialAccountErrorProvider);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -166,6 +168,16 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    if (initialAccountError != null) ...[
+                      const SizedBox(height: 14),
+                      Text(
+                        accountErrorText(l10n, initialAccountError),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 22),
                     FilledButton.icon(
                       onPressed: _busy || !firebaseReady ? null : _signIn,
@@ -219,8 +231,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                                   Text(
                                     user.email!,
                                     style: theme.textTheme.bodySmall?.copyWith(
-                                      color:
-                                          theme.colorScheme.onSurfaceVariant,
+                                      color: theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                               ],

@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -17,6 +20,7 @@ class _FakeAccountService implements AccountService {
   AccountUser? _user;
   final _controller = StreamController<AccountUser?>.broadcast();
   int signInCalls = 0;
+  int redirectResultCalls = 0;
   int signOutCalls = 0;
   int deleteCalls = 0;
 
@@ -24,6 +28,12 @@ class _FakeAccountService implements AccountService {
   Stream<AccountUser?> watchUser() async* {
     yield _user;
     yield* _controller.stream;
+  }
+
+  @override
+  Future<AccountUser?> completeRedirectSignIn() async {
+    redirectResultCalls++;
+    return _user;
   }
 
   @override
@@ -72,9 +82,48 @@ Future<Widget> _app(_FakeAccountService service) async {
 }
 
 void main() {
+  test('web girişi tek popup akışıdır; hata redirect zinciri başlatmaz',
+      () async {
+    const user = AccountUser(uid: 'u1', displayName: 'Ercan');
+    expect(await signInWithWebPopup(() async => user), user);
+
+    await expectLater(
+      signInWithWebPopup(
+        () async => throw FirebaseAuthException(code: 'popup-closed-by-user'),
+      ),
+      throwsA(isA<AccountException>()
+          .having((e) => e.error, 'error', AccountError.cancelled)),
+    );
+    await expectLater(
+      signInWithWebPopup(
+        () async => throw FirebaseAuthException(code: 'popup-blocked'),
+      ),
+      throwsA(isA<AccountException>()
+          .having((e) => e.error, 'error', AccountError.popupBlocked)),
+    );
+  });
+
+  test('hosting başlıkları Google popup iletişimine izin verir', () {
+    final config = jsonDecode(File('firebase.json').readAsStringSync())
+        as Map<String, dynamic>;
+    final headers = ((config['hosting'] as Map<String, dynamic>)['headers']
+            as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    final globalHeaders =
+        headers.firstWhere((entry) => entry['source'] == '**');
+    final values = {
+      for (final header in (globalHeaders['headers'] as List<dynamic>)
+          .cast<Map<String, dynamic>>())
+        header['key'] as String: header['value'] as String,
+    };
+
+    expect(values['Cross-Origin-Opener-Policy'], 'same-origin-allow-popups');
+    expect(values['Cross-Origin-Embedder-Policy'], 'credentialless');
+  });
+
   test('hata eşleme: ağ, popup, yapılandırma, iptal', () {
-    expect(mapFirebaseAuthError('network-request-failed'),
-        AccountError.offline);
+    expect(
+        mapFirebaseAuthError('network-request-failed'), AccountError.offline);
     expect(mapFirebaseAuthError('popup-blocked'), AccountError.popupBlocked);
     expect(mapFirebaseAuthError('unauthorized-domain'),
         AccountError.notConfigured);
@@ -83,7 +132,8 @@ void main() {
     expect(mapGoogleSignInError(GoogleSignInExceptionCode.canceled),
         AccountError.cancelled);
     expect(
-        mapGoogleSignInError(GoogleSignInExceptionCode.clientConfigurationError),
+        mapGoogleSignInError(
+            GoogleSignInExceptionCode.clientConfigurationError),
         AccountError.notConfigured);
   });
 

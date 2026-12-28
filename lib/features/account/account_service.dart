@@ -17,6 +17,17 @@ class AccountUser {
   final String? email;
   final String? displayName;
   final String? photoUrl;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AccountUser &&
+      other.uid == uid &&
+      other.email == email &&
+      other.displayName == displayName &&
+      other.photoUrl == photoUrl;
+
+  @override
+  int get hashCode => Object.hash(uid, email, displayName, photoUrl);
 }
 
 /// Hesap işlemlerinde UI'ya taşınan hata türü; metin l10n'den gelir.
@@ -56,6 +67,10 @@ class NoCloudDataDeleter implements CloudDataDeleter {
 abstract interface class AccountService {
   Stream<AccountUser?> watchUser();
 
+  /// Web'de daha önce başlatılmış redirect girişinin sonucunu toplar.
+  /// Uygulama açılışında bir kez çağrılmalıdır; redirect yoksa null döner.
+  Future<AccountUser?> completeRedirectSignIn();
+
   /// Başarıda kullanıcı; kullanıcı vazgeçerse ya da web redirect başladıysa
   /// null. Hata [AccountException] olarak fırlar.
   Future<AccountUser?> signInWithGoogle();
@@ -87,7 +102,23 @@ class FirebaseAccountService implements AccountService {
         );
 
   @override
-  Stream<AccountUser?> watchUser() => _auth.authStateChanges().map(_map);
+  Stream<AccountUser?> watchUser() async* {
+    // Redirect dönüşünde ilk karede de doğru durumu göstermek için mevcut
+    // kullanıcıyı hemen yayınla; sonraki değişiklikler akıştan gelir.
+    yield _map(_auth.currentUser);
+    yield* _auth.authStateChanges().map(_map).distinct();
+  }
+
+  @override
+  Future<AccountUser?> completeRedirectSignIn() async {
+    if (!kIsWeb) return _map(_auth.currentUser);
+    try {
+      final credential = await _auth.getRedirectResult();
+      return _map(credential.user ?? _auth.currentUser);
+    } on FirebaseAuthException catch (e) {
+      throw AccountException(mapFirebaseAuthError(e.code), e.code);
+    }
+  }
 
   GoogleAuthProvider get _provider => GoogleAuthProvider()
     ..addScope('email')
@@ -117,21 +148,15 @@ class FirebaseAccountService implements AccountService {
   Future<AccountUser?> signInWithGoogle() async {
     try {
       if (kIsWeb) {
-        try {
+        // Tek akış: yalnız popup. COOP same-origin-allow-popups olduğu için
+        // popup ana sayfayla iletişim kurabilir. Popup hatasında redirect'e
+        // zincirleme yapılmaz; aksi hâlde kullanıcı hesabı iki kez girer ve
+        // ilk akışın sonucu kaybolabilir. Eski redirect dönüşleri açılışta
+        // completeRedirectSignIn() ile ayrıca toplanır.
+        return await signInWithWebPopup(() async {
           final cred = await _auth.signInWithPopup(_provider);
           return _map(cred.user);
-        } on FirebaseAuthException catch (e) {
-          // COOP başlığı (Drift Wasm için same-origin) popup'ı engelleyebilir;
-          // PWA'da da redirect yedeği kullanılır (§2.2).
-          if (e.code == 'popup-blocked' ||
-              e.code == 'popup-closed-by-user' ||
-              e.code == 'cancelled-popup-request' ||
-              e.code == 'operation-not-supported-in-this-environment') {
-            await _auth.signInWithRedirect(_provider);
-            return null; // Sayfa yönleniyor; dönüşte oturum sessiz yüklenir.
-          }
-          rethrow;
-        }
+        });
       }
       final credential = await _androidCredential();
       final cred = await _auth.signInWithCredential(credential);
@@ -197,12 +222,25 @@ class FirebaseAccountService implements AccountService {
       rethrow;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
-        throw const AccountException(AccountError.cancelled, 'reauth-cancelled');
+        throw const AccountException(
+            AccountError.cancelled, 'reauth-cancelled');
       }
       throw AccountException(mapGoogleSignInError(e.code), e.code.name);
     } on FirebaseAuthException catch (e) {
       throw AccountException(mapFirebaseAuthError(e.code), e.code);
     }
+  }
+}
+
+/// Web popup girişini tek akış olarak çalıştırır ve Firebase hatalarını
+/// UI hata türüne çevirir. Bilerek redirect yedeği yoktur.
+Future<AccountUser?> signInWithWebPopup(
+  Future<AccountUser?> Function() popup,
+) async {
+  try {
+    return await popup();
+  } on FirebaseAuthException catch (e) {
+    throw AccountException(mapFirebaseAuthError(e.code), e.code);
   }
 }
 
@@ -235,6 +273,10 @@ final firebaseReadyProvider = Provider<bool>((ref) => false);
 final accountServiceProvider = Provider<AccountService>(
   (ref) => FirebaseAccountService(),
 );
+
+/// Açılışta redirect sonucu toplanırken oluşan hata. Misafir kullanımı
+/// engellemez; hesap ekranında kullanıcıya gösterilir.
+final initialAccountErrorProvider = Provider<AccountError?>((ref) => null);
 
 final accountUserProvider = StreamProvider<AccountUser?>((ref) {
   if (!ref.watch(firebaseReadyProvider)) {
