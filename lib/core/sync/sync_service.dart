@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/account/account_service.dart';
+import '../backup/backup_manager.dart';
 import '../db/providers.dart';
 import '../settings/settings.dart';
 import 'sync_engine.dart';
@@ -20,13 +21,25 @@ String deviceIdFor(SharedPreferences prefs) {
   return id;
 }
 
-enum SyncStatus { idle, syncing, synced, error }
+enum SyncStatus { idle, syncing, synced, error, needsChoice }
 
 class SyncState {
-  const SyncState(this.status, {this.pending = 0, this.errorCode});
+  const SyncState(
+    this.status, {
+    this.pending = 0,
+    this.errorCode,
+    this.lastSyncedAt,
+    this.assessment,
+  });
   final SyncStatus status;
   final int pending;
   final String? errorCode;
+
+  /// Son başarılı senkron (epoch ms).
+  final int? lastSyncedAt;
+
+  /// İkisi de doluyken kullanıcı seçimini bekleyen durum (§3.5).
+  final FirstSyncAssessment? assessment;
 }
 
 final syncStateProvider =
@@ -46,21 +59,92 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
   );
 });
 
-/// Girişli kullanıcı için senkronu bir kez çalıştırır. Hata sessiz
-/// kalmaz: durum provider'ına koduyla yazılır, kuyruk korunur (§3.6).
+String _resolvedKey(String uid) => 'sync_first_resolved_$uid';
+String _lastKey(String uid) => 'sync_last_at_$uid';
+
+/// "Bulutu indir" öncesi otomatik yedeğin saklandığı anahtar (§3.5).
+String preReplaceBackupKey(String uid) => 'sync_pre_replace_backup_$uid';
+
+/// Girişli kullanıcı için senkronu çalıştırır. İlk girişte §3.5 üç durum:
+/// yerel dolu/bulut boş → yükle; yerel boş/bulut dolu → indir; ikisi dolu
+/// → kullanıcı seçimi beklenir, sessiz üstüne yazma yok.
 Future<void> runSync(WidgetRef ref, String uid) async {
   final notifier = ref.read(syncStateProvider.notifier);
   final engine = ref.read(syncEngineProvider);
-  notifier.set(const SyncState(SyncStatus.syncing));
+  final prefs = ref.read(sharedPreferencesProvider);
+  final last = prefs.getInt(_lastKey(uid));
+  notifier.set(SyncState(SyncStatus.syncing, lastSyncedAt: last));
   try {
+    if (prefs.getBool(_resolvedKey(uid)) != true) {
+      final assessment = await engine.assessFirstSync(uid);
+      if (assessment.situation == FirstSyncSituation.bothFull) {
+        notifier.set(SyncState(
+          SyncStatus.needsChoice,
+          pending: await engine.pendingCount(),
+          lastSyncedAt: last,
+          assessment: assessment,
+        ));
+        return;
+      }
+      // bothEmpty / localOnly / cloudOnly: syncNow üçünü de doğru yapar
+      // (yükle, indir veya boş senkron).
+    }
     await engine.syncNow(uid);
-    notifier.set(SyncState(SyncStatus.synced, pending: await engine.pendingCount()));
+    await prefs.setBool(_resolvedKey(uid), true);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await prefs.setInt(_lastKey(uid), now);
+    notifier.set(SyncState(
+      SyncStatus.synced,
+      pending: await engine.pendingCount(),
+      lastSyncedAt: now,
+    ));
   } catch (e) {
     debugPrint('Çetele senkron hatası: $e');
     notifier.set(SyncState(
       SyncStatus.error,
       pending: await engine.pendingCount(),
       errorCode: '$e',
+      lastSyncedAt: last,
+    ));
+  }
+}
+
+/// Kullanıcının ilk giriş seçimini uygular (§3.5). Hiçbir yol sessiz
+/// veri kaybı yapmaz: indirmede önce otomatik yedek saklanır.
+Future<void> resolveFirstSync(
+    WidgetRef ref, String uid, FirstSyncChoice choice) async {
+  final notifier = ref.read(syncStateProvider.notifier);
+  final engine = ref.read(syncEngineProvider);
+  final prefs = ref.read(sharedPreferencesProvider);
+  final last = prefs.getInt(_lastKey(uid));
+  notifier.set(SyncState(SyncStatus.syncing, lastSyncedAt: last));
+  try {
+    switch (choice) {
+      case FirstSyncChoice.merge:
+        await engine.syncNow(uid);
+      case FirstSyncChoice.downloadReplace:
+        final backup =
+            await BackupManager.exportJson(ref.read(appDatabaseProvider));
+        await prefs.setString(preReplaceBackupKey(uid), backup);
+        await engine.replaceLocalWithCloud(uid);
+      case FirstSyncChoice.uploadReplace:
+        await engine.replaceCloudWithLocal(uid);
+    }
+    await prefs.setBool(_resolvedKey(uid), true);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await prefs.setInt(_lastKey(uid), now);
+    notifier.set(SyncState(
+      SyncStatus.synced,
+      pending: await engine.pendingCount(),
+      lastSyncedAt: now,
+    ));
+  } catch (e) {
+    debugPrint('Çetele ilk senkron hatası: $e');
+    notifier.set(SyncState(
+      SyncStatus.error,
+      pending: await engine.pendingCount(),
+      errorCode: '$e',
+      lastSyncedAt: last,
     ));
   }
 }

@@ -425,6 +425,76 @@ class SyncEngine {
     }
   }
 
+  /// Yerelde senkronlanabilir kayıt var mı (§3.5 durum tespiti).
+  Future<({int players, int sessions})> localCounts() async {
+    final players = await _db.select(_db.players).get();
+    final sessions = await _db.select(_db.gameSessions).get();
+    return (players: players.length, sessions: sessions.length);
+  }
+
+  /// İlk giriş durumu: yerel/bulut doluluğu (§3.5).
+  Future<FirstSyncAssessment> assessFirstSync(String uid) async {
+    final local = await localCounts();
+    final remote = await _gateway.pullAll(uid);
+    final live = remote.where((r) => !r.deleted).toList();
+    final cloudPlayers =
+        live.where((r) => r.entityType == SyncEntity.player).length;
+    final cloudSessions =
+        live.where((r) => r.entityType == SyncEntity.session).length;
+    final localFull = local.players > 0 || local.sessions > 0;
+    final cloudFull = cloudPlayers > 0 || cloudSessions > 0;
+    return FirstSyncAssessment(
+      situation: switch ((localFull, cloudFull)) {
+        (false, false) => FirstSyncSituation.bothEmpty,
+        (true, false) => FirstSyncSituation.localOnly,
+        (false, true) => FirstSyncSituation.cloudOnly,
+        (true, true) => FirstSyncSituation.bothFull,
+      },
+      localPlayers: local.players,
+      localSessions: local.sessions,
+      cloudPlayers: cloudPlayers,
+      cloudSessions: cloudSessions,
+    );
+  }
+
+  /// "Bulutu indir" yolu (§3.5): yerel veri silinmeden önce çağıran
+  /// otomatik yedek alır; burada yerel tablolar temizlenip bulut uygulanır.
+  Future<int> replaceLocalWithCloud(String uid) async {
+    final remote = await _gateway.pullAll(uid);
+    await _db.transaction(() async {
+      await _db.delete(_db.penaltyEntries).go();
+      await _db.delete(_db.scoreEntries).go();
+      await _db.delete(_db.rounds).go();
+      await _db.delete(_db.sessionPlayers).go();
+      await _db.delete(_db.auditLogs).go();
+      await _db.delete(_db.gameSessions).go();
+      await _db.delete(_db.players).go();
+      await _db.delete(_db.customGames).go();
+      await _db.delete(_db.customSeries).go();
+      await _db.delete(_db.syncMap).go();
+      await _db.delete(_db.syncOutbox).go();
+    });
+    return applyRemote(remote);
+  }
+
+  /// "Yereli yükle" yolu (§3.5): yerel kayıtlar buluta yazılır, yalnız
+  /// bulutta olanlar tombstone ile silinir (sessiz kayıp yok, onaylı yol).
+  Future<void> replaceCloudWithLocal(String uid) async {
+    final local = await snapshotLocal();
+    final localIds = local.map((r) => r.syncId).toSet();
+    final remote = await _gateway.pullAll(uid);
+    final now = _now();
+    final tombstones = [
+      for (final r in remote)
+        if (!r.deleted && !localIds.contains(r.syncId))
+          r.copyWith(updatedAt: now, deleted: true),
+    ];
+    await _gateway.push(uid, [
+      for (final r in local) r.copyWith(updatedAt: now),
+      ...tombstones,
+    ]);
+  }
+
   /// Tam senkron: yerel anlık görüntüyü kuyruğa al, gönder, bulutu çekip
   /// uygula. Hata fırlatır; kuyruk korunur.
   Future<({int pushed, int pulled})> syncNow(String uid) async {

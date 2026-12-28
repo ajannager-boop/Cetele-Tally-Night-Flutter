@@ -1652,5 +1652,54 @@
   "settingsAccountGuest": "Hesapsız (çevrimdışı)",
   "genericSaveFailed": "El kaydedilemedi. Tekrar deneyin.",
   "kingComplete20": "20 el tamamlandı.",
-  "accountErrorCode": "Hata kodu: {arg1}"
+  "accountErrorCode": "Hata kodu: {arg1}",
+  "syncTitle": "Senkron",
+  "syncStatusSynced": "Senkronlandı",
+  "syncStatusSyncing": "Senkronlanıyor…",
+  "syncStatusIdle": "Henüz senkronlanmadı",
+  "syncStatusError": "Senkron hatası",
+  "syncPending": "Bekleyen {count} değişiklik",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncLastAt": "Son senkron: {time}",
+  "@syncLastAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNowButton": "Şimdi senkronla",
+  "syncChoiceTitle": "Kayıtların nasıl birleşsin?",
+  "syncChoiceBody": "Bu cihazda {localPlayers} oyuncu ve {localSessions} oyun, hesabında {cloudPlayers} oyuncu ve {cloudSessions} oyun var. Hiçbir seçim sessiz veri kaybı yapmaz.",
+  "@syncChoiceBody": {
+    "placeholders": {
+      "localPlayers": {
+        "type": "String"
+      },
+      "localSessions": {
+        "type": "String"
+      },
+      "cloudPlayers": {
+        "type": "String"
+      },
+      "cloudSessions": {
+        "type": "String"
+      }
+    }
+  },
+  "syncChoiceMerge": "Birleştir (önerilen)",
+  "syncChoiceMergeBody": "İki tarafın kayıtları birleşir, çakışmada son yazan kazanır.",
+  "syncChoiceDownload": "Bulutu indir",
+  "syncChoiceDownloadBody": "Cihazdaki kayıtlar önce otomatik yedeklenir, sonra hesabındaki kayıtlarla değiştirilir.",
+  "syncChoiceUpload": "Yereli yükle",
+  "syncChoiceUploadBody": "Hesabındaki kayıtlar bu cihazınkilerle değiştirilir. Onay ister.",
+  "syncUploadConfirmTitle": "Bulut değiştirilsin mi?",
+  "syncUploadConfirmBody": "Hesabındaki kayıtlar bu cihazınkilerle değiştirilecek. Bu işlem geri alınamaz.",
+  "syncWelcomeDownloaded": "Hesabındaki kayıtlar bu cihaza indirildi."
 }

@@ -3288,4 +3288,73 @@ class AppLocalizationsEn extends AppLocalizations {
   String accountErrorCode(Object arg1) {
     return 'Error code: $arg1';
   }
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncStatusSynced => 'Synced';
+
+  @override
+  String get syncStatusSyncing => 'Syncing…';
+
+  @override
+  String get syncStatusIdle => 'Not synced yet';
+
+  @override
+  String get syncStatusError => 'Sync error';
+
+  @override
+  String syncPending(String count) {
+    return '$count pending changes';
+  }
+
+  @override
+  String syncLastAt(String time) {
+    return 'Last sync: $time';
+  }
+
+  @override
+  String get syncNowButton => 'Sync now';
+
+  @override
+  String get syncChoiceTitle => 'How should your records combine?';
+
+  @override
+  String syncChoiceBody(String localPlayers, String localSessions,
+      String cloudPlayers, String cloudSessions) {
+    return 'This device has $localPlayers players and $localSessions games; your account has $cloudPlayers players and $cloudSessions games. No choice silently loses data.';
+  }
+
+  @override
+  String get syncChoiceMerge => 'Merge (recommended)';
+
+  @override
+  String get syncChoiceMergeBody =>
+      'Records from both sides combine; on conflict the latest wins.';
+
+  @override
+  String get syncChoiceDownload => 'Download from cloud';
+
+  @override
+  String get syncChoiceDownloadBody =>
+      'Device records are backed up automatically first, then replaced with your account records.';
+
+  @override
+  String get syncChoiceUpload => 'Upload this device';
+
+  @override
+  String get syncChoiceUploadBody =>
+      'Account records are replaced with this device\'s. Asks for confirmation.';
+
+  @override
+  String get syncUploadConfirmTitle => 'Replace cloud records?';
+
+  @override
+  String get syncUploadConfirmBody =>
+      'Your account records will be replaced with this device\'s. This cannot be undone.';
+
+  @override
+  String get syncWelcomeDownloaded =>
+      'Your account records were downloaded to this device.';
 }

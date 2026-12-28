@@ -91,3 +91,25 @@ const tombstoneRetention = Duration(days: 90);
 bool isTombstoneExpired(SyncRecord record, DateTime now) =>
     record.deleted &&
     now.millisecondsSinceEpoch - record.updatedAt > tombstoneRetention.inMilliseconds;
+
+/// İlk giriş birleştirme durumu (şartname v2 §3.5).
+enum FirstSyncSituation { bothEmpty, localOnly, cloudOnly, bothFull }
+
+/// Kullanıcının ikisi de doluyken seçebileceği yollar (§3.5).
+enum FirstSyncChoice { merge, downloadReplace, uploadReplace }
+
+class FirstSyncAssessment {
+  const FirstSyncAssessment({
+    required this.situation,
+    required this.localPlayers,
+    required this.localSessions,
+    required this.cloudPlayers,
+    required this.cloudSessions,
+  });
+
+  final FirstSyncSituation situation;
+  final int localPlayers;
+  final int localSessions;
+  final int cloudPlayers;
+  final int cloudSessions;
+}
