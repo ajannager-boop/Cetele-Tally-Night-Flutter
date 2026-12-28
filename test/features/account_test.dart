@@ -49,6 +49,11 @@ class _FakeAccountService implements AccountService {
   }
 
   @override
+  Future<void> startWebGoogleSignIn({
+    required void Function(AccountException error) onError,
+  }) async {}
+
+  @override
   Future<void> signOut() async {
     signOutCalls++;
     _user = null;
@@ -114,31 +119,31 @@ void main() {
     expect(find.text('Google ile giriş yap'), findsOneWidget);
   });
 
-  test('web girişi redirect birincil; popup yok', () async {
-    // Redirect başlar, kullanıcı burada dönmez (dönüşte toplanır).
-    var redirectStarted = false;
-    final user = await signInWithWebRedirect(
-      redirect: () async => redirectStarted = true,
-    );
-    expect(user, isNull);
-    expect(redirectStarted, isTrue);
+  test('web girişi GIS: ID token Firebase oturumuna bağlanır', () async {
+    AuthCredential? used;
+    await signInWithGoogleIdToken('token-123', (credential) async {
+      used = credential;
+      throw FirebaseAuthException(code: 'invalid-credential');
+    }).then((_) {}, onError: (Object e) {
+      expect(e, isA<AccountException>());
+      expect((e as AccountException).code, 'invalid-credential');
+    });
+    expect(used, isNotNull);
 
-    // Redirect başlatılamazsa hata sessiz yutulmaz, koduyla taşınır.
+    // Token yoksa sessiz kalmaz.
     await expectLater(
-      signInWithWebRedirect(
-        redirect: () async =>
-            throw FirebaseAuthException(code: 'unauthorized-domain'),
-      ),
+      signInWithGoogleIdToken(null, (c) async => throw StateError('x')),
       throwsA(isA<AccountException>()
-          .having((e) => e.error, 'error', AccountError.notConfigured)
-          .having((e) => e.code, 'code', 'unauthorized-domain')),
+          .having((e) => e.code, 'code', 'no-id-token')),
     );
 
-    // Kaynakta popup girişi kalmadı (canlıda popup-closed-by-user verdi).
+    // Kaynakta Firebase popup/redirect girişi kalmadı; GIS var.
     final source =
         File('lib/features/account/account_service.dart').readAsStringSync();
     expect(source, isNot(contains('signInWithPopup')));
-    expect(source, contains('signInWithRedirect'));
+    expect(source, isNot(contains('signInWithRedirect')));
+    expect(source, contains('authenticationEvents'));
+    expect(source, contains('googleWebClientId'));
   });
 
   test('service worker Firebase Auth işleyicisine dokunmaz', () {
@@ -146,22 +151,20 @@ void main() {
     expect(sw, contains("startsWith('/__/')"));
   });
 
-  test('hosting başlıkları redirect dönüşünü engellemez', () {
+  test('hosting COOP/COEP başlığı yok (Elver deseni)', () {
     final config = jsonDecode(File('firebase.json').readAsStringSync())
         as Map<String, dynamic>;
     final headers = ((config['hosting'] as Map<String, dynamic>)['headers']
             as List<dynamic>)
         .cast<Map<String, dynamic>>();
-    final globalHeaders =
-        headers.firstWhere((entry) => entry['source'] == '**');
-    final values = {
-      for (final header in (globalHeaders['headers'] as List<dynamic>)
-          .cast<Map<String, dynamic>>())
-        header['key'] as String: header['value'] as String,
-    };
-
-    expect(values['Cross-Origin-Opener-Policy'], 'same-origin-allow-popups');
-    expect(values['Cross-Origin-Embedder-Policy'], 'credentialless');
+    final keys = [
+      for (final entry in headers)
+        for (final header in (entry['headers'] as List<dynamic>)
+            .cast<Map<String, dynamic>>())
+          header['key'] as String,
+    ];
+    expect(keys, isNot(contains('Cross-Origin-Opener-Policy')));
+    expect(keys, isNot(contains('Cross-Origin-Embedder-Policy')));
   });
 
   test('hata eşleme: ağ, popup, yapılandırma, iptal', () {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_service.dart';
+import 'google_button.dart';
 
 String accountErrorText(AppLocalizations l10n, AccountError error) =>
     switch (error) {
@@ -31,6 +33,27 @@ class AccountScreen extends ConsumerStatefulWidget {
 
 class _AccountScreenState extends ConsumerState<AccountScreen> {
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) {
+      // GIS düğmesinin sonucu dinleyici üzerinden Firebase'e bağlanır.
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!ref.read(firebaseReadyProvider)) {
+          final ready = await ensureFirebaseInitialized();
+          if (!mounted) return;
+          ref.read(firebaseReadyProvider.notifier).set(ready);
+          ref.read(firebaseInitFailedProvider.notifier).set(!ready);
+          if (!ready) return;
+        }
+        await ref.read(accountServiceProvider).startWebGoogleSignIn(
+              onError: (e) =>
+                  ref.read(initialAccountErrorProvider.notifier).set(e),
+            );
+      });
+    }
+  }
 
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
@@ -212,14 +235,19 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       ),
                     ],
                     const SizedBox(height: 22),
-                    FilledButton.icon(
-                      onPressed: _busy ? null : _signIn,
-                      icon: const Icon(Icons.login_rounded),
-                      label: Text(l10n.accountSignInGoogle),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
+                    if (kIsWeb)
+                      GoogleWebSignInButton(
+                        locale: Localizations.localeOf(context).languageCode,
+                      )
+                    else
+                      FilledButton.icon(
+                        onPressed: _busy ? null : _signIn,
+                        icon: const Icon(Icons.login_rounded),
+                        label: Text(l10n.accountSignInGoogle),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(52),
+                        ),
                       ),
-                    ),
                     if (!firebaseReady && firebaseInitFailed) ...[
                       const SizedBox(height: 10),
                       Text(

@@ -1,9 +1,10 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../firebase_options.dart';
 
@@ -79,11 +80,24 @@ abstract interface class AccountService {
   /// null. Hata [AccountException] olarak fırlar.
   Future<AccountUser?> signInWithGoogle();
 
+  /// Web GIS akışını başlatır: düğme GIS tarafından çizilir, sonuç
+  /// authenticationEvents üzerinden gelip signInWithCredential'a
+  /// bağlanır. Hata [onError] ile UI'ya taşınır. Bir kez kurulur.
+  Future<void> startWebGoogleSignIn({
+    required void Function(AccountException error) onError,
+  });
+
   Future<void> signOut();
 
   /// Yeniden kimlik doğrulama + bulut verisi + Auth hesabı silme.
   Future<void> deleteAccount();
 }
+
+/// Web OAuth istemci kimliği (gizli değildir; uygulamada taşınır).
+/// Firebase Console'da Google sağlayıcısı açılınca oluşan
+/// "Web client (auto created by Google Service)".
+const googleWebClientId =
+    '232872903013-e4c1idpadognglv512pmfn921nf708re.apps.googleusercontent.com';
 
 class FirebaseAccountService implements AccountService {
   FirebaseAccountService({
@@ -95,6 +109,7 @@ class FirebaseAccountService implements AccountService {
   final FirebaseAuth _auth;
   final CloudDataDeleter _cloudDataDeleter;
   bool _googleInitialized = false;
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _webAuthSub;
 
   AccountUser? _map(User? user) => user == null
       ? null
@@ -116,9 +131,8 @@ class FirebaseAccountService implements AccountService {
   Future<AccountUser?> completeRedirectSignIn() async {
     if (!kIsWeb) return _map(_auth.currentUser);
     try {
-      // Kalıcılık açıkça LOCAL: varsayılan da bu ama redirect dönüşünde
-      // oturumun IndexedDB'ye yazıldığını garanti etmek için sabitliyoruz.
-      await _auth.setPersistence(Persistence.LOCAL);
+      // setPersistence burada ÇAĞRILMAZ: dönüşte kalıcılığı yeniden
+      // ayarlamak bekleyen redirect sonucunu tüketebiliyor.
       final credential = await _auth.getRedirectResult();
       final user = _map(credential.user ?? _auth.currentUser);
       debugPrint('Çetele redirect sonucu: ${user?.uid ?? 'kullanıcı yok'}');
@@ -136,7 +150,10 @@ class FirebaseAccountService implements AccountService {
     if (_googleInitialized) return;
     // Android'de google-services.json'daki web OAuth istemcisi kullanılır;
     // SHA-1 kayıtları ve güncel google-services.json şarttır (§2.1).
-    await GoogleSignIn.instance.initialize();
+    await GoogleSignIn.instance.initialize(
+      clientId: kIsWeb ? googleWebClientId : null,
+      serverClientId: googleWebClientId,
+    );
     _googleInitialized = true;
   }
 
@@ -156,22 +173,15 @@ class FirebaseAccountService implements AccountService {
   Future<AccountUser?> signInWithGoogle() async {
     try {
       if (kIsWeb) {
-        // Birincil akış redirect: popup, COOP same-origin-allow-popups
-        // olsa bile canlıda yine popup-closed-by-user verdi (kullanıcı
-        // ekran görüntüsü, 2026-12-28). Redirect dönüşündeki sessiz
-        // oturumsuz kalma sınıfı artık kapalı: main() sonucu
-        // authStateChanges dinleyicisinden önce getRedirectResult() ile
-        // toplar, SW auth işleyicisine dokunmaz, kalıcılık LOCAL.
-        // Dönüş işareti bırakılır; splash hesap ekranını açar, oturum
-        // bulunamazsa görünür hata (redirect-no-user) bırakılır.
-        await _auth.setPersistence(Persistence.LOCAL);
-        return await signInWithWebRedirect(
-          redirect: () async {
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setBool(pendingAccountReturnKey, true);
-            await _auth.signInWithRedirect(_provider);
-          },
+        // Web akışı GIS düğmesi üzerinden yürür (bkz.
+        // startWebGoogleSignIn); bu çağrı yalnız dinleyiciyi kurar.
+        // Firebase popup/redirect canlıda COOP/COEP altında sessizce
+        // oturumsuz dönüyordu; GIS + signInWithCredential bu sınıfı
+        // tamamen bypass eder.
+        await startWebGoogleSignIn(
+          onError: (e) => debugPrint('Çetele GIS hatası: ${e.code}'),
         );
+        return _map(_auth.currentUser);
       }
       final credential = await _androidCredential();
       final cred = await _auth.signInWithCredential(credential);
@@ -186,6 +196,38 @@ class FirebaseAccountService implements AccountService {
     } catch (e) {
       throw AccountException(AccountError.unknown, '$e');
     }
+  }
+
+  @override
+  Future<void> startWebGoogleSignIn({
+    required void Function(AccountException error) onError,
+  }) async {
+    if (!kIsWeb || _webAuthSub != null) return;
+    await _ensureGoogleInitialized();
+    _webAuthSub = GoogleSignIn.instance.authenticationEvents.listen(
+      (event) async {
+        if (event is! GoogleSignInAuthenticationEventSignIn) return;
+        try {
+          await signInWithGoogleIdToken(
+            event.user.authentication.idToken,
+            (credential) => _auth.signInWithCredential(credential),
+          );
+        } on AccountException catch (e) {
+          onError(e);
+        } catch (e) {
+          onError(AccountException(AccountError.unknown, '$e'));
+        }
+      },
+      onError: (Object e) {
+        if (e is GoogleSignInException) {
+          if (e.code == GoogleSignInExceptionCode.canceled) return;
+          onError(
+              AccountException(mapGoogleSignInError(e.code), e.code.name));
+        } else {
+          onError(AccountException(AccountError.unknown, '$e'));
+        }
+      },
+    );
   }
 
   @override
@@ -257,17 +299,17 @@ class FirebaseAccountService implements AccountService {
   }
 }
 
-/// Web girişini redirect ile başlatır (sayfa Google'a yönlenir,
-/// kullanıcı burada dönmez; sonuç dönüşte completeRedirectSignIn()
-/// ile toplanır). Popup bilinçli olarak yok: canlıda iki kez
-/// popup-closed-by-user verdi. Başlatma hatası sessizce yutulmaz,
-/// koduyla UI'ya taşınır.
-Future<AccountUser?> signInWithWebRedirect({
-  required Future<void> Function() redirect,
-}) async {
+/// GIS'ten gelen ID token'ı Firebase oturumuna çevirir. Token yoksa
+/// sessiz kalmaz, koduyla hata fırlar.
+Future<void> signInWithGoogleIdToken(
+  String? idToken,
+  Future<UserCredential> Function(AuthCredential credential) signIn,
+) async {
+  if (idToken == null || idToken.isEmpty) {
+    throw const AccountException(AccountError.notConfigured, 'no-id-token');
+  }
   try {
-    await redirect();
-    return null;
+    await signIn(GoogleAuthProvider.credential(idToken: idToken));
   } on FirebaseAuthException catch (e) {
     throw accountExceptionFor(e.code);
   }
