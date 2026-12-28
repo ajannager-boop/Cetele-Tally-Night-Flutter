@@ -63,6 +63,52 @@
       window.__deferredInstallPrompt = e;
     });
   </script>
+  <script>
+    // Boot bekçisi: Flutter ilk kareyi çizmezse (örn. bootstrap eski
+    // hash'li bundle'a işaret edip SPA rewrite HTML dönerse) yeşil
+    // ekranda takılma. Bir kez SW+cache temizleyip yeniden yükle;
+    // yine açılmazsa kullanıcıya hata + tekrar dene düğmesi göster.
+    (function () {
+      var started = false;
+      window.addEventListener('flutter-first-frame', function () {
+        started = true;
+        try { sessionStorage.removeItem('cetele_boot_recovered'); } catch (e) {}
+      });
+      setTimeout(function () {
+        if (started) return;
+        var recovered = false;
+        try { recovered = sessionStorage.getItem('cetele_boot_recovered') === '1'; } catch (e) {}
+        if (!recovered) {
+          try { sessionStorage.setItem('cetele_boot_recovered', '1'); } catch (e) {}
+          var jobs = [];
+          if ('serviceWorker' in navigator) {
+            jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.unregister(); }));
+            }).catch(function () {}));
+          }
+          if (window.caches) {
+            jobs.push(caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }).catch(function () {}));
+          }
+          Promise.all(jobs).then(function () { location.reload(); });
+        } else {
+          var box = document.createElement('div');
+          box.style.cssText = 'position:fixed;inset:0;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:#06130B;color:#F5EFE0;font-family:sans-serif;text-align:center;padding:24px;z-index:9999';
+          box.innerHTML = '<div>Çetele yüklenemedi. / Çetele could not load.</div>';
+          var btn = document.createElement('button');
+          btn.textContent = 'Tekrar dene / Retry';
+          btn.style.cssText = 'background:#E8B33C;color:#06130B;border:0;border-radius:999px;padding:12px 28px;font-size:16px;cursor:pointer';
+          btn.onclick = function () {
+            try { sessionStorage.removeItem('cetele_boot_recovered'); } catch (e) {}
+            location.reload();
+          };
+          box.appendChild(btn);
+          document.body.appendChild(box);
+        }
+      }, 20000);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
   <script>
     // Çevrimdışı açılış için özel service worker (web/service_worker.js).

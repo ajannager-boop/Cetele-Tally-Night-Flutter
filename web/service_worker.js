@@ -71,7 +71,10 @@ self.addEventListener('install', (event) => {
       [...urls].map(async (url) => {
         try {
           const response = await fetch(url, { cache: 'no-store' });
-          if (response.ok) await cache.put(url, response);
+          const type = response.headers.get('content-type') || '';
+          if (response.ok && (url.endsWith('.html') || !type.includes('text/html'))) {
+            await cache.put(url, response);
+          }
         } catch (e) {
           // Tek dosya alınamazsa diğerleri yine de önbelleğe girer.
         }
@@ -111,11 +114,20 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
+function cacheable(request, response) {
+  if (!response || !response.ok) return false;
+  // SPA rewrite, olmayan hash'li bundle için 200 + index.html döner;
+  // bunu JS/WASM URL'si altında önbelleğe almak açılışı kalıcı bozar.
+  const type = response.headers.get('content-type') || '';
+  if (request.mode !== 'navigate' && type.includes('text/html')) return false;
+  return true;
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(await cacheName());
   try {
     const response = await fetch(request);
-    if (response && response.ok) {
+    if (cacheable(request, response)) {
       cache.put(request, response.clone());
     }
     return response;
@@ -136,7 +148,7 @@ async function cacheFirst(request) {
   if (cached) return cached;
   try {
     const response = await fetch(request);
-    if (response && response.ok) {
+    if (cacheable(request, response)) {
       cache.put(request, response.clone());
     }
     return response;
