@@ -75,10 +75,16 @@ service cloud.firestore {
     // username alanına aralık sorgusuyla yapılır; searchable=false olan
     // kayıt istemci sorgusunda elenir, belge yalnız kart alanları taşır.
     match /usernames/{username} {
-      allow read: if signedIn();
+      // Başkası yalnız aramada görünen profili okur (§4.0); sahip kendi
+      // kaydını her durumda okur (uygunluk kontrolü get ile yapılır,
+      // searchable=false belge başkasına kapalıdır).
+      allow get: if signedIn()
+        && (resource == null || resource.data.searchable == true
+            || resource.data.uid == request.auth.uid);
+      allow list: if signedIn() && resource.data.searchable == true;
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'username',
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'code',
                                                  'displayName', 'photoUrl',
                                                  'searchable'])
         && request.resource.data.username == username;

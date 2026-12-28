@@ -57,6 +57,9 @@ class SyncEngine {
           'colorIndex': p.colorIndex,
           'createdAt': p.createdAt,
           'archived': p.archived,
+          'linkedUid': p.linkedUid,
+          'linkedUsername': p.linkedUsername,
+          'linkedCode': p.linkedCode,
         },
       ));
     }
@@ -267,6 +270,9 @@ class SyncEngine {
           colorIndex: Value((d['colorIndex'] as num?)?.toInt() ?? 0),
           createdAt: Value((d['createdAt'] as num?)?.toInt() ?? r.updatedAt),
           archived: Value(d['archived'] as bool? ?? false),
+          linkedUid: Value(d['linkedUid'] as String?),
+          linkedUsername: Value(d['linkedUsername'] as String?),
+          linkedCode: Value(d['linkedCode'] as String?),
         );
         final id = localId ??
             await _db.into(_db.players).insert(companion);

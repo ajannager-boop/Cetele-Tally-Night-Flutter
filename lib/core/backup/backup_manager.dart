@@ -196,6 +196,9 @@ abstract final class BackupManager {
         row['colorIndex'] = _optionalInt32(input, 'colorIndex', 0);
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
         row['archived'] = _optionalBool(input, 'archived', false);
+        row['linkedUid'] = nullableString('linkedUid');
+        row['linkedUsername'] = nullableString('linkedUsername');
+        row['linkedCode'] = nullableString('linkedCode');
       case 'sessions':
         row['id'] = integer('id');
         row['gameType'] = string('gameType');
@@ -488,6 +491,9 @@ abstract final class BackupManager {
         'colorIndex': row.colorIndex,
         'createdAt': row.createdAt,
         'archived': row.archived,
+        'linkedUid': row.linkedUid,
+        'linkedUsername': row.linkedUsername,
+        'linkedCode': row.linkedCode,
       };
   static Map<String, Object?> _sessionJson(GameSession row) => {
         'id': row.id,
@@ -561,6 +567,9 @@ abstract final class BackupManager {
         colorIndex: Value(_requiredInt(r, 'colorIndex')),
         createdAt: _requiredInt(r, 'createdAt'),
         archived: Value(r['archived']! as bool),
+        linkedUid: Value(r['linkedUid'] as String?),
+        linkedUsername: Value(r['linkedUsername'] as String?),
+        linkedCode: Value(r['linkedCode'] as String?),
       );
   static GameSessionsCompanion _sessionCompanion(Map<String, Object?> r) =>
       GameSessionsCompanion.insert(

@@ -7,6 +7,9 @@ class PlayerRecord {
     this.lastName = '',
     this.colorIndex = 0,
     this.archived = false,
+    this.linkedUid,
+    this.linkedUsername,
+    this.linkedCode,
   });
 
   final int id;
@@ -14,6 +17,11 @@ class PlayerRecord {
   final String lastName;
   final int colorIndex;
   final bool archived;
+  final String? linkedUid;
+  final String? linkedUsername;
+  final String? linkedCode;
+
+  bool get isLinked => linkedUid != null;
 
   String get fullName =>
       [firstName, lastName].where((part) => part.trim().isNotEmpty).join(' ');

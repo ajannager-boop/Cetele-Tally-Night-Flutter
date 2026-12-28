@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +14,7 @@ import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'account_service.dart';
+import 'profile_service.dart';
 import 'google_button.dart';
 
 String accountErrorText(AppLocalizations l10n, AccountError error) =>
@@ -306,6 +310,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    _ProfileCard(user: user),
+                    const SizedBox(height: 16),
                     _SyncCard(uid: user.uid),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
@@ -564,6 +570,276 @@ class _SyncCard extends ConsumerWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+
+/// Profil kartı / ilk giriş kullanıcı adı kurulumu (§4.0-4.1).
+class _ProfileCard extends ConsumerStatefulWidget {
+  const _ProfileCard({required this.user});
+
+  final AccountUser user;
+
+  @override
+  ConsumerState<_ProfileCard> createState() => _ProfileCardState();
+}
+
+class _ProfileCardState extends ConsumerState<_ProfileCard> {
+  late final TextEditingController _username = TextEditingController(
+      text: suggestUsername(widget.user.displayName, widget.user.email));
+  Timer? _debounce;
+  bool _searchable = true;
+  bool _busy = false;
+  bool? _available;
+  bool _checking = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _username.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String _) {
+    _debounce?.cancel();
+    setState(() {
+      _available = null;
+      _error = null;
+    });
+    _debounce = Timer(const Duration(milliseconds: 400), _check);
+  }
+
+  Future<void> _check() async {
+    final name = normalizeUsername(_username.text);
+    if (!isValidUsername(name)) {
+      if (mounted) {
+        setState(() {
+          _available = null;
+          _checking = false;
+        });
+      }
+      return;
+    }
+    setState(() => _checking = true);
+    try {
+      final available =
+          await ref.read(profileServiceProvider).isUsernameAvailable(name);
+      if (!mounted) return;
+      setState(() {
+        _available = available;
+        _checking = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  Future<void> _claim() async {
+    final l10n = AppLocalizations.of(context)!;
+    final name = normalizeUsername(_username.text);
+    if (!isValidUsername(name)) {
+      setState(() => _error = l10n.profileUsernameInvalid);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(profileServiceProvider).claimProfile(
+            user: widget.user,
+            username: name,
+            searchable: _searchable,
+          );
+      ref.invalidate(userProfileProvider(widget.user.uid));
+    } on ProfileException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = switch (e.error) {
+            ProfileError.usernameTaken => l10n.profileUsernameTaken,
+            ProfileError.invalidUsername => l10n.profileUsernameInvalid,
+            _ => l10n.accountErrorUnknown,
+          });
+    } catch (e) {
+      if (mounted) setState(() => _error = '${l10n.accountErrorUnknown} ($e)');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final profileAsync = ref.watch(userProfileProvider(widget.user.uid));
+    return BrandCard(
+      child: profileAsync.when(
+        loading: () => const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+        error: (error, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.profileLoadError),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () =>
+                  ref.invalidate(userProfileProvider(widget.user.uid)),
+              child: Text(l10n.syncNowButton),
+            ),
+          ],
+        ),
+        data: (profile) {
+          if (profile == null) {
+            final name = normalizeUsername(_username.text);
+            final valid = isValidUsername(name);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.profileSetupTitle,
+                    style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Text(l10n.profileSetupBody,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 14),
+                TextField(
+                  key: const ValueKey('profile-username-input'),
+                  controller: _username,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    labelText: l10n.profileUsernameLabel,
+                    hintText: l10n.profileUsernameHint,
+                    prefixText: '@',
+                    helperText: _checking
+                        ? l10n.profileChecking
+                        : !valid
+                            ? l10n.profileUsernameInvalid
+                            : _available == true
+                                ? l10n.profileUsernameAvailable
+                                : _available == false
+                                    ? l10n.profileUsernameTaken
+                                    : null,
+                    helperStyle: TextStyle(
+                      color: _available == true
+                          ? Colors.green
+                          : theme.colorScheme.error,
+                    ),
+                  ),
+                  onChanged: _onChanged,
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.profileSearchableTitle),
+                  subtitle: Text(l10n.profileSearchableBody),
+                  value: _searchable,
+                  onChanged: (v) => setState(() => _searchable = v),
+                ),
+                if (_error != null)
+                  Text(_error!,
+                      style: TextStyle(color: theme.colorScheme.error)),
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: _busy || !valid || _available == false
+                      ? null
+                      : _claim,
+                  style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52)),
+                  child: _busy
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(l10n.profileClaimButton),
+                ),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.profileTitle, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundImage: profile.photoUrl == null
+                        ? null
+                        : NetworkImage(profile.photoUrl!),
+                    child: profile.photoUrl == null
+                        ? const Icon(Icons.person_rounded)
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('@${profile.username}',
+                            style: theme.textTheme.titleSmall),
+                        Text('${l10n.profileCodeLabel}: ${profile.code}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  IconButton(
+                    tooltip: l10n.profileCopyCode,
+                    icon: const Icon(Icons.copy_rounded),
+                    onPressed: () async {
+                      await Clipboard.setData(
+                          ClipboardData(text: profile.code));
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.profileCodeCopied)));
+                      }
+                    },
+                  ),
+                ],
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.profileSearchableTitle),
+                subtitle: Text(l10n.profileSearchableBody),
+                value: profile.searchable,
+                onChanged: _busy
+                    ? null
+                    : (v) async {
+                        setState(() => _busy = true);
+                        try {
+                          await ref
+                              .read(profileServiceProvider)
+                              .setSearchable(profile, v);
+                          ref.invalidate(
+                              userProfileProvider(widget.user.uid));
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('$e')));
+                          }
+                        } finally {
+                          if (mounted) setState(() => _busy = false);
+                        }
+                      },
+              ),
+            ],
+          );
+        },
       ),
     );
   }

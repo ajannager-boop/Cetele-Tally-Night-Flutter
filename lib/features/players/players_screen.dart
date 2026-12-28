@@ -10,6 +10,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../profile/player_profile_screen.dart';
+import 'linked_player_search.dart';
 
 final playersProvider = StreamProvider<List<PlayerRecord>>(
     (ref) => ref.watch(playerRepositoryProvider).players);
@@ -85,6 +86,10 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                               label: player.initials,
                                               colorIndex: player.colorIndex),
                                           title: Text(player.fullName),
+                                          subtitle: player.isLinked
+                                              ? Text(
+                                                  '@${player.linkedUsername ?? ''} · ${player.linkedCode ?? ''}')
+                                              : null,
                                           onTap: () =>
                                               AppNavigator.pushUnique<void>(
                                                   context,
@@ -99,6 +104,11 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                       builder: (_) =>
                                                           PlayerEditDialog(
                                                               player: player));
+                                                } else if (action == 'unlink') {
+                                                  await ref
+                                                      .read(
+                                                          playerRepositoryProvider)
+                                                      .unlinkPlayer(player);
                                                 } else {
                                                   final yes = await showDialog<
                                                           bool>(
@@ -140,6 +150,11 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                         value: 'edit',
                                                         child: Text(l10n
                                                             .playersEditTitle)),
+                                                    if (player.isLinked)
+                                                      PopupMenuItem(
+                                                          value: 'unlink',
+                                                          child: Text(l10n
+                                                              .playerUnlinkAction)),
                                                     PopupMenuItem(
                                                         value: 'archive',
                                                         child: Text(l10n
@@ -200,8 +215,9 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
         });
         return;
       }
+      int? createdId;
       if (widget.player == null) {
-        await repository.addPlayer(first, last);
+        createdId = await repository.addPlayer(first, last);
       } else {
         await repository.updatePlayer(PlayerRecord(
             id: widget.player!.id,
@@ -209,7 +225,7 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
             lastName: last,
             colorIndex: widget.player!.colorIndex));
       }
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop(createdId);
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -228,7 +244,8 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
             widget.player == null ? l10n.playersAdd : l10n.playersEditTitle),
         content: SizedBox(
             width: 420,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            child: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
               TextField(
                   restorationId: 'player-first-name',
                   controller: _first,
@@ -245,8 +262,17 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(_error!,
                         style: TextStyle(
-                            color: Theme.of(context).colorScheme.error)))
-            ])),
+                            color: Theme.of(context).colorScheme.error))),
+              if (widget.player == null) ...[
+                const SizedBox(height: 16),
+                const Divider(),
+                LinkedPlayerSearch(
+                  onLinked: (id) {
+                    if (mounted) Navigator.of(context).pop(id);
+                  },
+                ),
+              ],
+            ]))),
         actions: [
           TextButton(
               onPressed: _busy ? null : () => Navigator.pop(context),

@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../db/app_database.dart';
 import '../model/player.dart';
 import '../text_normalize.dart';
+import '../../features/account/profile_service.dart';
 
 class PlayerRepository {
   const PlayerRepository(this._dao);
@@ -34,6 +35,43 @@ class PlayerRepository {
         createdAt: DateTime.now().millisecondsSinceEpoch,
       ),
     );
+  }
+
+  /// Hesaba bağlı oyuncu ekler (§4.2); aynı hesap ikinci kez eklenemez,
+  /// mevcut oyuncunun id'si döner.
+  Future<int> addLinkedPlayer(UserProfile profile) async {
+    final existing = await _dao.getAllOnce();
+    final linked = existing.where((p) => p.linkedUid == profile.uid).firstOrNull;
+    if (linked != null) {
+      if (linked.archived) {
+        await _dao.updatePlayer(linked.copyWith(archived: false));
+      }
+      return linked.id;
+    }
+    final parts = profile.displayLabel.replaceFirst('@', '').split(' ');
+    final first = parts.first;
+    final last = parts.skip(1).join(' ');
+    final id = await addPlayer(first, last);
+    final row = await _dao.getById(id);
+    if (row != null) {
+      await _dao.updatePlayer(row.copyWith(
+        linkedUid: Value(profile.uid),
+        linkedUsername: Value(profile.username),
+        linkedCode: Value(profile.code),
+      ));
+    }
+    return id;
+  }
+
+  /// Hesap bağlantısını kaldırır (§4.2); geçmiş oyunlar kalır.
+  Future<void> unlinkPlayer(PlayerRecord player) async {
+    final row = await _dao.getById(player.id);
+    if (row == null) return;
+    await _dao.updatePlayer(row.copyWith(
+      linkedUid: const Value(null),
+      linkedUsername: const Value(null),
+      linkedCode: const Value(null),
+    ));
   }
 
   Future<void> updatePlayer(PlayerRecord player) async {
@@ -77,5 +115,8 @@ class PlayerRepository {
         lastName: player.lastName,
         colorIndex: player.colorIndex,
         archived: player.archived,
+        linkedUid: player.linkedUid,
+        linkedUsername: player.linkedUsername,
+        linkedCode: player.linkedCode,
       );
 }

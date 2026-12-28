@@ -1,0 +1,261 @@
+import 'dart:math';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/text_normalize.dart';
+import 'account_service.dart';
+
+/// Herkese açık profil kartı (§4): e-posta asla taşınmaz.
+class UserProfile {
+  const UserProfile({
+    required this.uid,
+    required this.username,
+    required this.code,
+    this.displayName,
+    this.photoUrl,
+    this.searchable = true,
+  });
+
+  final String uid;
+  final String username;
+  final String code;
+  final String? displayName;
+  final String? photoUrl;
+  final bool searchable;
+
+  String get displayLabel =>
+      (displayName == null || displayName!.trim().isEmpty)
+          ? '@$username'
+          : displayName!.trim();
+
+  Map<String, dynamic> toCardJson() => {
+        'uid': uid,
+        'username': username,
+        'code': code,
+        'displayName': displayName,
+        'photoUrl': photoUrl,
+        'searchable': searchable,
+      };
+
+  static UserProfile fromCardJson(Map<String, dynamic> d) => UserProfile(
+        uid: d['uid'] as String? ?? '',
+        username: d['username'] as String? ?? '',
+        code: d['code'] as String? ?? '',
+        displayName: d['displayName'] as String?,
+        photoUrl: d['photoUrl'] as String?,
+        searchable: d['searchable'] as bool? ?? true,
+      );
+}
+
+enum ProfileError { invalidUsername, usernameTaken, codeNotFound, unknown }
+
+class ProfileException implements Exception {
+  const ProfileException(this.error, [this.code]);
+  final ProfileError error;
+  final String? code;
+  @override
+  String toString() => 'ProfileException($error, $code)';
+}
+
+/// Kullanıcı adı normalizasyonu (§4.0): Türkçe ASCII'ye katlanır,
+/// küçük harf/rakam/alt çizgi, 3–20 karakter.
+String normalizeUsername(String raw) {
+  var value = searchFold(raw.trim().replaceFirst(RegExp(r'^@'), ''));
+  value = value.replaceAll(RegExp(r'[^a-z0-9_]'), '_');
+  value = value.replaceAll(RegExp(r'_+'), '_').replaceAll(RegExp(r'^_+|_+$'), '');
+  if (value.length > 20) value = value.substring(0, 20).replaceAll(RegExp(r'_+$'), '');
+  return value;
+}
+
+bool isValidUsername(String username) =>
+    RegExp(r'^[a-z0-9][a-z0-9_]{1,18}[a-z0-9]$').hasMatch(username) ||
+    RegExp(r'^[a-z0-9]{3}$').hasMatch(username);
+
+/// Google adından öneri türetir (§4.0).
+String suggestUsername(String? displayName, String? email) {
+  final fromName = normalizeUsername((displayName ?? '').replaceAll(' ', ''));
+  if (isValidUsername(fromName)) return fromName;
+  final local = (email ?? '').split('@').first;
+  final fromEmail = normalizeUsername(local);
+  if (isValidUsername(fromEmail)) return fromEmail;
+  return 'oyuncu';
+}
+
+/// CT kodu (§4.1): karışan harfler (0/O, 1/I/L) yok.
+const codeAlphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+String generateUserCode([Random? random]) {
+  final rng = random ?? Random.secure();
+  final chars = List.generate(
+      6, (_) => codeAlphabet[rng.nextInt(codeAlphabet.length)]).join();
+  return 'CT-$chars';
+}
+
+String normalizeUserCode(String raw) {
+  var value = raw.trim().toUpperCase().replaceAll(' ', '');
+  if (!value.startsWith('CT-') && value.length == 6) value = 'CT-$value';
+  return value;
+}
+
+bool isValidUserCode(String code) =>
+    RegExp(r'^CT-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$').hasMatch(code);
+
+abstract interface class ProfileService {
+  Future<UserProfile?> loadProfile(String uid);
+  Future<bool> isUsernameAvailable(String username);
+  Future<UserProfile> claimProfile({
+    required AccountUser user,
+    required String username,
+    required bool searchable,
+  });
+  Future<void> setSearchable(UserProfile profile, bool searchable);
+
+  /// Prefix arama (§4.0): min 3 karakter, en fazla 10, searchable=false
+  /// ve kendisi sonuçta çıkmaz. Boş/kısa sorguda sorgu bile yapılmaz.
+  Future<List<UserProfile>> searchByUsername(String query,
+      {required String selfUid});
+
+  /// Kodla profil kartı (§4.2); bulunamazsa genel hata.
+  Future<UserProfile> resolveCode(String code);
+}
+
+class FirestoreProfileService implements ProfileService {
+  FirestoreProfileService([FirebaseFirestore? firestore])
+      : _db = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _db;
+
+  @override
+  Future<UserProfile?> loadProfile(String uid) async {
+    final snap = await _db.collection('users').doc(uid).get();
+    final data = snap.data();
+    if (data == null || data['username'] == null) return null;
+    return UserProfile.fromCardJson({...data, 'uid': uid});
+  }
+
+  @override
+  Future<bool> isUsernameAvailable(String username) async {
+    try {
+      final snap = await _db.collection('usernames').doc(username).get();
+      return !snap.exists;
+    } on FirebaseException catch (e) {
+      // searchable=false kayıt başkasına kapalı; okunamıyorsa doludur.
+      if (e.code == 'permission-denied') return false;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<UserProfile> claimProfile({
+    required AccountUser user,
+    required String username,
+    required bool searchable,
+  }) async {
+    final normalized = normalizeUsername(username);
+    if (!isValidUsername(normalized)) {
+      throw const ProfileException(ProfileError.invalidUsername);
+    }
+    final existing = await loadProfile(user.uid);
+    if (existing != null) return existing;
+    if (!await isUsernameAvailable(normalized)) {
+      throw const ProfileException(ProfileError.usernameTaken);
+    }
+    // Kod çakışmasında yeniden üret (§4.1); kullanıcı adı çakışması
+    // batch'i kurallarca reddedilir (create-only) ve taken'a çevrilir.
+    for (var attempt = 0; attempt < 8; attempt++) {
+      final code = generateUserCode();
+      final profile = UserProfile(
+        uid: user.uid,
+        username: normalized,
+        code: code,
+        displayName: user.displayName,
+        photoUrl: user.photoUrl,
+        searchable: searchable,
+      );
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final batch = _db.batch();
+      batch.set(_db.collection('usernames').doc(normalized), profile.toCardJson());
+      batch.set(_db.collection('codes').doc(code), {'uid': user.uid});
+      batch.set(_db.collection('users').doc(user.uid), {
+        'displayName': user.displayName,
+        'photoUrl': user.photoUrl,
+        'username': normalized,
+        'code': code,
+        'searchable': searchable,
+        'createdAt': now,
+        'updatedAt': now,
+      });
+      try {
+        await batch.commit();
+        return profile;
+      } on FirebaseException catch (e) {
+        if (e.code != 'permission-denied') {
+          throw ProfileException(ProfileError.unknown, e.code);
+        }
+        if (!await isUsernameAvailable(normalized)) {
+          throw const ProfileException(ProfileError.usernameTaken);
+        }
+        // Kod çakıştı; yeni kodla tekrar dene.
+      }
+    }
+    throw const ProfileException(ProfileError.unknown, 'code-collision');
+  }
+
+  @override
+  Future<void> setSearchable(UserProfile profile, bool searchable) async {
+    final batch = _db.batch();
+    batch.update(_db.collection('users').doc(profile.uid), {
+      'searchable': searchable,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    });
+    batch.update(_db.collection('usernames').doc(profile.username),
+        {'searchable': searchable});
+    await batch.commit();
+  }
+
+  @override
+  Future<List<UserProfile>> searchByUsername(String query,
+      {required String selfUid}) async {
+    final q = normalizeUsername(query);
+    if (q.length < 3) return const [];
+    final snap = await _db
+        .collection('usernames')
+        .where('username', isGreaterThanOrEqualTo: q)
+        .where('username', isLessThan: '$q\uf8ff')
+        .where('searchable', isEqualTo: true)
+        .limit(10)
+        .get();
+    return snap.docs
+        .map((d) => UserProfile.fromCardJson(d.data()))
+        .where((p) => p.searchable && p.uid != selfUid)
+        .toList();
+  }
+
+  @override
+  Future<UserProfile> resolveCode(String code) async {
+    final normalized = normalizeUserCode(code);
+    if (!isValidUserCode(normalized)) {
+      throw const ProfileException(ProfileError.codeNotFound);
+    }
+    final snap = await _db.collection('codes').doc(normalized).get();
+    final uid = snap.data()?['uid'] as String?;
+    if (uid == null) {
+      throw const ProfileException(ProfileError.codeNotFound);
+    }
+    final profile = await loadProfile(uid);
+    if (profile == null) {
+      throw const ProfileException(ProfileError.codeNotFound);
+    }
+    return profile;
+  }
+}
+
+final profileServiceProvider =
+    Provider<ProfileService>((ref) => FirestoreProfileService());
+
+/// Girişli kullanıcının profili; yoksa null (ilk giriş kurulumu çıkar).
+final userProfileProvider =
+    FutureProvider.autoDispose.family<UserProfile?, String>((ref, uid) {
+  return ref.watch(profileServiceProvider).loadProfile(uid);
+});
