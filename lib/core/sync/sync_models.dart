@@ -1,0 +1,93 @@
+import 'dart:convert';
+import 'dart:math';
+
+/// Senkronlanabilir kayıt türleri (şartname v2 §3.3).
+abstract final class SyncEntity {
+  static const player = 'player';
+  static const session = 'session';
+  static const round = 'round';
+  static const customGame = 'customGame';
+  static const customSeries = 'customSeries';
+}
+
+/// Bulut aynasındaki tek kayıt. Drift ana kaynak, Firestore aynadır (§3.1).
+class SyncRecord {
+  const SyncRecord({
+    required this.syncId,
+    required this.entityType,
+    required this.data,
+    required this.updatedAt,
+    required this.deviceId,
+    this.deleted = false,
+  });
+
+  final String syncId;
+  final String entityType;
+
+  /// Kayıt alanları (JSON uyumlu). Round kayıtlarında `sessionSyncId` taşır.
+  final Map<String, Object?> data;
+
+  /// Milisaniye epoch; çakışmada büyük olan kazanır (§3.4).
+  final int updatedAt;
+  final String deviceId;
+
+  /// Tombstone: silme bu bayrakla taşınır, 90 gün saklanır (§3.4).
+  final bool deleted;
+
+  Map<String, Object?> toJson() => {
+        'syncId': syncId,
+        'entityType': entityType,
+        'data': data,
+        'updatedAt': updatedAt,
+        'deviceId': deviceId,
+        'deleted': deleted,
+        'schemaVersion': 1,
+      };
+
+  factory SyncRecord.fromJson(Map<String, Object?> json) => SyncRecord(
+        syncId: json['syncId']! as String,
+        entityType: json['entityType']! as String,
+        data: Map<String, Object?>.from(json['data']! as Map),
+        updatedAt: (json['updatedAt']! as num).toInt(),
+        deviceId: json['deviceId'] as String? ?? '',
+        deleted: json['deleted'] as bool? ?? false,
+      );
+
+  String encode() => jsonEncode(toJson());
+
+  factory SyncRecord.decode(String source) =>
+      SyncRecord.fromJson(Map<String, Object?>.from(jsonDecode(source) as Map));
+
+  SyncRecord copyWith({int? updatedAt, bool? deleted}) => SyncRecord(
+        syncId: syncId,
+        entityType: entityType,
+        data: data,
+        updatedAt: updatedAt ?? this.updatedAt,
+        deviceId: deviceId,
+        deleted: deleted ?? this.deleted,
+      );
+}
+
+/// Son-yazan-kazanır (§3.4): [incoming] yereldeki [localUpdatedAt]'ten
+/// yeniyse uygulanır. Eşitse uygulanmaz (deterministik, döngü yok).
+bool shouldApplyRemote({required int localUpdatedAt, required SyncRecord incoming}) =>
+    incoming.updatedAt > localUpdatedAt;
+
+/// UUID v4 (istemci üretimi, §3.2).
+String newSyncId([Random? random]) {
+  final rng = random ?? Random.secure();
+  final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  String hex(int start, int end) =>
+      bytes.sublist(start, end).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  return '${hex(0, 4)}-${hex(4, 6)}-${hex(6, 8)}-${hex(8, 10)}-${hex(10, 16)}';
+}
+
+/// Tombstone temizleme yaşı (§3.4): 90 gün. Final skor tablosu istisnadır,
+/// süresiz saklanır; o alan oturum belgesinde yaşar, tombstone değildir.
+const tombstoneRetention = Duration(days: 90);
+
+bool isTombstoneExpired(SyncRecord record, DateTime now) =>
+    record.deleted &&
+    now.millisecondsSinceEpoch - record.updatedAt > tombstoneRetention.inMilliseconds;

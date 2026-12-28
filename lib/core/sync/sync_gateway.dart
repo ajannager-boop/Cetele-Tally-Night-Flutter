@@ -1,0 +1,84 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'sync_models.dart';
+
+/// Bulut aynası geçidi. Testlerde sahte uygulanır; üretimde Firestore.
+abstract interface class SyncGateway {
+  Future<void> push(String uid, List<SyncRecord> records);
+  Future<List<SyncRecord>> pullAll(String uid);
+  Future<void> deleteUserTree(String uid);
+}
+
+/// Firestore şeması (§3.3):
+/// users/{uid}/players|sessions|customGames|customSeries/{syncId}
+/// users/{uid}/sessions/{syncId}/rounds/{roundSyncId}
+class FirestoreSyncGateway implements SyncGateway {
+  FirestoreSyncGateway([FirebaseFirestore? firestore])
+      : _db = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _db;
+
+  DocumentReference<Map<String, dynamic>> _doc(String uid, SyncRecord r) {
+    final user = _db.collection('users').doc(uid);
+    return switch (r.entityType) {
+      SyncEntity.player => user.collection('players').doc(r.syncId),
+      SyncEntity.session => user.collection('sessions').doc(r.syncId),
+      SyncEntity.customGame => user.collection('customGames').doc(r.syncId),
+      SyncEntity.customSeries => user.collection('customSeries').doc(r.syncId),
+      SyncEntity.round => user
+          .collection('sessions')
+          .doc(r.data['sessionSyncId']! as String)
+          .collection('rounds')
+          .doc(r.syncId),
+      _ => throw ArgumentError('Bilinmeyen senkron türü: ${r.entityType}'),
+    };
+  }
+
+  @override
+  Future<void> push(String uid, List<SyncRecord> records) async {
+    // Firestore batch sınırı 500; 400'lük parçalarla yaz.
+    for (var i = 0; i < records.length; i += 400) {
+      final batch = _db.batch();
+      for (final record in records.skip(i).take(400)) {
+        batch.set(_doc(uid, record), record.toJson());
+      }
+      await batch.commit();
+    }
+  }
+
+  @override
+  Future<List<SyncRecord>> pullAll(String uid) async {
+    final user = _db.collection('users').doc(uid);
+    final records = <SyncRecord>[];
+    for (final collection in ['players', 'sessions', 'customGames', 'customSeries']) {
+      final snap = await user.collection(collection).get();
+      records.addAll(snap.docs.map((d) => SyncRecord.fromJson(d.data())));
+    }
+    final sessions = await user.collection('sessions').get();
+    for (final session in sessions.docs) {
+      final rounds = await session.reference.collection('rounds').get();
+      records.addAll(rounds.docs.map((d) => SyncRecord.fromJson(d.data())));
+    }
+    return records;
+  }
+
+  @override
+  Future<void> deleteUserTree(String uid) async {
+    final user = _db.collection('users').doc(uid);
+    for (final collection in ['players', 'customGames', 'customSeries']) {
+      final snap = await user.collection(collection).get();
+      for (final doc in snap.docs) {
+        await doc.reference.delete();
+      }
+    }
+    final sessions = await user.collection('sessions').get();
+    for (final session in sessions.docs) {
+      final rounds = await session.reference.collection('rounds').get();
+      for (final round in rounds.docs) {
+        await round.reference.delete();
+      }
+      await session.reference.delete();
+    }
+    await user.delete();
+  }
+}

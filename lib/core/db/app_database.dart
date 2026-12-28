@@ -99,6 +99,28 @@ class AuditLogs extends Table {
   IntColumn get createdAt => integer()();
 }
 
+/// Senkron kimlik eşleme (şartname v2 §3.2): syncId <-> yerel id.
+class SyncMap extends Table {
+  TextColumn get syncId => text()();
+  TextColumn get entityType => text()();
+  IntColumn get localId => integer()();
+  IntColumn get updatedAt => integer().withDefault(const Constant(0))();
+  BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {syncId};
+}
+
+/// Çevrimdışı senkron kuyruğu (§3.6): gönderilemeyen değişiklikler.
+class SyncOutbox extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get syncId => text()();
+  TextColumn get entityType => text()();
+  TextColumn get payloadJson => text()();
+  IntColumn get createdAt => integer()();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+}
+
 @DriftDatabase(tables: [
   Players,
   GameSessions,
@@ -109,6 +131,8 @@ class AuditLogs extends Table {
   CustomSeries,
   CustomGames,
   AuditLogs,
+  SyncMap,
+  SyncOutbox,
 ], daos: [PlayerDao])
 class AppDatabase extends _$AppDatabase {
   AppDatabase()
@@ -127,7 +151,7 @@ class AppDatabase extends _$AppDatabase {
   PlayerDao get playerDao => PlayerDao(this);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -135,6 +159,10 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (migrator, from, to) async {
           if (from < 5) {
             await migrator.addColumn(players, players.archived);
+          }
+          if (from < 6) {
+            await migrator.createTable(syncMap);
+            await migrator.createTable(syncOutbox);
           }
         },
         beforeOpen: (details) async {
