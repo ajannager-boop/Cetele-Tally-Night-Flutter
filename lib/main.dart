@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,47 +12,42 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = await SharedPreferences.getInstance();
 
-  // Firebase başlatılamazsa (çevrimdışı ilk açılış, yapılandırma hatası)
-  // uygulama misafir/offline tam çalışır; hesap ekranı durumu söyler.
-  var firebaseReady = false;
-  AccountError? initialAccountError;
-  var pendingAccountReturn = false;
-  firebaseReady = await ensureFirebaseInitialized();
-  if (firebaseReady) {
-    try {
-    // Önceki sürümde popup hatasından redirect'e düşülmüş olabilir. Dönüş
-    // sonucunu ilk kareden önce topla ki oturum durumu UI'da doğru görünsün.
-    // Hata misafir/offline kullanımı engellemez.
-    // Redirect dönüşü işareti: sonuç ne olursa olsun işaret temizlenir ve
-    // kullanıcı hesap ekranına döner (başarıda profili, hatada hata metni).
-    pendingAccountReturn =
-        preferences.getBool(pendingAccountReturnKey) ?? false;
-    if (pendingAccountReturn) {
-      await preferences.remove(pendingAccountReturnKey);
-    }
-    try {
-      await FirebaseAccountService()
-          .completeRedirectSignIn()
-          .timeout(const Duration(seconds: 8));
-    } on AccountException catch (e) {
-      initialAccountError = e.error;
-    } catch (_) {
-      initialAccountError = AccountError.unknown;
-    }
-    } catch (_) {
-      // Redirect sonucu toplanamadı; misafir kullanımı sürer.
-    }
+  // Redirect dönüşü işareti senkron okunur; splash hesap ekranını açar.
+  final pendingAccountReturn =
+      preferences.getBool(pendingAccountReturnKey) ?? false;
+  if (pendingAccountReturn) {
+    unawaited(preferences.remove(pendingAccountReturnKey));
   }
 
+  // Firebase başlatma ve redirect sonucu runApp'i BEKLETMEZ: dönüşte
+  // bunlar takılırsa sayfa yeşil HTML arka planında kilitli kalıyordu.
+  // Uygulama hemen açılır, hesap durumu arka planda güncellenir.
+  final container = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(preferences),
+      pendingAccountReturnProvider.overrideWithValue(pendingAccountReturn),
+    ],
+  );
   runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(preferences),
-        firebaseReadyProvider.overrideWith(() => FirebaseReadyNotifier(firebaseReady)),
-        initialAccountErrorProvider.overrideWithValue(initialAccountError),
-        pendingAccountReturnProvider.overrideWithValue(pendingAccountReturn),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: const CeteleApp(),
     ),
   );
+  unawaited(_initAccount(container));
+}
+
+Future<void> _initAccount(ProviderContainer container) async {
+  final ready = await ensureFirebaseInitialized();
+  if (!ready) return;
+  container.read(firebaseReadyProvider.notifier).set(true);
+  try {
+    await FirebaseAccountService()
+        .completeRedirectSignIn()
+        .timeout(const Duration(seconds: 8));
+  } on AccountException catch (e) {
+    container.read(initialAccountErrorProvider.notifier).set(e.error);
+  } catch (_) {
+    container.read(initialAccountErrorProvider.notifier).set(AccountError.unknown);
+  }
 }

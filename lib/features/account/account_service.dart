@@ -323,7 +323,7 @@ Future<bool> ensureFirebaseInitialized() async {
     try {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
-      ).timeout(const Duration(seconds: 15));
+      ).timeout(const Duration(seconds: 8));
       return true;
     } on FirebaseException catch (e) {
       if (e.code == 'duplicate-app') return true;
@@ -341,7 +341,16 @@ final accountServiceProvider = Provider<AccountService>(
 
 /// Açılışta redirect sonucu toplanırken oluşan hata. Misafir kullanımı
 /// engellemez; hesap ekranında kullanıcıya gösterilir.
-final initialAccountErrorProvider = Provider<AccountError?>((ref) => null);
+final initialAccountErrorProvider =
+    NotifierProvider<InitialAccountErrorNotifier, AccountError?>(
+        InitialAccountErrorNotifier.new);
+
+class InitialAccountErrorNotifier extends Notifier<AccountError?> {
+  @override
+  AccountError? build() => null;
+
+  void set(AccountError? value) => state = value;
+}
 
 final accountUserProvider = StreamProvider<AccountUser?>((ref) {
   if (!ref.watch(firebaseReadyProvider)) {
