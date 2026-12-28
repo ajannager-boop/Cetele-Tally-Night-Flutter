@@ -202,7 +202,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     if (initialAccountError != null) ...[
                       const SizedBox(height: 14),
                       Text(
-                        accountErrorText(l10n, initialAccountError),
+                        initialAccountError.code == null
+                            ? accountErrorText(l10n, initialAccountError.error)
+                            : '${accountErrorText(l10n, initialAccountError.error)} (${l10n.accountErrorCode(initialAccountError.code!)})',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.error,

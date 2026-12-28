@@ -34,10 +34,13 @@ Future<void> main() async {
       child: const CeteleApp(),
     ),
   );
-  unawaited(_initAccount(container));
+  unawaited(_initAccount(container, pendingAccountReturn));
 }
 
-Future<void> _initAccount(ProviderContainer container) async {
+Future<void> _initAccount(
+  ProviderContainer container,
+  bool pendingAccountReturn,
+) async {
   var ready = false;
   for (var attempt = 0; attempt < 3 && !ready; attempt++) {
     if (attempt > 0) {
@@ -47,14 +50,28 @@ Future<void> _initAccount(ProviderContainer container) async {
   }
   container.read(firebaseInitFailedProvider.notifier).set(!ready);
   if (!ready) return;
-  container.read(firebaseReadyProvider.notifier).set(true);
+  // Redirect sonucu, firebaseReady=true yapılıp authStateChanges()
+  // dinleyicisi abone OLMADAN önce toplanır: dinleyici önce abone
+  // olursa SDK redirect olayını iç başlatmada tüketip
+  // getRedirectResult()'a kullanıcı bırakmayabiliyor (canlıda sessiz
+  // oturumsuz dönüşün olası nedeni).
   try {
-    await FirebaseAccountService()
+    final user = await FirebaseAccountService()
         .completeRedirectSignIn()
         .timeout(const Duration(seconds: 8));
+    if (pendingAccountReturn && user == null) {
+      // Dönüş bekleniyordu ama oturum yok: sessiz misafir ekranı yerine
+      // hesap ekranında görünür hata bırak.
+      container.read(initialAccountErrorProvider.notifier).set(
+            const AccountException(AccountError.unknown, 'redirect-no-user'),
+          );
+    }
   } on AccountException catch (e) {
-    container.read(initialAccountErrorProvider.notifier).set(e.error);
-  } catch (_) {
-    container.read(initialAccountErrorProvider.notifier).set(AccountError.unknown);
+    container.read(initialAccountErrorProvider.notifier).set(e);
+  } catch (e) {
+    container.read(initialAccountErrorProvider.notifier).set(
+          AccountException(AccountError.unknown, '$e'),
+        );
   }
+  container.read(firebaseReadyProvider.notifier).set(true);
 }

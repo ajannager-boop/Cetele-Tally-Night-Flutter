@@ -116,8 +116,13 @@ class FirebaseAccountService implements AccountService {
   Future<AccountUser?> completeRedirectSignIn() async {
     if (!kIsWeb) return _map(_auth.currentUser);
     try {
+      // Kalıcılık açıkça LOCAL: varsayılan da bu ama redirect dönüşünde
+      // oturumun IndexedDB'ye yazıldığını garanti etmek için sabitliyoruz.
+      await _auth.setPersistence(Persistence.LOCAL);
       final credential = await _auth.getRedirectResult();
-      return _map(credential.user ?? _auth.currentUser);
+      final user = _map(credential.user ?? _auth.currentUser);
+      debugPrint('Çetele redirect sonucu: ${user?.uid ?? 'kullanıcı yok'}');
+      return user;
     } on FirebaseAuthException catch (e) {
       throw accountExceptionFor(e.code);
     }
@@ -151,16 +156,25 @@ class FirebaseAccountService implements AccountService {
   Future<AccountUser?> signInWithGoogle() async {
     try {
       if (kIsWeb) {
-        // Tek akış: yalnız redirect. Popup, COOP/tarayıcı davranışı yüzünden
-        // kullanıcı hesabı seçtikten sonra kapanmış sayılıp
-        // popup-closed-by-user verebiliyor. Redirect öncesi dönüş işareti
-        // bırakılır; uygulama yeniden açıldığında main() sonucu
-        // getRedirectResult() ile toplar ve hesap ekranını açar.
-        return await signInWithWebRedirect(() async {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool(pendingAccountReturnKey, true);
-          await _auth.signInWithRedirect(_provider);
-        });
+        // Birincil akış popup: COOP artık same-origin-allow-popups olduğu
+        // için popup ana sayfayla iletişim kurabiliyor (eski
+        // popup-closed-by-user, COOP same-origin iken oluşuyordu).
+        // Redirect akışı canlıda sessizce oturumsuz dönüyordu; popup
+        // sonucu aynı sayfada, senkron olarak verir. Popup engellenirse
+        // redirect'e düşülür; dönüş işareti bırakılır, main() sonucu
+        // getRedirectResult() ile toplar.
+        await _auth.setPersistence(Persistence.LOCAL);
+        return await signInWithWebPopup(
+          popup: () async {
+            final cred = await _auth.signInWithPopup(_provider);
+            return _map(cred.user);
+          },
+          redirect: () async {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setBool(pendingAccountReturnKey, true);
+            await _auth.signInWithRedirect(_provider);
+          },
+        );
       }
       final credential = await _androidCredential();
       final cred = await _auth.signInWithCredential(credential);
@@ -246,16 +260,27 @@ class FirebaseAccountService implements AccountService {
   }
 }
 
-/// Web redirect girişini başlatır. Sayfa Google'a yönleneceği için
-/// kullanıcı burada dönmez; sonuç dönüşte completeRedirectSignIn() ve
-/// authStateChanges() ile yakalanır. Hata UI hata türüne çevrilir.
-Future<AccountUser?> signInWithWebRedirect(
-  Future<void> Function() redirect,
-) async {
+/// Web girişini popup ile dener; popup engellenirse/desteklenmezse
+/// redirect akışına düşer (sayfa Google'a yönlenir, kullanıcı burada
+/// dönmez; sonuç dönüşte completeRedirectSignIn() ile toplanır).
+/// Kullanıcı popup'ı kapatırsa hata sessizce yutulmaz, UI'ya taşınır.
+Future<AccountUser?> signInWithWebPopup({
+  required Future<AccountUser?> Function() popup,
+  required Future<void> Function() redirect,
+}) async {
   try {
-    await redirect();
-    return null;
+    return await popup();
   } on FirebaseAuthException catch (e) {
+    if (e.code == 'popup-blocked' ||
+        e.code == 'operation-not-supported-in-this-environment') {
+      debugPrint('Çetele popup engellendi (${e.code}), redirect deneniyor');
+      try {
+        await redirect();
+        return null;
+      } on FirebaseAuthException catch (e2) {
+        throw accountExceptionFor(e2.code);
+      }
+    }
     throw accountExceptionFor(e.code);
   }
 }
@@ -357,14 +382,14 @@ final accountServiceProvider = Provider<AccountService>(
 /// Açılışta redirect sonucu toplanırken oluşan hata. Misafir kullanımı
 /// engellemez; hesap ekranında kullanıcıya gösterilir.
 final initialAccountErrorProvider =
-    NotifierProvider<InitialAccountErrorNotifier, AccountError?>(
+    NotifierProvider<InitialAccountErrorNotifier, AccountException?>(
         InitialAccountErrorNotifier.new);
 
-class InitialAccountErrorNotifier extends Notifier<AccountError?> {
+class InitialAccountErrorNotifier extends Notifier<AccountException?> {
   @override
-  AccountError? build() => null;
+  AccountException? build() => null;
 
-  void set(AccountError? value) => state = value;
+  void set(AccountException? value) => state = value;
 }
 
 final accountUserProvider = StreamProvider<AccountUser?>((ref) {

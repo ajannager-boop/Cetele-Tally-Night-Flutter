@@ -99,6 +99,10 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // Formspree vb. dokunulmaz
+  // Firebase Auth işleyicisi (/__/auth/handler) SW'ye hiç uğramasın:
+  // navigasyonu yakalayıp önbelleğe almak redirect giriş dönüşünü
+  // sessizce bozabiliyordu.
+  if (url.pathname.startsWith('/__/')) return;
   const path = url.pathname.replace(/^\/+/, '');
   if (request.mode === 'navigate' || NETWORK_FIRST.has(path) || path.startsWith('assets/fonts/')) {
     event.respondWith(networkFirst(request));

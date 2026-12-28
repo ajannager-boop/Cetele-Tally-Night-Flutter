@@ -114,21 +114,41 @@ void main() {
     expect(find.text('Google ile giriş yap'), findsOneWidget);
   });
 
-  test('web girişi redirect akışıdır; sonuç dönüşte toplanır', () async {
+  test('web girişi popup birincil; engellenirse redirect yedeği', () async {
+    // Popup başarılıysa kullanıcı senkron döner, redirect başlamaz.
     var redirectStarted = false;
-    final user = await signInWithWebRedirect(() async {
-      redirectStarted = true;
-    });
-    expect(redirectStarted, isTrue);
-    expect(user, isNull);
+    final user = await signInWithWebPopup(
+      popup: () async => const AccountUser(uid: 'u1'),
+      redirect: () async => redirectStarted = true,
+    );
+    expect(user?.uid, 'u1');
+    expect(redirectStarted, isFalse);
 
+    // Popup engellenirse redirect'e düşülür.
+    final fallback = await signInWithWebPopup(
+      popup: () async =>
+          throw FirebaseAuthException(code: 'popup-blocked'),
+      redirect: () async => redirectStarted = true,
+    );
+    expect(fallback, isNull);
+    expect(redirectStarted, isTrue);
+
+    // Kullanıcı popup'ı kapatırsa hata sessiz yutulmaz.
     await expectLater(
-      signInWithWebRedirect(
-        () async => throw FirebaseAuthException(code: 'unauthorized-domain'),
+      signInWithWebPopup(
+        popup: () async =>
+            throw FirebaseAuthException(code: 'popup-closed-by-user'),
+        redirect: () async {},
       ),
       throwsA(isA<AccountException>()
-          .having((e) => e.error, 'error', AccountError.notConfigured)),
+          .having((e) => e.error, 'error', AccountError.cancelled)
+          .having((e) => e.code, 'code', 'popup-closed-by-user')),
     );
+  });
+
+  test('service worker Firebase Auth işleyicisine dokunmaz', () {
+    final sw = File('web/service_worker.js').readAsStringSync();
+    expect(sw, contains("startsWith('/__/')"));
   });
 
   test('hosting başlıkları redirect dönüşünü engellemez', () {
