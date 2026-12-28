@@ -3281,4 +3281,73 @@ class AppLocalizationsTr extends AppLocalizations {
   String accountErrorCode(Object arg1) {
     return 'Hata kodu: $arg1';
   }
+
+  @override
+  String get syncTitle => 'Senkron';
+
+  @override
+  String get syncStatusSynced => 'Senkronlandı';
+
+  @override
+  String get syncStatusSyncing => 'Senkronlanıyor…';
+
+  @override
+  String get syncStatusIdle => 'Henüz senkronlanmadı';
+
+  @override
+  String get syncStatusError => 'Senkron hatası';
+
+  @override
+  String syncPending(String count) {
+    return 'Bekleyen $count değişiklik';
+  }
+
+  @override
+  String syncLastAt(String time) {
+    return 'Son senkron: $time';
+  }
+
+  @override
+  String get syncNowButton => 'Şimdi senkronla';
+
+  @override
+  String get syncChoiceTitle => 'Kayıtların nasıl birleşsin?';
+
+  @override
+  String syncChoiceBody(String localPlayers, String localSessions,
+      String cloudPlayers, String cloudSessions) {
+    return 'Bu cihazda $localPlayers oyuncu ve $localSessions oyun, hesabında $cloudPlayers oyuncu ve $cloudSessions oyun var. Hiçbir seçim sessiz veri kaybı yapmaz.';
+  }
+
+  @override
+  String get syncChoiceMerge => 'Birleştir (önerilen)';
+
+  @override
+  String get syncChoiceMergeBody =>
+      'İki tarafın kayıtları birleşir, çakışmada son yazan kazanır.';
+
+  @override
+  String get syncChoiceDownload => 'Bulutu indir';
+
+  @override
+  String get syncChoiceDownloadBody =>
+      'Cihazdaki kayıtlar önce otomatik yedeklenir, sonra hesabındaki kayıtlarla değiştirilir.';
+
+  @override
+  String get syncChoiceUpload => 'Yereli yükle';
+
+  @override
+  String get syncChoiceUploadBody =>
+      'Hesabındaki kayıtlar bu cihazınkilerle değiştirilir. Onay ister.';
+
+  @override
+  String get syncUploadConfirmTitle => 'Bulut değiştirilsin mi?';
+
+  @override
+  String get syncUploadConfirmBody =>
+      'Hesabındaki kayıtlar bu cihazınkilerle değiştirilecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get syncWelcomeDownloaded =>
+      'Hesabındaki kayıtlar bu cihaza indirildi.';
 }

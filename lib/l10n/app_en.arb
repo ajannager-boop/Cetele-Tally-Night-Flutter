@@ -1662,5 +1662,54 @@
   "settingsAccountGuest": "No account (offline)",
   "genericSaveFailed": "The hand could not be saved. Try again.",
   "kingComplete20": "All 20 hands are complete.",
-  "accountErrorCode": "Error code: {arg1}"
+  "accountErrorCode": "Error code: {arg1}",
+  "syncTitle": "Sync",
+  "syncStatusSynced": "Synced",
+  "syncStatusSyncing": "Syncing…",
+  "syncStatusIdle": "Not synced yet",
+  "syncStatusError": "Sync error",
+  "syncPending": "{count} pending changes",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncLastAt": "Last sync: {time}",
+  "@syncLastAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNowButton": "Sync now",
+  "syncChoiceTitle": "How should your records combine?",
+  "syncChoiceBody": "This device has {localPlayers} players and {localSessions} games; your account has {cloudPlayers} players and {cloudSessions} games. No choice silently loses data.",
+  "@syncChoiceBody": {
+    "placeholders": {
+      "localPlayers": {
+        "type": "String"
+      },
+      "localSessions": {
+        "type": "String"
+      },
+      "cloudPlayers": {
+        "type": "String"
+      },
+      "cloudSessions": {
+        "type": "String"
+      }
+    }
+  },
+  "syncChoiceMerge": "Merge (recommended)",
+  "syncChoiceMergeBody": "Records from both sides combine; on conflict the latest wins.",
+  "syncChoiceDownload": "Download from cloud",
+  "syncChoiceDownloadBody": "Device records are backed up automatically first, then replaced with your account records.",
+  "syncChoiceUpload": "Upload this device",
+  "syncChoiceUploadBody": "Account records are replaced with this device's. Asks for confirmation.",
+  "syncUploadConfirmTitle": "Replace cloud records?",
+  "syncUploadConfirmBody": "Your account records will be replaced with this device's. This cannot be undone.",
+  "syncWelcomeDownloaded": "Your account records were downloaded to this device."
 }

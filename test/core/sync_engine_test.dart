@@ -187,4 +187,80 @@ void main() {
       expect(rules, contains('match /usernames/{username}'));
     });
   });
+
+  group('ilk giriş birleştirme (§3.5)', () {
+    late AppDatabase db;
+    late FakeGateway gateway;
+    late SyncEngine engine;
+
+    setUp(() {
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      gateway = FakeGateway();
+      engine = SyncEngine(db, gateway, deviceId: 'test-device');
+    });
+    tearDown(() => db.close());
+
+    SyncRecord cloudPlayer(String id, String name) => SyncRecord(
+          syncId: id,
+          entityType: SyncEntity.player,
+          data: {'firstName': name, 'createdAt': 1000},
+          updatedAt: 1000,
+          deviceId: 'other',
+        );
+
+    Future<void> seedLocal(String name) => db.into(db.players).insert(
+          PlayersCompanion.insert(firstName: name, createdAt: 2000),
+        );
+
+    test('üç durum doğru tespit edilir', () async {
+      expect((await engine.assessFirstSync('u')).situation,
+          FirstSyncSituation.bothEmpty);
+      await seedLocal('Yerel');
+      expect((await engine.assessFirstSync('u')).situation,
+          FirstSyncSituation.localOnly);
+      gateway.store['c1'] = cloudPlayer('c1', 'Bulut');
+      final both = await engine.assessFirstSync('u');
+      expect(both.situation, FirstSyncSituation.bothFull);
+      expect(both.localPlayers, 1);
+      expect(both.cloudPlayers, 1);
+    });
+
+    test('yerel boş bulut dolu: indirir', () async {
+      gateway.store['c1'] = cloudPlayer('c1', 'Bulut');
+      expect((await engine.assessFirstSync('u')).situation,
+          FirstSyncSituation.cloudOnly);
+      await engine.syncNow('u');
+      final players = await db.select(db.players).get();
+      expect(players.single.firstName, 'Bulut');
+    });
+
+    test('birleştir: iki taraf da kaybolmaz', () async {
+      await seedLocal('Yerel');
+      gateway.store['c1'] = cloudPlayer('c1', 'Bulut');
+      await engine.syncNow('u');
+      final names =
+          (await db.select(db.players).get()).map((p) => p.firstName).toSet();
+      expect(names, {'Yerel', 'Bulut'});
+      expect(gateway.store.values.where((r) => !r.deleted).length, 2);
+    });
+
+    test('bulutu indir: yerel bulutla değişir', () async {
+      await seedLocal('Yerel');
+      gateway.store['c1'] = cloudPlayer('c1', 'Bulut');
+      await engine.replaceLocalWithCloud('u');
+      final players = await db.select(db.players).get();
+      expect(players.single.firstName, 'Bulut');
+    });
+
+    test('yereli yükle: bulut-only tombstone olur', () async {
+      await seedLocal('Yerel');
+      gateway.store['c1'] = cloudPlayer('c1', 'Bulut');
+      await engine.replaceCloudWithLocal('u');
+      expect(gateway.store['c1']!.deleted, isTrue);
+      final live = gateway.store.values.where((r) => !r.deleted).toList();
+      expect(live.single.data['firstName'], 'Yerel');
+      // Yerel veri yerinde durur.
+      expect((await db.select(db.players).get()).single.firstName, 'Yerel');
+    });
+  });
 }

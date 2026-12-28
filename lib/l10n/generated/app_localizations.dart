@@ -6019,6 +6019,121 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error code: {arg1}'**
   String accountErrorCode(Object arg1);
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncStatusSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncStatusSynced;
+
+  /// No description provided for @syncStatusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncStatusSyncing;
+
+  /// No description provided for @syncStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncStatusIdle;
+
+  /// No description provided for @syncStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync error'**
+  String get syncStatusError;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending changes'**
+  String syncPending(String count);
+
+  /// No description provided for @syncLastAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync: {time}'**
+  String syncLastAt(String time);
+
+  /// No description provided for @syncNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowButton;
+
+  /// No description provided for @syncChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How should your records combine?'**
+  String get syncChoiceTitle;
+
+  /// No description provided for @syncChoiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has {localPlayers} players and {localSessions} games; your account has {cloudPlayers} players and {cloudSessions} games. No choice silently loses data.'**
+  String syncChoiceBody(String localPlayers, String localSessions,
+      String cloudPlayers, String cloudSessions);
+
+  /// No description provided for @syncChoiceMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge (recommended)'**
+  String get syncChoiceMerge;
+
+  /// No description provided for @syncChoiceMergeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Records from both sides combine; on conflict the latest wins.'**
+  String get syncChoiceMergeBody;
+
+  /// No description provided for @syncChoiceDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download from cloud'**
+  String get syncChoiceDownload;
+
+  /// No description provided for @syncChoiceDownloadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Device records are backed up automatically first, then replaced with your account records.'**
+  String get syncChoiceDownloadBody;
+
+  /// No description provided for @syncChoiceUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload this device'**
+  String get syncChoiceUpload;
+
+  /// No description provided for @syncChoiceUploadBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Account records are replaced with this device\'s. Asks for confirmation.'**
+  String get syncChoiceUploadBody;
+
+  /// No description provided for @syncUploadConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace cloud records?'**
+  String get syncUploadConfirmTitle;
+
+  /// No description provided for @syncUploadConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account records will be replaced with this device\'s. This cannot be undone.'**
+  String get syncUploadConfirmBody;
+
+  /// No description provided for @syncWelcomeDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account records were downloaded to this device.'**
+  String get syncWelcomeDownloaded;
 }
 
 class _AppLocalizationsDelegate

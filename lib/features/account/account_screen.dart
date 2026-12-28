@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/install/install_prompt.dart';
+import '../../core/sync/sync_models.dart';
+import '../../core/sync/sync_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/brand_widgets.dart';
@@ -304,6 +306,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    _SyncCard(uid: user.uid),
+                    const SizedBox(height: 16),
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _signOut,
                       icon: const Icon(Icons.logout_rounded),
@@ -394,6 +398,169 @@ class _InstallSectionState extends State<_InstallSection> {
                   ? l10n.accountInstallIosSteps
                   : l10n.accountInstallManualSteps,
               style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Senkron durumu + manuel senkron + ilk giriş seçimi (§3.5-3.6).
+class _SyncCard extends ConsumerWidget {
+  const _SyncCard({required this.uid});
+
+  final String uid;
+
+  String _timeText(BuildContext context, int ms) {
+    final dt = DateTime.fromMillisecondsSinceEpoch(ms);
+    final localizations = MaterialLocalizations.of(context);
+    return '${localizations.formatShortDate(dt)} '
+        '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(dt))}';
+  }
+
+  Future<void> _choose(
+      BuildContext context, WidgetRef ref, FirstSyncChoice choice) async {
+    final l10n = AppLocalizations.of(context)!;
+    if (choice == FirstSyncChoice.uploadReplace) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.syncUploadConfirmTitle),
+          content: Text(l10n.syncUploadConfirmBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.syncChoiceUpload),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
+    }
+    await resolveFirstSync(ref, uid, choice);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final sync = ref.watch(syncStateProvider);
+    final statusText = switch (sync.status) {
+      SyncStatus.synced => l10n.syncStatusSynced,
+      SyncStatus.syncing => l10n.syncStatusSyncing,
+      SyncStatus.error => l10n.syncStatusError,
+      SyncStatus.needsChoice => l10n.syncChoiceTitle,
+      SyncStatus.idle => l10n.syncStatusIdle,
+    };
+    return BrandCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                sync.status == SyncStatus.error
+                    ? Icons.sync_problem_rounded
+                    : Icons.cloud_done_rounded,
+                color: sync.status == SyncStatus.error
+                    ? theme.colorScheme.error
+                    : BrandColors.gold,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(l10n.syncTitle,
+                    style: theme.textTheme.titleMedium),
+              ),
+              if (sync.status == SyncStatus.syncing)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(statusText, style: theme.textTheme.bodyMedium),
+          if (sync.lastSyncedAt != null)
+            Text(
+              l10n.syncLastAt(_timeText(context, sync.lastSyncedAt!)),
+              style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant),
+            ),
+          if (sync.pending > 0)
+            Text(
+              l10n.syncPending('${sync.pending}'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant),
+            ),
+          if (sync.status == SyncStatus.error && sync.errorCode != null)
+            Text(
+              l10n.accountErrorCode(sync.errorCode!),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.error),
+            ),
+          if (sync.status == SyncStatus.needsChoice &&
+              sync.assessment != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              l10n.syncChoiceBody(
+                '${sync.assessment!.localPlayers}',
+                '${sync.assessment!.localSessions}',
+                '${sync.assessment!.cloudPlayers}',
+                '${sync.assessment!.cloudSessions}',
+              ),
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => _choose(context, ref, FirstSyncChoice.merge),
+              style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52)),
+              child: Text(l10n.syncChoiceMerge),
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.syncChoiceMergeBody,
+                style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () =>
+                  _choose(context, ref, FirstSyncChoice.downloadReplace),
+              style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52)),
+              child: Text(l10n.syncChoiceDownload),
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.syncChoiceDownloadBody,
+                style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () =>
+                  _choose(context, ref, FirstSyncChoice.uploadReplace),
+              style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52)),
+              child: Text(l10n.syncChoiceUpload),
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.syncChoiceUploadBody,
+                style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant)),
+          ] else ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: sync.status == SyncStatus.syncing
+                  ? null
+                  : () => runSync(ref, uid),
+              icon: const Icon(Icons.sync_rounded),
+              label: Text(l10n.syncNowButton),
+              style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52)),
             ),
           ],
         ],

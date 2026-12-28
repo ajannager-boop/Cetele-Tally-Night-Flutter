@@ -10,6 +10,7 @@ import '../../core/backup/backup_file_service.dart';
 import '../../core/backup/backup_manager.dart';
 import '../../core/db/providers.dart';
 import '../../core/settings/settings.dart';
+import '../../core/sync/sync_service.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
@@ -354,6 +355,7 @@ class _AccountSettingsCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final user = ref.watch(accountUserProvider).value;
+    final sync = ref.watch(syncStateProvider);
     return BrandCard(
       onTap: () => AppNavigator.pushUnique<void>(
           context, 'account', (_) => const AccountScreen()),
@@ -381,6 +383,21 @@ class _AccountSettingsCard extends ConsumerWidget {
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
+              if (user != null)
+                Text(
+                  switch (sync.status) {
+                    SyncStatus.synced => l10n.syncStatusSynced,
+                    SyncStatus.syncing => l10n.syncStatusSyncing,
+                    SyncStatus.error => l10n.syncStatusError,
+                    SyncStatus.needsChoice => l10n.syncChoiceTitle,
+                    SyncStatus.idle => l10n.syncStatusIdle,
+                  },
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: sync.status == SyncStatus.error
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
             ],
           ),
         ),
