@@ -6243,6 +6243,12 @@ abstract class AppLocalizations {
   /// **'Type a username (at least 3 letters)'**
   String get playerSearchHint;
 
+  /// No description provided for @playerSearchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Search is unavailable right now. Check your connection and try again.'**
+  String get playerSearchError;
+
   /// No description provided for @playerSearchEmpty.
   ///
   /// In en, this message translates to:

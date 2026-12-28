@@ -79,15 +79,15 @@ void main() {
       // Varsayılanlar: dil sistem, tema koyu
       expect(preferences.getString('language'), isNull);
       expect(preferences.getString('theme'), isNull);
-      final darkChip =
-          tester.widget<BrandChip>(find.widgetWithText(BrandChip, 'Dark'));
-      expect(darkChip.selected, isTrue);
+      // Android paritesi: dil/tema çip değil radyo satırı.
+      expect(find.widgetWithText(BrandChip, 'Dark'), findsNothing);
+      expect(find.byIcon(Icons.radio_button_checked_rounded), findsWidgets);
 
-      await tester.tap(find.widgetWithText(BrandChip, 'Türkçe'));
+      await tester.tap(find.text('Türkçe'));
       await settle(tester);
       expect(preferences.getString('language'), 'tr');
 
-      await tester.tap(find.widgetWithText(BrandChip, 'Light'));
+      await tester.tap(find.text('Light'));
       await settle(tester);
       expect(preferences.getString('theme'), 'light');
 
@@ -133,13 +133,13 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
 
       // Türkçe seç → ekran anında Türkçe
-      await tester.tap(find.widgetWithText(BrandChip, 'Türkçe'));
+      await tester.tap(find.text('Türkçe'));
       await settle(tester);
       expect(find.text('Ayarlar'), findsOneWidget);
       expect(preferences.getString('language'), 'tr');
 
       // Tema açık → uygulama açık temaya geçer
-      await tester.tap(find.widgetWithText(BrandChip, 'Açık'));
+      await tester.tap(find.text('Açık'));
       await settle(tester);
       expect(preferences.getString('theme'), 'light');
       final context = tester.element(find.byType(SettingsScreen));

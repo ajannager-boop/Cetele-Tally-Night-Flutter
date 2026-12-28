@@ -10,7 +10,6 @@ import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
 import '../../core/theme/brand_background.dart';
-import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -477,6 +476,14 @@ class _RoundEditDialogState extends ConsumerState<_RoundEditDialog> {
   }
 }
 
+/// Android ScoreChartCard paleti (sıra bazlı, avatar rengi değil).
+const historyChartColors = <Color>[
+  Color(0xFF0C6B4F),
+  Color(0xFFB5502E),
+  Color(0xFF3366CC),
+  Color(0xFF8F6B14),
+];
+
 class _CumulativeChart extends StatelessWidget {
   const _CumulativeChart({
     required this.snapshot,
@@ -495,7 +502,8 @@ class _CumulativeChart extends StatelessWidget {
 
     List<int> seriesFor(int playerId) {
       var running = 0;
-      final points = <int>[];
+      // Android: seri 0'dan başlar, her el bir nokta ekler.
+      final points = <int>[0];
       for (final round in rounds) {
         running += round.scoresByPlayerId[playerId] ?? 0;
         for (final penalty in round.penalties) {
@@ -512,7 +520,8 @@ class _CumulativeChart extends StatelessWidget {
       for (final player in players)
         _ChartSeries(
           label: player.fullName,
-          color: avatarGradients[player.colorIndex % avatarGradients.length].$2,
+          color: historyChartColors[
+              players.indexOf(player) % historyChartColors.length],
           values: seriesFor(player.id),
         ),
     ];
@@ -521,30 +530,32 @@ class _CumulativeChart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: 170,
+          height: 180,
           child: CustomPaint(
             painter: _ChartPainter(series),
-            size: const Size(double.infinity, 170),
+            size: const Size(double.infinity, 180),
           ),
         ),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 14,
-          runSpacing: 6,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final s in series)
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: s.color,
-                    shape: BoxShape.circle,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: s.color,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Text(s.label, style: theme.textTheme.bodySmall),
-              ]),
+                  const SizedBox(width: 6),
+                  Text(s.label, style: theme.textTheme.bodySmall),
+                ]),
+              ),
           ],
         ),
       ],
@@ -571,51 +582,37 @@ class _ChartPainter extends CustomPainter {
     if (series.isEmpty) return;
     final all = [for (final s in series) ...s.values];
     if (all.isEmpty) return;
-    var minValue = all.reduce(math.min);
-    var maxValue = all.reduce(math.max);
-    if (minValue == maxValue) {
-      minValue -= 1;
-      maxValue += 1;
-    }
-    const left = 8.0;
-    const right = 8.0;
-    const top = 12.0;
-    const bottom = 12.0;
-    final width = size.width - left - right;
-    final height = size.height - top - bottom;
-    final count = series.first.values.length;
-    double x(int index) =>
-        count <= 1 ? left + width / 2 : left + width * index / (count - 1);
-    double y(int value) =>
-        top + height * (1 - (value - minValue) / (maxValue - minValue));
-
-    if (minValue <= 0 && maxValue >= 0) {
-      final zeroPaint = Paint()
-        ..color = Colors.white24
-        ..strokeWidth = 1;
-      canvas.drawLine(
-          Offset(left, y(0)), Offset(left + width, y(0)), zeroPaint);
-    }
+    final minValue = all.reduce(math.min).toDouble();
+    final maxValue = all.reduce(math.max).toDouble();
+    final range = (maxValue - minValue) > 0 ? maxValue - minValue : 1.0;
+    // Android: stepX = genişlik / el sayısı (nokta sayısı - 1),
+    // y 8px iç boşlukla, çizgi 3px, nokta yarıçapı 4px, ızgara yok.
+    final rounds = series.first.values.length - 1;
+    final stepX = rounds > 0 ? size.width / rounds : size.width;
+    Offset point(int index, int value) => Offset(
+          index * stepX,
+          size.height - ((value - minValue) / range) * (size.height - 16) - 8,
+        );
     for (final s in series) {
       final path = Path();
       for (var i = 0; i < s.values.length; i++) {
-        final point = Offset(x(i), y(s.values[i]));
+        final pt = point(i, s.values[i]);
         if (i == 0) {
-          path.moveTo(point.dx, point.dy);
+          path.moveTo(pt.dx, pt.dy);
         } else {
-          path.lineTo(point.dx, point.dy);
+          path.lineTo(pt.dx, pt.dy);
         }
       }
-      final linePaint = Paint()
-        ..color = s.color
-        ..strokeWidth = 2.5
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round;
-      canvas.drawPath(path, linePaint);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = s.color
+          ..strokeWidth = 3
+          ..style = PaintingStyle.stroke,
+      );
       final dotPaint = Paint()..color = s.color;
       for (var i = 0; i < s.values.length; i++) {
-        canvas.drawCircle(Offset(x(i), y(s.values[i])), 3.5, dotPaint);
+        canvas.drawCircle(point(i, s.values[i]), 4, dotPaint);
       }
     }
   }

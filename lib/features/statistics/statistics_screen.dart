@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
@@ -72,17 +73,22 @@ class _StatisticsBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Android StatRow paritesi: etiket solda soluk, değer sağda
+        // kalın altın (açık temada koyu altın).
         BrandCard(
-          child: Wrap(
-            spacing: 24,
-            runSpacing: 14,
+          padding: const EdgeInsets.all(16),
+          child: Column(
             children: [
-              _statTile(theme, l10n.statsTotalGames, '${summary.totalGames}'),
-              _statTile(theme, l10n.statsTotalRounds, '${summary.totalRounds}'),
-              _statTile(
-                  theme, l10n.statsUniquePlayers, '${summary.uniquePlayers}'),
-              _statTile(theme, l10n.statsMostPlayed,
-                  gameNameOf(l10n, summary.mostPlayedType)),
+              _StatRow(l10n.statsTotalGames, '${summary.totalGames}'),
+              const SizedBox(height: 8),
+              _StatRow(l10n.statsTotalRounds, '${summary.totalRounds}'),
+              const SizedBox(height: 8),
+              _StatRow(l10n.statsUniquePlayers, '${summary.uniquePlayers}'),
+              if (summary.mostPlayedType != null) ...[
+                const SizedBox(height: 8),
+                _StatRow(l10n.statsMostPlayed,
+                    gameNameOf(l10n, summary.mostPlayedType)),
+              ],
             ],
           ),
         ),
@@ -149,14 +155,29 @@ class _StatisticsBody extends StatelessWidget {
       ],
     );
   }
+}
 
-  Widget _statTile(ThemeData theme, String label, String value) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 2),
-          Text(value, style: theme.textTheme.titleLarge),
-        ],
-      );
+/// Android StatRow: SpaceBetween satır, etiket onSurfaceVariant,
+/// değer kalın brandGoldText (koyu temada altın, açıkta #8F6B14).
+class _StatRow extends StatelessWidget {
+  const _StatRow(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final gold = theme.brightness == Brightness.dark
+        ? BrandColors.gold
+        : const Color(0xFF8F6B14);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+        Text(value, style: TextStyle(fontWeight: FontWeight.bold, color: gold)),
+      ],
+    );
+  }
 }

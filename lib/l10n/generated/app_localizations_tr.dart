@@ -3409,6 +3409,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playerSearchHint => 'Kullanıcı adı yaz (en az 3 harf)';
 
   @override
+  String get playerSearchError =>
+      'Arama şu an yapılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
   String get playerSearchEmpty => 'Benzer kullanıcı bulunamadı.';
 
   @override

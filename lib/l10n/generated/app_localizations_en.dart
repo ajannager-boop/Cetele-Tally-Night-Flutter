@@ -3416,6 +3416,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playerSearchHint => 'Type a username (at least 3 letters)';
 
   @override
+  String get playerSearchError =>
+      'Search is unavailable right now. Check your connection and try again.';
+
+  @override
   String get playerSearchEmpty => 'No similar user found.';
 
   @override

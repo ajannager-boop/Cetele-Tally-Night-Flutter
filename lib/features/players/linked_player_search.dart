@@ -50,6 +50,7 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
       });
       return;
     }
+    final l10n = AppLocalizations.of(context)!;
     _debounce = Timer(const Duration(milliseconds: 350), () async {
       final token = ++_searchToken;
       setState(() => _searching = true);
@@ -64,11 +65,12 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
           _searching = false;
           _error = null;
         });
-      } catch (e) {
+      } catch (_) {
+        // Ham Firestore hatası kullanıcıya gösterilmez (indeks inşası vb.).
         if (!mounted || token != _searchToken) return;
         setState(() {
           _searching = false;
-          _error = '$e';
+          _error = l10n.playerSearchError;
         });
       }
     });
@@ -80,8 +82,8 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
     final existing = await repo.loadActiveOnce();
     if (!mounted) return;
     if (existing.any((p) => p.linkedUid == profile.uid)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.playerAlreadyLinked)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.playerAlreadyLinked)));
       final id = await repo.addLinkedPlayer(profile);
       widget.onLinked(id);
       return;
@@ -117,8 +119,8 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
       if (mounted) await _confirmAndLink(profile);
     } on ProfileException {
       if (mounted) setState(() => _error = l10n.playerCodeNotFound);
-    } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+    } catch (_) {
+      if (mounted) setState(() => _error = l10n.playerSearchError);
     }
   }
 
@@ -172,8 +174,7 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
                   contentPadding: EdgeInsets.zero,
                   leading: ProfileAvatar(profile: profile),
                   title: Text('@${profile.username}'),
-                  subtitle: Text(
-                      '${profile.displayLabel} · ${profile.code}'),
+                  subtitle: Text('${profile.displayLabel} · ${profile.code}'),
                   onTap: () => _confirmAndLink(profile),
                 );
               },
@@ -182,8 +183,8 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
         else if (_searched && !_searching)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(l10n.playerSearchEmpty,
-                style: theme.textTheme.bodySmall),
+            child:
+                Text(l10n.playerSearchEmpty, style: theme.textTheme.bodySmall),
           ),
         const SizedBox(height: 12),
         Row(
@@ -210,8 +211,8 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(_error!,
-                style: TextStyle(color: theme.colorScheme.error)),
+            child:
+                Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
           ),
       ],
     );
@@ -231,7 +232,10 @@ class ProfileAvatar extends StatelessWidget {
       backgroundImage:
           profile.photoUrl == null ? null : NetworkImage(profile.photoUrl!),
       child: profile.photoUrl == null
-          ? Text(profile.displayLabel.replaceFirst('@', '').characters.first
+          ? Text(profile.displayLabel
+              .replaceFirst('@', '')
+              .characters
+              .first
               .toUpperCase())
           : null,
     );

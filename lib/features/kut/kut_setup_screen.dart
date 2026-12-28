@@ -650,9 +650,10 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   }
 
   Future<void> _createCustomSeries(AppLocalizations l10n) async {
-    final created = await showDialog<CustomSery?>(
-      context: context,
-      builder: (_) => const _CustomSeriesDialog(),
+    final created = await Navigator.of(context).push<CustomSery?>(
+      MaterialPageRoute<CustomSery?>(
+        builder: (_) => const KutCustomSeriesCreateScreen(),
+      ),
     );
     if (created != null && mounted) {
       ref.invalidate(kutCustomSeriesProvider);
@@ -828,16 +829,19 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   }
 }
 
-/// Özel seri oluşturma diyaloğu: isim + sıralı görev seçimi.
-class _CustomSeriesDialog extends ConsumerStatefulWidget {
-  const _CustomSeriesDialog();
+/// Özel seri oluşturma ayrı ekranı (Android KutCustomSeriesCreateScreen
+/// paritesi): isim + seçilen görevler (sıralı, numaralı) + uygun görevler,
+/// altta tam genişlik Kaydet. Kaydet isim+görev yokken pasif.
+class KutCustomSeriesCreateScreen extends ConsumerStatefulWidget {
+  const KutCustomSeriesCreateScreen({super.key});
 
   @override
-  ConsumerState<_CustomSeriesDialog> createState() =>
-      _CustomSeriesDialogState();
+  ConsumerState<KutCustomSeriesCreateScreen> createState() =>
+      _KutCustomSeriesCreateScreenState();
 }
 
-class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
+class _KutCustomSeriesCreateScreenState
+    extends ConsumerState<KutCustomSeriesCreateScreen> {
   final _nameController = TextEditingController();
   final List<String> _tasks = [];
   String? _error;
@@ -849,24 +853,19 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
     super.dispose();
   }
 
+  bool get _canSave =>
+      !_saving && _nameController.text.trim().isNotEmpty && _tasks.isNotEmpty;
+
   Future<void> _save(AppLocalizations l10n) async {
-    if (_saving) return;
-    final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _error = l10n.kutCustomNameRequired);
-      return;
-    }
-    if (_tasks.isEmpty) {
-      setState(() => _error = l10n.kutCustomSeriesAtLeastOneTask);
-      return;
-    }
+    if (!_canSave) return;
     setState(() {
       _saving = true;
       _error = null;
     });
     try {
       final repo = ref.read(customDefinitionRepositoryProvider);
-      final id = await repo.addSeries(name: name, taskKeys: _tasks.join(','));
+      final id = await repo.addSeries(
+          name: _nameController.text.trim(), taskKeys: _tasks.join(','));
       final created = await repo.getSeries(id);
       if (mounted) Navigator.of(context).pop(created);
     } catch (_) {
@@ -882,66 +881,162 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final remaining =
-        KutEngine.regularTasks.where((t) => !_tasks.contains(t)).toList();
-    return AlertDialog(
-      title: Text(l10n.kutCustomCreateTitle),
-      content: SizedBox(
-        width: 460,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            controller: _nameController,
-            autofocus: true,
-            decoration: InputDecoration(labelText: l10n.kutCustomNameHint),
-          ),
-          const SizedBox(height: 12),
-          if (_tasks.isNotEmpty) ...[
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final task in _tasks)
-                  InputChip(
-                    label: Text(kutTaskName(l10n, task)),
-                    onDeleted: () => setState(() => _tasks.remove(task)),
+    final theme = Theme.of(context);
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(
+          title: l10n.kutCustomCreateTitle, backTooltip: l10n.commonBack),
+      body: BrandBackground(
+        child: SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 840),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        TextField(
+                          key: const ValueKey('kut-custom-series-name'),
+                          controller: _nameController,
+                          restorationId: 'kut-custom-series-name',
+                          autofocus: true,
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(
+                              labelText: l10n.kutCustomNameHint),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          l10n.kutCustomTasksHint,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 18),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(l10n.kutCustomSelectedTasks,
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.bold)),
+                            Text(l10n.kutCustomSelectedCount(_tasks.length),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant)),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        if (_tasks.isEmpty)
+                          Text(l10n.kutCustomNoTasks,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant))
+                        else
+                          for (var i = 0; i < _tasks.length; i++) ...[
+                            Container(
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
+                              child: Row(children: [
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: theme.colorScheme.surface,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text('${i + 1}',
+                                      style: theme.textTheme.titleSmall
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: theme.colorScheme
+                                                  .onPrimaryContainer)),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(kutTaskName(l10n, _tasks[i]),
+                                      style: theme.textTheme.bodyLarge
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.w500)),
+                                ),
+                                IconButton(
+                                  tooltip: l10n.commonDelete,
+                                  icon: Icon(Icons.close_rounded,
+                                      color:
+                                          theme.colorScheme.onPrimaryContainer),
+                                  onPressed: () =>
+                                      setState(() => _tasks.removeAt(i)),
+                                ),
+                              ]),
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                        const SizedBox(height: 16),
+                        Text(l10n.kutAvailableTasks,
+                            style: theme.textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 10),
+                        for (final task in KutEngine.regularTasks) ...[
+                          BrandCard(
+                            padding: EdgeInsets.zero,
+                            onTap: _tasks.contains(task)
+                                ? null
+                                : () => setState(() => _tasks.add(task)),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Row(children: [
+                                Expanded(
+                                  child: Text(kutTaskName(l10n, task),
+                                      style:
+                                          theme.textTheme.bodyLarge?.copyWith(
+                                        fontWeight: FontWeight.w500,
+                                        color: _tasks.contains(task)
+                                            ? theme.colorScheme.onSurfaceVariant
+                                            : theme.colorScheme.onSurface,
+                                      )),
+                                ),
+                                Icon(
+                                  _tasks.contains(task)
+                                      ? Icons.check_rounded
+                                      : Icons.add_rounded,
+                                  color: _tasks.contains(task)
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ]),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        if (_error != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(_error!,
+                                style:
+                                    TextStyle(color: theme.colorScheme.error)),
+                          ),
+                      ],
+                    ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 8),
-          ],
-          SizedBox(
-            height: 200,
-            child: ListView.builder(
-              itemCount: remaining.length,
-              itemBuilder: (context, index) {
-                final task = remaining[index];
-                return ListTile(
-                  dense: true,
-                  title: Text(kutTaskName(l10n, task)),
-                  trailing: const Icon(Icons.add_rounded),
-                  onTap: () => setState(() => _tasks.add(task)),
-                );
-              },
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        key: const ValueKey('kut-custom-series-save'),
+                        onPressed: _canSave ? () => _save(l10n) : null,
+                        child: Text(l10n.commonSave),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(_error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            ),
-        ]),
+        ),
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : () => _save(l10n),
-          child: Text(l10n.commonSave),
-        ),
-      ],
     );
   }
 }

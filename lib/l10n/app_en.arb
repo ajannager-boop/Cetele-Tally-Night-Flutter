@@ -1730,6 +1730,7 @@
   "profileLoadError": "Profile could not be loaded; try again.",
   "playerSearchTitle": "Search registered users",
   "playerSearchHint": "Type a username (at least 3 letters)",
+  "playerSearchError": "Search is unavailable right now. Check your connection and try again.",
   "playerSearchEmpty": "No similar user found.",
   "playerSearchGuest": "Sign in with Google to add registered users.",
   "playerCodeLabel": "or add by code",

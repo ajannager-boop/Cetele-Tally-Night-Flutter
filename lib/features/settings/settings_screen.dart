@@ -181,43 +181,52 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   _AccountSettingsCard(),
                   const SizedBox(height: 18),
-                  Text(l10n.settingsLanguage,
-                      style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final (value, label) in [
-                        ('system', l10n.settingsLanguageSystem),
-                        ('tr', l10n.settingsLanguageTr),
-                        ('en', l10n.settingsLanguageEn),
-                      ])
-                        BrandChip(
-                          label: label,
-                          selected: settings.language == value,
-                          onSelected: () => notifier.setLanguage(value),
-                        ),
-                    ],
+                  // Android paritesi: dil/tema kart içinde radyo satırları
+                  // (çip değil).
+                  BrandCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.settingsLanguage,
+                            style: theme.textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        for (final (value, label) in [
+                          ('system', l10n.settingsLanguageSystem),
+                          ('tr', l10n.settingsLanguageTr),
+                          ('en', l10n.settingsLanguageEn),
+                        ])
+                          _SettingsRadioRow(
+                            label: label,
+                            selected: settings.language == value,
+                            onTap: () => notifier.setLanguage(value),
+                          ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 18),
-                  Text(l10n.settingsTheme, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final (value, label) in [
-                        ('system', l10n.settingsThemeSystem),
-                        ('light', l10n.settingsThemeLight),
-                        ('dark', l10n.settingsThemeDark),
-                      ])
-                        BrandChip(
-                          label: label,
-                          selected: settings.theme == value,
-                          onSelected: () => notifier.setTheme(value),
-                        ),
-                    ],
+                  const SizedBox(height: 16),
+                  BrandCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.settingsTheme,
+                            style: theme.textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        for (final (value, label) in [
+                          ('system', l10n.settingsThemeSystem),
+                          ('light', l10n.settingsThemeLight),
+                          ('dark', l10n.settingsThemeDark),
+                        ])
+                          _SettingsRadioRow(
+                            label: label,
+                            selected: settings.theme == value,
+                            onTap: () => notifier.setTheme(value),
+                          ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 18),
                   BrandCard(
@@ -403,6 +412,40 @@ class _AccountSettingsCard extends ConsumerWidget {
         ),
         const Icon(Icons.chevron_right_rounded),
       ]),
+    );
+  }
+}
+
+/// Android RadioRow paritesi: tam genişlik tıklanabilir satır,
+/// radyo düğmesi + bodyLarge etiket, dikey 4dp dolgu.
+class _SettingsRadioRow extends StatelessWidget {
+  const _SettingsRadioRow(
+      {required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(children: [
+          Icon(
+            selected
+                ? Icons.radio_button_checked_rounded
+                : Icons.radio_button_unchecked_rounded,
+            color: selected
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
+          Text(label, style: theme.textTheme.bodyLarge),
+        ]),
+      ),
     );
   }
 }

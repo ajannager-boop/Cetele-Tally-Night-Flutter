@@ -1720,6 +1720,7 @@
   "profileLoadError": "Profil yüklenemedi; tekrar dene.",
   "playerSearchTitle": "Kayıtlı kullanıcı ara",
   "playerSearchHint": "Kullanıcı adı yaz (en az 3 harf)",
+  "playerSearchError": "Arama şu an yapılamadı. Bağlantını kontrol edip tekrar dene.",
   "playerSearchEmpty": "Benzer kullanıcı bulunamadı.",
   "playerSearchGuest": "Kayıtlı kullanıcı eklemek için Google ile giriş yap.",
   "playerCodeLabel": "veya kod ile ekle",
