@@ -6302,6 +6302,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account is already in your player list.'**
   String get playerAlreadyLinked;
+
+  /// No description provided for @sharingSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share scores with linked players'**
+  String get sharingSetupTitle;
+
+  /// No description provided for @sharingSetupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked players get tagged; those who accept watch the scores live, read-only, on their own device. Only you enter scores.'**
+  String get sharingSetupBody;
+
+  /// No description provided for @sharingSetupGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing needs Google sign-in; in a guest game scores stay only on this device.'**
+  String get sharingSetupGuest;
+
+  /// No description provided for @sharingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing on'**
+  String get sharingOn;
+
+  /// No description provided for @sharingOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing off'**
+  String get sharingOff;
+
+  /// No description provided for @sharingPausedGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing is paused: it resumes when you sign in. Scores stay only on this device for now.'**
+  String get sharingPausedGuest;
+
+  /// No description provided for @sharingOwnerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged players see scores live once they accept; only you enter scores.'**
+  String get sharingOwnerNote;
+
+  /// No description provided for @sharingWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing withdrawn; viewers can no longer see the scores.'**
+  String get sharingWithdrawn;
+
+  /// No description provided for @tagStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag pending'**
+  String get tagStatusPending;
+
+  /// No description provided for @tagStatusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted · watching live'**
+  String get tagStatusAccepted;
+
+  /// No description provided for @tagStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined the tag'**
+  String get tagStatusRejected;
+
+  /// No description provided for @tagStatusRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed the tag'**
+  String get tagStatusRemoved;
+
+  /// No description provided for @tagStatusNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag could not be sent'**
+  String get tagStatusNone;
+
+  /// No description provided for @tagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tagsTitle;
+
+  /// No description provided for @tagsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet. When someone tags you in a game it shows up here.'**
+  String get tagsEmpty;
+
+  /// No description provided for @tagsPendingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending tags'**
+  String get tagsPendingSection;
+
+  /// No description provided for @tagsAcceptedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get tagsAcceptedSection;
+
+  /// No description provided for @tagsPastSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get tagsPastSection;
+
+  /// No description provided for @tagInvitedYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} tagged you in a game'**
+  String tagInvitedYou(String name);
+
+  /// No description provided for @tagAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get tagAccept;
+
+  /// No description provided for @tagReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get tagReject;
+
+  /// No description provided for @tagRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag'**
+  String get tagRemove;
+
+  /// No description provided for @tagRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer see this game, and you cannot be tagged in it again.'**
+  String get tagRemoveConfirm;
+
+  /// No description provided for @tagHiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores and players stay hidden until you accept.'**
+  String get tagHiddenNote;
+
+  /// No description provided for @joinedGamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Games I joined'**
+  String get joinedGamesTitle;
+
+  /// No description provided for @joinedGamesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags you accept show up here with live scores.'**
+  String get joinedGamesEmpty;
+
+  /// No description provided for @sharedLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get sharedLive;
+
+  /// No description provided for @sharedFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get sharedFinished;
+
+  /// No description provided for @sharedEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing ended'**
+  String get sharedEnded;
+
+  /// No description provided for @sharedEndedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The game owner withdrew sharing; scores are no longer visible.'**
+  String get sharedEndedBody;
+
+  /// No description provided for @sharedReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only · only the owner enters scores'**
+  String get sharedReadOnly;
+
+  /// No description provided for @sharedLastUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {date}'**
+  String sharedLastUpdate(String date);
+
+  /// No description provided for @sharedTotals.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get sharedTotals;
+
+  /// No description provided for @sharedRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands'**
+  String get sharedRounds;
+
+  /// No description provided for @sharedFinalTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Final scoreboard'**
+  String get sharedFinalTable;
+
+  /// No description provided for @sharedRoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand {n}'**
+  String sharedRoundLabel(int n);
+
+  /// No description provided for @sharedOwnerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Game owner: {name}'**
+  String sharedOwnerLabel(String name);
+
+  /// No description provided for @sharedLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave game'**
+  String get sharedLeave;
+
+  /// No description provided for @profileTaggableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow being tagged'**
+  String get profileTaggableTitle;
+
+  /// No description provided for @profileTaggableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If off, nobody can tag you in a new game; your existing tags are unaffected.'**
+  String get profileTaggableBody;
+
+  /// No description provided for @blockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get blockAction;
+
+  /// No description provided for @unblockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblockAction;
+
+  /// No description provided for @blockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked people'**
+  String get blockedTitle;
+
+  /// No description provided for @blockedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not blocked anyone.'**
+  String get blockedEmpty;
+
+  /// No description provided for @blockConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cannot tag you, and you cannot tag them.'**
+  String blockConfirmBody(String name);
+
+  /// No description provided for @blockDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked.'**
+  String get blockDone;
+
+  /// No description provided for @unblockDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Block removed.'**
+  String get unblockDone;
 }
 
 class _AppLocalizationsDelegate

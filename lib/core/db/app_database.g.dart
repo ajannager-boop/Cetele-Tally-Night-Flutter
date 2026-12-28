@@ -520,9 +520,33 @@ class $GameSessionsTable extends GameSessions
   late final GeneratedColumn<int> finishedAt = GeneratedColumn<int>(
       'finished_at', aliasedName, true,
       type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _sharingEnabledMeta =
+      const VerificationMeta('sharingEnabled');
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, gameType, configJson, status, createdAt, finishedAt];
+  late final GeneratedColumn<bool> sharingEnabled = GeneratedColumn<bool>(
+      'sharing_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("sharing_enabled" IN (0, 1))'),
+      defaultValue: const Constant(false));
+  static const VerificationMeta _sharedOwnerUidMeta =
+      const VerificationMeta('sharedOwnerUid');
+  @override
+  late final GeneratedColumn<String> sharedOwnerUid = GeneratedColumn<String>(
+      'shared_owner_uid', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        gameType,
+        configJson,
+        status,
+        createdAt,
+        finishedAt,
+        sharingEnabled,
+        sharedOwnerUid
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -564,6 +588,18 @@ class $GameSessionsTable extends GameSessions
           finishedAt.isAcceptableOrUnknown(
               data['finished_at']!, _finishedAtMeta));
     }
+    if (data.containsKey('sharing_enabled')) {
+      context.handle(
+          _sharingEnabledMeta,
+          sharingEnabled.isAcceptableOrUnknown(
+              data['sharing_enabled']!, _sharingEnabledMeta));
+    }
+    if (data.containsKey('shared_owner_uid')) {
+      context.handle(
+          _sharedOwnerUidMeta,
+          sharedOwnerUid.isAcceptableOrUnknown(
+              data['shared_owner_uid']!, _sharedOwnerUidMeta));
+    }
     return context;
   }
 
@@ -585,6 +621,10 @@ class $GameSessionsTable extends GameSessions
           .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       finishedAt: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}finished_at']),
+      sharingEnabled: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}sharing_enabled'])!,
+      sharedOwnerUid: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}shared_owner_uid']),
     );
   }
 
@@ -601,13 +641,21 @@ class GameSession extends DataClass implements Insertable<GameSession> {
   final String status;
   final int createdAt;
   final int? finishedAt;
+
+  /// Paylaşım/etiketleme (şartname v2 §5): bağlı oyuncu varsa kurulumda
+  /// varsayılan açık; sahip kapatabilir. [sharedOwnerUid] aynayı yazan
+  /// hesabı kilitler; çıkış yapılırsa paylaşım duraklatılır (§5.4).
+  final bool sharingEnabled;
+  final String? sharedOwnerUid;
   const GameSession(
       {required this.id,
       required this.gameType,
       required this.configJson,
       required this.status,
       required this.createdAt,
-      this.finishedAt});
+      this.finishedAt,
+      required this.sharingEnabled,
+      this.sharedOwnerUid});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -618,6 +666,10 @@ class GameSession extends DataClass implements Insertable<GameSession> {
     map['created_at'] = Variable<int>(createdAt);
     if (!nullToAbsent || finishedAt != null) {
       map['finished_at'] = Variable<int>(finishedAt);
+    }
+    map['sharing_enabled'] = Variable<bool>(sharingEnabled);
+    if (!nullToAbsent || sharedOwnerUid != null) {
+      map['shared_owner_uid'] = Variable<String>(sharedOwnerUid);
     }
     return map;
   }
@@ -632,6 +684,10 @@ class GameSession extends DataClass implements Insertable<GameSession> {
       finishedAt: finishedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(finishedAt),
+      sharingEnabled: Value(sharingEnabled),
+      sharedOwnerUid: sharedOwnerUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sharedOwnerUid),
     );
   }
 
@@ -645,6 +701,8 @@ class GameSession extends DataClass implements Insertable<GameSession> {
       status: serializer.fromJson<String>(json['status']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       finishedAt: serializer.fromJson<int?>(json['finishedAt']),
+      sharingEnabled: serializer.fromJson<bool>(json['sharingEnabled']),
+      sharedOwnerUid: serializer.fromJson<String?>(json['sharedOwnerUid']),
     );
   }
   @override
@@ -657,6 +715,8 @@ class GameSession extends DataClass implements Insertable<GameSession> {
       'status': serializer.toJson<String>(status),
       'createdAt': serializer.toJson<int>(createdAt),
       'finishedAt': serializer.toJson<int?>(finishedAt),
+      'sharingEnabled': serializer.toJson<bool>(sharingEnabled),
+      'sharedOwnerUid': serializer.toJson<String?>(sharedOwnerUid),
     };
   }
 
@@ -666,7 +726,9 @@ class GameSession extends DataClass implements Insertable<GameSession> {
           String? configJson,
           String? status,
           int? createdAt,
-          Value<int?> finishedAt = const Value.absent()}) =>
+          Value<int?> finishedAt = const Value.absent(),
+          bool? sharingEnabled,
+          Value<String?> sharedOwnerUid = const Value.absent()}) =>
       GameSession(
         id: id ?? this.id,
         gameType: gameType ?? this.gameType,
@@ -674,6 +736,9 @@ class GameSession extends DataClass implements Insertable<GameSession> {
         status: status ?? this.status,
         createdAt: createdAt ?? this.createdAt,
         finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
+        sharingEnabled: sharingEnabled ?? this.sharingEnabled,
+        sharedOwnerUid:
+            sharedOwnerUid.present ? sharedOwnerUid.value : this.sharedOwnerUid,
       );
   GameSession copyWithCompanion(GameSessionsCompanion data) {
     return GameSession(
@@ -685,6 +750,12 @@ class GameSession extends DataClass implements Insertable<GameSession> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       finishedAt:
           data.finishedAt.present ? data.finishedAt.value : this.finishedAt,
+      sharingEnabled: data.sharingEnabled.present
+          ? data.sharingEnabled.value
+          : this.sharingEnabled,
+      sharedOwnerUid: data.sharedOwnerUid.present
+          ? data.sharedOwnerUid.value
+          : this.sharedOwnerUid,
     );
   }
 
@@ -696,14 +767,16 @@ class GameSession extends DataClass implements Insertable<GameSession> {
           ..write('configJson: $configJson, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
-          ..write('finishedAt: $finishedAt')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('sharingEnabled: $sharingEnabled, ')
+          ..write('sharedOwnerUid: $sharedOwnerUid')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, gameType, configJson, status, createdAt, finishedAt);
+  int get hashCode => Object.hash(id, gameType, configJson, status, createdAt,
+      finishedAt, sharingEnabled, sharedOwnerUid);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -713,7 +786,9 @@ class GameSession extends DataClass implements Insertable<GameSession> {
           other.configJson == this.configJson &&
           other.status == this.status &&
           other.createdAt == this.createdAt &&
-          other.finishedAt == this.finishedAt);
+          other.finishedAt == this.finishedAt &&
+          other.sharingEnabled == this.sharingEnabled &&
+          other.sharedOwnerUid == this.sharedOwnerUid);
 }
 
 class GameSessionsCompanion extends UpdateCompanion<GameSession> {
@@ -723,6 +798,8 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
   final Value<String> status;
   final Value<int> createdAt;
   final Value<int?> finishedAt;
+  final Value<bool> sharingEnabled;
+  final Value<String?> sharedOwnerUid;
   const GameSessionsCompanion({
     this.id = const Value.absent(),
     this.gameType = const Value.absent(),
@@ -730,6 +807,8 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
     this.status = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
+    this.sharingEnabled = const Value.absent(),
+    this.sharedOwnerUid = const Value.absent(),
   });
   GameSessionsCompanion.insert({
     this.id = const Value.absent(),
@@ -738,6 +817,8 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
     this.status = const Value.absent(),
     required int createdAt,
     this.finishedAt = const Value.absent(),
+    this.sharingEnabled = const Value.absent(),
+    this.sharedOwnerUid = const Value.absent(),
   })  : gameType = Value(gameType),
         createdAt = Value(createdAt);
   static Insertable<GameSession> custom({
@@ -747,6 +828,8 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
     Expression<String>? status,
     Expression<int>? createdAt,
     Expression<int>? finishedAt,
+    Expression<bool>? sharingEnabled,
+    Expression<String>? sharedOwnerUid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -755,6 +838,8 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
       if (status != null) 'status': status,
       if (createdAt != null) 'created_at': createdAt,
       if (finishedAt != null) 'finished_at': finishedAt,
+      if (sharingEnabled != null) 'sharing_enabled': sharingEnabled,
+      if (sharedOwnerUid != null) 'shared_owner_uid': sharedOwnerUid,
     });
   }
 
@@ -764,7 +849,9 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
       Value<String>? configJson,
       Value<String>? status,
       Value<int>? createdAt,
-      Value<int?>? finishedAt}) {
+      Value<int?>? finishedAt,
+      Value<bool>? sharingEnabled,
+      Value<String?>? sharedOwnerUid}) {
     return GameSessionsCompanion(
       id: id ?? this.id,
       gameType: gameType ?? this.gameType,
@@ -772,6 +859,8 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       finishedAt: finishedAt ?? this.finishedAt,
+      sharingEnabled: sharingEnabled ?? this.sharingEnabled,
+      sharedOwnerUid: sharedOwnerUid ?? this.sharedOwnerUid,
     );
   }
 
@@ -796,6 +885,12 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
     if (finishedAt.present) {
       map['finished_at'] = Variable<int>(finishedAt.value);
     }
+    if (sharingEnabled.present) {
+      map['sharing_enabled'] = Variable<bool>(sharingEnabled.value);
+    }
+    if (sharedOwnerUid.present) {
+      map['shared_owner_uid'] = Variable<String>(sharedOwnerUid.value);
+    }
     return map;
   }
 
@@ -807,7 +902,9 @@ class GameSessionsCompanion extends UpdateCompanion<GameSession> {
           ..write('configJson: $configJson, ')
           ..write('status: $status, ')
           ..write('createdAt: $createdAt, ')
-          ..write('finishedAt: $finishedAt')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('sharingEnabled: $sharingEnabled, ')
+          ..write('sharedOwnerUid: $sharedOwnerUid')
           ..write(')'))
         .toString();
   }
@@ -4274,6 +4371,8 @@ typedef $$GameSessionsTableCreateCompanionBuilder = GameSessionsCompanion
   Value<String> status,
   required int createdAt,
   Value<int?> finishedAt,
+  Value<bool> sharingEnabled,
+  Value<String?> sharedOwnerUid,
 });
 typedef $$GameSessionsTableUpdateCompanionBuilder = GameSessionsCompanion
     Function({
@@ -4283,6 +4382,8 @@ typedef $$GameSessionsTableUpdateCompanionBuilder = GameSessionsCompanion
   Value<String> status,
   Value<int> createdAt,
   Value<int?> finishedAt,
+  Value<bool> sharingEnabled,
+  Value<String?> sharedOwnerUid,
 });
 
 final class $$GameSessionsTableReferences
@@ -4358,6 +4459,14 @@ class $$GameSessionsTableFilterComposer
 
   ColumnFilters<int> get finishedAt => $composableBuilder(
       column: $table.finishedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get sharingEnabled => $composableBuilder(
+      column: $table.sharingEnabled,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sharedOwnerUid => $composableBuilder(
+      column: $table.sharedOwnerUid,
+      builder: (column) => ColumnFilters(column));
 
   Expression<bool> sessionPlayersRefs(
       Expression<bool> Function($$SessionPlayersTableFilterComposer f) f) {
@@ -4449,6 +4558,14 @@ class $$GameSessionsTableOrderingComposer
 
   ColumnOrderings<int> get finishedAt => $composableBuilder(
       column: $table.finishedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get sharingEnabled => $composableBuilder(
+      column: $table.sharingEnabled,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sharedOwnerUid => $composableBuilder(
+      column: $table.sharedOwnerUid,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$GameSessionsTableAnnotationComposer
@@ -4477,6 +4594,12 @@ class $$GameSessionsTableAnnotationComposer
 
   GeneratedColumn<int> get finishedAt => $composableBuilder(
       column: $table.finishedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get sharingEnabled => $composableBuilder(
+      column: $table.sharingEnabled, builder: (column) => column);
+
+  GeneratedColumn<String> get sharedOwnerUid => $composableBuilder(
+      column: $table.sharedOwnerUid, builder: (column) => column);
 
   Expression<T> sessionPlayersRefs<T extends Object>(
       Expression<T> Function($$SessionPlayersTableAnnotationComposer a) f) {
@@ -4572,6 +4695,8 @@ class $$GameSessionsTableTableManager extends RootTableManager<
             Value<String> status = const Value.absent(),
             Value<int> createdAt = const Value.absent(),
             Value<int?> finishedAt = const Value.absent(),
+            Value<bool> sharingEnabled = const Value.absent(),
+            Value<String?> sharedOwnerUid = const Value.absent(),
           }) =>
               GameSessionsCompanion(
             id: id,
@@ -4580,6 +4705,8 @@ class $$GameSessionsTableTableManager extends RootTableManager<
             status: status,
             createdAt: createdAt,
             finishedAt: finishedAt,
+            sharingEnabled: sharingEnabled,
+            sharedOwnerUid: sharedOwnerUid,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -4588,6 +4715,8 @@ class $$GameSessionsTableTableManager extends RootTableManager<
             Value<String> status = const Value.absent(),
             required int createdAt,
             Value<int?> finishedAt = const Value.absent(),
+            Value<bool> sharingEnabled = const Value.absent(),
+            Value<String?> sharedOwnerUid = const Value.absent(),
           }) =>
               GameSessionsCompanion.insert(
             id: id,
@@ -4596,6 +4725,8 @@ class $$GameSessionsTableTableManager extends RootTableManager<
             status: status,
             createdAt: createdAt,
             finishedAt: finishedAt,
+            sharingEnabled: sharingEnabled,
+            sharedOwnerUid: sharedOwnerUid,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (

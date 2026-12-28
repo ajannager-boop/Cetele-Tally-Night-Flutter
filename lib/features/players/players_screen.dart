@@ -10,6 +10,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../profile/player_profile_screen.dart';
+import '../sharing/sharing_widgets.dart';
 import 'linked_player_search.dart';
 
 final playersProvider = StreamProvider<List<PlayerRecord>>(
@@ -104,6 +105,18 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                       builder: (_) =>
                                                           PlayerEditDialog(
                                                               player: player));
+                                                } else if (action == 'block' &&
+                                                    player.linkedUid != null) {
+                                                  await confirmBlock(
+                                                    context,
+                                                    ref,
+                                                    blockedUid:
+                                                        player.linkedUid!,
+                                                    displayName:
+                                                        player.fullName,
+                                                    username:
+                                                        player.linkedUsername,
+                                                  );
                                                 } else if (action == 'unlink') {
                                                   await ref
                                                       .read(
@@ -150,11 +163,16 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                         value: 'edit',
                                                         child: Text(l10n
                                                             .playersEditTitle)),
-                                                    if (player.isLinked)
+                                                    if (player.isLinked) ...[
+                                                      PopupMenuItem(
+                                                          value: 'block',
+                                                          child: Text(l10n
+                                                              .blockAction)),
                                                       PopupMenuItem(
                                                           value: 'unlink',
                                                           child: Text(l10n
                                                               .playerUnlinkAction)),
+                                                    ],
                                                     PopupMenuItem(
                                                         value: 'archive',
                                                         child: Text(l10n

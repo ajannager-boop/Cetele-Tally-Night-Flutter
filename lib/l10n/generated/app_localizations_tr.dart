@@ -3438,4 +3438,166 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get playerAlreadyLinked => 'Bu hesap zaten oyuncu listende.';
+
+  @override
+  String get sharingSetupTitle => 'Skorları bağlı oyuncularla paylaş';
+
+  @override
+  String get sharingSetupBody =>
+      'Bağlı oyuncular etiketlenir; kabul edenler skorları kendi cihazından canlı ve salt okunur görür. Skoru yalnız sen girersin.';
+
+  @override
+  String get sharingSetupGuest =>
+      'Paylaşım için Google ile giriş gerekli; hesapsız oyunda skorlar yalnız bu cihazda kalır.';
+
+  @override
+  String get sharingOn => 'Paylaşım açık';
+
+  @override
+  String get sharingOff => 'Paylaşım kapalı';
+
+  @override
+  String get sharingPausedGuest =>
+      'Paylaşım duraklatıldı: giriş yapınca kaldığı yerden sürer. Skorlar şimdilik yalnız bu cihazda.';
+
+  @override
+  String get sharingOwnerNote =>
+      'Etiketlenenler kabul edince skorları canlı görür; skoru yalnız sen girersin.';
+
+  @override
+  String get sharingWithdrawn =>
+      'Paylaşım geri alındı; izleyiciler artık skorları göremez.';
+
+  @override
+  String get tagStatusPending => 'Etiket bekliyor';
+
+  @override
+  String get tagStatusAccepted => 'Kabul etti · canlı izliyor';
+
+  @override
+  String get tagStatusRejected => 'Etiketi reddetti';
+
+  @override
+  String get tagStatusRemoved => 'Etiketi kaldırdı';
+
+  @override
+  String get tagStatusNone => 'Etiket gönderilemedi';
+
+  @override
+  String get tagsTitle => 'Etiketler';
+
+  @override
+  String get tagsEmpty =>
+      'Henüz etiket yok. Bir oyunda etiketlenirsen burada görünür.';
+
+  @override
+  String get tagsPendingSection => 'Bekleyen etiketler';
+
+  @override
+  String get tagsAcceptedSection => 'Kabul ettiklerin';
+
+  @override
+  String get tagsPastSection => 'Geçmiş';
+
+  @override
+  String tagInvitedYou(String name) {
+    return '$name seni bir oyuna etiketledi';
+  }
+
+  @override
+  String get tagAccept => 'Kabul et';
+
+  @override
+  String get tagReject => 'Reddet';
+
+  @override
+  String get tagRemove => 'Etiketi kaldır';
+
+  @override
+  String get tagRemoveConfirm =>
+      'Bu oyunu artık göremezsin. Aynı oyunda tekrar etiketlenemezsin.';
+
+  @override
+  String get tagHiddenNote =>
+      'Kabul edene kadar skorlar ve katılımcılar gizli.';
+
+  @override
+  String get joinedGamesTitle => 'Katıldığım oyunlar';
+
+  @override
+  String get joinedGamesEmpty =>
+      'Kabul ettiğin etiketler burada canlı skorlarıyla görünür.';
+
+  @override
+  String get sharedLive => 'Canlı';
+
+  @override
+  String get sharedFinished => 'Bitti';
+
+  @override
+  String get sharedEnded => 'Paylaşım sona erdi';
+
+  @override
+  String get sharedEndedBody =>
+      'Oyun sahibi paylaşımı geri aldı; skorlar artık görünmüyor.';
+
+  @override
+  String get sharedReadOnly => 'Salt okunur · skoru oyun sahibi girer';
+
+  @override
+  String sharedLastUpdate(String date) {
+    return 'Son güncelleme: $date';
+  }
+
+  @override
+  String get sharedTotals => 'Toplamlar';
+
+  @override
+  String get sharedRounds => 'Eller';
+
+  @override
+  String get sharedFinalTable => 'Final skor tablosu';
+
+  @override
+  String sharedRoundLabel(int n) {
+    return '$n. el';
+  }
+
+  @override
+  String sharedOwnerLabel(String name) {
+    return 'Oyun sahibi: $name';
+  }
+
+  @override
+  String get sharedLeave => 'Oyundan ayrıl';
+
+  @override
+  String get profileTaggableTitle => 'Etiketlenmeye izin ver';
+
+  @override
+  String get profileTaggableBody =>
+      'Kapatırsan kimse seni yeni bir oyuna etiketleyemez; mevcut etiketlerin etkilenmez.';
+
+  @override
+  String get blockAction => 'Engelle';
+
+  @override
+  String get unblockAction => 'Engeli kaldır';
+
+  @override
+  String get blockedTitle => 'Engellenenler';
+
+  @override
+  String get blockedEmpty => 'Engellediğin kimse yok.';
+
+  @override
+  String blockConfirmBody(String name) {
+    return '$name seni etiketleyemez, sen de onu etiketleyemezsin.';
+  }
+
+  @override
+  String get blockDone => 'Engellendi.';
+
+  @override
+  String get unblockDone => 'Engel kaldırıldı.';
 }

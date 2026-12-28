@@ -1729,5 +1729,87 @@
   "playerLinkConfirmTitle": "Bu kişiyi oyuncu olarak ekle?",
   "playerLinkedBadge": "Bağlı hesap",
   "playerUnlinkAction": "Hesap bağlantısını kaldır",
-  "playerAlreadyLinked": "Bu hesap zaten oyuncu listende."
+  "playerAlreadyLinked": "Bu hesap zaten oyuncu listende.",
+  "sharingSetupTitle": "Skorları bağlı oyuncularla paylaş",
+  "sharingSetupBody": "Bağlı oyuncular etiketlenir; kabul edenler skorları kendi cihazından canlı ve salt okunur görür. Skoru yalnız sen girersin.",
+  "sharingSetupGuest": "Paylaşım için Google ile giriş gerekli; hesapsız oyunda skorlar yalnız bu cihazda kalır.",
+  "sharingOn": "Paylaşım açık",
+  "sharingOff": "Paylaşım kapalı",
+  "sharingPausedGuest": "Paylaşım duraklatıldı: giriş yapınca kaldığı yerden sürer. Skorlar şimdilik yalnız bu cihazda.",
+  "sharingOwnerNote": "Etiketlenenler kabul edince skorları canlı görür; skoru yalnız sen girersin.",
+  "sharingWithdrawn": "Paylaşım geri alındı; izleyiciler artık skorları göremez.",
+  "tagStatusPending": "Etiket bekliyor",
+  "tagStatusAccepted": "Kabul etti · canlı izliyor",
+  "tagStatusRejected": "Etiketi reddetti",
+  "tagStatusRemoved": "Etiketi kaldırdı",
+  "tagStatusNone": "Etiket gönderilemedi",
+  "tagsTitle": "Etiketler",
+  "tagsEmpty": "Henüz etiket yok. Bir oyunda etiketlenirsen burada görünür.",
+  "tagsPendingSection": "Bekleyen etiketler",
+  "tagsAcceptedSection": "Kabul ettiklerin",
+  "tagsPastSection": "Geçmiş",
+  "tagInvitedYou": "{name} seni bir oyuna etiketledi",
+  "@tagInvitedYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagAccept": "Kabul et",
+  "tagReject": "Reddet",
+  "tagRemove": "Etiketi kaldır",
+  "tagRemoveConfirm": "Bu oyunu artık göremezsin. Aynı oyunda tekrar etiketlenemezsin.",
+  "tagHiddenNote": "Kabul edene kadar skorlar ve katılımcılar gizli.",
+  "joinedGamesTitle": "Katıldığım oyunlar",
+  "joinedGamesEmpty": "Kabul ettiğin etiketler burada canlı skorlarıyla görünür.",
+  "sharedLive": "Canlı",
+  "sharedFinished": "Bitti",
+  "sharedEnded": "Paylaşım sona erdi",
+  "sharedEndedBody": "Oyun sahibi paylaşımı geri aldı; skorlar artık görünmüyor.",
+  "sharedReadOnly": "Salt okunur · skoru oyun sahibi girer",
+  "sharedLastUpdate": "Son güncelleme: {date}",
+  "@sharedLastUpdate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedTotals": "Toplamlar",
+  "sharedRounds": "Eller",
+  "sharedFinalTable": "Final skor tablosu",
+  "sharedRoundLabel": "{n}. el",
+  "@sharedRoundLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedOwnerLabel": "Oyun sahibi: {name}",
+  "@sharedOwnerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedLeave": "Oyundan ayrıl",
+  "profileTaggableTitle": "Etiketlenmeye izin ver",
+  "profileTaggableBody": "Kapatırsan kimse seni yeni bir oyuna etiketleyemez; mevcut etiketlerin etkilenmez.",
+  "blockAction": "Engelle",
+  "unblockAction": "Engeli kaldır",
+  "blockedTitle": "Engellenenler",
+  "blockedEmpty": "Engellediğin kimse yok.",
+  "blockConfirmBody": "{name} seni etiketleyemez, sen de onu etiketleyemezsin.",
+  "@blockConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockDone": "Engellendi.",
+  "unblockDone": "Engel kaldırıldı."
 }

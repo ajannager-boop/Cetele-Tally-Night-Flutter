@@ -13,6 +13,7 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../sharing/sharing_service.dart';
 import 'account_service.dart';
 import 'profile_service.dart';
 import 'google_button.dart';
@@ -479,8 +480,7 @@ class _SyncCard extends ConsumerWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(l10n.syncTitle,
-                    style: theme.textTheme.titleMedium),
+                child: Text(l10n.syncTitle, style: theme.textTheme.titleMedium),
               ),
               if (sync.status == SyncStatus.syncing)
                 const SizedBox(
@@ -495,14 +495,14 @@ class _SyncCard extends ConsumerWidget {
           if (sync.lastSyncedAt != null)
             Text(
               l10n.syncLastAt(_timeText(context, sync.lastSyncedAt!)),
-              style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           if (sync.pending > 0)
             Text(
               l10n.syncPending('${sync.pending}'),
-              style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
           if (sync.status == SyncStatus.error && sync.errorCode != null)
             Text(
@@ -531,8 +531,8 @@ class _SyncCard extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(l10n.syncChoiceMergeBody,
-                style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant)),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () =>
@@ -543,8 +543,8 @@ class _SyncCard extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(l10n.syncChoiceDownloadBody,
-                style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant)),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () =>
@@ -555,8 +555,8 @@ class _SyncCard extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(l10n.syncChoiceUploadBody,
-                style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant)),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ] else ...[
             const SizedBox(height: 12),
             OutlinedButton.icon(
@@ -574,7 +574,6 @@ class _SyncCard extends ConsumerWidget {
     );
   }
 }
-
 
 /// Profil kartı / ilk giriş kullanıcı adı kurulumu (§4.0-4.1).
 class _ProfileCard extends ConsumerStatefulWidget {
@@ -709,8 +708,8 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
                 Text(l10n.profileSetupBody,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant)),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 14),
                 TextField(
                   key: const ValueKey('profile-username-input'),
@@ -749,9 +748,8 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                       style: TextStyle(color: theme.colorScheme.error)),
                 const SizedBox(height: 8),
                 FilledButton(
-                  onPressed: _busy || !valid || _available == false
-                      ? null
-                      : _claim,
+                  onPressed:
+                      _busy || !valid || _available == false ? null : _claim,
                   style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52)),
                   child: _busy
@@ -825,22 +823,101 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                           await ref
                               .read(profileServiceProvider)
                               .setSearchable(profile, v);
-                          ref.invalidate(
-                              userProfileProvider(widget.user.uid));
+                          ref.invalidate(userProfileProvider(widget.user.uid));
                         } catch (e) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('$e')));
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(SnackBar(content: Text('$e')));
                           }
                         } finally {
                           if (mounted) setState(() => _busy = false);
                         }
                       },
               ),
+              SwitchListTile(
+                key: const ValueKey('profile-taggable-switch'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.profileTaggableTitle),
+                subtitle: Text(l10n.profileTaggableBody),
+                value: profile.taggable,
+                onChanged: _busy
+                    ? null
+                    : (v) async {
+                        setState(() => _busy = true);
+                        try {
+                          await ref
+                              .read(profileServiceProvider)
+                              .setTaggable(profile, v);
+                          ref.invalidate(userProfileProvider(widget.user.uid));
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context)
+                                .showSnackBar(SnackBar(content: Text('$e')));
+                          }
+                        } finally {
+                          if (mounted) setState(() => _busy = false);
+                        }
+                      },
+              ),
+              const _BlockedList(),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// Engellenenler (§5.3): engellenen etiketleyemez/etiketlenemez;
+/// engel buradan kaldırılır.
+class _BlockedList extends ConsumerWidget {
+  const _BlockedList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final blocks = ref.watch(myBlocksProvider).value ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Divider(),
+        Text(l10n.blockedTitle, style: theme.textTheme.titleSmall),
+        if (blocks.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              l10n.blockedEmpty,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+        for (final block in blocks)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.block_rounded),
+            title: Text(block.blockedName ??
+                (block.blockedUsername != null
+                    ? '@${block.blockedUsername}'
+                    : block.blockedUid)),
+            subtitle: block.blockedUsername == null
+                ? null
+                : Text('@${block.blockedUsername}'),
+            trailing: TextButton(
+              onPressed: () async {
+                await ref.read(sharingServiceProvider).setBlocked(
+                      blockedUid: block.blockedUid,
+                      blocked: false,
+                    );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(l10n.unblockDone)));
+                }
+              },
+              child: Text(l10n.unblockAction),
+            ),
+          ),
+      ],
     );
   }
 }

@@ -1,0 +1,199 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/brand_background.dart';
+import '../../core/widgets/app_navigator.dart';
+import '../../core/widgets/common_widgets.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../home/home_screen.dart' show formatActiveGameDate;
+import 'shared_game_screen.dart';
+import 'sharing_models.dart';
+import 'sharing_service.dart';
+import 'sharing_widgets.dart';
+
+/// "Etiketler" listesi (§5.3): bekleyenler kabul/red, kabul edilenler
+/// oyuna gider, geçmiş salt bilgi. Kabul öncesi skor/katılımcı görünmez;
+/// kart yalnız oyun tipi, sahip ve tarih taşır.
+class TagsScreen extends ConsumerWidget {
+  const TagsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final tagsAsync = ref.watch(myTagsProvider);
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.tagsTitle, backTooltip: l10n.commonBack),
+      body: BrandBackground(
+        child: SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 840),
+              child: tagsAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stack) => Center(child: Text(l10n.loadingError)),
+                data: (tags) {
+                  if (tags.isEmpty) {
+                    return EmptyState(
+                      icon: Icons.alternate_email_rounded,
+                      message: l10n.tagsEmpty,
+                    );
+                  }
+                  final pending =
+                      tags.where((t) => t.status == TagStatus.pending);
+                  final accepted =
+                      tags.where((t) => t.status == TagStatus.accepted);
+                  final past = tags.where((t) =>
+                      t.status == TagStatus.rejected ||
+                      t.status == TagStatus.removed);
+                  Widget section(String title, Iterable<GameTag> items) =>
+                      items.isEmpty
+                          ? const SizedBox.shrink()
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(4, 16, 4, 8),
+                                  child: Text(title,
+                                      style: theme.textTheme.titleMedium),
+                                ),
+                                for (final tag in items) ...[
+                                  _TagCard(tag: tag),
+                                  const SizedBox(height: 10),
+                                ],
+                              ],
+                            );
+                  return ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      section(l10n.tagsPendingSection, pending),
+                      section(l10n.tagsAcceptedSection, accepted),
+                      section(l10n.tagsPastSection, past),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TagCard extends ConsumerWidget {
+  const _TagCard({required this.tag});
+
+  final GameTag tag;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final ownerLabel = tag.ownerName ??
+        (tag.ownerUsername != null ? '@${tag.ownerUsername}' : '');
+    final title = sharedGameTitle(l10n, tag.gameType, tag.gameName);
+    final date = formatActiveGameDate(
+        context, DateTime.fromMillisecondsSinceEpoch(tag.createdAt));
+
+    Future<void> respond(TagStatus status) async {
+      await ref.read(sharingServiceProvider).respondToTag(tag, status);
+    }
+
+    return BrandCard(
+      key: ValueKey('tag-${tag.id}'),
+      padding: const EdgeInsets.all(14),
+      onTap: tag.status == TagStatus.accepted
+          ? () => AppNavigator.pushUnique<void>(
+                context,
+                'shared-${tag.sessionId}',
+                (_) => SharedGameScreen(tag: tag),
+              )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            CircleAvatar(
+              radius: 22,
+              backgroundImage: tag.ownerPhotoUrl == null
+                  ? null
+                  : NetworkImage(tag.ownerPhotoUrl!),
+              child: tag.ownerPhotoUrl == null
+                  ? const Icon(Icons.person_rounded)
+                  : null,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.tagInvitedYou(ownerLabel),
+                      style: theme.textTheme.titleSmall),
+                  Text(
+                    '$title · $date',
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            PopupMenuButton<String>(
+              onSelected: (action) {
+                if (action == 'block') {
+                  confirmBlock(
+                    context,
+                    ref,
+                    blockedUid: tag.ownerUid,
+                    displayName: ownerLabel,
+                    username: tag.ownerUsername,
+                  );
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'block', child: Text(l10n.blockAction)),
+              ],
+            ),
+          ]),
+          if (tag.status == TagStatus.pending) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.tagHiddenNote,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                child: FilledButton(
+                  key: ValueKey('tag-accept-${tag.id}'),
+                  onPressed: () => respond(TagStatus.accepted),
+                  child: Text(l10n.tagAccept),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton(
+                  key: ValueKey('tag-reject-${tag.id}'),
+                  onPressed: () => respond(TagStatus.rejected),
+                  child: Text(l10n.tagReject),
+                ),
+              ),
+            ]),
+          ] else
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                tagStatusLabel(l10n, tag.status),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

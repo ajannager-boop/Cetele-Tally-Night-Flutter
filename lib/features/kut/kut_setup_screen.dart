@@ -11,7 +11,9 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/account_service.dart';
 import '../game/generic_game_screen.dart';
+import '../sharing/sharing_widgets.dart';
 import '../players/players_screen.dart';
 import 'kut_task_names.dart';
 import 'kut_engine.dart';
@@ -41,6 +43,9 @@ class KutSetupScreen extends ConsumerStatefulWidget {
 class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   var _step = 0;
   var _starting = false;
+
+  /// Paylaşım/etiket varsayılan açık (§5.1).
+  var _sharing = true;
   final _guard = DoubleTapGuard();
   final List<int> _seatOrder = [];
   // Küt varsayılanları GameDefinitions.defaultsFor'da yoktur (altın test:
@@ -151,6 +156,8 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
               gameType: GameType.kut.storageKey,
               playersSeatOrder: players,
               config: config,
+              sharingEnabled: _sharing && players.any((p) => p.isLinked),
+              sharedOwnerUid: ref.read(accountUserProvider).value?.uid,
             );
         if (!mounted) return;
         Navigator.of(context).pushAndRemoveUntil<void>(
@@ -779,6 +786,14 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
           ),
         ),
         const SizedBox(height: 16),
+        SharingSetupCard(
+          selectedPlayers: [
+            for (final id in _seatOrder)
+              if (byId[id] case final player?) player,
+          ],
+          sharing: _sharing,
+          onChanged: (value) => setState(() => _sharing = value),
+        ),
         Text(l10n.kutReadyPlayers(_seatOrder.length),
             style: theme.textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.bold)),
