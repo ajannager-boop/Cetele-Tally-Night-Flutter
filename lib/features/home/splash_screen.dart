@@ -1,20 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_navigator.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/account_screen.dart';
+import '../account/account_service.dart';
 import 'home_screen.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   Timer? _timer;
   bool _finished = false;
 
@@ -27,6 +31,15 @@ class _SplashScreenState extends State<SplashScreen> {
   void _finish() {
     if (!mounted || _finished) return;
     setState(() => _finished = true);
+    // Google redirect dönüşünde kullanıcı hesap ekranına döner; ana ekran
+    // altta kalır, geri tuşu oraya götürür.
+    if (ref.read(pendingAccountReturnProvider)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        AppNavigator.pushUnique<void>(
+            context, 'account', (_) => const AccountScreen());
+      });
+    }
   }
 
   @override

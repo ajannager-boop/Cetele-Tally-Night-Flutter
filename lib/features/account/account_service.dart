@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Hesap kullanıcısı (şartname v2 §2.2). E-posta yalnız kullanıcının
 /// kendisine, hesap ekranında gösterilir; profile/buluta yazılmaz.
@@ -147,14 +148,15 @@ class FirebaseAccountService implements AccountService {
   Future<AccountUser?> signInWithGoogle() async {
     try {
       if (kIsWeb) {
-        // Tek akış: yalnız popup. COOP same-origin-allow-popups olduğu için
-        // popup ana sayfayla iletişim kurabilir. Popup hatasında redirect'e
-        // zincirleme yapılmaz; aksi hâlde kullanıcı hesabı iki kez girer ve
-        // ilk akışın sonucu kaybolabilir. Eski redirect dönüşleri açılışta
-        // completeRedirectSignIn() ile ayrıca toplanır.
-        return await signInWithWebPopup(() async {
-          final cred = await _auth.signInWithPopup(_provider);
-          return _map(cred.user);
+        // Tek akış: yalnız redirect. Popup, COOP/tarayıcı davranışı yüzünden
+        // kullanıcı hesabı seçtikten sonra kapanmış sayılıp
+        // popup-closed-by-user verebiliyor. Redirect öncesi dönüş işareti
+        // bırakılır; uygulama yeniden açıldığında main() sonucu
+        // getRedirectResult() ile toplar ve hesap ekranını açar.
+        return await signInWithWebRedirect(() async {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setBool(pendingAccountReturnKey, true);
+          await _auth.signInWithRedirect(_provider);
         });
       }
       final credential = await _androidCredential();
@@ -241,17 +243,26 @@ class FirebaseAccountService implements AccountService {
   }
 }
 
-/// Web popup girişini tek akış olarak çalıştırır ve Firebase hatalarını
-/// UI hata türüne çevirir. Bilerek redirect yedeği yoktur.
-Future<AccountUser?> signInWithWebPopup(
-  Future<AccountUser?> Function() popup,
+/// Web redirect girişini başlatır. Sayfa Google'a yönleneceği için
+/// kullanıcı burada dönmez; sonuç dönüşte completeRedirectSignIn() ve
+/// authStateChanges() ile yakalanır. Hata UI hata türüne çevrilir.
+Future<AccountUser?> signInWithWebRedirect(
+  Future<void> Function() redirect,
 ) async {
   try {
-    return await popup();
+    await redirect();
+    return null;
   } on FirebaseAuthException catch (e) {
     throw accountExceptionFor(e.code);
   }
 }
+
+/// Redirect dönüşünde hesap ekranının açılacağını belirten kalıcı işaret.
+const pendingAccountReturnKey = 'pending_account_return';
+
+/// Açılışta redirect dönüşü bekleniyor muydu? main() işareti okuyup
+/// temizledikten sonra buraya yazar; splash hesap ekranını açar.
+final pendingAccountReturnProvider = Provider<bool>((ref) => false);
 
 /// Hata kodunu konsola yazar (kullanıcı raporunda kod görünür olmalı).
 AccountException accountExceptionFor(String code) {

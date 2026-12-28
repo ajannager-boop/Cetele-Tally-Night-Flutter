@@ -82,28 +82,24 @@ Future<Widget> _app(_FakeAccountService service) async {
 }
 
 void main() {
-  test('web girişi tek popup akışıdır; hata redirect zinciri başlatmaz',
-      () async {
-    const user = AccountUser(uid: 'u1', displayName: 'Ercan');
-    expect(await signInWithWebPopup(() async => user), user);
+  test('web girişi redirect akışıdır; sonuç dönüşte toplanır', () async {
+    var redirectStarted = false;
+    final user = await signInWithWebRedirect(() async {
+      redirectStarted = true;
+    });
+    expect(redirectStarted, isTrue);
+    expect(user, isNull);
 
     await expectLater(
-      signInWithWebPopup(
-        () async => throw FirebaseAuthException(code: 'popup-closed-by-user'),
+      signInWithWebRedirect(
+        () async => throw FirebaseAuthException(code: 'unauthorized-domain'),
       ),
       throwsA(isA<AccountException>()
-          .having((e) => e.error, 'error', AccountError.cancelled)),
-    );
-    await expectLater(
-      signInWithWebPopup(
-        () async => throw FirebaseAuthException(code: 'popup-blocked'),
-      ),
-      throwsA(isA<AccountException>()
-          .having((e) => e.error, 'error', AccountError.popupBlocked)),
+          .having((e) => e.error, 'error', AccountError.notConfigured)),
     );
   });
 
-  test('hosting başlıkları Google popup iletişimine izin verir', () {
+  test('hosting başlıkları redirect dönüşünü engellemez', () {
     final config = jsonDecode(File('firebase.json').readAsStringSync())
         as Map<String, dynamic>;
     final headers = ((config['hosting'] as Map<String, dynamic>)['headers']
