@@ -188,7 +188,10 @@ class _BatakPanelState extends State<BatakPanel> {
       children: [
         if (!_isKozMaca) ...[
           Text(l.batakBidderTitle,
-              style: Theme.of(context).textTheme.titleSmall),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -204,23 +207,68 @@ class _BatakPanelState extends State<BatakPanel> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(l.batakBidTitle, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.batakBidTitle,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final b in BatakEngine.bidOptions(_mode))
-                BrandChip(
-                  label: '$b',
-                  selected: _bid == b,
-                  onSelected: () => setState(() => _bid = b),
-                ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final b in BatakEngine.bidOptions(_mode)) ...[
+                  BrandChip(
+                    label: '$b',
+                    kind: BrandChipKind.player,
+                    selected: _bid == b,
+                    onSelected: () => setState(() => _bid = b),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ],
+            ),
           ),
+          if (_isTeams && _bidderId != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              l.batakTeamsPartnerHint(widget
+                  .players[
+                      (widget.players.indexWhere((p) => p.id == _bidderId) +
+                              2) %
+                          widget.players.length]
+                  .fullName),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ],
+        if (_isKozMaca && _kozSoz) ...[
+          Text(l.batakContractTitle,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          for (final p in widget.players)
+            _stepperRow(
+              p,
+              _contracts[p.id] ?? 3,
+              1,
+              13,
+              (v) => setState(() => _contracts[p.id] = v),
+            ),
+          Text(l.batakKozSozNote,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
           const SizedBox(height: 12),
+        ],
+        if (!_isKozMaca) ...[
           Text(l.batakTrumpTitle,
-              style: Theme.of(context).textTheme.titleSmall),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -236,21 +284,11 @@ class _BatakPanelState extends State<BatakPanel> {
           ),
           const SizedBox(height: 12),
         ],
-        if (_isKozMaca && _kozSoz) ...[
-          Text(l.batakContractTitle,
-              style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          for (final p in widget.players)
-            _stepperRow(
-              p,
-              _contracts[p.id] ?? 3,
-              1,
-              13,
-              (v) => setState(() => _contracts[p.id] = v),
-            ),
-          const SizedBox(height: 12),
-        ],
-        Text(l.batakHandsTitle, style: Theme.of(context).textTheme.titleSmall),
+        Text(l.batakHandsTitle,
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         for (final p in widget.players)
           _stepperRow(
@@ -261,23 +299,28 @@ class _BatakPanelState extends State<BatakPanel> {
             (v) => setState(() => _hands[p.id] = v),
           ),
         if (!_totalValid)
-          Text(l.handsMustTotal(_expected),
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error)),
+          Text(
+              l.kingCountsExpected(
+                  _expected, _hands.values.fold(0, (a, b) => a + b)),
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
         const SizedBox(height: 12),
         BrandCard(
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(l.batakPreviewTitle,
-                  style: Theme.of(context).textTheme.titleSmall),
-              if (!_isKozMaca && _bidderId != null)
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (!_isKozMaca && _bidderId != null) ...[
+                const SizedBox(height: 4),
                 Text(_bidMade ? l.batakMade : l.batakFailed,
-                    style:
-                        TextStyle(color: _bidMade ? Colors.green : Colors.red)),
-              for (final p in widget.players)
+                    style: TextStyle(
+                        color: _bidMade
+                            ? Theme.of(context).colorScheme.primary
+                            : Theme.of(context).colorScheme.error)),
+              ],
+              for (final p in widget.players) ...[
+                const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -286,6 +329,7 @@ class _BatakPanelState extends State<BatakPanel> {
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                   ],
                 ),
+              ],
             ],
           ),
         ),
@@ -309,10 +353,13 @@ class _BatakPanelState extends State<BatakPanel> {
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(
           children: [
-            PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
-            const SizedBox(width: 10),
-            Expanded(child: Text(p.fullName)),
-            const SizedBox(width: 10),
+            PlayerAvatar(
+                label: p.initials, colorIndex: p.colorIndex, radius: 18),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Text(p.fullName,
+                    style: const TextStyle(fontWeight: FontWeight.w500))),
+            const SizedBox(width: 8),
             IntStepper(value: value, min: min, max: max, onChanged: onChanged),
           ],
         ),

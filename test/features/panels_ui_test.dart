@@ -80,7 +80,7 @@ void main() {
     expect(find.text('Hand Score Preview'), findsOneWidget);
 
     // Hands total invalid (0 vs 13) → hata metni gösterilir
-    expect(find.text('Tricks must total 13.'), findsOneWidget);
+    expect(find.text('Total should be 13 (entered: 0)'), findsOneWidget);
   });
 
   testWidgets('Pişti undo formu doldurur', (tester) async {

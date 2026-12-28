@@ -213,7 +213,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   if (userAsync.isLoading && firebaseReady) ...[
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: CircularProgressIndicator()),
+                      child: BrandLoading(),
                     ),
                   ] else if (user == null) ...[
                     Text(
@@ -683,7 +683,7 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
       child: profileAsync.when(
         loading: () => const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),
-          child: Center(child: CircularProgressIndicator()),
+          child: BrandLoading(),
         ),
         error: (error, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,

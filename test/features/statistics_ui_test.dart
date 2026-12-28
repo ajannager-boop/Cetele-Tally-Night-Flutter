@@ -79,8 +79,8 @@ void main() {
       config: GameDefinitions.defaultsFor(GameType.okey101),
       createdAt: 200,
     );
-    final okeyRound =
-        await sessions.createRound(sessionId: okeyId, roundIndex: 1, createdAt: 201);
+    final okeyRound = await sessions.createRound(
+        sessionId: okeyId, roundIndex: 1, createdAt: 201);
     await sessions.saveScores(
       roundId: okeyRound,
       sessionPlayerIdByPlayerId: okeyMembers,
@@ -98,10 +98,10 @@ void main() {
     ));
     await settle(tester);
 
-    expect(find.text('Best: 120'), findsOneWidget);
-    expect(find.text('Best: 300'), findsOneWidget);
-    expect(find.text('Worst: -20'), findsOneWidget);
-    expect(find.text('Worst: 700'), findsOneWidget);
+    expect(find.textContaining('best 120'), findsWidgets);
+    expect(find.textContaining('best 300'), findsWidgets);
+    expect(find.textContaining('worst -20'), findsWidgets);
+    expect(find.textContaining('worst 700'), findsWidgets);
   });
 
   test('özel oyun başlangıç ofseti istatistiğe eklenir', () async {

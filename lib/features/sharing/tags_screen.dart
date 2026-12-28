@@ -32,7 +32,7 @@ class TagsScreen extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: tagsAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const BrandLoading(),
                 error: (error, stack) => Center(child: Text(l10n.loadingError)),
                 data: (tags) {
                   if (tags.isEmpty) {

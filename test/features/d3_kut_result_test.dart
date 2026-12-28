@@ -224,9 +224,9 @@ void main() {
 
     await tester.tap(find.text('Finish Game'));
     await settle(tester);
-    expect(find.text('Finish this game?'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
     await tester.tap(find.descendant(
-        of: find.byType(AlertDialog), matching: find.text('Finish')));
+        of: find.byType(AlertDialog), matching: find.text('OK')));
     await settle(tester);
 
     final snap = await h.snapshot();
@@ -271,24 +271,15 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets(
-      'Sonuç geri al (Küt): son el geri alınır, oturum ACTIVE, '
-      'skorlar forma döner', (tester) async {
+  testWidgets('Küt finali: ayrı düzen, Geri Al yok', (tester) async {
     final h = await finishedKut(tester);
     await pumpScreen(tester, h, ResultScreen(sessionId: h.sessionId));
 
-    await tester.tap(find.text('Undo'));
-    await settle(tester);
-
-    final snap = await h.snapshot();
-    expect(snap.session.status, 'ACTIVE');
-    expect(snap.scoredRoundCount, 1);
-    expect(snap.totalsByPlayerId, {1: 10, 2: 20, 3: 30, 4: 40});
-    expect(find.byType(GenericGameScreen), findsOneWidget);
-    // Geri alınan skorlar doğrudan puan adımında formda.
-    expect(find.text('Score Entry'), findsOneWidget);
-    final fields = tester.widgetList<TextField>(find.byType(TextField)).take(4);
-    expect(fields.map((f) => f.controller!.text), ['5', '15', '25', '35']);
+    expect(find.text('Final Ranking'), findsOneWidget);
+    expect(find.text('Winner'), findsOneWidget);
+    expect(find.text('Undo'), findsNothing);
+    expect(find.text('Share Score'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets(

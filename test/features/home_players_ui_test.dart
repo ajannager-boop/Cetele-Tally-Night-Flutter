@@ -43,20 +43,20 @@ void main() {
     expect(find.text('Other games in progress (1)'), findsOneWidget);
     await tester.tap(find.text('Other games in progress (1)'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Delete game'), findsNWidgets(2));
+    expect(find.byTooltip('Delete'), findsNWidgets(2));
 
     await tester.tap(find.text('Players'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Ada Lovelace'), findsAtLeastNWidgets(1));
-    await tester.tap(find.text('Add Player'));
+    await tester.tap(find.byTooltip('Add Player'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     await tester.enterText(
         find.widgetWithText(TextField, 'First name'), 'Grace');
     await tester.enterText(
         find.widgetWithText(TextField, 'Last name (optional)'), 'Hopper');
-    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Grace Hopper'), findsOneWidget);
@@ -64,7 +64,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Player Profile'), findsOneWidget);
-    expect(find.text('Head to Head'), findsOneWidget);
+    expect(
+        find.text('Head to Head'), findsNothing); // kafa kafaya yoksa bölüm yok
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

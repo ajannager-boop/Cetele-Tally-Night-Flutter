@@ -37,6 +37,7 @@ abstract final class AppTheme {
       constraints: BoxConstraints(maxWidth: 560),
     ),
     chipTheme: _chipTheme,
+    inputDecorationTheme: _inputDecorationTheme,
     textTheme: _darkTextTheme,
   );
 
@@ -55,6 +56,7 @@ abstract final class AppTheme {
       constraints: BoxConstraints(maxWidth: 560),
     ),
     chipTheme: _chipTheme,
+    inputDecorationTheme: _inputDecorationTheme,
     textTheme: _lightTextTheme,
   );
 
@@ -67,6 +69,19 @@ abstract final class AppTheme {
     showCheckmark: false,
     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
     labelPadding: EdgeInsets.symmetric(horizontal: 6),
+  );
+
+  /// Android OutlinedTextField paritesi: çerçeveli, radius 14.
+  static const _inputDecorationTheme = InputDecorationTheme(
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(14)),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(14)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(14)),
+    ),
   );
 
   static const _darkScheme = ColorScheme.dark(

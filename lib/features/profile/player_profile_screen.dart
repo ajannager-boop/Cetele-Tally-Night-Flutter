@@ -5,7 +5,6 @@ import '../../core/db/providers.dart';
 import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
-import '../../core/text_normalize.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -85,96 +84,86 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
                             builder: (context, snapshot) {
                               if (snapshot.connectionState ==
                                   ConnectionState.waiting) {
-                                return Center(child: Text(l10n.loadingMessage));
+                                return const BrandLoading();
                               }
                               if (snapshot.hasError || !snapshot.hasData) {
                                 return Center(child: Text(l10n.loadingError));
                               }
                               final data = snapshot.data!;
-                              final pairs = [...data.headToHead]..sort((a, b) {
-                                  final countOrder = b.$3.$3.compareTo(a.$3.$3);
-                                  return countOrder != 0
-                                      ? countOrder
-                                      : turkishLower(a.$2)
-                                          .compareTo(turkishLower(b.$2));
-                                });
+                              // Android sıralaması: galibiyet toplamı azalan.
+                              final pairs = [...data.headToHead]..sort((a, b) =>
+                                  (b.$3.$1 + b.$3.$2)
+                                      .compareTo(a.$3.$1 + a.$3.$2));
                               return ListView(
-                                  padding: const EdgeInsets.all(20),
+                                  padding: const EdgeInsets.all(16),
                                   children: [
                                     BrandCard(
-                                        child: Row(children: [
-                                      PlayerAvatar(
-                                          label: widget.player.initials,
-                                          colorIndex: widget.player.colorIndex,
-                                          radius: 32),
-                                      const SizedBox(width: 16),
-                                      Expanded(
-                                          child: Text(widget.player.fullName,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .headlineSmall))
-                                    ])),
-                                    const SizedBox(height: 12),
-                                    Row(children: [
-                                      Expanded(
-                                          child: _MetricCard(
-                                              label: l10n
-                                                  .profileGamesFormat(0)
-                                                  .replaceAll(
-                                                      RegExp(r':\s*0$'), ''),
-                                              value: data.games)),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                          child: _MetricCard(
-                                              label: l10n
-                                                  .profileWinsFormat(0)
-                                                  .replaceAll(
-                                                      RegExp(r':\s*0$'), ''),
-                                              value: data.wins))
-                                    ]),
-                                    const SizedBox(height: 20),
-                                    Text(l10n.profileHeadToHead,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleLarge),
-                                    if (pairs.isEmpty)
-                                      EmptyState(
-                                          icon: Icons.compare_arrows_rounded,
-                                          message: l10n.profileNoGames)
-                                    else
-                                      ...pairs.map((entry) => BrandCard(
-                                              child: Row(children: [
-                                            const Icon(Icons.person_rounded),
+                                        child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                          Row(children: [
+                                            PlayerAvatar(
+                                                label: widget.player.initials,
+                                                colorIndex:
+                                                    widget.player.colorIndex,
+                                                radius: 34),
                                             const SizedBox(width: 12),
-                                            Expanded(child: Text(entry.$2)),
-                                            Text(
-                                                l10n.profileH2hFormat(
+                                            Expanded(
+                                                child: Text(
                                                     widget.player.fullName,
-                                                    entry.$3.$1,
-                                                    entry.$2,
-                                                    entry.$3.$2),
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleMedium)
-                                          ]))),
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .headlineSmall))
+                                          ]),
+                                          const SizedBox(height: 10),
+                                          Text(l10n
+                                              .profileGamesFormat(data.games)),
+                                          const SizedBox(height: 10),
+                                          Text(l10n
+                                              .profileWinsFormat(data.wins)),
+                                          if (data.games == 0) ...[
+                                            const SizedBox(height: 10),
+                                            Text(l10n.profileNoGames,
+                                                style: TextStyle(
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurfaceVariant)),
+                                          ],
+                                        ])),
+                                    if (pairs.isNotEmpty) ...[
+                                      const SizedBox(height: 12),
+                                      Text(l10n.profileHeadToHead,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium
+                                              ?.copyWith(
+                                                  fontWeight: FontWeight.bold)),
+                                      for (final entry in pairs) ...[
+                                        const SizedBox(height: 12),
+                                        BrandCard(
+                                            padding: const EdgeInsets.all(12),
+                                            child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Expanded(
+                                                      child: Text(entry.$2)),
+                                                  Text(
+                                                      l10n.profileH2hFormat(
+                                                          widget
+                                                              .player.fullName,
+                                                          entry.$3.$1,
+                                                          entry.$2,
+                                                          entry.$3.$2),
+                                                      style: const TextStyle(
+                                                          fontWeight:
+                                                              FontWeight.w600))
+                                                ])),
+                                      ],
+                                    ],
                                   ]);
                             }))))));
   }
-}
-
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.label, required this.value});
-  final String label;
-  final int value;
-  @override
-  Widget build(BuildContext context) => BrandCard(
-          child: Column(children: [
-        Text('$value',
-            style: Theme.of(context)
-                .textTheme
-                .headlineMedium
-                ?.copyWith(color: Theme.of(context).colorScheme.primary)),
-        const SizedBox(height: 4),
-        Text(label, textAlign: TextAlign.center)
-      ]));
 }

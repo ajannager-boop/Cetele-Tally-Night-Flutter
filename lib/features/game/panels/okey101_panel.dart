@@ -2,6 +2,7 @@ import 'package:cetele/core/model/player.dart';
 import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/l10n/generated/app_localizations.dart';
 import 'package:cetele/features/okey/tile_okey_scoring.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 101 Okey giriş paneli (§4.3). Android paneliyle aynı akış:
@@ -256,44 +257,65 @@ class _Okey101PanelState extends State<Okey101Panel> {
         children: [
           Row(
             children: [
-              PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
-              const SizedBox(width: 10),
-              Expanded(child: Text(p.fullName)),
-              Text('${preview[p.id] ?? 0}',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              PlayerAvatar(
+                  label: p.initials, colorIndex: p.colorIndex, radius: 18),
+              const SizedBox(width: 8),
+              Text(p.fullName,
+                  style: const TextStyle(fontWeight: FontWeight.w500)),
+              Expanded(
+                child: Text('${preview[p.id] ?? 0}',
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+              ),
             ],
           ),
+          if (isZeroPartner) ...[
+            const SizedBox(height: 6),
+            Text(widget.l.okey101PartnerZero,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600)),
+          ],
           if (!isFinisher && !isZeroPartner) ...[
             const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final s in _statuses)
-                  BrandChip(
-                    label: _statusLabel(s),
-                    selected: status == s,
-                    onSelected: () =>
-                        setState(() => _statusByPlayerId[p.id] = s),
-                  ),
-              ],
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final s in _statuses) ...[
+                    BrandChip(
+                      label: _statusLabel(s),
+                      kind: BrandChipKind.player,
+                      selected: status == s,
+                      onSelected: () =>
+                          setState(() => _statusByPlayerId[p.id] = s),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ],
+              ),
             ),
           ],
           if (showRemaining) ...[
             const SizedBox(height: 6),
+            TextFormField(
+              key: ValueKey('okey101-remaining-${p.id}'),
+              initialValue: '${_remainingByPlayerId[p.id] ?? 0}',
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(4),
+              ],
+              decoration:
+                  InputDecoration(labelText: widget.l.okey101RemainingLabel),
+              onChanged: (value) => setState(
+                  () => _remainingByPlayerId[p.id] = int.tryParse(value) ?? 0),
+            ),
+            const SizedBox(height: 6),
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(child: Text(widget.l.okey101RemainingLabel)),
-                IntStepper(
-                  value: _remainingByPlayerId[p.id] ?? 0,
-                  min: 0,
-                  max: TileOkeyScoring.maxRemaining,
-                  onChanged: (v) =>
-                      setState(() => _remainingByPlayerId[p.id] = v),
-                ),
-                const SizedBox(width: 16),
-                Text(widget.l.okey101JokerLeft),
-                const SizedBox(width: 8),
+                Expanded(child: Text(widget.l.okey101JokerLeft)),
                 IntStepper(
                   value: _jokerCountByPlayerId[p.id] ?? 0,
                   min: 0,

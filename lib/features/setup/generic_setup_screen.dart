@@ -218,7 +218,6 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                 TextField(
                   key: const ValueKey('setup-add-first-name'),
                   controller: first,
-                  autofocus: true,
                   decoration: InputDecoration(labelText: l10n.fieldFirstName),
                 ),
                 TextField(
@@ -342,7 +341,9 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: BrandAppBar(
-          title: _config['name'] ?? gameNameOf(l10n, widget.type),
+          title: (_config['name']?.isNotEmpty ?? false)
+              ? _config['name']!
+              : gameNameOf(l10n, widget.type),
           backTooltip: l10n.commonBack,
           onBack: () {
             if (_step == 1) {
@@ -491,7 +492,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                 ],
               ),
               error: (error, stack) => Center(child: Text(l10n.loadingError)),
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const BrandLoading(),
             ),
           ),
         ],
@@ -586,17 +587,10 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         ],
         const SizedBox(height: 16),
         ..._gameOptions(l10n),
-        if (!_isCustomDefinition) ...[
+        if (!_isCustomDefinition && _pointSettings(l10n).isNotEmpty) ...[
           const SizedBox(height: 16),
-          ExpansionTile(
-            key: const ValueKey('score-settings'),
-            tilePadding: EdgeInsets.zero,
-            title: Text(l10n.pointsSettingsTitle,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            childrenPadding: EdgeInsets.zero,
+          _PointsSettingsSection(
+            title: l10n.pointsSettingsTitle,
             children: _pointSettings(l10n),
           ),
         ],
@@ -631,9 +625,9 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         ]),
         _intChips(l10n.kingThresholdTitle, 'threshold', const [10, 11, 12, 13]),
         _chips(l10n.kingMadeRuleTitle, 'kingMadeRule', [
-          ('ignored', l10n.kingMadeIgnored),
-          ('counted', l10n.kingMadeCounted),
           ('celebrate', l10n.kingMadeCelebrate),
+          ('counted', l10n.kingMadeCounted),
+          ('ignored', l10n.kingMadeIgnored),
         ]),
       ];
 
@@ -642,8 +636,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         _intChips(l10n.okey101HandsTitle, 'hands', const [3, 5, 7, 9, 11]),
         if (_config['mode'] == 'teams') ...[
           _chips(l10n.okey101KafaTitle, 'kafa', [
-            ('on', l10n.kutOn),
             ('off', l10n.kutOff),
+            ('on', l10n.kutOn),
           ]),
           _chips(l10n.okey101EldenPartnerTitle, 'eldenPartner', [
             ('penalty', l10n.okey101EldenPartnerPenalty),
@@ -662,7 +656,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         _intChips(l10n.okey101PenaltyPointsTitle, 'penaltyPoints',
             const [50, 101, 202]),
         if (_config['mode'] != 'teams')
-          _chips(l10n.lossRule, 'lossRule', [
+          _chips(l10n.okey101LossLast1, 'lossRule', [
             ('last1', l10n.okey101LossLast1),
             ('last2', l10n.okey101LossLast2),
           ]),
@@ -671,8 +665,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
   List<Widget> _classicOptions(AppLocalizations l10n) => [
         _modeChips(l10n),
         _chips(l10n.genericEndTitle, 'endMode', [
-          ('race', l10n.okeyEndRace),
           ('fixed', l10n.okeyEndFixed),
+          ('race', l10n.okeyEndRace),
         ]),
         if (_config['endMode'] == 'fixed')
           _intChips(
@@ -820,38 +814,13 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     ];
   }
 
-  List<Widget> _customSummary(AppLocalizations l10n) {
-    final min = _int('minP', 2);
-    final max = _int('maxP', 4);
-    final winner =
-        _config['winnerHigh'] == 'false' ? l10n.winnerLow : l10n.winnerHigh;
-    final ending = switch (_config['endMode']) {
-      'hands' => '${l10n.endFixedHands}: ${_config['endValue'] ?? ''}',
-      'free' => l10n.endFree,
-      _ => '${l10n.endTarget}: ${_config['endValue'] ?? ''}',
-    };
-    return [
-      BrandCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if ((_config['name'] ?? '').isNotEmpty)
-              Text(
-                _config['name']!,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            const SizedBox(height: 8),
-            Text(l10n.playerRange(min, max)),
-            Text('${l10n.winnerDirection}: $winner'),
-            Text('${l10n.endMode}: $ending'),
-            Text('${l10n.startingScore}: ${_config['start'] ?? '0'}'),
-            const SizedBox(height: 8),
-            Text(l10n.customSetupSummary),
-          ],
+  /// Android özel oyun kurulumu: tek satır oyuncu aralığı (bodyMedium).
+  List<Widget> _customSummary(AppLocalizations l10n) => [
+        Text(
+          l10n.customGamePlayersRangeFormat(_int('minP', 2), _int('maxP', 8)),
+          style: Theme.of(context).textTheme.bodyMedium,
         ),
-      ),
-    ];
-  }
+      ];
 
   List<Widget> _pointSettings(AppLocalizations l10n) => switch (widget.type) {
         GameType.king => [
@@ -890,23 +859,25 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
             _stepper(
                 l10n.okeyIndicatorPointsTitle, 'indicatorPoints', 0, 20, 1),
           ],
-        GameType.batak => [
-            _stepper(
-              l10n.batakOthersPerTrickTitle,
-              'othersPerTrick',
-              0,
-              50,
-              _config['profile'] == 'x10' ? 10 : 1,
-            ),
-            if ((_config['zeroMode'] ?? 'bid') == 'fixed')
-              _stepper(
-                l10n.batakZeroFixedPointsTitle,
-                'zeroFixedPoints',
-                0,
-                500,
-                _config['profile'] == 'x10' ? 100 : 10,
-              ),
-          ],
+        GameType.batak => _config['mode'] == 'koz_maca'
+            ? const []
+            : [
+                _stepper(
+                  l10n.batakOthersPerTrickTitle,
+                  'othersPerTrick',
+                  0,
+                  50,
+                  _config['profile'] == 'x10' ? 10 : 1,
+                ),
+                if ((_config['zeroMode'] ?? 'bid') == 'fixed')
+                  _stepper(
+                    l10n.batakZeroFixedPointsTitle,
+                    'zeroFixedPoints',
+                    0,
+                    500,
+                    _config['profile'] == 'x10' ? 100 : 10,
+                  ),
+              ],
         GameType.pisti => [
             _stepper(l10n.pistiPointsTitle, 'pistiPoints', 0, 100, 10),
             _stepper(l10n.pistiValePointsTitle, 'pistiValePoints', 0, 200, 20),
@@ -928,13 +899,14 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
             _stepper(
                 l10n.tavlaNormalPointsTitle, 'tavlaNormalPoints', 0, 20, 1),
             _stepper(l10n.tavlaMarsPointsTitle, 'tavlaMarsPoints', 0, 20, 2),
-            _stepper(
-              l10n.tavlaKatmerliPoints,
-              'tavlaKatmerliPoints',
-              0,
-              20,
-              3,
-            ),
+            if ((_config['katmerli'] ?? 'off') == 'on')
+              _stepper(
+                l10n.tavlaKatmerliPoints,
+                'tavlaKatmerliPoints',
+                0,
+                20,
+                3,
+              ),
           ],
         _ => const [],
       };
@@ -1007,4 +979,43 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       ),
     );
   }
+}
+
+/// Android PointsSettingsSection: başlık + ▸/▾, min 48 yükseklik.
+class _PointsSettingsSection extends StatefulWidget {
+  const _PointsSettingsSection({required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+  @override
+  State<_PointsSettingsSection> createState() => _PointsSettingsSectionState();
+}
+
+class _PointsSettingsSectionState extends State<_PointsSettingsSection> {
+  var _expanded = false;
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            key: const ValueKey('score-settings'),
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(widget.title,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(_expanded ? '▾' : '▸',
+                      style: Theme.of(context).textTheme.titleMedium),
+                ],
+              ),
+            ),
+          ),
+          if (_expanded) ...widget.children,
+        ],
+      );
 }

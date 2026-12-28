@@ -179,13 +179,12 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
         ],
         const SizedBox(height: 12),
         BrandCard(
+          padding: const EdgeInsets.all(12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l.batakPreviewTitle,
-                  style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              for (final p in widget.players)
+              for (final p in widget.players) ...[
+                if (p != widget.players.first) const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -194,6 +193,7 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                   ],
                 ),
+              ],
             ],
           ),
         ),

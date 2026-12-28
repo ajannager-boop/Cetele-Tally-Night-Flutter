@@ -5,6 +5,8 @@ class AppNavigationObserver extends NavigatorObserver {
   bool contains(String name) => _stack.contains(name);
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    // Yeni Navigator (uygulama/test yeniden başlatma): eski yığın geçersiz.
+    if (previousRoute == null) _stack.clear();
     final name = route.settings.name;
     if (name != null) _stack.add(name);
     super.didPush(route, previousRoute);

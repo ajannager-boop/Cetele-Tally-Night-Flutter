@@ -36,7 +36,7 @@ class SharedGameScreen extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: sharedAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const BrandLoading(),
                 error: (error, stack) => Center(child: Text(l10n.loadingError)),
                 data: (shared) {
                   if (shared == null || shared.deleted) {

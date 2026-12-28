@@ -5,6 +5,7 @@ import '../../core/db/providers.dart';
 import '../../core/model/player.dart';
 import '../../core/settings/player_repository.dart';
 import '../../core/text_normalize.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/app_navigator.dart';
@@ -24,6 +25,13 @@ class PlayersScreen extends ConsumerStatefulWidget {
 
 class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   String _query = '';
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +41,13 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       extendBodyBehindAppBar: true,
       appBar:
           BrandAppBar(title: l10n.playersTitle, backTooltip: l10n.commonBack),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton(
           onPressed: () => showDialog<void>(
               context: context, builder: (_) => const PlayerEditDialog()),
-          icon: const Icon(Icons.person_add_alt_1_rounded),
-          label: Text(l10n.playersAdd)),
+          backgroundColor: BrandColors.gold,
+          foregroundColor: const Color(0xFF2E1F00),
+          tooltip: l10n.playersAdd,
+          child: const Icon(Icons.add_rounded)),
       body: BrandBackground(
           child: SafeArea(
               top: false,
@@ -45,8 +55,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 840),
                       child: players.when(
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
+                        loading: () => const BrandLoading(),
                         error: (error, stack) =>
                             Center(child: Text(l10n.loadingError)),
                         data: (allItems) {
@@ -58,17 +67,33 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                   .toList();
                           return Column(children: [
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                              child: SearchBar(
-                                hintText: l10n.playersSearchHint,
-                                leading: const Icon(Icons.search_rounded),
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              child: TextField(
+                                controller: _searchController,
+                                textInputAction: TextInputAction.search,
                                 onChanged: (v) => setState(() => _query = v),
+                                decoration: InputDecoration(
+                                  hintText: l10n.playersSearchHint,
+                                  prefixIcon: const Icon(Icons.search_rounded),
+                                  suffixIcon: _query.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          tooltip: l10n.commonCancel,
+                                          icon: const Icon(Icons.close_rounded),
+                                          onPressed: () => setState(() {
+                                            _query = '';
+                                            _searchController.clear();
+                                          }),
+                                        ),
+                                ),
                               ),
                             ),
                             Expanded(
                               child: items.isEmpty
                                   ? EmptyState(
-                                      icon: Icons.people_rounded,
+                                      icon: allItems.isEmpty
+                                          ? Icons.person_rounded
+                                          : Icons.search_rounded,
                                       message: allItems.isEmpty
                                           ? l10n.playersEmptyTitle
                                           : l10n.playersNoResultTitle,
@@ -76,115 +101,126 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                           ? l10n.playersEmptySub
                                           : l10n.playersNoResultSub)
                                   : ListView.builder(
-                                      padding: const EdgeInsets.all(16),
+                                      padding: const EdgeInsets.fromLTRB(
+                                          16, 0, 16, 80),
                                       itemCount: items.length,
                                       itemBuilder: (context, index) {
                                         final player = items[index];
-                                        return BrandCard(
-                                            child: ListTile(
-                                          contentPadding: EdgeInsets.zero,
-                                          leading: PlayerAvatar(
-                                              label: player.initials,
-                                              colorIndex: player.colorIndex),
-                                          title: Text(player.fullName),
-                                          subtitle: player.isLinked
-                                              ? Text(
-                                                  '@${player.linkedUsername ?? ''} · ${player.linkedCode ?? ''}')
-                                              : null,
-                                          onTap: () =>
-                                              AppNavigator.pushUnique<void>(
-                                                  context,
-                                                  'profile-${player.id}',
-                                                  (_) => PlayerProfileScreen(
-                                                      player: player)),
-                                          trailing: PopupMenuButton<String>(
-                                              onSelected: (action) async {
-                                                if (action == 'edit') {
-                                                  await showDialog<void>(
-                                                      context: context,
-                                                      builder: (_) =>
-                                                          PlayerEditDialog(
-                                                              player: player));
-                                                } else if (action == 'block' &&
-                                                    player.linkedUid != null) {
-                                                  await confirmBlock(
+                                        return Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 8),
+                                          child: BrandCard(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 14, vertical: 10),
+                                            onTap: () =>
+                                                AppNavigator.pushUnique<void>(
                                                     context,
-                                                    ref,
-                                                    blockedUid:
-                                                        player.linkedUid!,
-                                                    displayName:
-                                                        player.fullName,
-                                                    username:
-                                                        player.linkedUsername,
-                                                  );
-                                                } else if (action == 'unlink') {
-                                                  await ref
-                                                      .read(
-                                                          playerRepositoryProvider)
-                                                      .unlinkPlayer(player);
-                                                } else {
-                                                  final yes = await showDialog<
-                                                          bool>(
-                                                      context: context,
-                                                      builder: (_) =>
-                                                          AlertDialog(
-                                                              title: Text(l10n
-                                                                  .playerDeleteTitle(
-                                                                      player
-                                                                          .fullName)),
-                                                              content: Text(l10n
-                                                                  .playerDeleteConfirm),
-                                                              actions: [
-                                                                TextButton(
-                                                                    onPressed: () =>
-                                                                        Navigator.pop(
-                                                                            context,
-                                                                            false),
-                                                                    child: Text(
-                                                                        l10n.commonCancel)),
-                                                                FilledButton(
-                                                                    onPressed: () =>
-                                                                        Navigator.pop(
-                                                                            context,
-                                                                            true),
-                                                                    child: Text(
-                                                                        l10n.playerRemoveAction))
-                                                              ]));
-                                                  if (yes == true) {
-                                                    await ref
-                                                        .read(
-                                                            playerRepositoryProvider)
-                                                        .archive(player);
-                                                  }
-                                                }
-                                              },
-                                              itemBuilder: (_) => [
+                                                    'profile-${player.id}',
+                                                    (_) => PlayerProfileScreen(
+                                                        player: player)),
+                                            child: Row(children: [
+                                              PlayerAvatar(
+                                                  label: player.initials,
+                                                  colorIndex: player.colorIndex,
+                                                  radius: 26),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(player.fullName,
+                                                        style: Theme.of(context)
+                                                            .textTheme
+                                                            .bodyLarge
+                                                            ?.copyWith(
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w500)),
+                                                    if (player.isLinked)
+                                                      Text(
+                                                          '@${player.linkedUsername ?? ''} · ${player.linkedCode ?? ''}'),
+                                                  ],
+                                                ),
+                                              ),
+                                              IconButton(
+                                                tooltip: l10n.commonEdit,
+                                                icon: const Icon(
+                                                    Icons.edit_rounded),
+                                                onPressed: () =>
+                                                    showDialog<void>(
+                                                        context: context,
+                                                        builder: (_) =>
+                                                            PlayerEditDialog(
+                                                                player:
+                                                                    player)),
+                                              ),
+                                              if (player.isLinked)
+                                                PopupMenuButton<String>(
+                                                  onSelected: (action) =>
+                                                      _linkedAction(
+                                                          player, action),
+                                                  itemBuilder: (_) => [
                                                     PopupMenuItem(
-                                                        value: 'edit',
-                                                        child: Text(l10n
-                                                            .playersEditTitle)),
-                                                    if (player.isLinked) ...[
-                                                      PopupMenuItem(
-                                                          value: 'block',
-                                                          child: Text(l10n
-                                                              .blockAction)),
-                                                      PopupMenuItem(
-                                                          value: 'unlink',
-                                                          child: Text(l10n
-                                                              .playerUnlinkAction)),
-                                                    ],
+                                                        value: 'block',
+                                                        child: Text(
+                                                            l10n.blockAction)),
                                                     PopupMenuItem(
-                                                        value: 'archive',
+                                                        value: 'unlink',
                                                         child: Text(l10n
-                                                            .playerRemoveAction))
-                                                  ]),
-                                        ));
+                                                            .playerUnlinkAction)),
+                                                  ],
+                                                ),
+                                              IconButton(
+                                                tooltip:
+                                                    l10n.playerRemoveAction,
+                                                icon: Icon(Icons.delete_rounded,
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .error),
+                                                onPressed: () =>
+                                                    _confirmDelete(player),
+                                              ),
+                                            ]),
+                                          ),
+                                        );
                                       }),
                             ),
                           ]);
                         },
                       ))))),
     );
+  }
+
+  Future<void> _linkedAction(PlayerRecord player, String action) async {
+    if (action == 'block' && player.linkedUid != null) {
+      await confirmBlock(context, ref,
+          blockedUid: player.linkedUid!,
+          displayName: player.fullName,
+          username: player.linkedUsername);
+    } else if (action == 'unlink') {
+      await ref.read(playerRepositoryProvider).unlinkPlayer(player);
+    }
+  }
+
+  Future<void> _confirmDelete(PlayerRecord player) async {
+    final l10n = AppLocalizations.of(context)!;
+    final yes = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+                title: Text(l10n.playerDeleteTitle(player.fullName)),
+                content: Text(l10n.playerDeleteConfirm),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false),
+                      child: Text(l10n.commonCancel)),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(dialogContext, true),
+                      child: Text(l10n.playerRemoveAction))
+                ]));
+    if (yes == true) {
+      await ref.read(playerRepositoryProvider).archive(player);
+    }
   }
 }
 
@@ -267,7 +303,6 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
               TextField(
                   restorationId: 'player-first-name',
                   controller: _first,
-                  autofocus: true,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: l10n.fieldFirstName)),
               TextField(
@@ -302,8 +337,7 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(
-                      widget.player == null ? l10n.commonAdd : l10n.commonSave))
+                  : Text(l10n.commonSave))
         ]);
   }
 }

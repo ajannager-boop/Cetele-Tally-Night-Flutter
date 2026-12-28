@@ -7,6 +7,7 @@ import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
 import '../game/panels/kut_panel.dart';
@@ -163,6 +164,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final snapshotAsync = ref.watch(sessionSnapshotProvider(widget.sessionId));
+    final snap = snapshotAsync.value;
+    final type =
+        snap == null ? null : GameType.fromStorageKey(snap.session.gameType);
+    final isKutFinal = snap != null &&
+        type == GameType.kut &&
+        !widget.earlyFinish &&
+        _isFinished(snap, type!);
 
     return PopScope(
       canPop: false,
@@ -173,17 +181,22 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
       },
       child: Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: BrandAppBar(
-          title: l10n.resultTitle,
-          backTooltip: l10n.commonBack,
-          onBack: () =>
-              Navigator.of(context).popUntil((route) => route.isFirst),
-        ),
+        // Küt finalinde appbar yok; jenerikte oyun adı (özelde kendi adı).
+        appBar: isKutFinal
+            ? null
+            : BrandAppBar(
+                title: snap != null && type != null
+                    ? gameTitleOf(l10n, type, snap.config)
+                    : l10n.resultTitle,
+                backTooltip: l10n.commonBack,
+                onBack: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
+              ),
         body: BrandBackground(
           child: SafeArea(
-            top: false,
+            top: !isKutFinal,
             child: snapshotAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const BrandLoading(),
               error: (e, s) => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -197,11 +210,107 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   ],
                 ),
               ),
-              data: (snap) =>
-                  snap == null ? _notFoundBody(l10n) : _resultBody(snap, l10n),
+              data: (snap) => snap == null
+                  ? _notFoundBody(l10n)
+                  : isKutFinal
+                      ? _kutFinalBody(snap, l10n)
+                      : _resultBody(snap, l10n),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Android KutFinishScreen: yıldız, Kazanan/Beraberlik, kazanan adı,
+  /// Final Sıralaması, sıra no + 40 avatar kartları; Paylaş/Rövanş dolu
+  /// alt alta, Ana Sayfa çerçeveli, Geri Al yok.
+  Widget _kutFinalBody(SessionSnapshot snap, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final ids = snap.playersSeatOrder.map((p) => p.id).toList();
+    final winners = GameDefinitions.winners(
+        GameType.kut, snap.config, ids, snap.totalsByPlayerId);
+    final sorted = [...snap.playersSeatOrder]..sort((a, b) =>
+        (snap.totalsByPlayerId[a.id] ?? 0)
+            .compareTo(snap.totalsByPlayerId[b.id] ?? 0));
+    final winnerNames = snap.playersSeatOrder
+        .where((p) => winners.contains(p.id))
+        .map((p) => p.fullName)
+        .join(', ');
+    final isTie = winners.length > 1;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 24),
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child:
+                    Icon(Icons.star_rounded, color: theme.colorScheme.primary),
+              ),
+              const SizedBox(height: 8),
+              Text(isTie ? l10n.kutTieTitle : l10n.kutWinnerTitle,
+                  style: theme.textTheme.headlineMedium
+                      ?.copyWith(fontWeight: FontWeight.bold)),
+              if (winnerNames.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(winnerNames,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.primary)),
+              ],
+            ]),
+          ),
+          const SizedBox(height: 12),
+          Text(l10n.kutFinalRanking,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold)),
+          for (final (index, player) in sorted.indexed) ...[
+            const SizedBox(height: 12),
+            BrandCard(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                Text('${index + 1}',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.onSurfaceVariant)),
+                const SizedBox(width: 12),
+                PlayerAvatar(
+                    label: player.initials,
+                    colorIndex: player.colorIndex,
+                    radius: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: Text(player.fullName,
+                        style: theme.textTheme.bodyLarge
+                            ?.copyWith(fontWeight: FontWeight.w500))),
+                Text('${snap.totalsByPlayerId[player.id] ?? 0}',
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold)),
+              ]),
+            ),
+          ],
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () => _shareResult(snap, GameType.kut, l10n),
+            icon: const Icon(Icons.share_rounded),
+            label: Text(l10n.shareScoreTitle),
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: () => _rematch(snap, GameType.kut),
+            child: Text(l10n.kutRematch),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
+            child: Text(l10n.kutHome),
+          ),
+        ],
       ),
     );
   }
@@ -225,19 +334,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (snap.scoredRoundCount > 0)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                  type == GameType.kut
-                      ? l10n.kutRoundOfTotal(snap.scoredRoundCount,
-                          kutAllTaskKeys(snap.config).length)
-                      : l10n.genericHandFormat(snap.scoredRoundCount),
-                  style: Theme.of(context).textTheme.headlineSmall),
-            ),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             content,
-            const SizedBox(height: 24),
             // Android sonuç butonları: paylaş tam genişlik, altında
             // ana sayfa + rövanş eşit genişlikte (390dp taşması yok).
             SizedBox(

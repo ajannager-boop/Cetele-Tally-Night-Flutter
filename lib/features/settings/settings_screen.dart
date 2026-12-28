@@ -11,6 +11,7 @@ import '../../core/backup/backup_manager.dart';
 import '../../core/db/providers.dart';
 import '../../core/settings/settings.dart';
 import '../../core/sync/sync_service.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
@@ -40,11 +41,13 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _guard = DoubleTapGuard();
 
+  /// Android: yedek sonucu kart içi metin (snackbar değil).
+  String? _backupMessage;
+
   Future<void> _exportBackup() async {
     if (_guard.isBusy) return;
     await _guard.run(() async {
       final l10n = AppLocalizations.of(context)!;
-      final messenger = ScaffoldMessenger.of(context);
       try {
         final json =
             await BackupManager.exportJson(ref.read(appDatabaseProvider));
@@ -54,12 +57,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
         if (!mounted) return;
         if (saved) {
-          messenger.showSnackBar(SnackBar(content: Text(l10n.backupExported)));
+          setState(() => _backupMessage = l10n.backupExportDone);
         }
       } catch (_) {
         if (!mounted) return;
-        messenger
-            .showSnackBar(SnackBar(content: Text(l10n.backupExportFailed)));
+        setState(() => _backupMessage = l10n.backupError);
       }
     });
   }
@@ -68,52 +70,48 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (_guard.isBusy) return;
     await _guard.run(() async {
       final l10n = AppLocalizations.of(context)!;
-      final messenger = ScaffoldMessenger.of(context);
       String? text;
       try {
         text = await ref.read(backupFileServiceProvider).pick();
       } on BackupTooLargeException {
         if (mounted) {
-          messenger.showSnackBar(SnackBar(content: Text(l10n.backupTooLarge)));
+          setState(() => _backupMessage = l10n.backupTooLarge);
         }
         return;
       } catch (_) {
         if (mounted) {
-          messenger.showSnackBar(SnackBar(content: Text(l10n.backupInvalid)));
+          setState(() => _backupMessage = l10n.backupError);
         }
         return;
       }
       if (!mounted || text == null) return;
       if (text.length > maxBackupBytes) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.backupTooLarge)));
+        setState(() => _backupMessage = l10n.backupTooLarge);
         return;
       }
       // Tek ayrıştırma, UI isolate'i dışında.
       final document = await compute(BackupManager.parseAndValidate, text);
       if (!mounted) return;
       if (document == null) {
-        messenger.showSnackBar(SnackBar(content: Text(l10n.backupInvalid)));
+        setState(() => _backupMessage = l10n.backupError);
         return;
       }
       final preview = document.preview;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(l10n.backupPreviewTitle),
+          title: Text(l10n.backupImport),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.backupPreviewPlayers(preview.playerCount)),
-              Text(l10n.backupPreviewGames(preview.gameCount)),
-              Text(l10n.backupPreviewActive(preview.activeGameCount)),
-              Text(l10n.backupPreviewRounds(preview.roundCount)),
-              const SizedBox(height: 12),
-              Text(
-                l10n.backupOverwriteWarning,
-                style:
-                    TextStyle(color: Theme.of(dialogContext).colorScheme.error),
-              ),
+              Text(l10n.backupImportSummary(
+                  preview.playerCount,
+                  preview.gameCount,
+                  preview.activeGameCount,
+                  preview.roundCount)),
+              const SizedBox(height: 8),
+              Text(l10n.backupImportConfirm),
             ],
           ),
           actions: [
@@ -121,9 +119,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               onPressed: () => Navigator.pop(dialogContext, false),
               child: Text(l10n.commonCancel),
             ),
-            FilledButton(
+            TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(l10n.backupImport),
+              child: Text(l10n.commonOk),
             ),
           ],
         ),
@@ -135,10 +133,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (ok) {
         ref.invalidate(finishedSessionsProvider);
         ref.invalidate(statisticsProvider);
-        messenger.showSnackBar(SnackBar(content: Text(l10n.backupImported)));
+        setState(() => _backupMessage = l10n.backupImportDone);
       } else {
-        messenger
-            .showSnackBar(SnackBar(content: Text(l10n.backupImportFailed)));
+        setState(() => _backupMessage = l10n.backupError);
       }
     });
   }
@@ -180,7 +177,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   _AccountSettingsCard(),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   // Android paritesi: dil/tema kart içinde radyo satırları
                   // (çip değil).
                   BrandCard(
@@ -188,9 +185,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l10n.settingsLanguage,
-                            style: theme.textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.bold)),
+                        _SectionTitle(l10n.settingsLanguage),
                         const SizedBox(height: 4),
                         for (final (value, label) in [
                           ('system', l10n.settingsLanguageSystem),
@@ -211,9 +206,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l10n.settingsTheme,
-                            style: theme.textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.bold)),
+                        _SectionTitle(l10n.settingsTheme),
                         const SizedBox(height: 4),
                         for (final (value, label) in [
                           ('system', l10n.settingsThemeSystem),
@@ -228,7 +221,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   BrandCard(
                     child: Column(
                       children: [
@@ -256,43 +249,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   BrandCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(children: [
-                          Icon(Icons.backup_rounded,
-                              color: theme.colorScheme.primary),
-                          const SizedBox(width: 10),
-                          Text(l10n.backupTitle,
-                              style: theme.textTheme.titleMedium),
-                        ]),
+                        _SectionTitle(l10n.backupTitle),
                         const SizedBox(height: 4),
                         Text(l10n.backupSub,
-                            style: theme.textTheme.bodySmall?.copyWith(
+                            style: theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.onSurfaceVariant)),
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        const SizedBox(height: 8),
+                        Row(
                           children: [
-                            OutlinedButton.icon(
-                              onPressed: _exportBackup,
-                              icon: const Icon(Icons.file_upload_rounded),
-                              label: Text(l10n.backupExport),
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: _exportBackup,
+                                child: Text(l10n.backupExport),
+                              ),
                             ),
-                            OutlinedButton.icon(
-                              onPressed: _importBackup,
-                              icon: const Icon(Icons.file_download_rounded),
-                              label: Text(l10n.backupImport),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: _importBackup,
+                                child: Text(l10n.backupImport),
+                              ),
                             ),
                           ],
                         ),
+                        if (_backupMessage != null) ...[
+                          const SizedBox(height: 8),
+                          Text(_backupMessage!,
+                              style: theme.textTheme.bodyMedium
+                                  ?.copyWith(color: theme.colorScheme.primary)),
+                        ],
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   BrandCard(
                     onTap: () => AppNavigator.pushUnique<void>(
                       context,
@@ -300,52 +294,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       (_) => const FeedbackScreen(),
                     ),
                     child: Row(children: [
-                      Icon(Icons.chat_bubble_rounded,
+                      Icon(Icons.feedback_rounded,
                           color: theme.colorScheme.primary),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 16),
                       Expanded(
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                            Text(l10n.settingsFeedback),
+                            Text(l10n.settingsFeedback,
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600)),
                             Text(l10n.settingsFeedbackSub,
-                                style: theme.textTheme.bodySmall?.copyWith(
+                                style: theme.textTheme.bodyMedium?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant))
                           ])),
-                      const Icon(Icons.chevron_right_rounded),
                     ]),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   BrandCard(
                     onTap: _openPrivacy,
                     child: Row(children: [
                       Icon(Icons.privacy_tip_rounded,
                           color: theme.colorScheme.primary),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 16),
                       Expanded(
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                            Text(l10n.settingsPrivacy),
+                            Text(l10n.settingsPrivacy,
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600)),
                             Text(l10n.settingsPrivacySub,
-                                style: theme.textTheme.bodySmall?.copyWith(
+                                style: theme.textTheme.bodyMedium?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant))
                           ])),
-                      const Icon(Icons.open_in_new_rounded, size: 18),
                     ]),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   BrandCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.settingsAbout,
-                            style: theme.textTheme.titleMedium),
-                        const SizedBox(height: 6),
-                        Text('Çetele - Tally Night'),
-                        Text(l10n.settingsVersion(version ?? '—')),
-                      ],
-                    ),
+                    child: Row(children: [
+                      Icon(Icons.info_rounded,
+                          color: theme.colorScheme.primary),
+                      const SizedBox(width: 16),
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(l10n.settingsAbout,
+                                style: theme.textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600)),
+                            Text(l10n.settingsVersion(version ?? '—'),
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant)),
+                          ])),
+                    ]),
                   ),
                 ],
               ),
@@ -410,7 +412,6 @@ class _AccountSettingsCard extends ConsumerWidget {
             ],
           ),
         ),
-        const Icon(Icons.chevron_right_rounded),
       ]),
     );
   }
@@ -448,4 +449,26 @@ class _SettingsRadioRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Android SectionTitle: 4×20 altın çubuk + titleLarge, alt 6 boşluk.
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 6),
+        child: Row(children: [
+          Container(
+            width: 4,
+            height: 20,
+            decoration: BoxDecoration(
+              color: BrandColors.gold,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Text(text, style: Theme.of(context).textTheme.titleLarge),
+        ]),
+      );
 }

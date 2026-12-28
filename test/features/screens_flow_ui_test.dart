@@ -102,11 +102,11 @@ void main() {
     await settle(tester);
 
     // Tür filtresi: Tümü + mevcut tür (Pişti); kartta da oyun adı
-    expect(find.text('All'), findsOneWidget);
+    expect(find.text('All'), findsNWidgets(2)); // başlık + çip
     expect(find.widgetWithText(BrandChip, 'Pişti'), findsOneWidget);
     expect(find.widgetWithText(BrandChip, 'Batak'), findsNothing);
     expect(find.text('Pişti'), findsNWidgets(2));
-    expect(find.text('Ada · Bora'), findsOneWidget);
+    expect(find.text('Ada, Bora'), findsOneWidget);
     // Kupa ile kazanan: Ada (80 > 40)
     expect(find.byIcon(Icons.emoji_events_rounded), findsOneWidget);
     expect(find.text('Winner: Ada'), findsOneWidget);
@@ -135,13 +135,11 @@ void main() {
 
     expect(find.text('Game Details'), findsOneWidget);
     // ≥2 el → kümülatif grafik
-    expect(find.text('Cumulative'), findsOneWidget);
-    expect(find.text('Rounds'), findsOneWidget);
+    expect(find.text('Score Chart'), findsOneWidget);
     // Toplamlar: Ada 80, Bora 40
     expect(find.text('80'), findsOneWidget);
     expect(find.text('40'), findsOneWidget);
-    expect(find.text('Change History'), findsOneWidget);
-    expect(find.text('No edits yet.'), findsOneWidget);
+    expect(find.text('Change History'), findsNothing); // audit yoksa bölüm yok
     expect(find.text('Edit Hand'), findsNWidgets(2));
 
     // İlk eli düzenle
@@ -164,8 +162,8 @@ void main() {
 
     // Audit kaydı görünür, dialog kapandı
     expect(find.byType(TextField), findsNothing);
-    expect(find.text('Round 1 · Ada: 50 → 77'), findsOneWidget);
-    expect(find.text('No edits yet.'), findsNothing);
+    expect(find.textContaining('Hand 1 · Ada: 50 → 77'), findsOneWidget);
+    expect(find.text('Change History'), findsOneWidget);
   });
 
   testWidgets('araçlar: 6 zar taşmaz, isim seçici boşta hata verir', (

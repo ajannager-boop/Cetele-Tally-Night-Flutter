@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/generated/app_localizations.dart';
 import '../theme/app_theme.dart';
 import '../theme/brand_background.dart';
 import 'brand_widgets.dart';
@@ -9,7 +10,7 @@ class BrandCard extends StatelessWidget {
       {super.key,
       required this.child,
       this.onTap,
-      this.padding = const EdgeInsets.all(18),
+      this.padding = const EdgeInsets.all(16),
       this.borderColor,
       this.backgroundColor,
       this.radius = BrandRadii.card});
@@ -47,7 +48,7 @@ class PlayerAvatar extends StatelessWidget {
       {super.key,
       required this.label,
       required this.colorIndex,
-      this.radius = 22});
+      this.radius = 24});
   final String label;
   final int colorIndex;
   final double radius;
@@ -70,7 +71,7 @@ class PlayerAvatar extends StatelessWidget {
           style: TextStyle(
               color: BrandColors.cream,
               fontWeight: FontWeight.w700,
-              fontSize: radius * .72)),
+              fontSize: 16)),
     );
   }
 }
@@ -81,23 +82,37 @@ class EmptyState extends StatelessWidget {
   final IconData icon;
   final String message;
   final String? subtitle;
+
+  /// Android EmptyState: 88 degrade rozet, 44 altın ikon, headlineSmall
+  /// başlık, bodyMedium soluk alt metin, 32 padding, ortalı.
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 42, color: Theme.of(context).colorScheme.secondary),
-          const SizedBox(height: 12),
-          Text(message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge),
-          if (subtitle != null) ...[
-            const SizedBox(height: 6),
-            Text(subtitle!,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ],
-        ]),
+        padding: const EdgeInsets.all(32),
+        child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GradientBadge(
+                colors: const (BrandColors.deepGreen, BrandColors.green),
+                size: 88,
+                child: Icon(icon, size: 44, color: BrandColors.gold),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(message,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineSmall),
+              ),
+              if (subtitle != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(subtitle!,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant)),
+                ),
+            ]),
       );
 }
 
@@ -117,7 +132,7 @@ class AsyncContent<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (value.connectionState == ConnectionState.waiting && !value.hasData) {
-      return const Center(child: CircularProgressIndicator());
+      return const BrandLoading();
     }
     if (value.hasError || !value.hasData) {
       return Center(
@@ -159,33 +174,55 @@ class IntStepper extends StatelessWidget {
   final int max;
   final ValueChanged<int> onChanged;
 
+  /// Android Stepper: 48dp dokunma alanlı −/+ metinleri (titleLarge),
+  /// kalın değer; sınırda soluklaşmaz (değer clamp'lenir).
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    Widget button(IconData icon, bool enabled, VoidCallback onTap) => InkWell(
-          onTap: enabled ? onTap : null,
-          borderRadius: BorderRadius.circular(8),
+    Widget button(String glyph, int next) => InkWell(
+          onTap: () => onChanged(next.clamp(min, max)),
+          borderRadius: BorderRadius.circular(24),
           child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(
-              icon,
-              size: 24,
-              color: enabled
-                  ? colors.onSurface
-                  : colors.onSurface.withValues(alpha: .38),
-            ),
+            width: 48,
+            height: 48,
+            child: Center(
+                child:
+                    Text(glyph, style: Theme.of(context).textTheme.titleLarge)),
           ),
         );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        button(Icons.remove_rounded, value > min, () => onChanged(value - 1)),
-        SizedBox(
-            width: 36,
-            child: FittedBox(fit: BoxFit.scaleDown, child: Text('$value'))),
-        button(Icons.add_rounded, value < max, () => onChanged(value + 1)),
+        button('−', value - 1),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text('$value',
+              style: const TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        button('+', value + 1),
       ],
+    );
+  }
+}
+
+/// Android BrandLoading: altın spinner + "Çetele yükleniyor" metni.
+class BrandLoading extends StatelessWidget {
+  const BrandLoading({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final description = AppLocalizations.of(context)!.loadingContentDescription;
+    return Semantics(
+      label: description,
+      child: Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const CircularProgressIndicator(color: BrandColors.gold),
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(description,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -291,7 +328,7 @@ class BrandChip extends StatelessWidget {
   }
 }
 
-/// Android geri dairesi: 46dp, surfaceContainer %85, outlineVariant çerçeve.
+/// Android geri dairesi: surfaceContainer %85 zemin, çerçevesiz.
 class BrandBackButton extends StatelessWidget {
   const BrandBackButton({super.key, this.onPressed, this.tooltip});
   final VoidCallback? onPressed;
@@ -306,7 +343,6 @@ class BrandBackButton extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: colors.surfaceContainer.withValues(alpha: .85),
-        border: Border.all(color: colors.outlineVariant),
       ),
       child: IconButton(
         tooltip: tooltip,

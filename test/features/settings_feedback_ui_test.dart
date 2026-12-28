@@ -218,16 +218,18 @@ void main() {
       await settle(tester);
 
       // Önizleme diyaloğu sayıları + üzerine yazma uyarısı
-      expect(find.text('Players: 2'), findsOneWidget);
-      expect(find.text('Games: 1'), findsOneWidget);
-      expect(find.text('Active games: 0'), findsOneWidget);
-      expect(find.text('Rounds: 1'), findsOneWidget);
       expect(
-        find.text('All existing data will be replaced by this backup.'),
+        find.text(
+            'Backup contains 2 players, 1 games (0 in progress), and 1 round records.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+            'Current data will be deleted and the backup loaded. Are you sure?'),
         findsOneWidget,
       );
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Import'));
+      await tester.tap(find.widgetWithText(TextButton, 'OK'));
       await settle(tester);
       expect(find.text('Backup restored.'), findsOneWidget);
 
@@ -269,7 +271,7 @@ void main() {
     await tester.tap(find.text('Import'));
     await settle(tester);
 
-    expect(find.text('The backup file is invalid.'), findsOneWidget);
+    expect(find.text('The operation failed.'), findsOneWidget);
     expect(find.text('Backup restored.'), findsNothing);
     expect(await BackupManager.exportJson(db), before);
   });

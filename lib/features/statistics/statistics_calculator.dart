@@ -9,11 +9,15 @@ class PlayerStat {
     required this.player,
     required this.wins,
     required this.played,
+    this.byGame = const [],
   });
 
   final PlayerRecord player;
   final int wins;
   final int played;
+
+  /// Android: oyun türü bazlı ort/en iyi/en kötü satırları.
+  final List<TypeStat> byGame;
 }
 
 class TypeStat {
@@ -62,6 +66,8 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
   final typeGames = <GameType, int>{};
   final typeValues = <GameType, List<int>>{};
   final typeDirection = <GameType, bool>{};
+  final playerTypeValues = <int, Map<GameType, List<int>>>{};
+  final playerTypeGames = <int, Map<GameType, int>>{};
   var totalRounds = 0;
 
   for (final entry in entries) {
@@ -87,6 +93,12 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
     typeValues.putIfAbsent(type, () => []);
     for (final id in ids) {
       typeValues[type]!.add(totals[id] ?? 0);
+      playerTypeValues
+          .putIfAbsent(id, () => {})
+          .putIfAbsent(type, () => [])
+          .add(totals[id] ?? 0);
+      final games = playerTypeGames.putIfAbsent(id, () => {});
+      games[type] = (games[type] ?? 0) + 1;
     }
   }
 
@@ -105,6 +117,23 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
         player: playerById[id]!,
         wins: winsByPlayer[id] ?? 0,
         played: playedByPlayer[id] ?? 0,
+        byGame: [
+          for (final type in GameType.values)
+            if (playerTypeValues[id]?[type] != null)
+              TypeStat(
+                type: type,
+                games: playerTypeGames[id]![type]!,
+                average:
+                    playerTypeValues[id]![type]!.fold<int>(0, (s, v) => s + v) /
+                        playerTypeValues[id]![type]!.length,
+                best: bestWorst(playerTypeValues[id]![type]!,
+                        winnerHighest: typeDirection[type] ?? true)
+                    .$1,
+                worst: bestWorst(playerTypeValues[id]![type]!,
+                        winnerHighest: typeDirection[type] ?? true)
+                    .$2,
+              ),
+        ],
       ),
   ]..sort((a, b) {
       final byWins = b.wins.compareTo(a.wins);
@@ -123,8 +152,9 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
     final values = typeValues[type] ?? const <int>[];
     final (best, worst) =
         bestWorst(values, winnerHighest: typeDirection[type] ?? true);
-    final average =
-        values.isEmpty ? 0.0 : values.fold<int>(0, (s, v) => s + v) / values.length;
+    final average = values.isEmpty
+        ? 0.0
+        : values.fold<int>(0, (s, v) => s + v) / values.length;
     types.add(TypeStat(
       type: type,
       games: games,

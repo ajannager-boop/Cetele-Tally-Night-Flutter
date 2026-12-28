@@ -62,18 +62,6 @@ class ResultContent extends StatelessWidget {
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall
               ?.copyWith(fontWeight: FontWeight.bold)),
-      if (winners.isNotEmpty && !tied)
-        Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-                players
-                    .where((p) => winners.contains(p.id))
-                    .map((p) => p.fullName)
-                    .join(', '),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold))),
       if (offset != 0)
         Padding(
             padding: const EdgeInsets.only(top: 8),

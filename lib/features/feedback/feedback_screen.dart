@@ -198,30 +198,19 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final theme = Theme.of(context);
     final sending = _status == _FeedbackStatus.sending;
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       children: [
-        Text(l10n.feedbackSubtitle, style: theme.textTheme.bodyMedium),
+        Text(l10n.feedbackSubtitle,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 16),
-        if (_status == _FeedbackStatus.failure) ...[
-          BrandCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.feedbackError,
-                    style: TextStyle(color: theme.colorScheme.error)),
-                const SizedBox(height: 12),
-                FilledButton(onPressed: _send, child: Text(l10n.feedbackRetry)),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: _sendByEmail,
-                  child: Text(l10n.feedbackSendViaEmail),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-        Text(l10n.feedbackCategory, style: theme.textTheme.titleMedium),
+        Text(l10n.feedbackPrivacyNote,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 16),
+        Text(l10n.feedbackCategorySuggestion,
+            style: theme.textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -248,12 +237,12 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(labelText: l10n.feedbackNameHint),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         TextField(
           restorationId: 'feedback-message',
           controller: _messageController,
           enabled: !sending,
-          minLines: 4,
+          minLines: 5,
           maxLines: 8,
           decoration: InputDecoration(
             labelText: l10n.feedbackMessageHint,
@@ -264,22 +253,47 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           },
         ),
         const SizedBox(height: 16),
-        Text(l10n.feedbackPrivacyNote,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 16),
+        if (_status == _FeedbackStatus.failure) ...[
+          BrandCard(
+            backgroundColor: theme.colorScheme.errorContainer,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.feedbackError,
+                    style:
+                        TextStyle(color: theme.colorScheme.onErrorContainer)),
+                const SizedBox(height: 12),
+                Row(children: [
+                  FilledButton(
+                      onPressed: sending ? null : _send,
+                      child: Text(l10n.feedbackRetry)),
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    onPressed: _sendByEmail,
+                    child: Text(l10n.feedbackSendViaEmail),
+                  ),
+                ]),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         FilledButton(
           onPressed: sending ? null : _send,
           child: sending
               ? Row(mainAxisSize: MainAxisSize.min, children: [
                   const SizedBox(
-                      width: 20,
-                      height: 20,
+                      width: 18,
+                      height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2)),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Text(l10n.feedbackSending),
                 ])
-              : Text(l10n.feedbackSend),
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.send_rounded),
+                  const SizedBox(width: 8),
+                  Text(l10n.feedbackSend),
+                ]),
         ),
       ],
     );
@@ -288,21 +302,27 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   Widget _successView(AppLocalizations l10n) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(32),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Icon(Icons.check_circle_rounded,
               size: 64, color: theme.colorScheme.primary),
-          const SizedBox(height: 16),
-          Text(l10n.feedbackSentTitle, style: theme.textTheme.headlineMedium),
-          const SizedBox(height: 8),
-          Text(l10n.feedbackSentSub, textAlign: TextAlign.center),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () =>
-                Navigator.of(context).popUntil((route) => route.isFirst),
-            child: Text(l10n.genericHomeButton),
+          Text(l10n.feedbackSentTitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.bold)),
+          Text(l10n.feedbackSentSub,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: FilledButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text(l10n.commonOk),
+            ),
           ),
         ],
       ),

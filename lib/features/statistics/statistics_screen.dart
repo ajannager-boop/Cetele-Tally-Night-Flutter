@@ -32,7 +32,7 @@ class StatisticsScreen extends ConsumerWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: async.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const BrandLoading(),
                 error: (error, stack) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -48,7 +48,7 @@ class StatisticsScreen extends ConsumerWidget {
                 ),
                 data: (summary) => summary.isEmpty
                     ? EmptyState(
-                        icon: Icons.query_stats_rounded,
+                        icon: Icons.bar_chart_rounded,
                         message: l10n.statisticsEmptyTitle,
                         subtitle: l10n.statsEmptySub)
                     : _StatisticsBody(summary: summary),
@@ -92,66 +92,47 @@ class _StatisticsBody extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 18),
-        Text(l10n.statsPlayersTitle, style: theme.textTheme.titleLarge),
-        const SizedBox(height: 8),
-        for (final stat in summary.players)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: BrandCard(
-              child: Row(children: [
-                PlayerAvatar(
-                  label: stat.player.initials,
-                  colorIndex: stat.player.colorIndex,
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(stat.player.fullName)),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(l10n.statsWinsFormat(stat.wins),
-                        style: theme.textTheme.titleMedium),
-                    Text(l10n.statsPlayedFormat(stat.played),
-                        style: theme.textTheme.bodySmall),
-                  ],
-                ),
-              ]),
-            ),
-          ),
-        const SizedBox(height: 18),
-        Text(l10n.statisticsTitle, style: theme.textTheme.titleLarge),
-        const SizedBox(height: 8),
-        for (final type in summary.types)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: BrandCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(children: [
-                    Expanded(
-                      child: Text(gameNameOf(l10n, type.type),
-                          style: theme.textTheme.titleMedium),
-                    ),
-                    Text('${l10n.statsGames}: ${type.games}',
-                        style: theme.textTheme.bodySmall),
-                  ]),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 16,
-                    runSpacing: 6,
-                    children: [
-                      Text(
-                        '${l10n.statsAverage}: ${type.average.toStringAsFixed(1)}',
-                      ),
-                      Text('${l10n.statsBest}: ${type.best}'),
-                      Text('${l10n.statsWorst}: ${type.worst}'),
-                    ],
+        const SizedBox(height: 12),
+        Text(l10n.statsPlayersTitle,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        for (final stat in summary.players) ...[
+          const SizedBox(height: 12),
+          BrandCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  PlayerAvatar(
+                    label: stat.player.initials,
+                    colorIndex: stat.player.colorIndex,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(stat.player.fullName,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w600)),
+                ]),
+                const SizedBox(height: 4),
+                Text(l10n.statsPlayedFormat(stat.played)),
+                const SizedBox(height: 4),
+                Text(l10n.statsWinsFormat(stat.wins)),
+                for (final line in stat.byGame) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.statsByGameFormat(
+                        gameNameOf(l10n, line.type),
+                        line.average.toStringAsFixed(1),
+                        line.best,
+                        line.worst,
+                        line.games),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
+        ],
       ],
     );
   }

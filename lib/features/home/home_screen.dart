@@ -11,6 +11,7 @@ import '../../core/widgets/adaptive.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../core/settings/settings.dart';
 import '../account/account_screen.dart';
@@ -114,10 +115,10 @@ class HomeScreen extends ConsumerWidget {
               child: CustomScrollView(
                 slivers: [
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(20, 36, 20, 28),
+                    padding: const EdgeInsets.fromLTRB(20, 32, 20, 28),
                     sliver: SliverList.list(children: [
                       _HomeHeader(onSettings: openSettings),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 18),
                       _NewGameHero(
                         wide: wide,
                         onTap: () => AppNavigator.pushUnique<void>(
@@ -130,8 +131,7 @@ class HomeScreen extends ConsumerWidget {
                       const JoinedGamesSection(),
                       activeGames.when(
                         loading: () => const Padding(
-                            padding: EdgeInsets.all(18),
-                            child: Center(child: CircularProgressIndicator())),
+                            padding: EdgeInsets.all(18), child: BrandLoading()),
                         error: (error, stack) => Padding(
                           padding: const EdgeInsets.only(top: 14),
                           child: BrandCard(
@@ -248,10 +248,7 @@ class _HomeHeader extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: BrandColors.gold.withValues(alpha: .35)),
         ),
-        child: const Padding(
-          padding: EdgeInsets.all(7),
-          child: TeaGlassLogo(size: 48),
-        ),
+        child: const TeaGlassLogo(size: 56),
       ),
       const SizedBox(width: 14),
       Expanded(
@@ -439,7 +436,7 @@ class _ActiveGamesState extends ConsumerState<_ActiveGames> {
     final others = widget.games.skip(1).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
+        padding: const EdgeInsets.fromLTRB(0, 14, 0, 14),
         child: Row(children: [
           Icon(Icons.play_arrow_rounded,
               size: 20,
@@ -452,7 +449,7 @@ class _ActiveGamesState extends ConsumerState<_ActiveGames> {
       ),
       _ActiveGameCard(summary: first),
       if (otherCount > 0) ...[
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
         BrandCard(
           onTap: () => setState(() => _expanded = !_expanded),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -505,8 +502,9 @@ class _ActiveGameCard extends ConsumerWidget {
     final date = formatActiveGameDate(context,
         DateTime.fromMillisecondsSinceEpoch(summary.session.createdAt));
     final names = summary.playersSeatOrder.map((p) => p.fullName).join(', ');
-    final title =
-        type == null ? l10n.gameNameCustom : gameDisplayName(l10n, type);
+    final title = type == null
+        ? l10n.gameNameCustom
+        : gameTitleOf(l10n, type, summary.config);
     return BrandCard(
       padding: const EdgeInsets.all(14),
       borderColor: BrandColors.gold.withValues(alpha: .35),
@@ -546,20 +544,22 @@ class _ActiveGameCard extends ConsumerWidget {
                       : theme.colorScheme.secondary)),
         ])),
         IconButton(
-            tooltip: l10n.deleteGame,
+            tooltip: l10n.commonDelete,
             onPressed: () async {
               final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                          title: Text(l10n.deleteGame),
-                          content: Text(l10n.deleteGameConfirm),
+                          title: Text(l10n.activeDeleteTitle),
+                          content: Text(l10n.activeDeleteConfirm),
                           actions: [
                             TextButton(
                                 onPressed: () => Navigator.pop(context, false),
                                 child: Text(l10n.commonCancel)),
-                            FilledButton(
+                            TextButton(
                                 onPressed: () => Navigator.pop(context, true),
-                                child: Text(l10n.deleteGame))
+                                child: Text(l10n.commonDelete,
+                                    style: TextStyle(
+                                        color: theme.colorScheme.error)))
                           ]));
               if (confirmed == true) {
                 await ref
@@ -711,7 +711,7 @@ class GameSelectionScreen extends StatelessWidget {
           child: AdaptiveContent(
             maxWidth: Adaptive.gridMaxWidth,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
               children: [
                 // Android başlık bloğu: geri dairesi + serif başlık + alt başlık.
                 Row(children: [
@@ -739,17 +739,23 @@ class GameSelectionScreen extends StatelessWidget {
                       child: gameCard(type),
                     )
                 else
-                  GridView.count(
-                    crossAxisCount: columns,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    mainAxisExtent: 104,
-                    children: [
-                      for (final type in GameType.values) gameCard(type)
-                    ],
-                  ),
+                  for (var i = 0; i < GameType.values.length; i += columns)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var j = 0; j < columns; j++) ...[
+                            if (j > 0) const SizedBox(width: 12),
+                            Expanded(
+                              child: i + j < GameType.values.length
+                                  ? gameCard(GameType.values[i + j])
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
               ],
             ),
           ),

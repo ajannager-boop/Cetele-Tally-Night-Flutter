@@ -88,7 +88,7 @@ Future<void> incrementStepper(WidgetTester tester, String key) async {
   await tester.ensureVisible(stepper);
   await settle(tester, 1);
   await tester.tap(
-    find.descendant(of: stepper, matching: find.byIcon(Icons.add_rounded)),
+    find.descendant(of: stepper, matching: find.text('+')),
   );
   await settle(tester, 1);
 }
@@ -385,18 +385,19 @@ void main() {
       await settle(tester);
       expect(find.text('Ev Oyunu'), findsOneWidget);
 
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ev Oyunu'));
-      await settle(tester);
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 30 && find.text('Ada').evaluate().isEmpty; i++) {
+        await settle(tester, 1);
+      }
       await tester.tap(find.text('Ada'));
       await tester.tap(find.text('Bora'));
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('setup-next')));
       await settle(tester);
       expect(find.text('Ev Oyunu'), findsWidgets);
-      expect(
-        find.text('Definition options cannot be changed during setup.'),
-        findsOneWidget,
-      );
+      expect(find.text('2–4 players'), findsOneWidget);
 
       final config = await startAndReadConfig(tester, db);
       expect(config['name'], 'Ev Oyunu');

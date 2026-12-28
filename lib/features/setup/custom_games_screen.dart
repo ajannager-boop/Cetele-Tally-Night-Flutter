@@ -25,15 +25,18 @@ class CustomGamesScreen extends ConsumerWidget {
       extendBodyBehindAppBar: true,
       appBar: BrandAppBar(
           title: l10n.customGamesTitle, backTooltip: l10n.commonBack),
-      floatingActionButton: FloatingActionButton.extended(
-        key: const ValueKey('custom-create-button'),
-        onPressed: () => AppNavigator.pushUnique<void>(
-          context,
-          'custom-create',
-          (_) => const CreateCustomGameScreen(),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16),
+        child: FilledButton.icon(
+          key: const ValueKey('custom-create-button'),
+          onPressed: () => AppNavigator.pushUnique<void>(
+            context,
+            'custom-create',
+            (_) => const CreateCustomGameScreen(),
+          ),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(l10n.customGameCreateButton),
         ),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(l10n.createCustomGame),
       ),
       body: BrandBackground(
         child: SafeArea(
@@ -46,31 +49,42 @@ class CustomGamesScreen extends ConsumerWidget {
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting &&
                       !snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const BrandLoading();
                   }
                   if (snapshot.hasError) {
                     return Center(child: Text(l10n.loadingError));
                   }
                   final games = snapshot.data ?? const <CustomGame>[];
                   if (games.isEmpty) {
-                    return EmptyState(
-                      icon: Icons.edit_note,
-                      message: l10n.noCustomGames,
+                    return Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Center(
+                        child: Text(
+                          l10n.customGameEmpty,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant),
+                        ),
+                      ),
                     );
                   }
                   return ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+                    padding: const EdgeInsets.fromLTRB(16, 80, 16, 16),
                     itemCount: games.length,
                     itemBuilder: (context, index) {
                       final game = games[index];
                       final config = MetaCodec.decode(game.configJson);
                       final min = int.tryParse(config['minP'] ?? '') ?? 2;
-                      final max = int.tryParse(config['maxP'] ?? '') ?? 4;
+                      final max = int.tryParse(config['maxP'] ?? '') ?? 8;
                       final winner = config['winnerHigh'] == 'false'
-                          ? l10n.winnerLow
-                          : l10n.winnerHigh;
+                          ? l10n.customGameWinnerLow
+                          : l10n.customGameWinnerHigh;
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.only(bottom: 12),
                         child: BrandCard(
                           onTap: () => AppNavigator.pushUnique<void>(
                             context,
@@ -88,8 +102,6 @@ class CustomGamesScreen extends ConsumerWidget {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.edit_note),
-                              const SizedBox(width: 14),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,27 +110,41 @@ class CustomGamesScreen extends ConsumerWidget {
                                       game.name,
                                       style: Theme.of(context)
                                           .textTheme
-                                          .titleMedium,
+                                          .titleMedium
+                                          ?.copyWith(
+                                              fontWeight: FontWeight.w600),
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      '${l10n.playerRange(min, max)} · $winner',
+                                      l10n.customGamePlayersRangeFormat(
+                                          min, max),
+                                      style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      winner,
+                                      style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant),
                                     ),
                                   ],
                                 ),
                               ),
                               IconButton(
                                 key: ValueKey('custom-delete-${game.id}'),
-                                tooltip: l10n.deleteCustomGame,
-                                icon: Icon(Icons.delete_rounded,
-                                    color: Theme.of(context).colorScheme.error),
+                                tooltip: l10n.commonDelete,
+                                icon: const Icon(Icons.delete_rounded),
                                 onPressed: () async {
                                   final confirmed = await showDialog<bool>(
                                     context: context,
                                     builder: (dialogContext) => AlertDialog(
-                                      title: Text(l10n.deleteCustomGame),
+                                      title: Text(game.name),
                                       content:
-                                          Text(l10n.deleteCustomGameConfirm),
+                                          Text(l10n.customGameDeleteConfirm),
                                       actions: [
                                         TextButton(
                                           onPressed: () => Navigator.pop(
@@ -127,12 +153,16 @@ class CustomGamesScreen extends ConsumerWidget {
                                           ),
                                           child: Text(l10n.commonCancel),
                                         ),
-                                        FilledButton(
+                                        TextButton(
                                           onPressed: () => Navigator.pop(
                                             dialogContext,
                                             true,
                                           ),
-                                          child: Text(l10n.deleteCustomGame),
+                                          child: Text(l10n.commonDelete,
+                                              style: TextStyle(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .error)),
                                         ),
                                       ],
                                     ),
@@ -142,7 +172,6 @@ class CustomGamesScreen extends ConsumerWidget {
                                   }
                                 },
                               ),
-                              const Icon(Icons.chevron_right_rounded),
                             ],
                           ),
                         ),
@@ -233,7 +262,7 @@ class _CreateCustomGameScreenState
   Future<void> _save(AppLocalizations l10n) async {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = l10n.customNameRequired);
+      setState(() => _error = l10n.customGameNameRequired);
       return;
     }
     if (_saving) return;
@@ -275,6 +304,20 @@ class _CreateCustomGameScreenState
       extendBodyBehindAppBar: true,
       appBar: BrandAppBar(
           title: l10n.customGameCreateTitle, backTooltip: l10n.commonBack),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16),
+        child: FilledButton(
+          key: const ValueKey('custom-save'),
+          onPressed: _saving ? null : () => _save(l10n),
+          child: _saving
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(l10n.commonSave),
+        ),
+      ),
       body: BrandBackground(
         child: SafeArea(
           top: false,
@@ -282,21 +325,20 @@ class _CreateCustomGameScreenState
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(16, 80, 16, 16),
                 children: [
                   TextField(
                     key: const ValueKey('custom-name'),
                     restorationId: 'custom-name',
                     controller: _name,
-                    autofocus: true,
                     decoration: InputDecoration(
-                      labelText: l10n.customGameName,
+                      labelText: l10n.customGameNameHint,
                       errorText: _error,
                     ),
                   ),
                   const SizedBox(height: 20),
                   _stepperRow(
-                    l10n.minPlayers,
+                    l10n.customGameMinPlayers,
                     'custom-min-players',
                     _minPlayers,
                     2,
@@ -307,7 +349,7 @@ class _CreateCustomGameScreenState
                     }),
                   ),
                   _stepperRow(
-                    l10n.maxPlayers,
+                    l10n.customGameMaxPlayers,
                     'custom-max-players',
                     _maxPlayers,
                     _minPlayers,
@@ -316,21 +358,21 @@ class _CreateCustomGameScreenState
                   ),
                   const SizedBox(height: 8),
                   _chips(
-                    l10n.winnerDirection,
+                    l10n.customGameWinnerHigh,
                     [
-                      ('true', l10n.winnerHigh),
-                      ('false', l10n.winnerLow),
+                      ('true', l10n.customGameWinnerHigh),
+                      ('false', l10n.customGameWinnerLow),
                     ],
                     '$_winnerHigh',
                     (value) => setState(() => _winnerHigh = value == 'true'),
                     'custom-winner',
                   ),
                   _chips(
-                    l10n.endMode,
+                    l10n.genericEndTitle,
                     [
-                      ('target', l10n.endTarget),
-                      ('hands', l10n.endFixedHands),
-                      ('free', l10n.endFree),
+                      ('target', l10n.genericEndTarget),
+                      ('hands', l10n.genericEndHands),
+                      ('free', l10n.customGameEndNone),
                     ],
                     _endMode,
                     (value) => setState(() {
@@ -350,8 +392,8 @@ class _CreateCustomGameScreenState
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: _endMode == 'hands'
-                            ? l10n.handsCount
-                            : l10n.endTarget,
+                            ? l10n.genericEndHands
+                            : l10n.genericEndTarget,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -364,25 +406,14 @@ class _CreateCustomGameScreenState
                       signed: true,
                     ),
                     decoration: InputDecoration(
-                      labelText: l10n.startingScore,
+                      labelText: l10n.customGameStartPoints,
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _presetSection(l10n.quickButtons, _quick, 'quick'),
+                  _presetSection(l10n.customGameQuickTitle, _quick, 'quick'),
                   const SizedBox(height: 24),
-                  _presetSection(l10n.penaltyPresets, _penalties, 'penalty'),
-                  const SizedBox(height: 28),
-                  FilledButton(
-                    key: const ValueKey('custom-save'),
-                    onPressed: _saving ? null : () => _save(l10n),
-                    child: _saving
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.commonSave),
-                  ),
+                  _presetSection(
+                      l10n.customGamePenaltiesTitle, _penalties, 'penalty'),
                 ],
               ),
             ),
@@ -456,7 +487,15 @@ class _CreateCustomGameScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        Text(title,
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Text(l10n.customGameQuickHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
         const SizedBox(height: 8),
         for (var index = 0; index < rows.length; index++)
           Padding(
@@ -464,14 +503,14 @@ class _CreateCustomGameScreenState
             child: Row(
               children: [
                 Expanded(
-                  flex: 2,
                   child: TextField(
                     key: ValueKey('$keyPrefix-label-$index'),
                     controller: rows[index].label,
-                    decoration: InputDecoration(labelText: l10n.presetLabel),
+                    decoration:
+                        InputDecoration(labelText: l10n.customGameNameHint),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
                     key: ValueKey('$keyPrefix-points-$index'),
@@ -479,32 +518,29 @@ class _CreateCustomGameScreenState
                     keyboardType: const TextInputType.numberWithOptions(
                       signed: true,
                     ),
-                    decoration: InputDecoration(labelText: l10n.presetPoints),
+                    decoration: InputDecoration(
+                        labelText: l10n.customGameQuickValueHint),
                   ),
                 ),
                 IconButton(
                   key: ValueKey('$keyPrefix-remove-$index'),
-                  tooltip: l10n.deleteGame,
-                  icon: const Icon(Icons.remove_circle_rounded),
-                  onPressed: rows.length == 1
-                      ? null
-                      : () => setState(() {
-                            final removed = rows.removeAt(index);
-                            WidgetsBinding.instance
-                                .addPostFrameCallback((_) => removed.dispose());
-                          }),
+                  tooltip: l10n.commonDelete,
+                  icon: const Icon(Icons.delete_rounded),
+                  onPressed: () => setState(() {
+                    final removed = rows.removeAt(index);
+                    if (rows.isEmpty) rows.add(_PresetRow());
+                    WidgetsBinding.instance
+                        .addPostFrameCallback((_) => removed.dispose());
+                  }),
                 ),
               ],
             ),
           ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            key: ValueKey('$keyPrefix-add'),
-            onPressed: () => setState(() => rows.add(_PresetRow())),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(l10n.addPreset),
-          ),
+        OutlinedButton.icon(
+          key: ValueKey('$keyPrefix-add'),
+          onPressed: () => setState(() => rows.add(_PresetRow())),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(l10n.customGameAddRow),
         ),
       ],
     );

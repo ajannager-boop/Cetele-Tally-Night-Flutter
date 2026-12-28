@@ -67,7 +67,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: snapshotAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const BrandLoading(),
                 error: (error, stack) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -82,8 +82,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                   ),
                 ),
                 data: (snap) => snap == null
-                    ? EmptyState(
-                        icon: Icons.history_rounded, message: l10n.gameNotFound)
+                    ? Center(child: Text(l10n.historyNoRounds))
                     : _body(snap, auditAsync, l10n),
               ),
             ),
@@ -100,17 +99,16 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     final players = snap.playersSeatOrder;
     final totals = GameDefinitions.displayedTotals(
         type, snap.config, snap.totalsByPlayerId);
-    final ids = [for (final player in players) player.id];
-    final winners = type == null
-        ? const <int>{}
-        : GameDefinitions.winners(type, snap.config, ids, totals);
-    final ranking = type == null
-        ? ids
-        : GameDefinitions.ranking(type, snap.config, ids, totals);
-    final offset = GameDefinitions.startOffset(type, snap.config);
     final finishedAt = snap.session.finishedAt ?? snap.session.createdAt;
-    final date = MaterialLocalizations.of(context)
-        .formatMediumDate(DateTime.fromMillisecondsSinceEpoch(finishedAt));
+    final moment = DateTime.fromMillisecondsSinceEpoch(finishedAt);
+    final material = MaterialLocalizations.of(context);
+    final date =
+        '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment), alwaysUse24HourFormat: true)}';
+    String auditDate(int millis) {
+      final m = DateTime.fromMillisecondsSinceEpoch(millis);
+      return '${material.formatMediumDate(m)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(m), alwaysUse24HourFormat: true)}';
+    }
+
     final scored = snap.scoredRounds;
     final shownRounds = snap.rounds
         .where(
@@ -119,98 +117,65 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     final audits = auditAsync.value ?? const <AuditLog>[];
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [
-            Expanded(
-              child: Text(gameNameOf(l10n, type),
-                  style: theme.textTheme.headlineMedium),
-            ),
-            Text(date, style: theme.textTheme.bodySmall),
-          ]),
-          const SizedBox(height: 4),
-          Text(
-            players.map((p) => p.fullName).join(' · '),
-            style: theme.textTheme.bodySmall,
-          ),
-          if (offset != 0) ...[
-            const SizedBox(height: 6),
-            Text(l10n.historyOffset(offset), style: theme.textTheme.bodySmall),
-          ],
-          const SizedBox(height: 16),
           BrandCard(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.totals, style: theme.textTheme.titleLarge),
+                Text(gameTitleOf(l10n, type, snap.config),
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
-                for (final id in ranking)
-                  if (players.any((p) => p.id == id))
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(children: [
-                        PlayerAvatar(
-                          label: players.firstWhere((p) => p.id == id).initials,
-                          colorIndex:
-                              players.firstWhere((p) => p.id == id).colorIndex,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            players.firstWhere((p) => p.id == id).fullName,
-                            style: TextStyle(
-                              fontWeight: winners.contains(id)
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                            ),
-                          ),
-                        ),
-                        if (winners.contains(id))
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: Icon(Icons.emoji_events_rounded,
-                                color: theme.colorScheme.primary),
-                          ),
-                        Text('${totals[id] ?? 0}',
-                            style: theme.textTheme.titleMedium),
-                      ]),
-                    ),
+                Text(date,
+                    style:
+                        TextStyle(color: theme.colorScheme.onSurfaceVariant)),
                 if (type == GameType.king) ...[
-                  const Divider(),
+                  const SizedBox(height: 8),
+                  Builder(builder: (context) {
+                    final balanced = snap.totalsByPlayerId.values
+                            .fold<int>(0, (sum, v) => sum + v) ==
+                        0;
+                    return Text(
+                      balanced ? l10n.kingSumZeroOk : l10n.kingSumZeroWarn,
+                      style: TextStyle(
+                        color: balanced
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    );
+                  }),
+                ],
+                for (final player in players) ...[
+                  const SizedBox(height: 8),
                   Row(children: [
-                    Icon(
-                      snap.totalsByPlayerId.values
-                                  .fold<int>(0, (sum, v) => sum + v) ==
-                              0
-                          ? Icons.check_circle_rounded
-                          : Icons.warning_amber_rounded,
-                      size: 18,
-                      color: theme.colorScheme.primary,
+                    PlayerAvatar(
+                      label: player.initials,
+                      colorIndex: player.colorIndex,
+                      radius: 16,
                     ),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.historyKingBalance(snap.totalsByPlayerId.values
-                            .fold<int>(0, (sum, v) => sum + v)),
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ),
+                    Expanded(child: Text(player.fullName)),
+                    Text('${totals[player.id] ?? 0}',
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
                   ]),
                 ],
               ],
             ),
           ),
           if (scored.length >= 2) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             BrandCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l10n.historyCumulative,
-                      style: theme.textTheme.titleLarge),
-                  const SizedBox(height: 12),
+                  Text(l10n.genericScoreChartTitle,
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
                   _CumulativeChart(
                     snapshot: snap,
                     players: players,
@@ -221,39 +186,40 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 20),
-          Text(l10n.historyRounds, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          for (final round in shownRounds)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _roundCard(snap, round, players, type, l10n),
+          if (shownRounds.isEmpty) ...[
+            const SizedBox(height: 12),
+            Text(l10n.historyNoRounds),
+          ],
+          for (final round in shownRounds) ...[
+            const SizedBox(height: 12),
+            _roundCard(snap, round, players, type, l10n),
+          ],
+          if (audits.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            BrandCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.historyAuditTitle,
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.bold)),
+                  for (final audit in audits) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.historyAuditFormat(
+                        auditDate(audit.createdAt),
+                        audit.roundIndex,
+                        _playerName(players, audit.playerId),
+                        audit.oldPoints,
+                        audit.newPoints,
+                      ),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ],
+              ),
             ),
-          const SizedBox(height: 12),
-          Text(l10n.historyAuditTitle, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          BrandCard(
-            child: audits.isEmpty
-                ? Text(l10n.historyNoEdits, style: theme.textTheme.bodyMedium)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final audit in audits)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Text(
-                            l10n.historyAuditEntry(
-                              _playerName(players, audit.playerId),
-                              audit.newPoints,
-                              audit.oldPoints,
-                              audit.roundIndex,
-                            ),
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                        ),
-                    ],
-                  ),
-          ),
+          ],
         ],
       ),
     );
@@ -280,6 +246,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     final isKing = type == GameType.king;
     final section = _kingSectionName(l10n, round.meta['section']);
     return BrandCard(
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -289,12 +256,12 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                 isKing && section != null
                     ? '${l10n.genericHandFormat(round.roundIndex)} · $section'
                     : l10n.genericHandFormat(round.roundIndex),
-                style: theme.textTheme.titleMedium,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             TextButton.icon(
               onPressed: () => _editRound(snap, round),
-              icon: const Icon(Icons.edit_rounded, size: 18),
+              icon: const Icon(Icons.edit_rounded, size: 16),
               label: Text(l10n.historyEditTitle),
             ),
           ]),
@@ -315,7 +282,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                   Text(
                     _roundScoreLine(round.scoresByPlayerId[player.id] ?? 0,
                         penaltyByPlayer[player.id] ?? 0, l10n),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                 ]),
               ),

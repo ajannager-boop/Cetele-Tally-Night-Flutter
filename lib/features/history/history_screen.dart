@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/model/game_type.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/brand_widgets.dart';
@@ -36,7 +37,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: async.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const BrandLoading(),
                 error: (error, stack) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -71,29 +72,41 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            BrandChip(
-                              label: l10n.historyFilterAll,
-                              selected: _filter == null,
-                              onSelected: () => setState(() => _filter = null),
+                            Text(l10n.historyFilterAll,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                BrandChip(
+                                  label: l10n.historyFilterAll,
+                                  selected: _filter == null,
+                                  onSelected: () =>
+                                      setState(() => _filter = null),
+                                ),
+                                for (final type in present)
+                                  BrandChip(
+                                    label: gameNameOf(l10n, type),
+                                    selected: _filter == type,
+                                    onSelected: () =>
+                                        setState(() => _filter = type),
+                                  ),
+                              ],
                             ),
-                            for (final type in present)
-                              BrandChip(
-                                label: gameNameOf(l10n, type),
-                                selected: _filter == type,
-                                onSelected: () =>
-                                    setState(() => _filter = type),
-                              ),
                           ],
                         ),
                       ),
                       Expanded(
                         child: ListView.builder(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                           itemCount: filtered.length,
                           itemBuilder: (context, index) =>
                               _HistoryCard(entry: filtered[index]),
@@ -127,58 +140,77 @@ class _HistoryCard extends StatelessWidget {
         '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment), alwaysUse24HourFormat: true)}';
     final names = entry.snapshot.playersSeatOrder
         .map((player) => player.fullName)
-        .join(' · ');
+        .join(', ');
     final winners = entry.snapshot.playersSeatOrder
         .where((player) => entry.winnerIds.contains(player.id))
         .toList();
+    final goldText = theme.brightness == Brightness.dark
+        ? BrandColors.gold
+        : theme.colorScheme.secondary;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 12),
       child: BrandCard(
         onTap: () => AppNavigator.pushUnique<void>(
           context,
           'history-${entry.session.id}',
           (_) => HistoryDetailScreen(sessionId: entry.session.id),
         ),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              if (entry.type != null) ...[
-                GradientBadge(
-                  colors: gameAccent(entry.type!),
-                  size: 40,
-                  child: GameGlyph(type: entry.type!, size: 26),
-                ),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                child: Text(
-                  gameNameOf(l10n, entry.type),
-                  style: theme.textTheme.titleMedium,
-                ),
+            if (entry.type != null) ...[
+              GradientBadge(
+                colors: gameAccent(entry.type!),
+                size: 52,
+                child: GameGlyph(type: entry.type!, size: 34),
               ),
-              Text(date, style: theme.textTheme.bodySmall),
-            ]),
-            const SizedBox(height: 6),
-            Text(names, maxLines: 2, overflow: TextOverflow.ellipsis),
-            if (winners.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Row(children: [
-                Icon(Icons.emoji_events_rounded,
-                    size: 18, color: theme.colorScheme.primary),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l10n.historyWinnersFormat(
-                        winners.map((player) => player.fullName).join(', ')),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-              ]),
+              const SizedBox(width: 14),
             ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          gameTitleOf(l10n, entry.type, entry.snapshot.config),
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Text(date,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant)),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(names,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
+                  if (winners.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      Icon(Icons.emoji_events_rounded,
+                          size: 18, color: goldText),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.historyWinnersFormat(winners
+                              .map((player) => player.fullName)
+                              .join(', ')),
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: goldText,
+                          ),
+                        ),
+                      ),
+                    ]),
+                  ],
+                ],
+              ),
+            ),
           ],
         ),
       ),

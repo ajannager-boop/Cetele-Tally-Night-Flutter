@@ -500,15 +500,15 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l10n.confirmFinish),
-        content: Text(l10n.confirmFinishDesc),
+        title: Text(l10n.genericFinishNow),
+        content: Text(l10n.genericFinishConfirmMessage),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(l10n.commonCancel)),
-          FilledButton(
+          TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.finish)),
+              child: Text(l10n.commonOk)),
         ],
       ),
     );
@@ -1030,17 +1030,17 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                           final confirmed = await showDialog<bool>(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: Text(l.genericUndoSavedHand),
+                              title: Text(l.commonUndo),
                               content: Text(l.undoConfirmMessage),
                               actions: [
                                 TextButton(
                                     onPressed: () =>
                                         Navigator.pop(context, false),
                                     child: Text(l.commonCancel)),
-                                FilledButton(
+                                TextButton(
                                     onPressed: () =>
                                         Navigator.pop(context, true),
-                                    child: Text(l.commonUndo)),
+                                    child: Text(l.commonOk)),
                               ],
                             ),
                           );
@@ -1116,7 +1116,11 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
 
     // Normal game body
     final type = GameType.fromStorageKey(snap.session.gameType);
-    final title = type == null ? l10n.gameNameCustom : _gameName(l10n, type);
+    final title = type == null
+        ? l10n.gameNameCustom
+        : type == GameType.custom && (snap.config['name']?.isNotEmpty ?? false)
+            ? snap.config['name']!
+            : _gameName(l10n, type);
 
     return PopScope(
       canPop: false,
@@ -1143,16 +1147,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         body: BrandBackground(child: SafeArea(top: false, child: body)),
       );
 
-  Widget _loadingBody(AppLocalizations l) => _stateScaffold(
-        l,
-        Center(
-            child:
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const CircularProgressIndicator(),
-          const SizedBox(height: 16),
-          Text(l.loadingMessage),
-        ])),
-      );
+  Widget _loadingBody(AppLocalizations l) =>
+      _stateScaffold(l, const BrandLoading());
 
   Widget _errorBody(AppLocalizations l) => _stateScaffold(
         l,

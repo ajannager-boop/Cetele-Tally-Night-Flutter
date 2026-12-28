@@ -195,20 +195,13 @@ class _TavlaPanelState extends State<TavlaPanel> {
         if (_cubeLocked) ...[
           const SizedBox(height: 12),
           Text(_deadCubeGame ? l.tavlaDeadCubeNote : l.tavlaCrawfordNote,
-              style: Theme.of(context).textTheme.bodySmall),
+              style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontWeight: FontWeight.w600)),
         ],
-        if (_winnerId != null) ...[
-          const Divider(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                  widget.players.firstWhere((p) => p.id == _winnerId).fullName),
-              Text(l.tavlaPointsFormat(_winnerPoints),
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
-            ],
-          ),
-        ],
+        const SizedBox(height: 12),
+        Text(l.tavlaPointsFormat(_winnerPoints),
+            style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,

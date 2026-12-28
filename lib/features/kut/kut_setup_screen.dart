@@ -293,7 +293,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
               );
             },
             error: (error, stack) => Center(child: Text(l10n.loadingError)),
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const BrandLoading(),
           ),
         ),
       ]);
@@ -902,7 +902,6 @@ class _KutCustomSeriesCreateScreenState
                           key: const ValueKey('kut-custom-series-name'),
                           controller: _nameController,
                           restorationId: 'kut-custom-series-name',
-                          autofocus: true,
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
                               labelText: l10n.kutCustomNameHint),

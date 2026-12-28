@@ -40,34 +40,34 @@ class _BrandBackgroundPainter extends CustomPainter {
     );
 
     canvas.drawCircle(
-      Offset(size.width * 0.96, size.height * 0.04),
-      size.width * 0.75,
+      Offset(size.width * 1.02, size.height * 0.02),
+      size.width * 0.85,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            BrandColors.gold.withValues(alpha: isDark ? 0.15 : 0.10),
+            BrandColors.gold.withValues(alpha: isDark ? 0.20 : 0.28),
             base.withValues(alpha: 0),
           ],
         ).createShader(
           Rect.fromCircle(
-            center: Offset(size.width * 0.96, size.height * 0.04),
-            radius: size.width * 0.75,
+            center: Offset(size.width * 1.02, size.height * 0.02),
+            radius: size.width * 0.85,
           ),
         ),
     );
     canvas.drawCircle(
-      Offset(size.width * 0.03, size.height * 0.98),
-      size.width * 0.95,
+      Offset(size.width * -0.05, size.height * 0.95),
+      size.width * 0.9,
       Paint()
         ..shader = RadialGradient(
           colors: [
-            BrandColors.green.withValues(alpha: isDark ? 0.32 : 0.16),
+            BrandColors.green.withValues(alpha: isDark ? 0.35 : 0.18),
             base.withValues(alpha: 0),
           ],
         ).createShader(
           Rect.fromCircle(
-            center: Offset(size.width * 0.03, size.height * 0.98),
-            radius: size.width * 0.95,
+            center: Offset(size.width * -0.05, size.height * 0.95),
+            radius: size.width * 0.9,
           ),
         ),
     );

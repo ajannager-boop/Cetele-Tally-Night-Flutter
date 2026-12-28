@@ -13,3 +13,10 @@ String gameNameOf(AppLocalizations l, GameType? type) => switch (type) {
       GameType.custom => l.gameNameCustom,
       null => '',
     };
+
+/// Özel oyunda kendi adı, diğerlerinde tür adı (geçmiş/detay/ana/sonuç).
+String gameTitleOf(
+        AppLocalizations l, GameType? type, Map<String, String> config) =>
+    type == GameType.custom && (config['name']?.isNotEmpty ?? false)
+        ? config['name']!
+        : gameNameOf(l, type);

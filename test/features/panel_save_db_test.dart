@@ -103,7 +103,7 @@ Future<void> tapText(WidgetTester tester, String text, {int nth = 0}) async {
 Future<void> tapStepper(
     WidgetTester tester, int stepperIndex, int times) async {
   for (var i = 0; i < times; i++) {
-    final finder = find.byIcon(Icons.add_rounded).at(stepperIndex);
+    final finder = find.text('+').at(stepperIndex);
     await tester.ensureVisible(finder);
     await tester.tap(finder);
     await tester.pump();
