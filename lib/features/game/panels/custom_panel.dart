@@ -74,14 +74,11 @@ class _CustomPanelState extends State<CustomPanel> {
                   const SizedBox(width: 10),
                   Expanded(child: Text(p.fullName)),
                   const SizedBox(width: 10),
-                  SizedBox(
-                    width: 90,
-                    child: IntStepper(
-                      value: _scores[p.id] ?? 0,
-                      min: -1000000,
-                      max: 1000000,
-                      onChanged: (v) => setState(() => _scores[p.id] = v),
-                    ),
+                  IntStepper(
+                    value: _scores[p.id] ?? 0,
+                    min: -1000000,
+                    max: 1000000,
+                    onChanged: (v) => setState(() => _scores[p.id] = v),
                   ),
                 ],
               ),
@@ -90,9 +87,10 @@ class _CustomPanelState extends State<CustomPanel> {
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
+          child: FilledButton.icon(
+            icon: const Icon(Icons.check_rounded),
             onPressed: () => widget.onSave(_scores, _buildMeta()),
-            child: Text(l.saveRound),
+            label: Text(l.genericSaveHand),
           ),
         ),
       ],

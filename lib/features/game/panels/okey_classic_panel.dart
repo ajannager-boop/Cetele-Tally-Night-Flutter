@@ -177,22 +177,33 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
             onSelect: (id) => setState(() => _indicatorId = id),
           ),
         ],
-        const Divider(),
-        for (final p in widget.players)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        const SizedBox(height: 12),
+        BrandCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(p.fullName),
-              Text('${preview[p.id] ?? 0}',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(l.batakPreviewTitle,
+                  style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              for (final p in widget.players)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(p.fullName),
+                    Text('${preview[p.id] ?? 0}',
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ],
+                ),
             ],
           ),
+        ),
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
+          child: FilledButton.icon(
+            icon: const Icon(Icons.check_rounded),
             onPressed: () => widget.onSave(_computeScores(), _buildMeta()),
-            child: Text(l.saveRound),
+            label: Text(l.genericSaveHand),
           ),
         ),
       ],

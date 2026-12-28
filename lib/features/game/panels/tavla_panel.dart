@@ -165,9 +165,19 @@ class _TavlaPanelState extends State<TavlaPanel> {
               ),
           ],
         ),
+        if (_type == TavlaEngine.typeDrop) ...[
+          const SizedBox(height: 8),
+          Text(l.tavlaDropHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        ],
         if (_rules.cube && !_cubeLocked) ...[
           const SizedBox(height: 12),
-          Text(l.tavlaCubeTitle, style: Theme.of(context).textTheme.titleSmall),
+          Text(
+              _type == TavlaEngine.typeDrop
+                  ? l.tavlaDropCubeTitle
+                  : l.tavlaCubeTitle,
+              style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -184,7 +194,7 @@ class _TavlaPanelState extends State<TavlaPanel> {
         ],
         if (_cubeLocked) ...[
           const SizedBox(height: 12),
-          Text(_deadCubeGame ? l.panelDeadCube : l.panelCrawfordGame,
+          Text(_deadCubeGame ? l.tavlaDeadCubeNote : l.tavlaCrawfordNote,
               style: Theme.of(context).textTheme.bodySmall),
         ],
         if (_winnerId != null) ...[
@@ -194,7 +204,7 @@ class _TavlaPanelState extends State<TavlaPanel> {
             children: [
               Text(
                   widget.players.firstWhere((p) => p.id == _winnerId).fullName),
-              Text('$_winnerPoints',
+              Text(l.tavlaPointsFormat(_winnerPoints),
                   style: const TextStyle(fontWeight: FontWeight.w600)),
             ],
           ),
@@ -202,11 +212,12 @@ class _TavlaPanelState extends State<TavlaPanel> {
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
+          child: FilledButton.icon(
+            icon: const Icon(Icons.check_rounded),
             onPressed: _saveEnabled
                 ? () => widget.onSave(_computeScores(), _buildMeta())
                 : null,
-            child: Text(l.saveRound),
+            label: Text(l.genericSaveHand),
           ),
         ),
       ],

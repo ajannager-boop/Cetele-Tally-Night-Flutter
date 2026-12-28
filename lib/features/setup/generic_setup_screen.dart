@@ -7,6 +7,7 @@ import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
 import '../players/players_screen.dart';
@@ -62,33 +63,43 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     switch (widget.type) {
       case GameType.batak:
         if (changedKey == 'mode' || changedKey == 'profile') {
-          // Hedef varsayılanı moda/profiline bağlıdır; eski varsayılan
-          // yeni modda geçersizse yenisiyle değiştirilir (§4.5).
           if (_config['endMode'] == 'target') {
-            final target = _int('endValue', 0);
-            const defaults = {51, 201, 501};
-            if (target <= 0 || defaults.contains(target)) {
+            final values = _batakTargetValues();
+            if (!values.contains(_int('endValue', 0))) {
               _config = {..._config, 'endValue': '${_batakTargetDefault()}'};
             }
           }
         }
-        if (changedKey == 'endMode' && _config['endMode'] == 'target') {
-          final target = _int('endValue', 0);
-          if (target <= 20) {
-            _config = {..._config, 'endValue': '${_batakTargetDefault()}'};
+        if (changedKey == 'profile') {
+          // Sabit yandan batma eski profil varsayılanındaysa ölçeklenir.
+          final scale = _config['profile'] == 'x10' ? 10 : 1;
+          final current = int.tryParse(_config['zeroFixedPoints'] ?? '');
+          if (current == null || current == 10 * (scale == 10 ? 1 : 10)) {
+            _config = {..._config, 'zeroFixedPoints': '${10 * scale}'};
           }
         }
-        if (changedKey == 'endMode' && _config['endMode'] == 'hands') {
-          if (!const [5, 7, 10, 11, 15, 20].contains(_int('endValue', 11))) {
-            _config = {..._config, 'endValue': '11'};
-          }
+        if (changedKey == 'zeroMode') {
+          _config = {
+            ..._config,
+            'zeroPenalty': _config['zeroMode'] == 'off' ? 'off' : 'on',
+          };
+        }
+        if (changedKey == 'endMode') {
+          _applyEndModeTransition(
+            targetValues: _batakTargetValues(),
+            defaultTarget: _batakTargetDefault(),
+            handsValues: const [5, 7, 10, 11, 15, 20],
+            defaultHands: 11,
+          );
         }
       case GameType.pisti:
         if (changedKey == 'endMode') {
-          _config = {
-            ..._config,
-            'endValue': _config['endMode'] == 'hands' ? '1' : '101',
-          };
+          _applyEndModeTransition(
+            targetValues: const [51, 101, 151],
+            defaultTarget: 151,
+            handsValues: const [5, 10, 15, 20],
+            defaultHands: 1,
+          );
         }
       case GameType.tavla:
         if (changedKey == 'tavlaPreset') {
@@ -117,22 +128,23 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                     : 'custom',
           };
         }
-        if (changedKey == 'endMode') {
-          _config = {
-            ..._config,
-            'endValue': switch (_config['endMode']) {
-              'hands' => '10',
-              'free' => _config['endValue'] ?? '5',
-              _ => '5',
-            },
-          };
+        if (changedKey == 'endMode' && _config['endMode'] != 'free') {
+          _applyEndModeTransition(
+            targetValues: const [1, 3, 5, 7, 9, 11, 13, 15, 21, 25],
+            defaultTarget: 5,
+            handsValues: const [5, 10, 15, 20],
+            defaultHands: 15,
+          );
         }
       case GameType.okeyClassic:
         if (changedKey == 'endMode') {
-          _config = {
-            ..._config,
-            'endValue': _config['endMode'] == 'fixed' ? '13' : '20',
-          };
+          // Android: yarışa dönünce endValue=startPoints=20, sabit elde 13.
+          _config = _config['endMode'] == 'fixed'
+              ? {..._config, 'endValue': '13'}
+              : {..._config, 'endValue': '20', 'startPoints': '20'};
+        }
+        if (changedKey == 'startPoints' && _config['endMode'] == 'race') {
+          _config = {..._config, 'endValue': _config['startPoints'] ?? '20'};
         }
         if (changedKey == 'dropBase') {
           _config = {..._config, 'dropProfile': 'custom'};
@@ -140,6 +152,33 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       default:
         break;
     }
+  }
+
+  /// Android EndOptions geçişi: geçerli değer korunur, değilse varsayılan.
+  void _applyEndModeTransition({
+    required List<int> targetValues,
+    required int defaultTarget,
+    required List<int> handsValues,
+    required int defaultHands,
+  }) {
+    final mode = _config['endMode'];
+    if (mode == 'free') return;
+    final current = int.tryParse(_config['endValue'] ?? '');
+    final valid = mode == 'target' ? targetValues : [...handsValues, 1];
+    if (current == null || !valid.contains(current)) {
+      _config = {
+        ..._config,
+        'endValue': '${mode == 'target' ? defaultTarget : defaultHands}',
+      };
+    }
+  }
+
+  List<int> _batakTargetValues() {
+    if (_config['mode'] == 'koz_maca') return const [101, 201, 301];
+    if (_config['profile'] == 'x10') {
+      return const [201, 301, 501, 701, 1001];
+    }
+    return const [31, 41, 51, 61, 81, 101];
   }
 
   int _batakTargetDefault() {
@@ -153,11 +192,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         } else {
           _selected.remove(player.id);
         }
-        _config = GameDefinitions.configForPlayerCount(
-          widget.type,
-          _config,
-          _selected.length,
-        );
+        // Normalizasyon adım geçişinde yapılır; toggle seçili modu bozmaz.
       });
 
   Future<void> _addPlayerInline(AppLocalizations l10n) async {
@@ -168,7 +203,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(l10n.addPlayer),
+          title: Text(l10n.playersAdd),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -176,12 +211,12 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                 key: const ValueKey('setup-add-first-name'),
                 controller: first,
                 autofocus: true,
-                decoration: InputDecoration(labelText: l10n.firstName),
+                decoration: InputDecoration(labelText: l10n.fieldFirstName),
               ),
               TextField(
                 key: const ValueKey('setup-add-last-name'),
                 controller: last,
-                decoration: InputDecoration(labelText: l10n.lastName),
+                decoration: InputDecoration(labelText: l10n.fieldLastName),
               ),
               if (error != null) ...[
                 const SizedBox(height: 12),
@@ -197,7 +232,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.cancel),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () async {
@@ -213,7 +248,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                 final id = await repo.addPlayer(first.text, last.text);
                 if (dialogContext.mounted) Navigator.pop(dialogContext, id);
               },
-              child: Text(l10n.save),
+              child: Text(l10n.commonAdd),
             ),
           ],
         ),
@@ -229,11 +264,6 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     if (createdId == null || !mounted) return;
     setState(() {
       if (!_selected.contains(createdId)) _selected.add(createdId);
-      _config = GameDefinitions.configForPlayerCount(
-        widget.type,
-        _config,
-        _selected.length,
-      );
     });
   }
 
@@ -294,8 +324,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: BrandAppBar(
-          title: _config['name'] ?? l10n.setupTitle,
-          backTooltip: l10n.back,
+          title: _config['name'] ?? gameNameOf(l10n, widget.type),
+          backTooltip: l10n.commonBack,
           onBack: () {
             if (_step == 1) {
               setState(() => _step = 0);
@@ -306,34 +336,12 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         ),
         body: BrandBackground(
           child: SafeArea(
+            top: false,
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 840),
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Row(
-                        children: [
-                          for (var index = 0; index < 2; index++)
-                            Expanded(
-                              child: Container(
-                                height: 4,
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                decoration: BoxDecoration(
-                                  color: index <= _step
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(context)
-                                          .colorScheme
-                                          .outlineVariant,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
                     Expanded(
                       child: _step == 0
                           ? _playerStep(
@@ -345,37 +353,59 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                           : _optionsStep(l10n, startValid),
                     ),
                     Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          key: ValueKey(
-                            _step == 0 ? 'setup-next' : 'setup-start',
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            _bottomInfo(l10n, selectedCount),
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                    color: (_step == 0
+                                            ? stepOneValid
+                                            : startValid)
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant
+                                        : Theme.of(context).colorScheme.error),
                           ),
-                          onPressed: _step == 0
-                              ? (stepOneValid
-                                  ? () => setState(() {
-                                        _config = GameDefinitions
-                                            .configForPlayerCount(
-                                          widget.type,
-                                          _config,
-                                          selectedCount,
-                                        );
-                                        _step = 1;
-                                      })
-                                  : null)
-                              : (_starting || !startValid ? null : _start),
-                          child: _starting
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child:
-                                      CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : Text(
-                                  _step == 0 ? l10n.next : l10n.startGame,
-                                ),
-                        ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              key: ValueKey(
+                                _step == 0 ? 'setup-next' : 'setup-start',
+                              ),
+                              onPressed: _step == 0
+                                  ? (stepOneValid
+                                      ? () => setState(() {
+                                            _config = GameDefinitions
+                                                .configForPlayerCount(
+                                              widget.type,
+                                              _config,
+                                              selectedCount,
+                                            );
+                                            _step = 1;
+                                          })
+                                      : null)
+                                  : (_starting || !startValid ? null : _start),
+                              child: _starting
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2),
+                                    )
+                                  : Text(
+                                      _step == 0
+                                          ? l10n.kutContinue
+                                          : l10n.genericStartGame,
+                                    ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -388,6 +418,24 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     );
   }
 
+  String _bottomInfo(AppLocalizations l10n, int count) {
+    if (_step == 1) {
+      final minP = GameDefinitions.minPlayers(widget.type, _config);
+      final maxP = GameDefinitions.maxPlayers(widget.type, _config);
+      return minP == maxP
+          ? l10n.genericExactPlayersNeeded(minP, count)
+          : l10n.genericPlayersNeeded(minP, maxP, count);
+    }
+    final counts = GameDefinitions.setupValidPlayerCounts(widget.type, _config);
+    if (counts.length == 1) {
+      return l10n.genericExactPlayersNeeded(counts.first, count);
+    }
+    final contiguous = counts.last - counts.first == counts.length - 1;
+    return contiguous
+        ? l10n.genericPlayersNeeded(counts.first, counts.last, count)
+        : l10n.genericPlayersNeededOptions(counts.join(' / '), count);
+  }
+
   Widget _playerStep(
     AppLocalizations l10n,
     AsyncValue<List<PlayerRecord>> players,
@@ -395,81 +443,105 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     bool validCount,
   ) =>
       Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.setupPlayers,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                Text('$count'),
-              ],
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            child: Text(
+              l10n.kutSelectPlayersTitle,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
-          if (!validCount && count > 0)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(
-                l10n.invalidPlayerCount,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ),
           Expanded(
             child: players.when(
-              data: (items) => items.isEmpty
-                  ? EmptyState(
-                      icon: Icons.people,
-                      message: l10n.noPlayers,
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        final player = items[index];
-                        final order = _selected.indexOf(player.id);
-                        return BrandCard(
-                          child: CheckboxListTile(
-                            key: ValueKey('setup-player-${player.id}'),
-                            value: order >= 0,
-                            onChanged: (value) =>
-                                _toggle(player, value ?? false),
-                            title: Text(player.fullName),
-                            secondary: PlayerAvatar(
-                              label: player.initials,
-                              colorIndex: player.colorIndex,
-                            ),
-                            subtitle: order >= 0
-                                ? Text(l10n.selectionOrder(order + 1))
-                                : null,
-                            controlAffinity: ListTileControlAffinity.trailing,
-                          ),
-                        );
-                      },
-                    ),
+              data: (items) => ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final player in items) ...[
+                    _playerSelectRow(player),
+                    const SizedBox(height: 12),
+                  ],
+                  OutlinedButton.icon(
+                    key: const ValueKey('setup-add-player'),
+                    onPressed: () => _addPlayerInline(l10n),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.playersAdd),
+                  ),
+                ],
+              ),
               error: (error, stack) => Center(child: Text(l10n.loadingError)),
               loading: () => const Center(child: CircularProgressIndicator()),
             ),
           ),
-          TextButton.icon(
-            key: const ValueKey('setup-add-player'),
-            onPressed: () => _addPlayerInline(l10n),
-            icon: const Icon(Icons.person_add_alt_1),
-            label: Text(l10n.addPlayer),
-          ),
         ],
       );
+
+  /// Android PlayerSelectRow: düz satır, seçimde primaryContainer zemin,
+  /// sıra rozeti + checkbox.
+  Widget _playerSelectRow(PlayerRecord player) {
+    final order = _selected.indexOf(player.id);
+    final checked = order >= 0;
+    final theme = Theme.of(context);
+    return Material(
+      color: checked
+          ? theme.colorScheme.primaryContainer
+          : theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('setup-player-${player.id}'),
+        onTap: () => _toggle(player, !checked),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(children: [
+            PlayerAvatar(label: player.initials, colorIndex: player.colorIndex),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(player.fullName,
+                  style: theme.textTheme.bodyLarge
+                      ?.copyWith(fontWeight: FontWeight.w500)),
+            ),
+            if (checked)
+              Semantics(
+                container: true,
+                label: AppLocalizations.of(context)!.selectionOrder(order + 1),
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.colorScheme.primary,
+                  ),
+                  child: Text('${order + 1}',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.onPrimary,
+                          fontWeight: FontWeight.bold)),
+                ),
+              ),
+            Checkbox(
+              value: checked,
+              onChanged: (value) => _toggle(player, value ?? false),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 
   Widget _optionsStep(AppLocalizations l10n, bool startValid) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       children: [
         Text(
-          l10n.setupOptions,
-          style: Theme.of(context).textTheme.titleLarge,
+          l10n.genericSetupTitle,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         if (!startValid) ...[
@@ -484,14 +556,16 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         ..._gameOptions(l10n),
         if (!_isCustomDefinition) ...[
           const SizedBox(height: 16),
-          BrandCard(
-            padding: EdgeInsets.zero,
-            child: ExpansionTile(
-              key: const ValueKey('score-settings'),
-              title: Text(l10n.scoreSettings),
-              childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-              children: _pointSettings(l10n),
-            ),
+          ExpansionTile(
+            key: const ValueKey('score-settings'),
+            tilePadding: EdgeInsets.zero,
+            title: Text(l10n.pointsSettingsTitle,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w600)),
+            childrenPadding: EdgeInsets.zero,
+            children: _pointSettings(l10n),
           ),
         ],
       ],
@@ -510,21 +584,21 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       };
 
   List<Widget> _kingOptions(AppLocalizations l10n) => [
-        _chips(l10n.gameMode, 'kingMode', [
-          ('choice', l10n.modeChoice),
-          ('fixed', l10n.modeFixed),
+        _chips(l10n.kingModeTitle, 'kingMode', [
+          ('choice', l10n.kingModeChoice),
+          ('fixed', l10n.kingModeFixed),
         ]),
-        if (_config['kingMode'] == 'choice')
-          _chips(l10n.kingFirstFourPenalty, 'kingFirstFourPenalty', [
-            ('on', l10n.optionOn),
-            ('off', l10n.optionOff),
+        if ((_config['kingMode'] ?? 'choice') == 'choice')
+          _chips(l10n.kingFirstFourTitle, 'kingFirstFourPenalty', [
+            ('on', l10n.kutOn),
+            ('off', l10n.kutOff),
           ]),
-        _chips(l10n.kingBatanRule, 'kingBatanRule', [
-          ('minus10', l10n.batanMinus10),
-          ('belowZero', l10n.batanBelowZero),
+        _chips(l10n.kingBatanTitle, 'kingBatanRule', [
+          ('minus10', l10n.kingBatanMinus10),
+          ('belowZero', l10n.kingBatanBelowZero),
         ]),
-        _intChips(l10n.kingThreshold, 'threshold', const [10, 11, 12, 13]),
-        _chips(l10n.kingMadeRule, 'kingMadeRule', [
+        _intChips(l10n.kingThresholdTitle, 'threshold', const [10, 11, 12, 13]),
+        _chips(l10n.kingMadeRuleTitle, 'kingMadeRule', [
           ('ignored', l10n.kingMadeIgnored),
           ('counted', l10n.kingMadeCounted),
           ('celebrate', l10n.kingMadeCelebrate),
@@ -533,145 +607,186 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
 
   List<Widget> _okey101Options(AppLocalizations l10n) => [
         _modeChips(l10n),
-        _intChips(l10n.handsCount, 'hands', const [3, 5, 7, 9, 11]),
-        if (_config['mode'] != 'teams')
-          _chips(l10n.lossRule, 'lossRule', [
-            ('last1', l10n.lossLast1),
-            ('last2', l10n.lossLast2),
-          ]),
-        _intChips(l10n.penaltyPoints, 'penaltyPoints', const [50, 101, 202]),
-        _chips(l10n.pairsNotOpenRule, 'pairsNotOpenRule', [
-          ('flat', l10n.ruleFlat),
-          ('multiplied', l10n.ruleMultiplied),
-        ]),
-        _chips(l10n.deckOutRule, 'deckOutRule', [
-          ('full', l10n.deckFull),
-          ('half', l10n.deckHalf),
-          ('cancel', l10n.deckCancel),
-        ]),
+        _intChips(l10n.okey101HandsTitle, 'hands', const [3, 5, 7, 9, 11]),
         if (_config['mode'] == 'teams') ...[
-          _onOff(l10n.kafaRule, 'kafa'),
-          _chips(l10n.eldenPartner, 'eldenPartner', [
-            ('penalty', l10n.partnerPenalty),
-            ('zero', l10n.partnerZero),
+          _chips(l10n.okey101KafaTitle, 'kafa', [
+            ('on', l10n.kutOn),
+            ('off', l10n.kutOff),
+          ]),
+          _chips(l10n.okey101EldenPartnerTitle, 'eldenPartner', [
+            ('penalty', l10n.okey101EldenPartnerPenalty),
+            ('zero', l10n.okey101EldenPartnerZero),
           ]),
         ],
+        _chips(l10n.okey101PairsNotopenRuleTitle, 'pairsNotOpenRule', [
+          ('flat', l10n.okey101PairsNotopenFlat),
+          ('multiplied', l10n.okey101PairsNotopenMultiplied),
+        ]),
+        _chips(l10n.okey101DeckOutTitle, 'deckOutRule', [
+          ('full', l10n.okey101DeckOutFull),
+          ('half', l10n.okey101DeckOutHalf),
+          ('cancel', l10n.okey101DeckOutCancel),
+        ]),
+        _intChips(l10n.okey101PenaltyPointsTitle, 'penaltyPoints',
+            const [50, 101, 202]),
+        if (_config['mode'] != 'teams')
+          _chips(l10n.lossRule, 'lossRule', [
+            ('last1', l10n.okey101LossLast1),
+            ('last2', l10n.okey101LossLast2),
+          ]),
       ];
 
   List<Widget> _classicOptions(AppLocalizations l10n) => [
         _modeChips(l10n),
-        _chips(l10n.endMode, 'endMode', [
-          ('race', l10n.endRace),
-          ('fixed', l10n.endFixedHands),
+        _chips(l10n.genericEndTitle, 'endMode', [
+          ('race', l10n.okeyEndRace),
+          ('fixed', l10n.okeyEndFixed),
         ]),
         if (_config['endMode'] == 'fixed')
           _intChips(
-            l10n.handsCount,
+            l10n.okeyFixedHandsTitle,
             'endValue',
             const [7, 9, 11, 13, 15, 17, 19, 21],
           )
-        else ...[
-          _intChips(l10n.startPoints, 'startPoints', const [12, 20, 30]),
-          _stepper(l10n.startPoints, 'startPoints', 1, 200, 20),
-        ],
-        _chips(l10n.dropProfile, 'dropProfile', [
-          ('1/2', '1/2'),
-          ('2/4', '2/4'),
-          ('custom', l10n.optionCustom),
-        ]),
-        if (_config['dropProfile'] == 'custom')
-          _stepper(l10n.dropBase, 'dropBase', 1, 5, 2),
-        _onOff(l10n.indicator, 'indicator'),
-        if (_config['mode'] == 'teams')
-          _chips(l10n.teamScoring, 'teamScoring', [
-            ('team', l10n.teamTotalScoring),
-            ('individual', l10n.individualScoring),
-          ]),
-      ];
-
-  List<Widget> _batakOptions(AppLocalizations l10n) => [
-        _chips(l10n.gameMode, 'mode', [
-          ('ihale', l10n.modeAuction),
-          ('esli', l10n.modeTeams),
-          ('koz_maca', l10n.modeKozMaca),
-          ('gommeli', l10n.modeGommeli),
-        ]),
-        if (_config['mode'] != 'koz_maca')
-          _chips(l10n.scoringProfile, 'profile', [
-            ('el_kadar', l10n.profileElKadar),
-            ('x10', l10n.profileX10),
-          ]),
-        _onOff(l10n.zeroPenalty, 'zeroPenalty'),
-        if (_config['zeroPenalty'] != 'off')
-          _chips(l10n.zeroMode, 'zeroMode', [
-            ('bid', l10n.zeroBid),
-            ('fixed', l10n.zeroFixed),
-            ('off', l10n.zeroOff),
-          ]),
-        if (_config['mode'] == 'koz_maca') ...[
-          _onOff(l10n.kozSoz, 'kozSoz'),
-          if (_config['kozSoz'] != 'off') _onOff(l10n.kozOver, 'kozOver'),
-        ],
-        if (_config['mode'] == 'esli')
-          _chips(l10n.teamDefenderScoring, 'teamDefenderScoring', [
-            ('team', l10n.teamTotalScoring),
-            ('individual', l10n.individualScoring),
-          ]),
-        _chips(l10n.endMode, 'endMode', [
-          ('hands', l10n.endFixedHands),
-          ('target', l10n.endTarget),
-        ]),
-        if (_config['endMode'] == 'target')
-          _stepper(
-            l10n.endTarget,
-            'endValue',
-            1,
-            1000,
-            _batakTargetDefault(),
-          )
         else
           _intChips(
-            l10n.handsCount,
-            'endValue',
-            const [5, 7, 10, 11, 15, 20],
-          ),
+              l10n.okeyStartPointsTitle, 'startPoints', const [12, 20, 30]),
+        _chips(l10n.okeyDropProfileTitle, 'dropProfile', [
+          ('1/2', l10n.okeyDrop12),
+          ('2/4', l10n.okeyDrop24),
+          ('custom', l10n.okeyDropCustom),
+        ]),
+        if (_config['dropProfile'] == 'custom')
+          _chips(l10n.okeyDropBaseTitle, 'dropBase', [
+            for (var v = 1; v <= 5; v++) ('$v', '×$v'),
+          ]),
+        _chips(l10n.okeyIndicatorTitle, 'indicator', [
+          ('on', l10n.kutOn),
+          ('off', l10n.kutOff),
+        ]),
+        // teamScoring Android'de seçenek değildir (varsayılan team).
       ];
+
+  List<Widget> _batakOptions(AppLocalizations l10n) {
+    final scale = _config['profile'] == 'x10' ? 10 : 1;
+    final zeroMode = _config['zeroMode'] ??
+        ((_config['zeroPenalty'] ?? 'on') == 'on' ? 'bid' : 'off');
+    return [
+      _chips(l10n.genericModeTitle, 'mode', [
+        ('ihale', l10n.batakModeAuction),
+        ('esli', l10n.batakModeTeams),
+        ('koz_maca', l10n.batakModeKozMaca),
+        ('gommeli', l10n.batakModeGommeli),
+      ]),
+      if (_config['mode'] != 'gommeli')
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Text(l10n.batakThreePlayerHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        ),
+      if (_config['mode'] != 'koz_maca') ...[
+        _chips(l10n.batakProfileTitle, 'profile', [
+          ('el_kadar', l10n.batakProfileEl),
+          ('x10', l10n.batakProfileX10),
+        ]),
+        if (_config['profile'] == 'x10')
+          _intChips(
+              l10n.batakOthersPerTrickTitle, 'othersPerTrick', const [10, 1]),
+        _chips(
+            l10n.batakZeroPenaltyTitle,
+            'zeroMode',
+            [
+              (
+                'fixed',
+                l10n.batakZeroFixed(
+                    int.tryParse(_config['zeroFixedPoints'] ?? '') ??
+                        10 * scale)
+              ),
+              ('bid', l10n.batakZeroBidFormat(8 * scale)),
+              ('off', l10n.kutOff),
+            ],
+            currentOverride: zeroMode),
+      ] else ...[
+        _chips(l10n.batakKozSozTitle, 'kozSoz', [
+          ('on', l10n.batakKozSozOn),
+          ('off', l10n.batakKozSozOff),
+        ]),
+        if ((_config['kozSoz'] ?? 'on') == 'on')
+          _chips(l10n.batakOverPenaltyTitle, 'kozOver', [
+            ('off', l10n.kutOff),
+            ('on', l10n.kutOn),
+          ]),
+      ],
+      ..._endOptions(l10n,
+          targetValues: _batakTargetValues(),
+          handsValues: const [5, 7, 10, 11, 15, 20]),
+    ];
+  }
 
   List<Widget> _pistiOptions(AppLocalizations l10n) => [
         _modeChips(l10n),
-        _chips(l10n.endMode, 'endMode', [
-          ('target', l10n.endTarget),
-          ('hands', l10n.endFixedHands),
-        ]),
-        if (_config['endMode'] == 'target')
-          _intChips(l10n.endTarget, 'endValue', const [51, 101, 151])
-        else
-          _intChips(l10n.handsCount, 'endValue', const [1]),
+        ..._endOptions(l10n,
+            targetValues: const [51, 101, 151],
+            handsValues: const [5, 10, 15, 20],
+            pistiSingleHand: true),
       ];
 
   List<Widget> _tavlaOptions(AppLocalizations l10n) => [
-        _chips(l10n.tavlaPreset, 'tavlaPreset', [
-          ('traditional', l10n.presetTraditional),
-          ('modern', l10n.presetModern),
-          ('custom', l10n.optionCustom),
+        _chips(l10n.tavlaPresetTitle, 'tavlaPreset', [
+          ('traditional', l10n.tavlaPresetTraditional),
+          ('modern', l10n.tavlaPresetModern),
+          ('custom', l10n.tavlaPresetCustom),
         ]),
-        _onOff(l10n.cube, 'cube'),
-        _onOff(l10n.katmerli, 'katmerli'),
-        _onOff(l10n.crawford, 'crawford'),
-        _chips(l10n.endMode, 'endMode', [
-          ('target', l10n.endTarget),
-          ('hands', l10n.endFixedHands),
-          ('free', l10n.endFree),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Text(l10n.tavlaPresetHint,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        ),
+        ..._endOptions(l10n,
+            targetValues: const [1, 3, 5, 7, 9, 11, 13, 15, 21, 25],
+            handsValues: const [5, 10, 15, 20],
+            allowFree: true),
+        _chips(l10n.tavlaCubeTitle, 'cube', [
+          ('on', l10n.kutOn),
+          ('off', l10n.kutOff),
         ]),
-        if (_config['endMode'] == 'target')
-          _intChips(
-            l10n.endTarget,
-            'endValue',
-            const [1, 3, 5, 7, 9, 11, 13, 15, 21, 25],
-          )
-        else if (_config['endMode'] == 'hands')
-          _intChips(l10n.handsCount, 'endValue', const [5, 10, 15, 20]),
+        _chips(l10n.tavlaKatmerliTitle, 'katmerli', [
+          ('on', l10n.kutOn),
+          ('off', l10n.kutOff),
+        ]),
+        _chips(l10n.tavlaCrawfordTitle, 'crawford', [
+          ('on', l10n.kutOn),
+          ('off', l10n.kutOff),
+        ]),
       ];
+
+  /// Android EndOptions: hedef / sabit el (+ serbest), değer çipleri.
+  List<Widget> _endOptions(
+    AppLocalizations l10n, {
+    required List<int> targetValues,
+    required List<int> handsValues,
+    bool allowFree = false,
+    bool pistiSingleHand = false,
+  }) {
+    final mode = _config['endMode'] ?? 'target';
+    return [
+      _chips(l10n.genericEndTitle, 'endMode', [
+        ('target', l10n.genericEndTarget),
+        ('hands', l10n.genericEndHands),
+        if (allowFree) ('free', l10n.customGameEndNone),
+      ]),
+      if (mode == 'target')
+        _intChips(l10n.pistiTargetTitle, 'endValue', targetValues)
+      else if (mode == 'hands' && pistiSingleHand)
+        _chips(l10n.genericEndHands, 'endValue', [
+          ('1', l10n.pistiSingleHand),
+        ])
+      else if (mode == 'hands')
+        _intChips(l10n.genericEndHands, 'endValue', handsValues),
+    ];
+  }
 
   List<Widget> _customSummary(AppLocalizations l10n) {
     final min = _int('minP', 2);
@@ -708,54 +823,67 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
 
   List<Widget> _pointSettings(AppLocalizations l10n) => switch (widget.type) {
         GameType.king => [
-            _stepper('${l10n.sectionEl} ${l10n.pointsSuffix}', 'kingElPoints',
-                -500, 0, -50),
-            _stepper('${l10n.sectionKupa} ${l10n.pointsSuffix}',
-                'kingKupaPoints', -500, 0, -30),
-            _stepper('${l10n.sectionErkek} ${l10n.pointsSuffix}',
-                'kingErkekPoints', -500, 0, -60),
-            _stepper('${l10n.sectionKiz} ${l10n.pointsSuffix}', 'kingKizPoints',
-                -1000, 0, -100),
-            _stepper('${l10n.sectionRifki} ${l10n.pointsSuffix}',
-                'kingRifkiPoints', -2000, 0, -320),
-            _stepper('${l10n.sectionSonIki} ${l10n.pointsSuffix}',
-                'kingSonIkiPoints', -1000, 0, -180),
-            _stepper('${l10n.sectionKoz} ${l10n.pointsSuffix}', 'kingKozPoints',
-                0, 500, 50),
+            _stepper(l10n.kingElPointsTitle, 'kingElPoints', -500, 0, -50),
+            _stepper(l10n.kingKupaPointsTitle, 'kingKupaPoints', -500, 0, -30),
+            _stepper(
+                l10n.kingErkekPointsTitle, 'kingErkekPoints', -500, 0, -60),
+            _stepper(l10n.kingKizPointsTitle, 'kingKizPoints', -1000, 0, -100),
+            _stepper(
+                l10n.kingRifkiPointsTitle, 'kingRifkiPoints', -2000, 0, -320),
+            _stepper(
+                l10n.kingSonikiPointsTitle, 'kingSonIkiPoints', -1000, 0, -180),
+            _stepper(l10n.kingKozPointsTitle, 'kingKozPoints', 0, 500, 50),
           ],
         GameType.okey101 => [
-            _stepper(l10n.finisherPoints, 'finisherPoints', 1, 500, 101),
-            _stepper(l10n.notOpenPoints, 'notOpenPoints', 1, 1000, 202),
-            _stepper(l10n.jokerLeftPoints, 'jokerLeftPoints', 0, 500, 101),
+            _stepper(
+                l10n.okey101FinisherPointsTitle, 'finisherPoints', 1, 500, 101),
+            _stepper(
+                l10n.okey101NotopenPointsTitle, 'notOpenPoints', 1, 1000, 202),
+            _stepper(
+                l10n.okey101JokerPointsTitle, 'jokerLeftPoints', 0, 500, 101),
           ],
         GameType.okeyClassic => [
-            _stepper(l10n.indicatorPoints, 'indicatorPoints', 0, 20, 1),
-            if (_config['dropProfile'] != 'custom')
-              _stepper(l10n.dropBase, 'dropBase', 1, 5, 2),
+            _stepper(l10n.okeyStartPointsTitle, 'startPoints', 1, 200, 20),
+            _stepper(
+              l10n.okeyDropPointsTitle,
+              'dropBase',
+              1,
+              20,
+              switch (_config['dropProfile'] ?? '2/4') {
+                '1/2' => 1,
+                'custom' => _int('dropBase', 2),
+                _ => 2,
+              },
+            ),
+            _stepper(
+                l10n.okeyIndicatorPointsTitle, 'indicatorPoints', 0, 20, 1),
           ],
         GameType.batak => [
             _stepper(
-              l10n.othersPerTrick,
+              l10n.batakOthersPerTrickTitle,
               'othersPerTrick',
               0,
               50,
               _config['profile'] == 'x10' ? 10 : 1,
             ),
-            _stepper(
-              l10n.zeroFixedPoints,
-              'zeroFixedPoints',
-              0,
-              500,
-              _config['profile'] == 'x10' ? 100 : 10,
-            ),
+            if ((_config['zeroMode'] ?? 'bid') == 'fixed')
+              _stepper(
+                l10n.batakZeroFixedPointsTitle,
+                'zeroFixedPoints',
+                0,
+                500,
+                _config['profile'] == 'x10' ? 100 : 10,
+              ),
           ],
         GameType.pisti => [
-            _stepper(l10n.pistiPoints, 'pistiPoints', 0, 100, 10),
-            _stepper(l10n.pistiValePoints, 'pistiValePoints', 0, 200, 20),
-            _stepper(l10n.pistiAcePoints, 'pistiAcePoints', 0, 20, 1),
-            _stepper(l10n.pistiJackPoints, 'pistiJackPoints', 0, 20, 1),
-            _stepper(l10n.pistiSinek2Points, 'pistiSinek2Points', 0, 50, 2),
-            _stepper(l10n.pistiKaro10Points, 'pistiKaro10Points', 0, 50, 3),
+            _stepper(l10n.pistiPointsTitle, 'pistiPoints', 0, 100, 10),
+            _stepper(l10n.pistiValePointsTitle, 'pistiValePoints', 0, 200, 20),
+            _stepper(l10n.pistiAcePointsTitle, 'pistiAcePoints', 0, 20, 1),
+            _stepper(l10n.pistiJackPointsTitle, 'pistiJackPoints', 0, 20, 1),
+            _stepper(
+                l10n.pistiSinek2PointsTitle, 'pistiSinek2Points', 0, 50, 2),
+            _stepper(
+                l10n.pistiKaro10PointsTitle, 'pistiKaro10Points', 0, 50, 3),
             _stepper(
               l10n.pistiMostCardsPoints,
               'pistiMostCardsPoints',
@@ -765,8 +893,9 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
             ),
           ],
         GameType.tavla => [
-            _stepper(l10n.tavlaNormalPoints, 'tavlaNormalPoints', 0, 20, 1),
-            _stepper(l10n.tavlaMarsPoints, 'tavlaMarsPoints', 0, 20, 2),
+            _stepper(
+                l10n.tavlaNormalPointsTitle, 'tavlaNormalPoints', 0, 20, 1),
+            _stepper(l10n.tavlaMarsPointsTitle, 'tavlaMarsPoints', 0, 20, 2),
             _stepper(
               l10n.tavlaKatmerliPoints,
               'tavlaKatmerliPoints',
@@ -778,25 +907,19 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         _ => const [],
       };
 
-  Widget _modeChips(AppLocalizations l10n) => _chips(l10n.gameMode, 'mode', [
-        ('single', l10n.modeSingle),
-        ('teams', l10n.modeTeams),
+  Widget _modeChips(AppLocalizations l10n) =>
+      _chips(l10n.genericModeTitle, 'mode', [
+        ('single', l10n.genericModeSingle),
+        ('teams', l10n.genericModeTeams),
       ]);
-
-  Widget _onOff(String label, String key) {
-    final l10n = AppLocalizations.of(context)!;
-    return _chips(label, key, [
-      ('on', l10n.optionOn),
-      ('off', l10n.optionOff),
-    ]);
-  }
 
   Widget _chips(
     String label,
     String key,
-    List<(String, String)> options,
-  ) {
-    final current = _config[key] ?? options.first.$1;
+    List<(String, String)> options, {
+    String? currentOverride,
+  }) {
+    final current = currentOverride ?? _config[key] ?? options.first.$1;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(

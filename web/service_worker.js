@@ -8,26 +8,40 @@
 // içerik-hash'li varlıklar önbellek-önceliklidir.
 
 const CACHE_PREFIX = 'cetele-precache-';
+const MANIFEST_URL = 'precache_manifest.json';
 let cacheNamePromise = null;
-// Cache adı sürüm damgasından türetilir: yeni deploy = yeni cache,
-// activate eski cache'leri siler (sabit v1 sorunu kapandı).
+// Cache adı sürüm + precache manifest içeriğinin hash'inden türetilir.
+// Yalnız sürüm kullanmak yetmez: sürüm artmadan yapılan deploy'larda
+// (D5/D6/H1 hepsi 1.0.2+3) cache adı aynı kalıyor, hash'siz varlıklar
+// (örn. assets/fonts/MaterialIcons-Regular.otf ikon fontu alt kümesi)
+// eski cache'ten sunulup yeni ikonlar boş görünüyordu (madde 32).
 function cacheName() {
   if (!cacheNamePromise) {
     cacheNamePromise = (async () => {
+      let stamp = '';
       try {
         const r = await fetch('version.json', { cache: 'no-store' });
         if (r.ok) {
           const v = await r.json();
-          const stamp = [v.version, v.build_number].filter(Boolean).join('+');
-          if (stamp) return CACHE_PREFIX + stamp;
+          stamp = [v.version, v.build_number].filter(Boolean).join('+');
         }
       } catch (e) {}
-      return CACHE_PREFIX + 'fallback';
+      try {
+        const r = await fetch(MANIFEST_URL, { cache: 'no-store' });
+        if (r.ok) {
+          const text = await r.text();
+          let hash = 5381;
+          for (let i = 0; i < text.length; i++) {
+            hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
+          }
+          stamp = (stamp ? stamp + '-' : '') + hash.toString(36);
+        }
+      } catch (e) {}
+      return CACHE_PREFIX + (stamp || 'fallback');
     })();
   }
   return cacheNamePromise;
 }
-const MANIFEST_URL = 'precache_manifest.json';
 const CORE = ['index.html', 'flutter_bootstrap.js', 'manifest.json', 'favicon.png'];
 const NETWORK_FIRST = new Set([
   'index.html',
@@ -69,9 +83,10 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
+    const current = await cacheName();
     await Promise.all(
       keys
-        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== (await cacheName()))
+        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== current)
         .map((key) => caches.delete(key))
     );
     await self.clients.claim();
@@ -84,7 +99,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // Formspree vb. dokunulmaz
   const path = url.pathname.replace(/^\/+/, '');
-  if (request.mode === 'navigate' || NETWORK_FIRST.has(path)) {
+  if (request.mode === 'navigate' || NETWORK_FIRST.has(path) || path.startsWith('assets/fonts/')) {
     event.respondWith(networkFirst(request));
   } else {
     event.respondWith(cacheFirst(request));

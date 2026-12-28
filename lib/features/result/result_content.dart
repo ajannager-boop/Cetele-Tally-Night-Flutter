@@ -5,7 +5,11 @@ import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../king/king_engine.dart';
 
+/// Android sonuç içeriği: kupa + Kazanan/Beraberlik, ofset/King notları,
+/// takım kartları, oyuncu kartları (kazanan vurgulu, King durum etiketi).
+/// Dış kart yoktur; açık liste.
 class ResultContent extends StatelessWidget {
   const ResultContent(
       {super.key,
@@ -23,13 +27,12 @@ class ResultContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final ids = players.map((player) => player.id).toList();
     final winners = GameDefinitions.winners(type, config, ids, totals);
-    final tied = winners.isEmpty ||
-        (GameDefinitions.isTeams(type, config)
-            ? winners.length == ids.length
-            : winners.length > 1);
     final teams = GameDefinitions.isTeams(type, config) && ids.length == 4;
+    final tied = winners.isEmpty ||
+        (teams ? winners.length == ids.length : winners.length > 1);
     final offset = GameDefinitions.startOffset(type, config);
     final displayed = GameDefinitions.displayedTotals(type, config, totals);
     final teamTotals = teams
@@ -43,25 +46,23 @@ class ResultContent extends StatelessWidget {
     final kingMade = type == GameType.king &&
         config.containsKey(GameDefinitions.keyKingMadeWinner);
     final ranking = GameDefinitions.ranking(type, config, ids, totals);
+    final teamOrder = [0, 1]..sort((a, b) {
+        final va = teamTotals[a] ?? 0;
+        final vb = teamTotals[b] ?? 0;
+        return GameDefinitions.winnerHighest(type, config)
+            ? vb.compareTo(va)
+            : va.compareTo(vb);
+      });
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (kingMade)
-        BrandCard(
-            child: Row(children: [
-          Icon(Icons.emoji_events,
-              color: Theme.of(context).colorScheme.primary),
-          const SizedBox(width: 12),
-          Expanded(
-              child: Text(l10n.kingMadeResult,
-                  style: Theme.of(context).textTheme.titleLarge))
-        ])),
-      if (earlyFinish)
-        Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(l10n.earlyFinishNote, textAlign: TextAlign.center)),
-      Text(tied ? l10n.tieResult : l10n.winnerResult,
+      Icon(Icons.emoji_events_rounded,
+          size: 56, color: theme.colorScheme.primary),
+      const SizedBox(height: 8),
+      Text(tied ? l10n.kutTieTitle : l10n.kutWinnerTitle,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall),
-      if (winners.isNotEmpty)
+          style: theme.textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold)),
+      if (winners.isNotEmpty && !tied)
         Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
@@ -70,43 +71,138 @@ class ResultContent extends StatelessWidget {
                     .map((p) => p.fullName)
                     .join(', '),
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
+                style: theme.textTheme.titleLarge?.copyWith(
+                    color: theme.colorScheme.primary,
                     fontWeight: FontWeight.bold))),
+      if (offset != 0)
+        Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.genericResultStartOffsetNote,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
+      if (kingMade) ...[
+        const SizedBox(height: 8),
+        Text(l10n.kingMadeBanner,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        Text(l10n.kingEarlyFinishNote,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+      ] else if (type == GameType.king) ...[
+        const SizedBox(height: 8),
+        Builder(builder: (context) {
+          final expected = KingEngine.expectedMatchTotal(config);
+          final actual = totals.values.fold(0, (a, b) => a + b);
+          final balanced = actual == expected;
+          return Text(
+            balanced
+                ? l10n.kingSumOkFormat(expected)
+                : l10n.kingSumWarnFormat(expected, actual),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: balanced
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.error),
+          );
+        }),
+      ],
+      if (earlyFinish && !kingMade)
+        Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.earlyFinishNote, textAlign: TextAlign.center)),
+      const SizedBox(height: 16),
       if (teams)
-        ...teamTotals.entries.map((entry) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+        for (final team in teamOrder) ...[
+          Builder(builder: (context) {
+            final members = [
+              for (var i = 0; i < players.length; i++)
+                if (GameDefinitions.teamOf(i) == team) players[i],
+            ];
+            final teamWon = members.any((p) => winners.contains(p.id));
+            return BrandCard(
+              padding: const EdgeInsets.all(16),
+              backgroundColor: teamWon
+                  ? theme.colorScheme.primaryContainer
+                  : theme.colorScheme.surface,
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                          child: Text(l10n.teamLabel(team + 1),
+                              style: theme.textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold))),
+                      if (teamWon)
+                        Icon(Icons.emoji_events_rounded,
+                            color: theme.colorScheme.primary),
+                      const SizedBox(width: 12),
+                      Text('${teamTotals[team] ?? 0}',
+                          style: theme.textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold)),
+                    ]),
+                    const SizedBox(height: 6),
+                    Text(members.map((p) => p.fullName).join(' · '),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant)),
+                  ]),
+            );
+          }),
+          const SizedBox(height: 12),
+        ],
+      for (final id in ranking) ...[
+        Builder(builder: (context) {
+          final player = players.firstWhere((item) => item.id == id);
+          final isWinner = winners.contains(id);
+          final status = type == GameType.king
+              ? KingEngine.statusFor(
+                  displayed[id] ?? 0, config['kingBatanRule'])
+              : null;
+          return BrandCard(
+            padding: const EdgeInsets.all(16),
+            backgroundColor: isWinner
+                ? theme.colorScheme.primaryContainer
+                : theme.colorScheme.surface,
             child: Row(children: [
-              Expanded(child: Text('${l10n.players} ${entry.key + 1}')),
-              Text('${entry.value}',
-                  style: Theme.of(context).textTheme.titleLarge)
-            ]))),
-      const SizedBox(height: 12),
-      Text(l10n.totals, style: Theme.of(context).textTheme.titleLarge),
-      ...ranking.asMap().entries.map((entry) {
-        final id = entry.value;
-        final player = players.firstWhere((item) => item.id == id);
-        final isWinner = winners.contains(id);
-        return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(children: [
-          Text('${entry.key + 1}',
-              style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(width: 12),
-          PlayerAvatar(label: player.initials, colorIndex: player.colorIndex),
-          const SizedBox(width: 12),
-          Expanded(
-              child: Text(player.fullName,
-                  style: TextStyle(
-                      fontWeight:
-                          isWinner ? FontWeight.bold : FontWeight.normal))),
-          if (isWinner)
-            Icon(Icons.emoji_events,
-                color: Theme.of(context).colorScheme.primary),
-          Text('${displayed[id] ?? 0}',
-              style: Theme.of(context).textTheme.titleMedium)
-        ]));
-      }),
+              PlayerAvatar(
+                  label: player.initials, colorIndex: player.colorIndex),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(player.fullName,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w600))),
+              if (isWinner)
+                Icon(Icons.emoji_events_rounded,
+                    color: theme.colorScheme.primary),
+              if (status != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  switch (status) {
+                    KingStatus.out => l10n.kingOut,
+                    KingStatus.between => l10n.kingBetween,
+                    KingStatus.batan => l10n.kingIn,
+                  },
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: switch (status) {
+                      KingStatus.out => theme.colorScheme.primary,
+                      KingStatus.between => theme.colorScheme.onSurfaceVariant,
+                      KingStatus.batan => theme.colorScheme.error,
+                    },
+                  ),
+                ),
+              ],
+              const SizedBox(width: 12),
+              Text('${displayed[id] ?? 0}',
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold)),
+            ]),
+          );
+        }),
+        const SizedBox(height: 12),
+      ],
     ]);
   }
 

@@ -88,7 +88,7 @@ Future<void> incrementStepper(WidgetTester tester, String key) async {
   await tester.ensureVisible(stepper);
   await settle(tester, 1);
   await tester.tap(
-    find.descendant(of: stepper, matching: find.byIcon(Icons.add)),
+    find.descendant(of: stepper, matching: find.byIcon(Icons.add_rounded)),
   );
   await settle(tester, 1);
 }
@@ -165,7 +165,7 @@ void main() {
       await tapKey(tester, 'setup-option-endMode-fixed');
       await tapKey(tester, 'setup-option-endValue-15');
       await tapKey(tester, 'setup-option-dropProfile-custom');
-      await incrementStepper(tester, 'dropBase');
+      await tapKey(tester, 'setup-option-dropBase-3');
       await tapKey(tester, 'setup-option-indicator-off');
       await expandScoreSettings(tester);
       await incrementStepper(tester, 'indicatorPoints');
@@ -274,7 +274,7 @@ void main() {
         await tester.tap(find.text(name));
         await tester.pump();
       }
-      expect(find.text('Selection order 1'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('setup-next')));
       await settle(tester);
       expect(
@@ -300,11 +300,11 @@ void main() {
         isNull,
       );
 
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await settle(tester);
-      expect(find.text('Selection order 1'), findsOneWidget);
-      expect(find.text('Selection order 2'), findsOneWidget);
-      expect(find.text('Selection order 3'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
     } finally {
       await closeDb(tester, db);
     }
@@ -322,10 +322,10 @@ void main() {
         find.byKey(const ValueKey('setup-add-first-name')),
         'Yeni',
       );
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('Add'));
       await settle(tester);
       expect(find.text('Yeni'), findsOneWidget);
-      expect(find.text('Selection order 2'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
       expect(
         tester
             .widget<FilledButton>(find.byKey(const ValueKey('setup-next')))

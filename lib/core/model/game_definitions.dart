@@ -253,7 +253,10 @@ abstract final class GameDefinitions {
   ) {
     final target = targetPoints(type, config);
     if (target <= 0 || totals.isEmpty) return false;
-    final highest = totals.values.reduce((a, b) => a > b ? a : b);
+    // Android: hedef kontrolü görünen toplamlara bakar (başlangıç
+    // ofseti dahil), ham toplamlara değil.
+    final displayed = displayedTotals(type, config, totals);
+    final highest = displayed.values.reduce((a, b) => a > b ? a : b);
     return winnerHighest(type, config) ? highest >= target : highest > target;
   }
 
@@ -265,9 +268,10 @@ abstract final class GameDefinitions {
   ) {
     final target = targetPoints(type, config);
     if (target <= 0 || seatPlayerIds.isEmpty) return false;
+    final displayed = displayedTotals(type, config, totals);
     final values = isTeams(type, config) && seatPlayerIds.length == 4
-        ? teamTotals(seatPlayerIds, totals).values.toList()
-        : seatPlayerIds.map((id) => totals[id] ?? 0).toList();
+        ? teamTotals(seatPlayerIds, displayed).values.toList()
+        : seatPlayerIds.map((id) => displayed[id] ?? 0).toList();
     if (values.isEmpty) return false;
     if (winnerHighest(type, config)) {
       final best = values.reduce((a, b) => a > b ? a : b);

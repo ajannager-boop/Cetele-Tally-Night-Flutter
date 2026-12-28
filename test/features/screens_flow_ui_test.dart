@@ -108,8 +108,8 @@ void main() {
     expect(find.text('Pişti'), findsNWidgets(2));
     expect(find.text('Ada · Bora'), findsOneWidget);
     // Kupa ile kazanan: Ada (80 > 40)
-    expect(find.byIcon(Icons.emoji_events), findsOneWidget);
-    expect(find.text('Ada'), findsOneWidget);
+    expect(find.byIcon(Icons.emoji_events_rounded), findsOneWidget);
+    expect(find.text('Winner: Ada'), findsOneWidget);
   });
 
   testWidgets('geçmiş detayı: grafik, el düzenleme ve audit kaydı', (
@@ -140,12 +140,12 @@ void main() {
     // Toplamlar: Ada 80, Bora 40
     expect(find.text('80'), findsOneWidget);
     expect(find.text('40'), findsOneWidget);
-    expect(find.text('Edit history'), findsOneWidget);
+    expect(find.text('Change History'), findsOneWidget);
     expect(find.text('No edits yet.'), findsOneWidget);
-    expect(find.text('Edit round'), findsNWidgets(2));
+    expect(find.text('Edit Hand'), findsNWidgets(2));
 
     // İlk eli düzenle
-    await tester.tap(find.text('Edit round').first);
+    await tester.tap(find.text('Edit Hand').first);
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNWidgets(2));
 
@@ -190,32 +190,30 @@ void main() {
       ));
       await settle(tester);
 
-      // Varsayılan 2 zar
-      expect(find.text('Number of dice'), findsOneWidget);
+      // Varsayılan 2 zar (çip seçimi)
+      expect(find.text('Dice'), findsOneWidget);
       await tester.tap(find.text('Roll'));
       await tester.pump();
       // a11y açıklaması değer içerir
       expect(
-        find.bySemanticsLabel(RegExp(r'Dice result: [1-6](, [1-6])?$')),
-        findsOneWidget,
+        find.bySemanticsLabel(RegExp(r'^Dice: [1-6]$')),
+        findsNWidgets(2),
       );
 
       // 6 zara çıkar ve at → taşma yok
-      for (var i = 0; i < 4; i++) {
-        await tester.tap(find.byIcon(Icons.add));
-        await tester.pump();
-      }
-      expect(find.text('Number of dice'), findsOneWidget);
+      await tester.tap(find.text('6'));
+      await tester.pump();
       await tester.tap(find.text('Roll'));
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(
-        find.bySemanticsLabel(RegExp(r'Dice result: [1-6](, [1-6]){5}$')),
-        findsOneWidget,
+        find.bySemanticsLabel(RegExp(r'^Dice: [1-6]$')),
+        findsNWidgets(6),
       );
 
       // Yazı tura
-      expect(find.text('Flip'), findsNWidgets(2)); // başlık ipucu + buton
+      expect(find.text('Coin Flip'), findsOneWidget);
+      expect(find.text('Heads'), findsNothing); // para başlangıçta yok
       await tester.tap(find.widgetWithText(FilledButton, 'Flip'));
       await tester.pump();
       expect(
@@ -235,7 +233,7 @@ void main() {
       // İsim seçici: oyuncu yok → hata
       await tester.tap(find.widgetWithText(FilledButton, 'Pick'));
       await tester.pump();
-      expect(find.text('Add a player first.'), findsOneWidget);
+      expect(find.text('Enter at least one name first.'), findsOneWidget);
     } finally {
       semantics.dispose();
       // Drift stream aboneliklerini kapatıp bekleyen Timer.run'ları işle,
@@ -267,8 +265,7 @@ void main() {
     // Küt kartını aç
     await tester.tap(find.text('Americano'));
     await tester.pump();
-    expect(find.textContaining('Goal:'), findsOneWidget);
-    expect(find.text('Goal:'), findsOneWidget);
+    expect(find.text('Goal'), findsOneWidget); // başlık ':' düşer
 
     // King aç → Küt kapanır (tek kart açık)
     await tester.scrollUntilVisible(find.text('King'), 300);
@@ -278,7 +275,7 @@ void main() {
     expect(find.textContaining('rummy-style'), findsNothing);
     expect(find.textContaining('King is a card game for four players'),
         findsOneWidget);
-    expect(find.text('Goal:'), findsOneWidget);
+    expect(find.text('Goal'), findsOneWidget);
   });
 
   testWidgets('ana sayfa: geçmiş/istatistik/araçlar kartları ekranları açar', (

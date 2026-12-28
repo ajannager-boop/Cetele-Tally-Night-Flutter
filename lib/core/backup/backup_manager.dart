@@ -85,7 +85,8 @@ abstract final class BackupManager {
   }
 
   static BackupDocument? parseAndValidate(String text) {
-    if (utf8.encode(text).length > maxBackupBytes || _exceedsMaxDepth(text)) {
+    // Android paritesi: sınır bayt değil karakter (UTF-16 code unit) sayısı.
+    if (text.length > maxBackupBytes || _exceedsMaxDepth(text)) {
       return null;
     }
     try {
@@ -125,6 +126,12 @@ abstract final class BackupManager {
   static Future<bool> importJson(AppDatabase db, String text) async {
     final backup = parseAndValidate(text);
     if (backup == null) return false;
+    return importDocument(db, backup);
+  }
+
+  /// Önceden ayrıştırılmış yedeği yazar (ikinci ayrıştırma yok).
+  static Future<bool> importDocument(
+      AppDatabase db, BackupDocument backup) async {
     try {
       await db.transaction(() async {
         await db.delete(db.auditLogs).go();
@@ -177,6 +184,7 @@ abstract final class BackupManager {
   ) {
     final row = <String, Object?>{};
     int integer(String key) => _requiredIntDynamic(input, key);
+    int int32(String key) => _requiredInt32Dynamic(input, key);
     String string(String key) => _requiredStringDynamic(input, key);
     int? nullableInteger(String key) => _optionalNullableInt(input, key);
     String? nullableString(String key) => _optionalNullableString(input, key);
@@ -185,7 +193,7 @@ abstract final class BackupManager {
         row['id'] = integer('id');
         row['firstName'] = string('firstName');
         row['lastName'] = _optionalString(input, 'lastName', '');
-        row['colorIndex'] = _optionalInt(input, 'colorIndex', 0);
+        row['colorIndex'] = _optionalInt32(input, 'colorIndex', 0);
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
         row['archived'] = _optionalBool(input, 'archived', false);
       case 'sessions':
@@ -199,12 +207,12 @@ abstract final class BackupManager {
         row['id'] = integer('id');
         row['sessionId'] = integer('sessionId');
         row['playerId'] = integer('playerId');
-        row['seatOrder'] = integer('seatOrder');
-        row['teamIndex'] = nullableInteger('teamIndex');
+        row['seatOrder'] = int32('seatOrder');
+        row['teamIndex'] = _optionalNullableInt32(input, 'teamIndex');
       case 'rounds':
         row['id'] = integer('id');
         row['sessionId'] = integer('sessionId');
-        row['roundIndex'] = integer('roundIndex');
+        row['roundIndex'] = int32('roundIndex');
         row['metaJson'] = _optionalString(input, 'metaJson', '{}');
         row['note'] = nullableString('note');
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
@@ -212,7 +220,7 @@ abstract final class BackupManager {
         row['id'] = integer('id');
         row['roundId'] = integer('roundId');
         row['sessionPlayerId'] = integer('sessionPlayerId');
-        row['points'] = integer('points');
+        row['points'] = int32('points');
         row['breakdownJson'] = _optionalString(input, 'breakdownJson', '{}');
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
         row['updatedAt'] = _optionalInt(input, 'updatedAt', 0);
@@ -222,7 +230,7 @@ abstract final class BackupManager {
         row['sessionPlayerId'] = integer('sessionPlayerId');
         row['typeKey'] = string('typeKey');
         row['label'] = string('label');
-        row['points'] = integer('points');
+        row['points'] = int32('points');
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
       case 'customSeries':
         row['id'] = integer('id');
@@ -237,11 +245,11 @@ abstract final class BackupManager {
       case 'auditLogs':
         row['id'] = integer('id');
         row['sessionId'] = integer('sessionId');
-        row['roundIndex'] = integer('roundIndex');
+        row['roundIndex'] = int32('roundIndex');
         row['playerId'] = integer('playerId');
         row['field'] = _optionalString(input, 'field', 'score');
-        row['oldPoints'] = integer('oldPoints');
-        row['newPoints'] = integer('newPoints');
+        row['oldPoints'] = int32('oldPoints');
+        row['newPoints'] = int32('newPoints');
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
     }
     return row;
@@ -394,7 +402,31 @@ abstract final class BackupManager {
   static int _requiredIntDynamic(Map<String, dynamic> row, String key) {
     final value = row[key];
     if (value is! int) throw FormatException('Expected integer: $key');
+    // Web'de JSON sayıları çift duyarlıklı; 2^53 üstü Long değerler sessizce
+    // bozulur, Android'deki gibi kayıpsız temsil edilemeyeni reddet.
+    if (value.abs() > 9007199254740991) {
+      throw FormatException('Long out of safe range: $key');
+    }
     return value;
+  }
+
+  static int _requiredInt32Dynamic(Map<String, dynamic> row, String key) {
+    final value = _requiredIntDynamic(row, key);
+    if (value < -2147483648 || value > 2147483647) {
+      throw FormatException('Int out of range: $key');
+    }
+    return value;
+  }
+
+  static int _optionalInt32(
+      Map<String, dynamic> row, String key, int fallback) {
+    if (!row.containsKey(key) || row[key] == null) return fallback;
+    return _requiredInt32Dynamic(row, key);
+  }
+
+  static int? _optionalNullableInt32(Map<String, dynamic> row, String key) {
+    if (!row.containsKey(key) || row[key] == null) return null;
+    return _requiredInt32Dynamic(row, key);
   }
 
   static String _requiredStringDynamic(Map<String, dynamic> row, String key) {

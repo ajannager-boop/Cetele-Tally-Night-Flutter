@@ -219,7 +219,8 @@ class _BatakPanelState extends State<BatakPanel> {
             ],
           ),
           const SizedBox(height: 12),
-          Text(l.trumpSuit, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.batakTrumpTitle,
+              style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -236,7 +237,8 @@ class _BatakPanelState extends State<BatakPanel> {
           const SizedBox(height: 12),
         ],
         if (_isKozMaca && _kozSoz) ...[
-          Text(l.soz, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.batakContractTitle,
+              style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           for (final p in widget.players)
             _stepperRow(
@@ -248,6 +250,8 @@ class _BatakPanelState extends State<BatakPanel> {
             ),
           const SizedBox(height: 12),
         ],
+        Text(l.batakHandsTitle, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
         for (final p in widget.players)
           _stepperRow(
             p,
@@ -267,11 +271,12 @@ class _BatakPanelState extends State<BatakPanel> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l.preview, style: Theme.of(context).textTheme.titleSmall),
+              Text(l.batakPreviewTitle,
+                  style: Theme.of(context).textTheme.titleSmall),
               if (!_isKozMaca && _bidderId != null)
-                Text(_bidMade ? l.bidMade : l.bidFailed,
-                    style: TextStyle(
-                        color: _bidMade ? Colors.green : Colors.red)),
+                Text(_bidMade ? l.batakMade : l.batakFailed,
+                    style:
+                        TextStyle(color: _bidMade ? Colors.green : Colors.red)),
               for (final p in widget.players)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -287,10 +292,11 @@ class _BatakPanelState extends State<BatakPanel> {
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
+          child: FilledButton.icon(
+            icon: const Icon(Icons.check_rounded),
             onPressed:
                 _saveEnabled ? () => widget.onSave(_preview(), _meta()) : null,
-            child: Text(l.saveRound),
+            label: Text(l.genericSaveHand),
           ),
         ),
       ],
@@ -307,11 +313,7 @@ class _BatakPanelState extends State<BatakPanel> {
             const SizedBox(width: 10),
             Expanded(child: Text(p.fullName)),
             const SizedBox(width: 10),
-            SizedBox(
-              width: 90,
-              child: IntStepper(
-                  value: value, min: min, max: max, onChanged: onChanged),
-            ),
+            IntStepper(value: value, min: min, max: max, onChanged: onChanged),
           ],
         ),
       );

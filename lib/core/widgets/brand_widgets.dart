@@ -62,14 +62,17 @@ class TeaGlassLogo extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-        'assets/images/cetele_logo.png',
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) => CustomPaint(
-          size: Size.square(size),
-          painter: _TallyFallbackPainter(),
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.22),
+        child: Image.asset(
+          'assets/images/cetele_logo.png',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) => CustomPaint(
+            size: Size.square(size),
+            painter: _TallyFallbackPainter(),
+          ),
         ),
       );
 }

@@ -28,6 +28,9 @@ Widget localized(Widget child) => MaterialApp(
 
 Future<void> settle(WidgetTester tester, [int repetitions = 4]) async {
   for (var i = 0; i < repetitions; i++) {
+    // Yedek ayrıştırması compute isolate'inde; gerçek async'e izin ver.
+    await tester
+        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
   }
@@ -92,7 +95,7 @@ void main() {
       await settle(tester);
       expect(preferences.getBool('sound'), isFalse);
 
-      await tester.tap(find.text('Keep screen on'));
+      await tester.tap(find.text('Keep Screen On'));
       await settle(tester);
       expect(preferences.getBool('keep_screen_on'), isTrue);
     } finally {
@@ -326,8 +329,8 @@ void main() {
     await settle(tester);
 
     // Varsayılan kategori Öneri
-    final suggestion = tester
-        .widget<BrandChip>(find.widgetWithText(BrandChip, 'Suggestion'));
+    final suggestion =
+        tester.widget<BrandChip>(find.widgetWithText(BrandChip, 'Suggestion'));
     expect(suggestion.selected, isTrue);
 
     // Mesaj zorunlu: boşken gönderilmez
@@ -339,21 +342,21 @@ void main() {
     await tester.tap(find.widgetWithText(BrandChip, 'Complaint'));
     await tester.pump();
     await tester.enterText(
-        find.widgetWithText(TextField, 'Name (optional)'), 'Ada');
+        find.widgetWithText(TextField, 'Your name (optional)'), 'Ada');
     await tester.enterText(
-        find.widgetWithText(TextField, 'Message'), 'Harika uygulama');
+        find.widgetWithText(TextField, 'Your message'), 'Harika uygulama');
     await tester.tap(find.text('Send'));
     await settle(tester);
 
     // Başarı ekranı
-    expect(find.text('Thank you!'), findsOneWidget);
+    expect(find.text('Message received'), findsOneWidget);
     expect(captured, isNotNull);
     expect(captured!.method, 'POST');
     expect(captured!.url.toString(), 'https://formspree.io/f/mljnblzk');
     expect(captured!.headers['content-type'],
         contains('application/x-www-form-urlencoded'));
     final body = Uri.splitQueryString(captured!.body);
-    expect(body['category'], 'complaint');
+    expect(body['category'], 'Complaint'); // ham anahtar değil
     expect(body['name'], 'Ada');
     expect(body['message'], 'Harika uygulama');
     expect(body['device'], isNotEmpty);
@@ -382,7 +385,7 @@ void main() {
     await settle(tester);
 
     await tester.enterText(
-        find.widgetWithText(TextField, 'Message'), 'Bir sorun var');
+        find.widgetWithText(TextField, 'Your message'), 'Bir sorun var');
     await tester.tap(find.text('Send'));
     await settle(tester);
 
@@ -390,8 +393,8 @@ void main() {
         find.text(
             'Could not send the message. Check your connection and try again.'),
         findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Try again'), findsOneWidget);
     expect(
-        find.widgetWithText(OutlinedButton, 'Send by email'), findsOneWidget);
+        find.widgetWithText(OutlinedButton, 'Send via email'), findsOneWidget);
   });
 }

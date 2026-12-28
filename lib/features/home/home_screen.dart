@@ -70,15 +70,15 @@ class HomeScreen extends ConsumerWidget {
 
     final navCards = <Widget>[
       _HomeNavCard(
-        icon: Icons.groups,
+        icon: Icons.groups_rounded,
         accent: (BrandColors.green, const Color(0xFF12A150)),
-        title: l10n.players,
+        title: l10n.homePlayers,
         subtitle: l10n.playersRegistered(playerCount),
         onTap: () => AppNavigator.pushUnique<void>(
             context, 'players', (_) => const PlayersScreen()),
       ),
       _HomeNavCard(
-        icon: Icons.history,
+        icon: Icons.history_rounded,
         accent: (BrandColors.tea, BrandColors.teaLight),
         title: l10n.homeHistory,
         subtitle: l10n.homeHistorySub,
@@ -86,7 +86,7 @@ class HomeScreen extends ConsumerWidget {
             context, 'history', (_) => const HistoryScreen()),
       ),
       _HomeNavCard(
-        icon: Icons.leaderboard,
+        icon: Icons.leaderboard_rounded,
         accent: (const Color(0xFF8F6B14), BrandColors.gold),
         title: l10n.statisticsTitle,
         subtitle: l10n.homeStatisticsSub,
@@ -94,9 +94,9 @@ class HomeScreen extends ConsumerWidget {
             context, 'statistics', (_) => const StatisticsScreen()),
       ),
       _HomeNavCard(
-        icon: Icons.handyman,
+        icon: Icons.handyman_rounded,
         accent: (const Color(0xFF0E5A6E), const Color(0xFF1B9AAA)),
-        title: l10n.tools,
+        title: l10n.toolsTitle,
         subtitle: l10n.toolsSubtitle,
         onTap: () => AppNavigator.pushUnique<void>(
             context, 'tools', (_) => const ToolsScreen()),
@@ -137,7 +137,7 @@ class HomeScreen extends ConsumerWidget {
                             TextButton(
                                 onPressed: () =>
                                     ref.invalidate(activeGamesProvider),
-                                child: Text(l10n.retry))
+                                child: Text(l10n.feedbackRetry))
                           ])),
                         ),
                         data: (games) => games.isEmpty
@@ -182,7 +182,7 @@ class HomeScreen extends ConsumerWidget {
                           const GradientBadge(
                             colors: (Color(0xFF37474F), Color(0xFF78909C)),
                             size: 48,
-                            child: Icon(Icons.settings,
+                            child: Icon(Icons.settings_rounded,
                                 color: BrandColors.cream, size: 26),
                           ),
                           const SizedBox(width: 14),
@@ -190,7 +190,7 @@ class HomeScreen extends ConsumerWidget {
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(l10n.settings,
+                                  Text(l10n.settingsTitle,
                                       style: theme.textTheme.titleMedium),
                                   Text(l10n.homeSettingsSub,
                                       style: theme.textTheme.bodySmall
@@ -199,7 +199,7 @@ class HomeScreen extends ConsumerWidget {
                                                   .onSurfaceVariant)),
                                 ]),
                           ),
-                          Icon(Icons.chevron_right,
+                          Icon(Icons.chevron_right_rounded,
                               color: theme.colorScheme.onSurfaceVariant),
                         ]),
                       ),
@@ -270,7 +270,7 @@ class _HomeHeader extends StatelessWidget {
         child: IconButton(
           tooltip: l10n.settings,
           onPressed: onSettings,
-          icon: const Icon(Icons.settings),
+          icon: const Icon(Icons.settings_rounded),
         ),
       ),
     ]);
@@ -333,7 +333,7 @@ class _NewGameHero extends StatelessWidget {
                             borderRadius: BorderRadius.circular(50),
                           ),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.play_arrow,
+                            const Icon(Icons.play_arrow_rounded,
                                 size: 18, color: Color(0xFF2E1F00)),
                             const SizedBox(width: 6),
                             Text(l10n.newGame,
@@ -438,13 +438,13 @@ class _ActiveGamesState extends ConsumerState<_ActiveGames> {
       Padding(
         padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
         child: Row(children: [
-          Icon(Icons.play_arrow,
+          Icon(Icons.play_arrow_rounded,
               size: 20,
               color: theme.brightness == Brightness.dark
                   ? BrandColors.gold
                   : theme.colorScheme.secondary),
           const SizedBox(width: 8),
-          Text(l10n.continueGame, style: theme.textTheme.titleLarge),
+          Text(l10n.homeContinueGame, style: theme.textTheme.titleLarge),
         ]),
       ),
       _ActiveGameCard(summary: first),
@@ -455,9 +455,12 @@ class _ActiveGamesState extends ConsumerState<_ActiveGames> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(children: [
             Expanded(
-                child: Text(l10n.otherActiveGames(otherCount),
+                child: Text(l10n.homeOtherActiveGames(otherCount),
                     style: theme.textTheme.titleSmall)),
-            Icon(_expanded ? Icons.expand_less : Icons.expand_more,
+            Icon(
+                _expanded
+                    ? Icons.expand_less_rounded
+                    : Icons.expand_more_rounded,
                 color: theme.colorScheme.onSurfaceVariant),
           ]),
         ),
@@ -550,7 +553,7 @@ class _ActiveGameCard extends ConsumerWidget {
                           actions: [
                             TextButton(
                                 onPressed: () => Navigator.pop(context, false),
-                                child: Text(l10n.cancel)),
+                                child: Text(l10n.commonCancel)),
                             FilledButton(
                                 onPressed: () => Navigator.pop(context, true),
                                 child: Text(l10n.deleteGame))
@@ -562,7 +565,7 @@ class _ActiveGameCard extends ConsumerWidget {
                 ref.invalidate(activeGamesProvider);
               }
             },
-            icon: Icon(Icons.delete, color: theme.colorScheme.error)),
+            icon: Icon(Icons.delete_rounded, color: theme.colorScheme.error)),
       ]),
     );
   }
@@ -659,12 +662,13 @@ class GameSelectionScreen extends StatelessWidget {
               theme.colorScheme.secondaryContainer.withValues(alpha: .75),
           borderColor: BrandColors.gold.withValues(alpha: .35),
           child: Row(children: [
-            const Icon(Icons.menu_book, color: BrandColors.gold, size: 24),
+            const Icon(Icons.menu_book_rounded,
+                color: BrandColors.gold, size: 24),
             const SizedBox(width: 12),
             Expanded(
                 child:
                     Text(l10n.guideTitle, style: theme.textTheme.titleMedium)),
-            Icon(Icons.chevron_right,
+            Icon(Icons.chevron_right_rounded,
                 color: theme.colorScheme.onSurfaceVariant),
           ]),
         );
@@ -693,7 +697,7 @@ class GameSelectionScreen extends StatelessWidget {
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ]),
           ),
-          Icon(Icons.chevron_right, color: accent.$2),
+          Icon(Icons.chevron_right_rounded, color: accent.$2),
         ]),
       );
     }
@@ -704,11 +708,11 @@ class GameSelectionScreen extends StatelessWidget {
           child: AdaptiveContent(
             maxWidth: Adaptive.gridMaxWidth,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 52, 20, 28),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
               children: [
                 // Android başlık bloğu: geri dairesi + serif başlık + alt başlık.
                 Row(children: [
-                  BrandBackButton(tooltip: l10n.back),
+                  BrandBackButton(tooltip: l10n.commonBack),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -752,7 +756,6 @@ class GameSelectionScreen extends StatelessWidget {
   }
 }
 
-
 /// Ana sayfada küçük, kapatılabilir hesap tanıtım kartı (§2.2): yalnız
 /// hesapsızken ve kapatılmamışsa görünür, ısrar yok.
 class _AccountIntroCard extends ConsumerStatefulWidget {
@@ -784,8 +787,8 @@ class _AccountIntroCardState extends ConsumerState<_AccountIntroCard> {
           const GradientBadge(
             colors: (Color(0xFF6E520E), BrandColors.gold),
             size: 44,
-            child: Icon(Icons.cloud_outlined,
-                color: BrandColors.cream, size: 24),
+            child:
+                Icon(Icons.cloud_rounded, color: BrandColors.cream, size: 24),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -808,8 +811,8 @@ class _AccountIntroCardState extends ConsumerState<_AccountIntroCard> {
             child: Text(l10n.accountHomeCardAction),
           ),
           IconButton(
-            tooltip: l10n.cancel,
-            icon: const Icon(Icons.close, size: 20),
+            tooltip: l10n.commonCancel,
+            icon: const Icon(Icons.close_rounded, size: 20),
             onPressed: () async {
               await prefs.setBool('account_intro_dismissed', true);
               if (mounted) setState(() => _dismissed = true);

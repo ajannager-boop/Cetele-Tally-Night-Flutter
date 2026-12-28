@@ -37,10 +37,17 @@ class SessionSnapshot {
 
   // King Tek Başına "ignored" elinde skor yazılmaz; tur kingMade
   // meta'sıyla skorlu sayılır (Android ile aynı).
-  List<SessionRoundSnapshot> get scoredRounds => rounds
-      .where((round) =>
-          round.scoresByPlayerId.isNotEmpty || round.meta['kingMade'] == '1')
-      .toList();
+  List<SessionRoundSnapshot> get scoredRounds => rounds.where((round) {
+        if (round.meta['kingMade'] == '1') return true;
+        if (round.scoresByPlayerId.isEmpty) return false;
+        // Kısmi skorlu Küt turu tamamlanmış el sayılmaz: tüm oyuncuların
+        // skoru yazılmadan tur açık kalır.
+        if (session.gameType == 'KUT' &&
+            round.scoresByPlayerId.length < playersSeatOrder.length) {
+          return false;
+        }
+        return true;
+      }).toList();
 
   int get scoredRoundCount => scoredRounds.length;
 
@@ -133,7 +140,12 @@ class SessionRepository {
         if (hasScores != null) {
           throw StateError('A scored round cannot be reopened as a draft.');
         }
-        await updateRoundMeta(existing.id, meta);
+        // Ceza ekleme gibi meta'sız çağrılar mevcut tur meta'sını
+        // (görev/konuşan) silmez; verilen anahtarlar üstüne yazılır.
+        if (meta.isNotEmpty) {
+          final merged = {...MetaCodec.decode(existing.metaJson), ...meta};
+          await updateRoundMeta(existing.id, merged);
+        }
         return existing.id;
       }
       return _db.into(_db.rounds).insert(
@@ -199,6 +211,92 @@ class SessionRepository {
               createdAt: timestamp ?? DateTime.now().millisecondsSinceEpoch,
             ),
           );
+
+  /// El kaydını tek transaction'da yazar: tur (meta birleşimiyle) +
+  /// skorlar + ek ceza kalemleri + isteğe bağlı config güncellemesi.
+  /// Herhangi bir adım hata verirse hiçbiri yazılmaz.
+  Future<int> commitHand({
+    required int sessionId,
+    required int roundIndex,
+    required Map<String, String> meta,
+    required Map<int, int> sessionPlayerIdByPlayerId,
+    required Map<int, int> scoresByPlayerId,
+    bool writeScores = true,
+    List<({int sessionPlayerId, String typeKey, String label, int points})>
+        extraPenalties = const [],
+    Map<String, String>? configUpdate,
+  }) {
+    return _db.transaction(() async {
+      final existing = await (_db.select(_db.rounds)
+            ..where((row) =>
+                row.sessionId.equals(sessionId) &
+                row.roundIndex.equals(roundIndex)))
+          .getSingleOrNull();
+      final int roundId;
+      if (existing != null) {
+        final hasScores = await (_db.select(_db.scoreEntries)
+              ..where((row) => row.roundId.equals(existing.id))
+              ..limit(1))
+            .getSingleOrNull();
+        if (hasScores != null) {
+          throw StateError('A scored round cannot be reopened as a draft.');
+        }
+        roundId = existing.id;
+        if (meta.isNotEmpty) {
+          final merged = {...MetaCodec.decode(existing.metaJson), ...meta};
+          await updateRoundMeta(roundId, merged);
+        }
+      } else {
+        roundId = await _db.into(_db.rounds).insert(
+              RoundsCompanion.insert(
+                sessionId: sessionId,
+                roundIndex: roundIndex,
+                metaJson: Value(MetaCodec.encode(meta)),
+                createdAt: DateTime.now().millisecondsSinceEpoch,
+              ),
+            );
+      }
+      if (writeScores) {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        for (final entry in scoresByPlayerId.entries) {
+          final memberId = sessionPlayerIdByPlayerId[entry.key];
+          if (memberId == null) {
+            throw StateError('Unknown session player ${entry.key}');
+          }
+          await (_db.delete(_db.scoreEntries)
+                ..where((score) =>
+                    score.roundId.equals(roundId) &
+                    score.sessionPlayerId.equals(memberId)))
+              .go();
+          await _db.into(_db.scoreEntries).insert(
+                ScoreEntriesCompanion.insert(
+                  roundId: roundId,
+                  sessionPlayerId: memberId,
+                  points: entry.value,
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              );
+        }
+      }
+      for (final penalty in extraPenalties) {
+        await _db.into(_db.penaltyEntries).insert(
+              PenaltyEntriesCompanion.insert(
+                roundId: roundId,
+                sessionPlayerId: penalty.sessionPlayerId,
+                typeKey: penalty.typeKey,
+                label: penalty.label,
+                points: penalty.points,
+                createdAt: DateTime.now().millisecondsSinceEpoch,
+              ),
+            );
+      }
+      if (configUpdate != null) {
+        await updateConfig(sessionId, configUpdate);
+      }
+      return roundId;
+    });
+  }
 
   Future<void> deletePenalty(int id) async {
     await (_db.delete(_db.penaltyEntries)..where((row) => row.id.equals(id)))

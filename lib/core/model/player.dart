@@ -1,3 +1,5 @@
+import '../text_normalize.dart';
+
 class PlayerRecord {
   const PlayerRecord({
     required this.id,
@@ -13,11 +15,12 @@ class PlayerRecord {
   final int colorIndex;
   final bool archived;
 
-  String get fullName => [firstName, lastName].where((part) => part.trim().isNotEmpty).join(' ');
+  String get fullName =>
+      [firstName, lastName].where((part) => part.trim().isNotEmpty).join(' ');
 
   String get initials => [firstName, lastName]
       .where((part) => part.trim().isNotEmpty)
-      .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
+      .map((part) => turkishUpper(String.fromCharCode(part.trim().runes.first)))
       .join()
       .ifEmpty('?');
 }

@@ -28,6 +28,7 @@ abstract final class AppTheme {
     scaffoldBackgroundColor: BrandColors.night,
     cardTheme: CardThemeData(
       elevation: 0,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(BrandRadii.card)),
     ),
@@ -46,6 +47,7 @@ abstract final class AppTheme {
     scaffoldBackgroundColor: Color(0xFFF7F3E8),
     cardTheme: CardThemeData(
       elevation: 0,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(BrandRadii.card)),
     ),

@@ -199,7 +199,8 @@ void main() {
     final snapshot = await repository.loadSnapshot(sessionId);
 
     expect(reusedId, roundId);
-    expect(snapshot?.rounds.single.meta, {'new': 'value'});
+    // Meta birleşir: ceza ekleme görev/konuşanı silmez (madde 8).
+    expect(snapshot?.rounds.single.meta, {'old': 'value', 'new': 'value'});
     expect(snapshot?.rounds.single.penalties, hasLength(1));
   });
 

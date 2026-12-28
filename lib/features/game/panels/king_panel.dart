@@ -66,9 +66,11 @@ class _KingPanelState extends State<KingPanel> {
       ];
 
   List<KingSection> get _availableSections {
+    // 20 el dolunca panel kilitlenir, başa sarmaz.
+    if (widget.scoredRoundCount >= 20) return const [];
     if (!_choiceMode) {
       final seq = KingEngine.buildSequence(widget.players.length);
-      final idx = widget.scoredRoundCount % 20;
+      final idx = widget.scoredRoundCount;
       if (idx >= seq.length) return const [];
       return [KingEngine.sectionWithPoints(seq[idx].section, widget.config)];
     }
@@ -90,7 +92,7 @@ class _KingPanelState extends State<KingPanel> {
   int get _takerSeat {
     if (_choiceMode) return _selectorSeat;
     final seq = KingEngine.buildSequence(widget.players.length);
-    final idx = widget.scoredRoundCount % 20;
+    final idx = widget.scoredRoundCount;
     return idx < seq.length ? seq[idx].takerSeat : 0;
   }
 
@@ -194,15 +196,17 @@ class _KingPanelState extends State<KingPanel> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (_) => AlertDialog(
-          title: Text(widget.l.countsMismatch(section.expectedTotal)),
+          title: Text(widget.l.kingCountsMismatchTitle),
+          content: Text(widget.l.kingCountsExpected(
+              section.expectedTotal, _counts.values.fold(0, (a, b) => a + b))),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: Text(widget.l.cancel),
+              child: Text(widget.l.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text(widget.l.saveAnyway),
+              child: Text(widget.l.kingSaveAnyway),
             ),
           ],
         ),
@@ -213,13 +217,13 @@ class _KingPanelState extends State<KingPanel> {
   }
 
   String _sectionLabel(String key) => switch (key) {
-        'el' => widget.l.sectionEl,
-        'kupa' => widget.l.sectionKupa,
-        'erkek' => widget.l.sectionErkek,
-        'kiz' => widget.l.sectionKiz,
-        'rifki' => widget.l.sectionRifki,
-        'soniki' => widget.l.sectionSonIki,
-        _ => widget.l.sectionKoz,
+        'el' => widget.l.kingSectionEl,
+        'kupa' => widget.l.kingSectionKupa,
+        'erkek' => widget.l.kingSectionErkek,
+        'kiz' => widget.l.kingSectionKiz,
+        'rifki' => widget.l.kingSectionRifki,
+        'soniki' => widget.l.kingSectionSoniki,
+        _ => widget.l.kingSectionKoz,
       };
 
   Widget _playerChips(int? selected, ValueChanged<int> onSelect) => Wrap(
@@ -243,7 +247,7 @@ class _KingPanelState extends State<KingPanel> {
     if (section == null) {
       return BrandCard(
         child: Padding(
-            padding: const EdgeInsets.all(12), child: Text(l.saveInvalid)),
+            padding: const EdgeInsets.all(12), child: Text(l.kingComplete20)),
       );
     }
     final selector = widget.players.isEmpty
@@ -264,8 +268,9 @@ class _KingPanelState extends State<KingPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_choiceMode) ...[
-          Text(l.selectorLabel, style: Theme.of(context).textTheme.titleSmall),
-          if (selector != null) Text(selector.fullName),
+          Text(l.kingChooseSection,
+              style: Theme.of(context).textTheme.titleSmall),
+          if (selector != null) Text(l.kingSelectorFormat(selector.fullName)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -275,7 +280,8 @@ class _KingPanelState extends State<KingPanel> {
                 BrandChip(
                   label: shown.key == KingEngine.koz.key
                       ? _sectionLabel(shown.key)
-                      : '${_sectionLabel(shown.key)} (${playCounts[shown.key] ?? 0})',
+                      : l.kingSectionPlayedFormat(
+                          _sectionLabel(shown.key), playCounts[shown.key] ?? 0),
                   selected: shown.key == section.key,
                   onSelected: availableKeys.contains(shown.key)
                       ? () => setState(() => _selectedSectionKey = shown.key)
@@ -285,11 +291,11 @@ class _KingPanelState extends State<KingPanel> {
           ),
           const SizedBox(height: 12),
         ] else
-          Text(l.currentSection(_sectionLabel(section.key)),
+          Text(_sectionLabel(section.key),
               style: Theme.of(context).textTheme.titleSmall),
         if (section.key == KingEngine.koz.key) ...[
           const SizedBox(height: 8),
-          Text(l.trumpSuit, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.kingTrumpTitle, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -315,49 +321,51 @@ class _KingPanelState extends State<KingPanel> {
                   const SizedBox(width: 10),
                   Expanded(child: Text(p.fullName)),
                   const SizedBox(width: 10),
-                  SizedBox(
-                    width: 90,
-                    child: IntStepper(
-                      value: _counts[p.id] ?? 0,
-                      min: 0,
-                      max: 13,
-                      onChanged: (v) => setState(() => _counts[p.id] = v),
-                    ),
+                  IntStepper(
+                    value: _counts[p.id] ?? 0,
+                    min: 0,
+                    max: 13,
+                    onChanged: (v) => setState(() => _counts[p.id] = v),
                   ),
                 ],
               ),
             ),
           Text(
-              '${l.handCount}: ${_counts.values.fold(0, (a, b) => a + b)} / ${section.expectedTotal}',
+              l.kingCountsExpected(section.expectedTotal,
+                  _counts.values.fold(0, (a, b) => a + b)),
               style: Theme.of(context).textTheme.bodySmall),
           if (_hasMismatch)
-            Text(l.countsMismatch(section.expectedTotal),
+            Text(l.kingCountsMismatchTitle,
                 style: Theme.of(context)
                     .textTheme
                     .bodySmall
                     ?.copyWith(color: Theme.of(context).colorScheme.error)),
         ],
         if (section.kind == KingKind.selectOne) ...[
-          Text(l.rifkiRequired, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.kingRifkiSelect,
+              style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           _playerChips(
               _rifkiSelectedId, (id) => setState(() => _rifkiSelectedId = id)),
         ],
         if (section.kind == KingKind.selectTwo) ...[
-          Text(l.sonIkiRequired, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.kingSoniki12, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           _playerChips(
               _sonIkiTwelfthId, (id) => setState(() => _sonIkiTwelfthId = id)),
           const SizedBox(height: 12),
+          Text(l.kingSoniki13, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
           _playerChips(_sonIkiThirteenthId,
               (id) => setState(() => _sonIkiThirteenthId = id)),
         ],
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
+          child: FilledButton.icon(
             onPressed: _saveEnabled ? _save : null,
-            child: Text(l.saveRound),
+            icon: const Icon(Icons.check_rounded),
+            label: Text(l.genericSaveHand),
           ),
         ),
       ],

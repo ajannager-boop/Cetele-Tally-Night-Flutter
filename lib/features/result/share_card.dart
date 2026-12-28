@@ -228,10 +228,10 @@ Future<void> showScoreShareDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: Text(l10n.cancel),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton.icon(
-          icon: const Icon(Icons.share),
+          icon: const Icon(Icons.share_rounded),
           label: Text(l10n.shareResult),
           onPressed: () async {
             final png = await captureShareCardPng(boundaryKey);

@@ -1,4 +1,5 @@
 import 'package:cetele/core/model/player.dart';
+import 'package:flutter/services.dart';
 import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/features/pisti/pisti_engine.dart';
 import 'package:cetele/l10n/generated/app_localizations.dart';
@@ -38,7 +39,6 @@ class _PistiPanelState extends State<PistiPanel> {
   static const _pistiMax = 26;
   static const _valePistiMax = 2;
   static const _aceJackMax = 4;
-  static const _cardsMax = 52;
 
   bool get _isTeams =>
       widget.config['mode'] == 'teams' && widget.players.length == 4;
@@ -96,11 +96,6 @@ class _PistiPanelState extends State<PistiPanel> {
           : [widget.players[1].id, widget.players[3].id];
     }
     return side == 0 ? [widget.players[0].id] : [widget.players[1].id];
-  }
-
-  String _sideTitle(int side) {
-    final names = _playersForSide(side).map((p) => p.fullName).join(' + ');
-    return '${widget.l.sideLabel(side + 1)} - $names';
   }
 
   List<PlayerRecord> _playersForSide(int side) {
@@ -175,175 +170,141 @@ class _PistiPanelState extends State<PistiPanel> {
         PistiEngine.pointsFromConfig(widget.config),
       );
 
-  String _errorLabel(PistiValidationError e) => switch (e) {
-        PistiValidationError.countOutOfRange =>
-          widget.l.pistiErrorCountOutOfRange,
-        PistiValidationError.cardsTotal => widget.l.pistiErrorCardsTotal,
-        PistiValidationError.aceJackTotal => widget.l.pistiErrorAceJackTotal,
-        PistiValidationError.specialCard => widget.l.pistiErrorSpecialCard,
-        PistiValidationError.mostCardsDuplicate =>
-          widget.l.pistiErrorMostCardsDuplicate,
-        PistiValidationError.valePistiJacks =>
-          widget.l.pistiErrorValePistiJacks,
-        PistiValidationError.cardsTooFew => widget.l.pistiErrorCardsTooFew,
-        PistiValidationError.pointsTotal => widget.l.pistiErrorPointsTotal,
-      };
+  Widget _stepperRow(
+      String label, int value, int max, ValueChanged<int> onChanged) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(children: [
+        Expanded(child: Text(label)),
+        IntStepper(value: value, min: 0, max: max, onChanged: onChanged),
+      ]),
+    );
+  }
 
-  Widget _countRow(
-      String label, int value, int max, ValueChanged<int> onChanged,
-      {double width = 170}) {
-    return SizedBox(
-      width: width,
-      child: Row(
-        children: [
-          Expanded(child: Text(label)),
-          IntStepper(value: value, min: 0, max: max, onChanged: onChanged),
-        ],
-      ),
+  Widget _checkRow(String label, bool value, ValueChanged<bool> onChanged) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Row(children: [
+        Checkbox(value: value, onChanged: (v) => onChanged(v ?? false)),
+        Expanded(child: Text(label)),
+      ]),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
+    final theme = Theme.of(context);
     final errors = _errors();
     final enabled = errors.isEmpty;
-    final bothCardsEntered = _resolvedMostCards() != null;
+    final resolved = _resolvedMostCards();
+    final points = PistiEngine.pointsFromConfig(widget.config);
+    final cardsTotal = (_cardsTaken[0] ?? 0) + (_cardsTaken[1] ?? 0);
+    final tieCards = resolved != null && _cardsTaken[0] == _cardsTaken[1];
+    final cardsPointsTotal = [0, 1].fold(
+        0,
+        (sum, side) =>
+            sum +
+            PistiEngine.scoreSide(_sideInput(side), points) -
+            _pisti[side] * points.pisti -
+            _valePisti[side] * points.valePisti);
+    final warnings = <String>[
+      if (errors.contains(PistiValidationError.cardsTotal))
+        l.pistiWarnCards(cardsTotal),
+      if (errors.contains(PistiValidationError.aceJackTotal))
+        l.pistiWarnAceJack,
+      if (errors.contains(PistiValidationError.specialCard) ||
+          errors.contains(PistiValidationError.mostCardsDuplicate))
+        l.pistiWarnDuplicate,
+      if (errors.contains(PistiValidationError.valePistiJacks))
+        l.pistiWarnValeJacks,
+      if (errors.contains(PistiValidationError.countOutOfRange) ||
+          errors.contains(PistiValidationError.cardsTooFew))
+        l.pistiWarnCountRange,
+      if (errors.contains(PistiValidationError.pointsTotal))
+        l.pistiWarnTotal(points.cardPointsTotal(mostCardsAwarded: !tieCards),
+            cardsPointsTotal),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ...List.generate(2, (side) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+        for (var side = 0; side < 2; side++) ...[
+          Text(
+            _isTeams
+                ? l.teamLabel(side + 1)
+                : _playersForSide(side).first.fullName,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          _stepperRow(l.pistiCount, _pisti[side], _pistiMax,
+              (v) => setState(() => _pisti[side] = v)),
+          _stepperRow(l.pistiVale, _valePisti[side], _valePistiMax,
+              (v) => setState(() => _valePisti[side] = v)),
+          _stepperRow(l.pistiAces, _ace[side], _aceJackMax,
+              (v) => setState(() => _ace[side] = v)),
+          _stepperRow(l.pistiJacks, _jack[side], _aceJackMax,
+              (v) => setState(() => _jack[side] = v)),
+          _checkRow(l.pistiSinek2, _sinek2[side],
+              (v) => setState(() => _sinek2[side] = v)),
+          _checkRow(l.pistiKaro10, _karo10[side],
+              (v) => setState(() => _karo10[side] = v)),
+          if (resolved == null)
+            _checkRow(l.pistiMostCards, _mostCards[side],
+                (v) => setState(() => _mostCards[side] = v)),
+          const SizedBox(height: 8),
+          TextFormField(
+            key: ValueKey('pisti-cards-$side-${_cardsTaken[side]}'),
+            initialValue: _cardsTaken[side]?.toString() ?? '',
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(2),
+            ],
+            decoration: InputDecoration(labelText: l.pistiCardsTaken),
+            onChanged: (value) => setState(() =>
+                _cardsTaken[side] = value.isEmpty ? null : int.tryParse(value)),
+          ),
+          if (resolved != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l.pistiMostCardsResult((side == 0 ? resolved.$1 : resolved.$2)
+                  ? l.pistiYes
+                  : l.pistiNo),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Text(
+            l.pistiSideScoreFormat(
+                PistiEngine.scoreSide(_sideInput(side), points)),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (warnings.isNotEmpty) ...[
+          BrandCard(
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    ..._playersForSide(side).map((p) => Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: PlayerAvatar(
-                              label: p.initials, colorIndex: p.colorIndex),
-                        )),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(_sideTitle(side))),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 4,
-                  children: [
-                    _countRow(l.pistiCount, _pisti[side], _pistiMax,
-                        (v) => setState(() => _pisti[side] = v)),
-                    _countRow(l.valePisti, _valePisti[side], _valePistiMax,
-                        (v) => setState(() => _valePisti[side] = v)),
-                    _countRow(l.aceCount, _ace[side], _aceJackMax,
-                        (v) => setState(() => _ace[side] = v)),
-                    _countRow(l.valeCount, _jack[side], _aceJackMax,
-                        (v) => setState(() => _jack[side] = v)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Checkbox(
-                          value: _sinek2[side],
-                          onChanged: (v) =>
-                              setState(() => _sinek2[side] = v ?? false),
-                        ),
-                        Text(l.sinek2),
-                      ],
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Checkbox(
-                          value: _karo10[side],
-                          onChanged: (v) =>
-                              setState(() => _karo10[side] = v ?? false),
-                        ),
-                        Text(l.karo10),
-                      ],
-                    ),
-                    // Most cards is auto-resolved once both sides
-                    // report cards taken, so the checkbox is hidden.
-                    if (!bothCardsEntered)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Checkbox(
-                            value: _mostCards[side],
-                            onChanged: (v) =>
-                                setState(() => _mostCards[side] = v ?? false),
-                          ),
-                          Text(l.mostCards),
-                        ],
-                      ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IntStepper(
-                          value: _cardsTaken[side] ?? 0,
-                          min: 0,
-                          max: _cardsMax,
-                          onChanged: (v) =>
-                              setState(() => _cardsTaken[side] = v),
-                        ),
-                        if (_cardsTaken[side] != null)
-                          IconButton(
-                            icon: const Icon(Icons.clear),
-                            tooltip: l.cardsTaken,
-                            onPressed: () =>
-                                setState(() => _cardsTaken[side] = null),
-                          ),
-                        const SizedBox(width: 6),
-                        Text(l.cardsTaken),
-                      ],
-                    ),
-                  ],
-                ),
+                Text(l.pistiWarningTitle,
+                    style: TextStyle(
+                        color: theme.colorScheme.error,
+                        fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                for (final warning in warnings) Text(warning),
               ],
             ),
-          );
-        }),
-        const Divider(),
-        if (errors.isNotEmpty) ...[
-          Text(l.validationErrors,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error)),
-          const SizedBox(height: 4),
-          ...errors.map((e) => Padding(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                child: Text('• ${_errorLabel(e)}',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: Theme.of(context).colorScheme.error)),
-              )),
-          const SizedBox(height: 4),
-          Text(l.fixErrors,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error)),
-          const SizedBox(height: 8),
-        ],
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            onPressed: enabled ? () => widget.onSave(scores(), meta()) : null,
-            child: Text(l.saveRound),
           ),
+          const SizedBox(height: 16),
+        ],
+        FilledButton.icon(
+          onPressed: enabled ? () => widget.onSave(scores(), meta()) : null,
+          icon: const Icon(Icons.check_rounded),
+          label: Text(l.genericSaveHand),
         ),
       ],
     );

@@ -3277,4 +3277,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAccountGuest => 'No account (offline)';
+
+  @override
+  String get genericSaveFailed => 'The hand could not be saved. Try again.';
+
+  @override
+  String get kingComplete20 => 'All 20 hands are complete.';
+
+  @override
+  String accountErrorCode(Object arg1) {
+    return 'Error code: $arg1';
+  }
 }

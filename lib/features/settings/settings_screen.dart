@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'package:flutter/foundation.dart' show compute;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,19 +71,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       String? text;
       try {
         text = await ref.read(backupFileServiceProvider).pick();
+      } on BackupTooLargeException {
+        if (mounted) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.backupTooLarge)));
+        }
+        return;
       } catch (_) {
-        text = null;
+        if (mounted) {
+          messenger.showSnackBar(SnackBar(content: Text(l10n.backupInvalid)));
+        }
+        return;
       }
       if (!mounted || text == null) return;
-      if (utf8.encode(text).length > maxBackupBytes) {
+      if (text.length > maxBackupBytes) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.backupTooLarge)));
         return;
       }
-      final preview = BackupManager.previewJson(text);
-      if (preview == null) {
+      // Tek ayrıştırma, UI isolate'i dışında.
+      final document = await compute(BackupManager.parseAndValidate, text);
+      if (!mounted) return;
+      if (document == null) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.backupInvalid)));
         return;
       }
+      final preview = document.preview;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -107,7 +118,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(l10n.cancel),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
@@ -117,8 +128,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       );
       if (confirmed != true || !mounted) return;
-      final ok =
-          await BackupManager.importJson(ref.read(appDatabaseProvider), text);
+      final ok = await BackupManager.importDocument(
+          ref.read(appDatabaseProvider), document);
       if (!mounted) return;
       if (ok) {
         ref.invalidate(finishedSessionsProvider);
@@ -156,9 +167,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(title: l10n.settings, backTooltip: l10n.back),
+      appBar:
+          BrandAppBar(title: l10n.settingsTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -212,18 +225,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.settingsSound),
+                          subtitle: Text(l10n.settingsSoundSub),
                           value: settings.sound,
                           onChanged: notifier.setSound,
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.settingsVibration),
+                          subtitle: Text(l10n.settingsVibrationSub),
                           value: settings.vibration,
                           onChanged: notifier.setVibration,
                         ),
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          title: Text(l10n.settingsKeepScreenOn),
+                          title: Text(l10n.settingsKeepScreen),
+                          subtitle: Text(l10n.settingsKeepScreenSub),
                           value: settings.keepScreenOn,
                           onChanged: notifier.setKeepScreenOn,
                         ),
@@ -236,11 +252,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(children: [
-                          Icon(Icons.backup, color: theme.colorScheme.primary),
+                          Icon(Icons.backup_rounded,
+                              color: theme.colorScheme.primary),
                           const SizedBox(width: 10),
-                          Text(l10n.settingsBackup,
+                          Text(l10n.backupTitle,
                               style: theme.textTheme.titleMedium),
                         ]),
+                        const SizedBox(height: 4),
+                        Text(l10n.backupSub,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant)),
                         const SizedBox(height: 12),
                         Wrap(
                           spacing: 8,
@@ -248,12 +269,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           children: [
                             OutlinedButton.icon(
                               onPressed: _exportBackup,
-                              icon: const Icon(Icons.file_upload),
+                              icon: const Icon(Icons.file_upload_rounded),
                               label: Text(l10n.backupExport),
                             ),
                             OutlinedButton.icon(
                               onPressed: _importBackup,
-                              icon: const Icon(Icons.file_download),
+                              icon: const Icon(Icons.file_download_rounded),
                               label: Text(l10n.backupImport),
                             ),
                           ],
@@ -269,20 +290,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       (_) => const FeedbackScreen(),
                     ),
                     child: Row(children: [
-                      Icon(Icons.chat_bubble, color: theme.colorScheme.primary),
+                      Icon(Icons.chat_bubble_rounded,
+                          color: theme.colorScheme.primary),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(l10n.settingsFeedback)),
-                      const Icon(Icons.chevron_right),
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(l10n.settingsFeedback),
+                            Text(l10n.settingsFeedbackSub,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant))
+                          ])),
+                      const Icon(Icons.chevron_right_rounded),
                     ]),
                   ),
                   const SizedBox(height: 12),
                   BrandCard(
                     onTap: _openPrivacy,
                     child: Row(children: [
-                      Icon(Icons.privacy_tip, color: theme.colorScheme.primary),
+                      Icon(Icons.privacy_tip_rounded,
+                          color: theme.colorScheme.primary),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(l10n.settingsPrivacy)),
-                      const Icon(Icons.open_in_new, size: 18),
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(l10n.settingsPrivacy),
+                            Text(l10n.settingsPrivacySub,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                    color: theme.colorScheme.onSurfaceVariant))
+                          ])),
+                      const Icon(Icons.open_in_new_rounded, size: 18),
                     ]),
                   ),
                   const SizedBox(height: 12),
@@ -294,7 +333,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             style: theme.textTheme.titleMedium),
                         const SizedBox(height: 6),
                         Text('Çetele - Tally Night'),
-                        if (version != null) Text(l10n.versionLabel(version)),
+                        Text(l10n.settingsVersion(version ?? '—')),
                       ],
                     ),
                   ),
@@ -307,7 +346,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 }
-
 
 /// Ayarlar > Hesap bölümü (§2.2): giriş durumu + hesap ekranı.
 class _AccountSettingsCard extends ConsumerWidget {
@@ -325,7 +363,7 @@ class _AccountSettingsCard extends ConsumerWidget {
           backgroundImage:
               user?.photoUrl == null ? null : NetworkImage(user!.photoUrl!),
           child: user?.photoUrl == null
-              ? const Icon(Icons.account_circle, size: 28)
+              ? const Icon(Icons.account_circle_rounded, size: 28)
               : null,
         ),
         const SizedBox(width: 12),
@@ -333,19 +371,20 @@ class _AccountSettingsCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.settingsAccount,
-                  style: theme.textTheme.titleMedium),
+              Text(l10n.settingsAccount, style: theme.textTheme.titleMedium),
               Text(
                 user == null
                     ? l10n.settingsAccountGuest
-                    : (user.displayName ?? user.email ?? l10n.accountSignedInAs),
+                    : (user.displayName ??
+                        user.email ??
+                        l10n.accountSignedInAs),
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ],
           ),
         ),
-        const Icon(Icons.chevron_right),
+        const Icon(Icons.chevron_right_rounded),
       ]),
     );
   }

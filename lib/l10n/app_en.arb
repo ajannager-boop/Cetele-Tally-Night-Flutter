@@ -1659,5 +1659,8 @@
   "accountHomeCardBody": "Optional Google sign-in; account-free use stays as it is.",
   "accountHomeCardAction": "Open account",
   "settingsAccount": "Account",
-  "settingsAccountGuest": "No account (offline)"
+  "settingsAccountGuest": "No account (offline)",
+  "genericSaveFailed": "The hand could not be saved. Try again.",
+  "kingComplete20": "All 20 hands are complete.",
+  "accountErrorCode": "Error code: {arg1}"
 }

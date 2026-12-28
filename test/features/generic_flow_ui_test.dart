@@ -32,7 +32,8 @@ Future<void> settle(WidgetTester tester, [int repetitions = 3]) async {
 }
 
 void main() {
-  testWidgets('iki adım kurulum: oyuncu seçimi → seçenekler → oyun başlar', (tester) async {
+  testWidgets('iki adım kurulum: oyuncu seçimi → seçenekler → oyun başlar',
+      (tester) async {
     tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -52,8 +53,8 @@ void main() {
       await settle(tester);
 
       // Adım 0: oyuncu seçimi
-      expect(find.text('Choose players'), findsOneWidget);
-      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Select Players'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
 
       // 4 oyuncuyu seç (King için geçerli sayı)
       for (var i = 1; i <= 4; i++) {
@@ -63,17 +64,17 @@ void main() {
       }
 
       // Adım 2'ye geç
-      await tester.tap(find.text('Next'));
+      await tester.tap(find.text('Continue'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
       // Adım 1: seçenekler + mod dropdown
-      expect(find.text('Game options'), findsOneWidget);
-      expect(find.text('Mode'), findsOneWidget);
+      expect(find.text('Setup'), findsOneWidget);
+      expect(find.text('King Mode'), findsOneWidget);
       expect(find.text('Choice'), findsOneWidget);
 
       // Oyunu başlat → oyun ekranı açılır, tur etiketi görünür
-      await tester.tap(find.text('Start game'));
+      await tester.tap(find.text('Start Game'));
       await settle(tester, 6);
       expect(find.text('Hand 1 / 20'), findsOneWidget);
     } finally {
@@ -85,7 +86,8 @@ void main() {
     }
   });
 
-  testWidgets('snackbar undo: tur kaydet → Geri al → form geri yüklenir', (tester) async {
+  testWidgets('snackbar undo: tur kaydet → Geri al → form geri yüklenir',
+      (tester) async {
     tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -131,9 +133,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
 
     // Turu kaydet → snackbar + sonraki tur
-    await tester.tap(find.text('Save round'));
+    await tester.tap(find.text('Save Hand'));
     await settle(tester);
-    expect(find.text('Round saved'), findsOneWidget);
+    expect(find.text('Hand saved'), findsOneWidget);
     expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
     expect(find.text('Hand 2'), findsOneWidget);
 
@@ -147,7 +149,8 @@ void main() {
     expect(restored[1].controller?.text, '20');
   });
 
-  testWidgets('yükleme hatası: hata fırlatan depo ile hata ekranı', (tester) async {
+  testWidgets('yükleme hatası: hata fırlatan depo ile hata ekranı',
+      (tester) async {
     tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -166,7 +169,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Could not load content.'), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 }
 

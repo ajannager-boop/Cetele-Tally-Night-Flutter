@@ -22,9 +22,11 @@ class StatisticsScreen extends ConsumerWidget {
     final async = ref.watch(statisticsProvider);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(title: l10n.statisticsTitle, backTooltip: l10n.back),
+      appBar: BrandAppBar(
+          title: l10n.statisticsTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -38,14 +40,16 @@ class StatisticsScreen extends ConsumerWidget {
                       TextButton(
                         onPressed: () =>
                             ref.invalidate(finishedSessionsProvider),
-                        child: Text(l10n.retry),
+                        child: Text(l10n.feedbackRetry),
                       ),
                     ],
                   ),
                 ),
                 data: (summary) => summary.isEmpty
                     ? EmptyState(
-                        icon: Icons.query_stats, message: l10n.historyEmpty)
+                        icon: Icons.query_stats_rounded,
+                        message: l10n.statisticsEmptyTitle,
+                        subtitle: l10n.statsEmptySub)
                     : _StatisticsBody(summary: summary),
               ),
             ),
@@ -83,7 +87,7 @@ class _StatisticsBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        Text(l10n.players, style: theme.textTheme.titleLarge),
+        Text(l10n.statsPlayersTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         for (final stat in summary.players)
           Padding(
@@ -99,9 +103,9 @@ class _StatisticsBody extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('${l10n.wins}: ${stat.wins}',
+                    Text(l10n.statsWinsFormat(stat.wins),
                         style: theme.textTheme.titleMedium),
-                    Text('${l10n.statsPlayed}: ${stat.played}',
+                    Text(l10n.statsPlayedFormat(stat.played),
                         style: theme.textTheme.bodySmall),
                   ],
                 ),

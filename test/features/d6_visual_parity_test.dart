@@ -80,7 +80,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.byType(BrandBackButton), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
     final title = tester.widget<Text>(find.text('Oyun Geçmişi'));
     expect(title.style!.fontFamily, 'serif');
     expect(title.style!.fontSize, 21);
@@ -99,7 +99,7 @@ void main() {
     expect(find.text('Yeni Oyun'), findsOneWidget);
     expect(find.text('Oynamak istediğiniz oyunu seçin'), findsOneWidget);
     expect(find.text('Nasıl Oynanır'), findsOneWidget);
-    expect(find.byIcon(Icons.menu_book), findsOneWidget);
+    expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
     expect(find.byType(BrandBackButton), findsOneWidget);
     // Her oyunda alt yazı (Android game_*_sub).
     expect(find.text('Seriler ve görevler ile puan takibi'), findsOneWidget);
@@ -179,7 +179,7 @@ void main() {
     }
 
     expect(tester.takeException(), isNull);
-    for (final label in ['Skoru Paylaş', 'Ana sayfa', 'Rövanş']) {
+    for (final label in ['Skoru Paylaş', 'Ana Sayfa', 'Rövanş']) {
       final finder = find.text(label);
       expect(finder, findsOneWidget, reason: label);
       final rect = tester.getRect(finder);
@@ -247,8 +247,7 @@ void main() {
     expect(find.text('#2'), findsNothing);
     final totalsCard = find.ancestor(
         of: find.text('Toplam Puanlar'), matching: find.byType(BrandCard));
-    expect(
-        find.descendant(of: totalsCard, matching: find.text('E')),
+    expect(find.descendant(of: totalsCard, matching: find.text('E')),
         findsOneWidget);
     expect(find.descendant(of: totalsCard, matching: find.text('EI')),
         findsNothing);

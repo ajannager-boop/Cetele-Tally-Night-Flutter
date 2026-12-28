@@ -231,9 +231,10 @@ class _Okey101PanelState extends State<Okey101Panel> {
         const Divider(),
         SizedBox(
           width: double.infinity,
-          child: FilledButton(
+          child: FilledButton.icon(
+            icon: const Icon(Icons.check_rounded),
             onPressed: () => widget.onSave(_computeScores(), _buildMeta()),
-            child: Text(l.saveRound),
+            label: Text(l.genericSaveHand),
           ),
         ),
       ],
@@ -282,29 +283,23 @@ class _Okey101PanelState extends State<Okey101Panel> {
             const SizedBox(height: 6),
             Row(
               children: [
-                Expanded(child: Text(widget.l.panelRemainingTiles)),
-                SizedBox(
-                  width: 110,
-                  child: IntStepper(
-                    value: _remainingByPlayerId[p.id] ?? 0,
-                    min: 0,
-                    max: TileOkeyScoring.maxRemaining,
-                    onChanged: (v) =>
-                        setState(() => _remainingByPlayerId[p.id] = v),
-                  ),
+                Expanded(child: Text(widget.l.okey101RemainingLabel)),
+                IntStepper(
+                  value: _remainingByPlayerId[p.id] ?? 0,
+                  min: 0,
+                  max: TileOkeyScoring.maxRemaining,
+                  onChanged: (v) =>
+                      setState(() => _remainingByPlayerId[p.id] = v),
                 ),
                 const SizedBox(width: 16),
-                Text(widget.l.panelJokersLeft),
+                Text(widget.l.okey101JokerLeft),
                 const SizedBox(width: 8),
-                SizedBox(
-                  width: 90,
-                  child: IntStepper(
-                    value: _jokerCountByPlayerId[p.id] ?? 0,
-                    min: 0,
-                    max: 2,
-                    onChanged: (v) =>
-                        setState(() => _jokerCountByPlayerId[p.id] = v),
-                  ),
+                IntStepper(
+                  value: _jokerCountByPlayerId[p.id] ?? 0,
+                  min: 0,
+                  max: 2,
+                  onChanged: (v) =>
+                      setState(() => _jokerCountByPlayerId[p.id] = v),
                 ),
               ],
             ),

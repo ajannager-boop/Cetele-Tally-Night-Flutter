@@ -38,10 +38,10 @@ void main() {
         gameType: 'KUT', playersSeatOrder: [ada], config: {}, createdAt: 100);
 
     await mount(tester, db);
-    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Continue Game'), findsOneWidget);
     expect(find.text('Ada Lovelace'), findsOneWidget);
-    expect(find.text('Other active games (1)'), findsOneWidget);
-    await tester.tap(find.text('Other active games (1)'));
+    expect(find.text('Other games in progress (1)'), findsOneWidget);
+    await tester.tap(find.text('Other games in progress (1)'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Delete game'), findsNWidgets(2));
 
@@ -49,22 +49,22 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Ada Lovelace'), findsAtLeastNWidgets(1));
-    await tester.tap(find.text('Add player'));
+    await tester.tap(find.text('Add Player'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     await tester.enterText(
         find.widgetWithText(TextField, 'First name'), 'Grace');
     await tester.enterText(
-        find.widgetWithText(TextField, 'Last name'), 'Hopper');
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+        find.widgetWithText(TextField, 'Last name (optional)'), 'Hopper');
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Grace Hopper'), findsOneWidget);
     await tester.tap(find.text('Grace Hopper'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
-    expect(find.text('Player profile'), findsOneWidget);
-    expect(find.text('Head to head'), findsOneWidget);
+    expect(find.text('Player Profile'), findsOneWidget);
+    expect(find.text('Head to Head'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/providers.dart';
 import '../../core/model/player.dart';
 import '../../core/settings/player_repository.dart';
+import '../../core/text_normalize.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/app_navigator.dart';
@@ -28,14 +29,16 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     final players = ref.watch(playersProvider);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(title: l10n.playerListTitle, backTooltip: l10n.back),
+      appBar:
+          BrandAppBar(title: l10n.playersTitle, backTooltip: l10n.commonBack),
       floatingActionButton: FloatingActionButton.extended(
           onPressed: () => showDialog<void>(
               context: context, builder: (_) => const PlayerEditDialog()),
-          icon: const Icon(Icons.person_add_alt_1),
-          label: Text(l10n.addPlayer)),
+          icon: const Icon(Icons.person_add_alt_1_rounded),
+          label: Text(l10n.playersAdd)),
       body: BrandBackground(
           child: SafeArea(
+              top: false,
               child: Center(
                   child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 840),
@@ -45,27 +48,31 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                         error: (error, stack) =>
                             Center(child: Text(l10n.loadingError)),
                         data: (allItems) {
-                          final q = _query.trim().toLowerCase();
-                          final items = q.isEmpty
+                          final items = _query.trim().isEmpty
                               ? allItems
                               : allItems
                                   .where((p) =>
-                                      p.fullName.toLowerCase().contains(q))
+                                      turkishContains(p.fullName, _query))
                                   .toList();
                           return Column(children: [
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                               child: SearchBar(
                                 hintText: l10n.playersSearchHint,
-                                leading: const Icon(Icons.search),
+                                leading: const Icon(Icons.search_rounded),
                                 onChanged: (v) => setState(() => _query = v),
                               ),
                             ),
                             Expanded(
                               child: items.isEmpty
                                   ? EmptyState(
-                                      icon: Icons.people,
-                                      message: l10n.noPlayers)
+                                      icon: Icons.people_rounded,
+                                      message: allItems.isEmpty
+                                          ? l10n.playersEmptyTitle
+                                          : l10n.playersNoResultTitle,
+                                      subtitle: allItems.isEmpty
+                                          ? l10n.playersEmptySub
+                                          : l10n.playersNoResultSub)
                                   : ListView.builder(
                                       padding: const EdgeInsets.all(16),
                                       itemCount: items.length,
@@ -99,9 +106,11 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                       builder: (_) =>
                                                           AlertDialog(
                                                               title: Text(l10n
-                                                                  .archivePlayer),
+                                                                  .playerDeleteTitle(
+                                                                      player
+                                                                          .fullName)),
                                                               content: Text(l10n
-                                                                  .archivePlayerConfirm),
+                                                                  .playerDeleteConfirm),
                                                               actions: [
                                                                 TextButton(
                                                                     onPressed: () =>
@@ -109,14 +118,14 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                                             context,
                                                                             false),
                                                                     child: Text(
-                                                                        l10n.cancel)),
+                                                                        l10n.commonCancel)),
                                                                 FilledButton(
                                                                     onPressed: () =>
                                                                         Navigator.pop(
                                                                             context,
                                                                             true),
                                                                     child: Text(
-                                                                        l10n.archivePlayer))
+                                                                        l10n.playerRemoveAction))
                                                               ]));
                                                   if (yes == true) {
                                                     await ref
@@ -129,12 +138,12 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                               itemBuilder: (_) => [
                                                     PopupMenuItem(
                                                         value: 'edit',
-                                                        child: Text(
-                                                            l10n.editPlayer)),
+                                                        child: Text(l10n
+                                                            .playersEditTitle)),
                                                     PopupMenuItem(
                                                         value: 'archive',
-                                                        child: Text(
-                                                            l10n.archivePlayer))
+                                                        child: Text(l10n
+                                                            .playerRemoveAction))
                                                   ]),
                                         ));
                                       }),
@@ -173,7 +182,7 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
     final last = PlayerRepository.normalizeSpaces(_last.text);
     final l10n = AppLocalizations.of(context)!;
     if (first.isEmpty) {
-      setState(() => _error = l10n.requiredName);
+      setState(() => _error = l10n.playerNameRequired);
       return;
     }
     setState(() {
@@ -187,7 +196,7 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
       if (duplicate) {
         setState(() {
           _busy = false;
-          _error = l10n.duplicatePlayer;
+          _error = l10n.playerDuplicate;
         });
         return;
       }
@@ -215,7 +224,8 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-        title: Text(widget.player == null ? l10n.addPlayer : l10n.editPlayer),
+        title: Text(
+            widget.player == null ? l10n.playersAdd : l10n.playersEditTitle),
         content: SizedBox(
             width: 420,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -224,12 +234,12 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
                   controller: _first,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(labelText: l10n.firstName)),
+                  decoration: InputDecoration(labelText: l10n.fieldFirstName)),
               TextField(
                   restorationId: 'player-last-name',
                   controller: _last,
                   textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(labelText: l10n.lastName)),
+                  decoration: InputDecoration(labelText: l10n.fieldLastName)),
               if (_error != null)
                 Padding(
                     padding: const EdgeInsets.only(top: 12),
@@ -240,7 +250,7 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
         actions: [
           TextButton(
               onPressed: _busy ? null : () => Navigator.pop(context),
-              child: Text(l10n.cancel)),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: _busy ? null : _save,
               child: _busy
@@ -248,7 +258,8 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(l10n.save))
+                  : Text(
+                      widget.player == null ? l10n.commonAdd : l10n.commonSave))
         ]);
   }
 }

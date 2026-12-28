@@ -128,7 +128,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           Uri.parse(formspreeFeedbackUrl),
           headers: const {'Accept': 'application/json'},
           body: {
-            'category': _category,
+            'category': _categoryLabel(l10n),
             'name': _nameController.text.trim(),
             'message': message,
             'device': device,
@@ -155,7 +155,8 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       path: feedbackEmail,
       queryParameters: {
         'subject': l10n.feedbackSubject(_categoryLabel(l10n)),
-        'body': '$message\n\n$device',
+        'body':
+            '${_nameController.text.trim()}\n${_categoryLabel(l10n)}\n\n$message\n\n$device',
       },
     );
     var opened = false;
@@ -166,7 +167,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     }
     if (!opened && mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.feedbackEmailFailed)));
+          .showSnackBar(SnackBar(content: Text(l10n.feedbackNoMailApp)));
     }
   }
 
@@ -175,17 +176,17 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(title: l10n.feedbackTitle, backTooltip: l10n.back),
+      appBar:
+          BrandAppBar(title: l10n.feedbackTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: switch (_status) {
-                _FeedbackStatus.success => _successView(l10n),
-                _FeedbackStatus.failure => _failureView(l10n),
-                _ => _formView(l10n),
-              },
+              child: _status == _FeedbackStatus.success
+                  ? _successView(l10n)
+                  : _formView(l10n),
             ),
           ),
         ),
@@ -199,6 +200,27 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        Text(l10n.feedbackSubtitle, style: theme.textTheme.bodyMedium),
+        const SizedBox(height: 16),
+        if (_status == _FeedbackStatus.failure) ...[
+          BrandCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.feedbackError,
+                    style: TextStyle(color: theme.colorScheme.error)),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: _send, child: Text(l10n.feedbackRetry)),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: _sendByEmail,
+                  child: Text(l10n.feedbackSendViaEmail),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         Text(l10n.feedbackCategory, style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Wrap(
@@ -224,7 +246,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           controller: _nameController,
           enabled: !sending,
           textInputAction: TextInputAction.next,
-          decoration: InputDecoration(labelText: l10n.feedbackName),
+          decoration: InputDecoration(labelText: l10n.feedbackNameHint),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -234,7 +256,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           minLines: 4,
           maxLines: 8,
           decoration: InputDecoration(
-            labelText: l10n.feedbackMessage,
+            labelText: l10n.feedbackMessageHint,
             errorText: _showRequired ? l10n.feedbackMessageRequired : null,
           ),
           onChanged: (_) {
@@ -242,13 +264,21 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           },
         ),
         const SizedBox(height: 16),
+        Text(l10n.feedbackPrivacyNote,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 16),
         FilledButton(
           onPressed: sending ? null : _send,
           child: sending
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2))
+              ? Row(mainAxisSize: MainAxisSize.min, children: [
+                  const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2)),
+                  const SizedBox(width: 10),
+                  Text(l10n.feedbackSending),
+                ])
               : Text(l10n.feedbackSend),
         ),
       ],
@@ -262,39 +292,17 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.check_circle, size: 64, color: theme.colorScheme.primary),
+          Icon(Icons.check_circle_rounded,
+              size: 64, color: theme.colorScheme.primary),
           const SizedBox(height: 16),
-          Text(l10n.feedbackSuccess, style: theme.textTheme.headlineMedium),
+          Text(l10n.feedbackSentTitle, style: theme.textTheme.headlineMedium),
           const SizedBox(height: 8),
-          Text(l10n.feedbackSuccessDesc, textAlign: TextAlign.center),
+          Text(l10n.feedbackSentSub, textAlign: TextAlign.center),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: () =>
                 Navigator.of(context).popUntil((route) => route.isFirst),
-            child: Text(l10n.homeButton),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _failureView(AppLocalizations l10n) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error, size: 64, color: theme.colorScheme.error),
-          const SizedBox(height: 16),
-          Text(l10n.feedbackError,
-              style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
-          const SizedBox(height: 24),
-          FilledButton(onPressed: _send, child: Text(l10n.retry)),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: _sendByEmail,
-            child: Text(l10n.feedbackSendEmail),
+            child: Text(l10n.genericHomeButton),
           ),
         ],
       ),

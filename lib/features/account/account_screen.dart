@@ -39,10 +39,23 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       await action();
     } on AccountException catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      final code = e.code;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content:
-                Text(accountErrorText(AppLocalizations.of(context)!, e.error))),
+          content: Text(code == null || code.isEmpty
+              ? accountErrorText(l10n, e.error)
+              : '${accountErrorText(l10n, e.error)} (${l10n.accountErrorCode(code)})'),
+          duration: const Duration(seconds: 8),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(
+                '${l10n.accountErrorUnknown} (${l10n.accountErrorCode('$e')})')),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -68,7 +81,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -97,7 +110,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -123,15 +136,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final user = ref.watch(accountUserProvider).value;
+    final userAsync = ref.watch(accountUserProvider);
+    final user = userAsync.value;
     final firebaseReady = ref.watch(firebaseReadyProvider);
     final initialAccountError = ref.watch(initialAccountErrorProvider);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(title: l10n.accountTitle, backTooltip: l10n.back),
+      appBar:
+          BrandAppBar(title: l10n.accountTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
@@ -154,7 +170,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  if (user == null) ...[
+                  if (userAsync.isLoading && firebaseReady) ...[
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ] else if (user == null) ...[
                     Text(
                       l10n.accountGuestTitle,
                       textAlign: TextAlign.center,
@@ -181,7 +202,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     const SizedBox(height: 22),
                     FilledButton.icon(
                       onPressed: _busy || !firebaseReady ? null : _signIn,
-                      icon: const Icon(Icons.login),
+                      icon: const Icon(Icons.login_rounded),
                       label: Text(l10n.accountSignInGoogle),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
@@ -215,7 +236,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                                 ? null
                                 : NetworkImage(user.photoUrl!),
                             child: user.photoUrl == null
-                                ? const Icon(Icons.person, size: 28)
+                                ? const Icon(Icons.person_rounded, size: 28)
                                 : null,
                           ),
                           const SizedBox(width: 14),
@@ -237,7 +258,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               ],
                             ),
                           ),
-                          const Icon(Icons.verified_user,
+                          const Icon(Icons.verified_user_rounded,
                               color: BrandColors.gold),
                         ],
                       ),
@@ -245,7 +266,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _signOut,
-                      icon: const Icon(Icons.logout),
+                      icon: const Icon(Icons.logout_rounded),
                       label: Text(l10n.accountSignOut),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
@@ -254,7 +275,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     const SizedBox(height: 12),
                     TextButton.icon(
                       onPressed: _busy ? null : _deleteAccount,
-                      icon: Icon(Icons.delete_forever,
+                      icon: Icon(Icons.delete_forever_rounded,
                           color: theme.colorScheme.error),
                       label: Text(
                         l10n.accountDelete,
@@ -300,7 +321,7 @@ class _InstallSectionState extends State<_InstallSection> {
               const GradientBadge(
                 colors: (Color(0xFF0E5A6E), Color(0xFF1B9AAA)),
                 size: 48,
-                child: Icon(Icons.install_mobile,
+                child: Icon(Icons.install_mobile_rounded,
                     color: BrandColors.cream, size: 26),
               ),
               const SizedBox(width: 14),
@@ -323,7 +344,7 @@ class _InstallSectionState extends State<_InstallSection> {
               if (canPromptInstall && await promptInstall()) return;
               if (mounted) setState(() => _showSteps = true);
             },
-            icon: const Icon(Icons.download),
+            icon: const Icon(Icons.download_rounded),
             label: Text(l10n.accountInstallButton),
           ),
           if (_showSteps || isIosSafari) ...[

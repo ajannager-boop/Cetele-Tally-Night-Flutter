@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -102,11 +102,10 @@ class FirebaseAccountService implements AccountService {
         );
 
   @override
-  Stream<AccountUser?> watchUser() async* {
-    // Redirect dönüşünde ilk karede de doğru durumu göstermek için mevcut
-    // kullanıcıyı hemen yayınla; sonraki değişiklikler akıştan gelir.
-    yield _map(_auth.currentUser);
-    yield* _auth.authStateChanges().map(_map).distinct();
+  Stream<AccountUser?> watchUser() {
+    // İlk olay oturum geri yüklemesi bitince gelir; currentUser'ı hemen
+    // yayınlamak girişli kullanıcıya bir an misafir ekranı gösteriyordu.
+    return _auth.authStateChanges().map(_map).distinct();
   }
 
   @override
@@ -116,7 +115,7 @@ class FirebaseAccountService implements AccountService {
       final credential = await _auth.getRedirectResult();
       return _map(credential.user ?? _auth.currentUser);
     } on FirebaseAuthException catch (e) {
-      throw AccountException(mapFirebaseAuthError(e.code), e.code);
+      throw accountExceptionFor(e.code);
     }
   }
 
@@ -167,7 +166,7 @@ class FirebaseAccountService implements AccountService {
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
       throw AccountException(mapGoogleSignInError(e.code), e.code.name);
     } on FirebaseAuthException catch (e) {
-      throw AccountException(mapFirebaseAuthError(e.code), e.code);
+      throw accountExceptionFor(e.code);
     } catch (e) {
       throw AccountException(AccountError.unknown, '$e');
     }
@@ -175,7 +174,14 @@ class FirebaseAccountService implements AccountService {
 
   @override
   Future<void> signOut() async {
-    await _auth.signOut();
+    try {
+      await _auth.signOut();
+    } on FirebaseAuthException catch (e) {
+      throw accountExceptionFor(e.code);
+    } catch (e) {
+      debugPrint('Çetele çıkış hatası: $e');
+      throw AccountException(AccountError.unknown, '$e');
+    }
     if (!kIsWeb) {
       try {
         await _ensureGoogleInitialized();
@@ -227,7 +233,10 @@ class FirebaseAccountService implements AccountService {
       }
       throw AccountException(mapGoogleSignInError(e.code), e.code.name);
     } on FirebaseAuthException catch (e) {
-      throw AccountException(mapFirebaseAuthError(e.code), e.code);
+      throw accountExceptionFor(e.code);
+    } catch (e) {
+      debugPrint('Çetele hesap silme hatası: $e');
+      throw AccountException(AccountError.unknown, '$e');
     }
   }
 }
@@ -240,8 +249,14 @@ Future<AccountUser?> signInWithWebPopup(
   try {
     return await popup();
   } on FirebaseAuthException catch (e) {
-    throw AccountException(mapFirebaseAuthError(e.code), e.code);
+    throw accountExceptionFor(e.code);
   }
+}
+
+/// Hata kodunu konsola yazar (kullanıcı raporunda kod görünür olmalı).
+AccountException accountExceptionFor(String code) {
+  debugPrint('Çetele hesap hatası: $code');
+  return AccountException(mapFirebaseAuthError(code), code);
 }
 
 AccountError mapFirebaseAuthError(String code) => switch (code) {
@@ -250,7 +265,10 @@ AccountError mapFirebaseAuthError(String code) => switch (code) {
       'popup-closed-by-user' || 'user-cancelled' => AccountError.cancelled,
       'operation-not-allowed' ||
       'unauthorized-domain' ||
-      'invalid-api-key' =>
+      'invalid-api-key' ||
+      'api-key-not-valid' ||
+      'app-not-authorized' ||
+      'invalid-credential' =>
         AccountError.notConfigured,
       'requires-recent-login' => AccountError.requiresRecentLogin,
       _ => AccountError.unknown,

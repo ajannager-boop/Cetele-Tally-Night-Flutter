@@ -59,10 +59,11 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar:
-          BrandAppBar(title: l10n.historyDetailTitle, backTooltip: l10n.back),
+      appBar: BrandAppBar(
+          title: l10n.historyDetailTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -76,14 +77,14 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                       TextButton(
                         onPressed: () => ref.invalidate(
                             sessionSnapshotProvider(widget.sessionId)),
-                        child: Text(l10n.retry),
+                        child: Text(l10n.feedbackRetry),
                       ),
                     ],
                   ),
                 ),
                 data: (snap) => snap == null
                     ? EmptyState(
-                        icon: Icons.history, message: l10n.gameNotFound)
+                        icon: Icons.history_rounded, message: l10n.gameNotFound)
                     : _body(snap, auditAsync, l10n),
               ),
             ),
@@ -170,7 +171,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                         if (winners.contains(id))
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
-                            child: Icon(Icons.emoji_events,
+                            child: Icon(Icons.emoji_events_rounded,
                                 color: theme.colorScheme.primary),
                           ),
                         Text('${totals[id] ?? 0}',
@@ -184,7 +185,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                       snap.totalsByPlayerId.values
                                   .fold<int>(0, (sum, v) => sum + v) ==
                               0
-                          ? Icons.check_circle
+                          ? Icons.check_circle_rounded
                           : Icons.warning_amber_rounded,
                       size: 18,
                       color: theme.colorScheme.primary,
@@ -230,7 +231,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
               child: _roundCard(snap, round, players, type, l10n),
             ),
           const SizedBox(height: 12),
-          Text(l10n.historyEditHistory, style: theme.textTheme.titleLarge),
+          Text(l10n.historyAuditTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           BrandCard(
             child: audits.isEmpty
@@ -294,8 +295,8 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
             ),
             TextButton.icon(
               onPressed: () => _editRound(snap, round),
-              icon: const Icon(Icons.edit, size: 18),
-              label: Text(l10n.historyEditRound),
+              icon: const Icon(Icons.edit_rounded, size: 18),
+              label: Text(l10n.historyEditTitle),
             ),
           ]),
           if (kingMade)
@@ -430,7 +431,7 @@ class _RoundEditDialogState extends ConsumerState<_RoundEditDialog> {
     final l10n = AppLocalizations.of(context)!;
     final valid = _parseScores() != null;
     return AlertDialog(
-      title: Text(l10n.historyEditRound),
+      title: Text(l10n.historyEditTitle),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -465,11 +466,11 @@ class _RoundEditDialogState extends ConsumerState<_RoundEditDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: valid && !_busy ? _save : null,
-          child: Text(l10n.save),
+          child: Text(l10n.commonSave),
         ),
       ],
     );

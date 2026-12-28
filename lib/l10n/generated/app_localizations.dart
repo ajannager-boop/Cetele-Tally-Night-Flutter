@@ -6001,6 +6001,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No account (offline)'**
   String get settingsAccountGuest;
+
+  /// No description provided for @genericSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The hand could not be saved. Try again.'**
+  String get genericSaveFailed;
+
+  /// No description provided for @kingComplete20.
+  ///
+  /// In en, this message translates to:
+  /// **'All 20 hands are complete.'**
+  String get kingComplete20;
+
+  /// No description provided for @accountErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Error code: {arg1}'**
+  String accountErrorCode(Object arg1);
 }
 
 class _AppLocalizationsDelegate

@@ -3270,4 +3270,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsAccountGuest => 'Hesapsız (çevrimdışı)';
+
+  @override
+  String get genericSaveFailed => 'El kaydedilemedi. Tekrar deneyin.';
+
+  @override
+  String get kingComplete20 => '20 el tamamlandı.';
+
+  @override
+  String accountErrorCode(Object arg1) {
+    return 'Hata kodu: $arg1';
+  }
 }

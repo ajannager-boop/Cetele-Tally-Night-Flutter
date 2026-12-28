@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
 import '../model/player.dart';
+import '../text_normalize.dart';
 
 class PlayerRepository {
   const PlayerRepository(this._dao);
@@ -67,7 +68,7 @@ class PlayerRepository {
 
   static String normalizedNameKey(String firstName, String lastName) {
     final normalized = normalizeSpaces('$firstName $lastName');
-    return normalized.replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase();
+    return turkishLower(normalized);
   }
 
   static PlayerRecord _toRecord(Player player) => PlayerRecord(

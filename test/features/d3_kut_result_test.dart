@@ -156,13 +156,15 @@ void main() {
 
     await tester.tap(find.text('1 Triple Set'));
     await settle(tester, 1);
+    await tester.tap(find.text('Enter Scores'));
+    await settle(tester, 1);
     await enterScores(tester, [40, 10, 30, 20]);
     await tapSave(tester);
 
     // Tur sonucu görünümü: görev, kırılım, tur puanı + toplam, sıralama
     // (en düşük toplam önde: Bora 10 birinci).
-    expect(find.text('Round result'), findsOneWidget);
-    expect(find.text('Round 1 / 3'), findsOneWidget);
+    expect(find.text('Round Result'), findsOneWidget);
+    expect(find.text('Game 1 / 3'), findsOneWidget);
     expect(find.text('Task: 1 Triple Set'), findsOneWidget);
     expect(find.text('Remaining 10 + Penalty 0'), findsOneWidget);
     expect(find.text('Bora'), findsWidgets);
@@ -172,10 +174,11 @@ void main() {
 
     await tester.tap(find.text('Next Game'));
     await settle(tester);
-    expect(find.text('Round result'), findsNothing);
-    // Sonraki el: oynanan görev düştü, diğeri seçilebilir, final kilitli.
+    expect(find.text('Round Result'), findsNothing);
+    // Sonraki el: oynanan görev işaretli, diğeri seçilebilir, final kilitli
+    // olarak listede görünür (Android görev listesi).
     expect(find.text('1 Triple Run'), findsOneWidget);
-    expect(find.text('Finish From Hand'), findsNothing);
+    expect(find.text('Finish From Hand'), findsOneWidget);
   });
 
   testWidgets(
@@ -187,6 +190,8 @@ void main() {
 
     // Final eli açıldı.
     await tester.tap(find.text('Finish From Hand'));
+    await settle(tester, 1);
+    await tester.tap(find.text('Enter Scores'));
     await settle(tester, 1);
     await enterScores(tester, [5, 5, 5, 5]);
     await tapSave(tester);
@@ -211,11 +216,13 @@ void main() {
     await pumpScreen(tester, h, GenericGameScreen(sessionId: h.sessionId));
     await tester.tap(find.text('1 Triple Set'));
     await settle(tester, 1);
+    await tester.tap(find.text('Enter Scores'));
+    await settle(tester, 1);
     await enterScores(tester, [10, 20, 30, 40]);
     await tapSave(tester);
-    expect(find.text('Round result'), findsOneWidget);
+    expect(find.text('Round Result'), findsOneWidget);
 
-    await tester.tap(find.text('Finish now'));
+    await tester.tap(find.text('Finish Game'));
     await settle(tester);
     expect(find.text('Finish this game?'), findsOneWidget);
     await tester.tap(find.descendant(
@@ -235,21 +242,33 @@ void main() {
     await pumpScreen(tester, h, ResultScreen(sessionId: h.sessionId));
     expect(find.text('Winner'), findsOneWidget);
 
-    await tester.tap(find.text('Rematch'));
+    await tester.tap(find.text('New Game with Same Players'));
+    await settle(tester);
+    // Rövanş doğrudan oyun açmaz: ön-dolu kurulum akışı (madde 11).
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('Continue'));
+      await settle(tester, 1);
+    }
+    await tester.tap(find.text('Start Game'));
     await settle(tester);
 
     expect(find.byType(GenericGameScreen), findsOneWidget);
-    final active = await h.sessions.loadActiveSummaries();
-    expect(active.length, 1);
+    // Oyun ekranı açıkken DB sorguları gerçek async'te koşar.
+    final active =
+        await tester.runAsync(() => h.sessions.loadActiveSummaries());
+    expect(active!.length, 1);
     final newId = active.single.session.id;
     expect(newId, isNot(h.sessionId));
-    final fresh = await h.snapshot(newId);
-    expect(fresh.session.status, 'ACTIVE');
+    final fresh = await tester.runAsync(() => h.snapshot(newId));
+    expect(fresh!.session.status, 'ACTIVE');
     expect(fresh.scoredRoundCount, 0);
     expect(fresh.playersSeatOrder.map((p) => p.id), [1, 2, 3, 4]);
     expect(fresh.config['tasks'], 'one_triple_set');
     // Eski oturum bitmiş olarak geçmişte kalır.
-    expect((await h.snapshot()).session.status, 'FINISHED');
+    final old = await tester.runAsync(() => h.snapshot());
+    expect(old!.session.status, 'FINISHED');
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 
   testWidgets(
@@ -266,8 +285,8 @@ void main() {
     expect(snap.scoredRoundCount, 1);
     expect(snap.totalsByPlayerId, {1: 10, 2: 20, 3: 30, 4: 40});
     expect(find.byType(GenericGameScreen), findsOneWidget);
-    // Final eli yeniden oynanabilir ve geri alınan skorlar formda.
-    expect(find.text('Finish From Hand'), findsWidgets);
+    // Geri alınan skorlar doğrudan puan adımında formda.
+    expect(find.text('Score Entry'), findsOneWidget);
     final fields = tester.widgetList<TextField>(find.byType(TextField)).take(4);
     expect(fields.map((f) => f.controller!.text), ['5', '15', '25', '35']);
   });
@@ -316,7 +335,7 @@ void main() {
     final h = Harness(db, sessions, sessionId, mapping);
 
     await pumpScreen(tester, h, ResultScreen(sessionId: sessionId));
-    expect(find.text('King made'), findsOneWidget);
+    expect(find.text('King made! Game over.'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await settle(tester);

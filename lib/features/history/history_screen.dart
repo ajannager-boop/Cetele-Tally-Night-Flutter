@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/model/game_type.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
+import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -26,9 +27,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final async = ref.watch(finishedSessionsProvider);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(title: l10n.historyTitle, backTooltip: l10n.back),
+      appBar:
+          BrandAppBar(title: l10n.historyTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -42,7 +45,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       TextButton(
                         onPressed: () =>
                             ref.invalidate(finishedSessionsProvider),
-                        child: Text(l10n.retry),
+                        child: Text(l10n.feedbackRetry),
                       ),
                     ],
                   ),
@@ -50,7 +53,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 data: (entries) {
                   if (entries.isEmpty) {
                     return EmptyState(
-                        icon: Icons.history, message: l10n.historyEmpty);
+                        icon: Icons.history_rounded,
+                        message: l10n.historyEmptyTitle,
+                        subtitle: l10n.historyEmptySub);
                   }
                   final present = <GameType>[];
                   for (final entry in entries) {
@@ -72,7 +77,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                           runSpacing: 8,
                           children: [
                             BrandChip(
-                              label: l10n.historyAll,
+                              label: l10n.historyFilterAll,
                               selected: _filter == null,
                               onSelected: () => setState(() => _filter = null),
                             ),
@@ -116,8 +121,10 @@ class _HistoryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final finishedAt = entry.session.finishedAt ?? entry.session.createdAt;
-    final date = MaterialLocalizations.of(context)
-        .formatMediumDate(DateTime.fromMillisecondsSinceEpoch(finishedAt));
+    final moment = DateTime.fromMillisecondsSinceEpoch(finishedAt);
+    final material = MaterialLocalizations.of(context);
+    final date =
+        '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment), alwaysUse24HourFormat: true)}';
     final names = entry.snapshot.playersSeatOrder
         .map((player) => player.fullName)
         .join(' · ');
@@ -136,6 +143,14 @@ class _HistoryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
+              if (entry.type != null) ...[
+                GradientBadge(
+                  colors: gameAccent(entry.type!),
+                  size: 40,
+                  child: GameGlyph(type: entry.type!, size: 26),
+                ),
+                const SizedBox(width: 12),
+              ],
               Expanded(
                 child: Text(
                   gameNameOf(l10n, entry.type),
@@ -149,12 +164,13 @@ class _HistoryCard extends StatelessWidget {
             if (winners.isNotEmpty) ...[
               const SizedBox(height: 6),
               Row(children: [
-                Icon(Icons.emoji_events,
+                Icon(Icons.emoji_events_rounded,
                     size: 18, color: theme.colorScheme.primary),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    winners.map((player) => player.fullName).join(', '),
+                    l10n.historyWinnersFormat(
+                        winners.map((player) => player.fullName).join(', ')),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: theme.colorScheme.primary,

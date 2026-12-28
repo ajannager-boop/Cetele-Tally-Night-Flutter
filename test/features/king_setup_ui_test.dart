@@ -51,7 +51,7 @@ void main() {
       await settle(tester);
 
       // Adım 0: oyuncu seçimi
-      expect(find.text('Choose players'), findsOneWidget);
+      expect(find.text('Select Players'), findsOneWidget);
 
       // 4 oyuncuyu seç (King için geçerli sayı)
       for (var i = 1; i <= 4; i++) {
@@ -61,13 +61,13 @@ void main() {
       }
 
       // Seçenekler adımına geç
-      await tester.tap(find.text('Next'));
+      await tester.tap(find.text('Continue'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
       // King Made kural başlığı + üç BrandChip görünür (kırpılma regresyonu:
       // seçenekler kesilmemeli, hepsi render edilmeli)
-      expect(find.text('King made rule'), findsOneWidget);
+      expect(find.text('King Made Rule'), findsOneWidget);
       expect(
           find.widgetWithText(
               BrandChip, 'Trump Points Ignored + Game Ends (King Alone)'),

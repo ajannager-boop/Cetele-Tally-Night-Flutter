@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -158,6 +159,19 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   /// Round + skorları yazar, bitiş kontrolü yapar, Geri-al snackbar'ı gösterir.
   Future<void> _commitRound(
       Map<int, int> scores, Map<String, String> meta) async {
+    try {
+      await _commitRoundInner(scores, meta);
+    } catch (_) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.genericSaveFailed)));
+      await _refresh();
+    }
+  }
+
+  Future<void> _commitRoundInner(
+      Map<int, int> scores, Map<String, String> meta) async {
     _pendingRestore = null;
     _pendingPanelRestore = null;
     _restoreForScoredCount = null;
@@ -189,16 +203,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final kingMadeRule = snapshot.config['kingMadeRule'] ?? 'celebrate';
     final finishKingMade = kingMakerId != null && kingMadeRule != 'celebrate';
     final ignoreKingHand = kingMakerId != null && kingMadeRule == 'ignored';
-    await _feedback().scoreSaved();
-    final roundId = await _repo.createRound(
-        sessionId: widget.sessionId, roundIndex: roundIndex, meta: meta);
-    if (!ignoreKingHand) {
-      await _repo.saveScores(
-          roundId: roundId,
-          sessionPlayerIdByPlayerId: snapshot.sessionPlayerIdByPlayerId,
-          scoresByPlayerId: scores);
-    }
     // Küt konuşan bonusu ayrı kalemdir (speaker_bonus); undo silinir.
+    final extraPenalties =
+        <({int sessionPlayerId, String typeKey, String label, int points})>[];
     if (type == GameType.kut && snapshot.config['speakerBonus'] == 'true') {
       final speakerId = int.tryParse(meta['speaker'] ?? '');
       final memberId = speakerId == null
@@ -216,20 +223,31 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         _ => 0,
       };
       if (memberId != null && bonus != 0) {
-        await _repo.addPenalty(
-            roundId: roundId,
-            sessionPlayerId: memberId,
-            typeKey: 'speaker_bonus',
-            label: 'speaker_bonus',
-            points: bonus);
+        extraPenalties.add((
+          sessionPlayerId: memberId,
+          typeKey: 'speaker_bonus',
+          label: 'speaker_bonus',
+          points: bonus,
+        ));
       }
     }
-    if (finishKingMade) {
-      await _repo.updateConfig(widget.sessionId, {
-        ...snapshot.config,
-        GameDefinitions.keyKingMadeWinner: kingMakerId.toString(),
-      });
-    }
+    // El kaydı atomik: tur+skorlar+bonus+config tek transaction.
+    await _repo.commitHand(
+      sessionId: widget.sessionId,
+      roundIndex: roundIndex,
+      meta: meta,
+      sessionPlayerIdByPlayerId: snapshot.sessionPlayerIdByPlayerId,
+      scoresByPlayerId: scores,
+      writeScores: !ignoreKingHand,
+      extraPenalties: extraPenalties,
+      configUpdate: finishKingMade
+          ? {
+              ...snapshot.config,
+              GameDefinitions.keyKingMadeWinner: kingMakerId.toString(),
+            }
+          : null,
+    );
+    await _feedback().scoreSaved();
     ref.invalidate(sessionSnapshotProvider(widget.sessionId));
     final fresh = await _repo.loadSnapshot(widget.sessionId);
     if (fresh == null) return;
@@ -272,7 +290,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       final totalRounds = kutAllTaskKeys(fresh.config).length;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        final action = await showKutRoundResultDialog(
+        final action = await showKutRoundResult(
           context,
           players: players,
           taskKey: meta['task'] ?? '',
@@ -297,9 +315,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(l10n.roundSaved),
+      content: Text(l10n.genericHandSaved),
       action: SnackBarAction(
-          label: l10n.undo, onPressed: () => _undoLatest(roundIndex)),
+          label: l10n.commonUndo, onPressed: () => _undoLatest(roundIndex)),
     ));
   }
 
@@ -321,7 +339,14 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         final undone = await _repo.undoLatestKutRound(widget.sessionId,
             expectedRoundIndex: expectedRoundIndex ?? latest.roundIndex);
         if (undone == null) return;
-        _pendingPanelRestore = Map<String, String>.from(latest.meta);
+        // Skorlar da geri yüklenir (panel meta 'scores' alanı).
+        _pendingRestore = Map<int, int>.from(latest.scoresByPlayerId);
+        _pendingPanelRestore = {
+          ...latest.meta,
+          'scores': latest.scoresByPlayerId.entries
+              .map((e) => '${e.key}:${e.value}')
+              .join(','),
+        };
         _restoreForScoredCount = snapshot.scoredRoundCount - 1;
         _formForRound = null;
         ref.invalidate(sessionSnapshotProvider(widget.sessionId));
@@ -391,22 +416,29 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   Future<void> _addPenalty(PlayerRecord player, PenaltyPreset preset) async {
     if (_guard.isBusy) return;
     await _guard.run(() async {
-      final snap = await _repo.loadSnapshot(widget.sessionId);
-      if (snap == null) return;
-      final memberId = snap.sessionPlayerIdByPlayerId[player.id];
-      if (memberId == null) return;
-      final roundIndex = snap.scoredRoundCount + 1;
-      final roundId = await _repo.createRound(
-          sessionId: widget.sessionId, roundIndex: roundIndex);
-      await _repo.addPenalty(
-          roundId: roundId,
-          sessionPlayerId: memberId,
-          typeKey: preset.typeKey,
-          label: preset.label,
-          points: preset.points);
-      ref.invalidate(sessionSnapshotProvider(widget.sessionId));
-      await _feedback().penaltyAdded();
-      await _refresh();
+      try {
+        final snap = await _repo.loadSnapshot(widget.sessionId);
+        if (snap == null) return;
+        final memberId = snap.sessionPlayerIdByPlayerId[player.id];
+        if (memberId == null) return;
+        final roundIndex = snap.scoredRoundCount + 1;
+        final roundId = await _repo.createRound(
+            sessionId: widget.sessionId, roundIndex: roundIndex);
+        await _repo.addPenalty(
+            roundId: roundId,
+            sessionPlayerId: memberId,
+            typeKey: preset.typeKey,
+            label: preset.label,
+            points: preset.points);
+        ref.invalidate(sessionSnapshotProvider(widget.sessionId));
+        await _feedback().penaltyAdded();
+        await _refresh();
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(AppLocalizations.of(context)!.genericSaveFailed)));
+        }
+      }
     });
   }
 
@@ -422,7 +454,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(l.cancel)),
+              child: Text(l.commonCancel)),
           TextButton(
               onPressed: () => Navigator.pop(context, true),
               child: Text(l.delete,
@@ -439,6 +471,28 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     });
   }
 
+  /// Aktif oyundan çıkış onayı (Android BackHandler; tüm oyunlar).
+  Future<void> _confirmExit(AppLocalizations l10n) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.kutExitTitle),
+        content: Text(l10n.kutExitConfirm),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.commonCancel)),
+          FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.kutExit)),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   /// Şimdi bitir (onaylı).
   Future<void> _manualFinish() async {
     final l10n = AppLocalizations.of(context)!;
@@ -450,7 +504,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel)),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
               child: Text(l10n.finish)),
@@ -636,8 +690,14 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                 key: ValueKey('score-${p.id}-$_formForRound'),
                 restorationId: 'score-${widget.sessionId}-${p.id}',
                 controller: c,
+                keyboardType:
+                    const TextInputType.numberWithOptions(signed: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^-?\d*')),
+                ],
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 decoration: InputDecoration(
-                  labelText: l.genericScoreHint,
+                  labelText: l.manualScore,
                   isDense: true,
                 ),
                 validator: (v) {
@@ -660,7 +720,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
               children: [
                 for (final pen in quick) ...[
                   BrandChip(
-                    label: '+${pen.points}',
+                    label:
+                        '${pen.label} (${pen.points > 0 ? '+' : ''}${pen.points})',
                     selected: false,
                     kind: BrandChipKind.player,
                     onSelected: () => setState(() =>
@@ -703,6 +764,67 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         _ => label,
       };
 
+  /// Küt panelinde gösterilecek bu elin ceza çipleri.
+  List<String> _currentPenaltyChips(AppLocalizations l, SessionSnapshot snap) {
+    final currentRound = snap.rounds
+        .where((r) => r.roundIndex == snap.scoredRoundCount + 1)
+        .lastOrNull;
+    if (currentRound == null) return const [];
+    String ownerName(int sessionPlayerId) {
+      for (final entry in snap.sessionPlayerIdByPlayerId.entries) {
+        if (entry.value == sessionPlayerId) {
+          for (final p in snap.playersSeatOrder) {
+            if (p.id == entry.key) return p.fullName;
+          }
+        }
+      }
+      return '';
+    }
+
+    return [
+      for (final penalty in currentRound.penalties)
+        '${ownerName(penalty.sessionPlayerId)}: '
+            '${l.kutPenaltyChipFormat(penalty.points)}',
+    ];
+  }
+
+  /// Android Küt ceza akışı: "Ceza kime?" diyaloğu, oyuncu seçilince
+  /// işler cezası eklenir (meta korunur).
+  Future<void> _showKutPenaltyDialog(
+      AppLocalizations l, SessionSnapshot snap) async {
+    final presets = GameDefinitions.penaltyPresets(GameType.kut, snap.config);
+    if (presets.isEmpty) return;
+    final preset = presets.first;
+    final player = await showDialog<PlayerRecord>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l.kutAddPenaltyTo),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('${l.kutPenaltyIsler} · '
+                '${l.kutPenaltyPointsFormat(preset.points)}'),
+            const SizedBox(height: 12),
+            for (final p in snap.playersSeatOrder)
+              ListTile(
+                leading:
+                    PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
+                title: Text(p.fullName),
+                onTap: () => Navigator.pop(dialogContext, p),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l.commonCancel)),
+        ],
+      ),
+    );
+    if (player != null) await _addPenalty(player, preset);
+  }
+
   /// El içi cezalar (Android PenaltiesSection): oyuncu satırında preset
   /// çipleri (dokununca o oyuncuya eklenir), altında bu elin cezaları
   /// oyuncu/etiket/puan ile ve silme butonuyla listelenir.
@@ -731,39 +853,40 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.inHandPenalties,
+          Text(l.genericPenaltyTitle,
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          for (final player in snap.playersSeatOrder) ...[
-            Row(
-              children: [
-                Text(player.fullName,
-                    style: const TextStyle(fontWeight: FontWeight.w500)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final preset in presets) ...[
-                          BrandChip(
-                            label:
-                                '${_presetLabel(l, preset)} (${preset.points})',
-                            selected: false,
-                            kind: BrandChipKind.penalty,
-                            onSelected: () => _addPenalty(player, preset),
-                          ),
-                          const SizedBox(width: 8),
+          if (type != GameType.kut)
+            for (final player in snap.playersSeatOrder) ...[
+              Row(
+                children: [
+                  Text(player.fullName,
+                      style: const TextStyle(fontWeight: FontWeight.w500)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final preset in presets) ...[
+                            BrandChip(
+                              label:
+                                  '${_presetLabel(l, preset)} (${preset.points})',
+                              selected: false,
+                              kind: BrandChipKind.penalty,
+                              onSelected: () => _addPenalty(player, preset),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-          ],
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
           if (currentRound != null)
             for (final penalty in currentRound.penalties)
               Row(
@@ -774,7 +897,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                         '${penalty.points}'),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(Icons.close_rounded),
                     tooltip: l.delete,
                     onPressed: () => _deletePenalty(
                         l,
@@ -891,41 +1014,55 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   }
 
   Widget _actionRow(AppLocalizations l, SessionSnapshot snap) {
+    // Android: Geri Al + Skoru Paylaş yan yana, Oyunu Bitir tam genişlik.
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        spacing: 8,
-        runSpacing: 8,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (snap.scoredRoundCount > 0)
-            FilledButton.tonal(
-              onPressed: () async {
-                final confirmed = await showDialog<bool>(
-                  context: context,
-                  builder: (context) => AlertDialog(
-                    title: Text(l.confirmUndo),
-                    actions: [
-                      TextButton(
-                          onPressed: () => Navigator.pop(context, false),
-                          child: Text(l.cancel)),
-                      FilledButton(
-                          onPressed: () => Navigator.pop(context, true),
-                          child: Text(l.undo)),
-                    ],
-                  ),
-                );
-                if (confirmed == true) _undoLatest();
-              },
-              child: Text(l.undo),
-            ),
-          FilledButton.tonal(
-            onPressed: _shareResult,
-            child: Text(l.shareResult),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: snap.scoredRoundCount > 0
+                      ? () async {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: Text(l.genericUndoSavedHand),
+                              content: Text(l.undoConfirmMessage),
+                              actions: [
+                                TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, false),
+                                    child: Text(l.commonCancel)),
+                                FilledButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    child: Text(l.commonUndo)),
+                              ],
+                            ),
+                          );
+                          if (confirmed == true) _undoLatest();
+                        }
+                      : null,
+                  child: Text(l.commonUndo),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _shareResult,
+                  icon: const Icon(Icons.share_rounded),
+                  label: Text(l.shareScoreTitle),
+                ),
+              ),
+            ],
           ),
-          FilledButton.tonal(
+          const SizedBox(height: 12),
+          OutlinedButton(
             onPressed: _manualFinish,
-            child: Text(l.finishGame),
+            child: Text(l.genericFinishNow),
           ),
         ],
       ),
@@ -980,19 +1117,29 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final type = GameType.fromStorageKey(snap.session.gameType);
     final title = type == null ? l10n.gameNameCustom : _gameName(l10n, type);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(title: title, backTooltip: l10n.back),
-      body: BrandBackground(
-        child: SafeArea(child: _buildBody(snap, l10n)),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmExit(l10n);
+      },
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: BrandAppBar(
+          title: title,
+          backTooltip: l10n.commonBack,
+          onBack: () => _confirmExit(l10n),
+        ),
+        body: BrandBackground(
+          child: SafeArea(top: false, child: _buildBody(snap, l10n)),
+        ),
       ),
     );
   }
 
   Widget _stateScaffold(AppLocalizations l, Widget body) => Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: BrandAppBar(title: l.homeTitle, backTooltip: l.back),
-        body: BrandBackground(child: SafeArea(child: body)),
+        appBar: BrandAppBar(title: l.homeTitle, backTooltip: l.commonBack),
+        body: BrandBackground(child: SafeArea(top: false, child: body)),
       );
 
   Widget _loadingBody(AppLocalizations l) => _stateScaffold(
@@ -1013,7 +1160,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                 Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(l.loadingError),
           const SizedBox(height: 16),
-          TextButton(onPressed: () => _refresh(), child: Text(l.retry))
+          TextButton(onPressed: () => _refresh(), child: Text(l.feedbackRetry))
         ])),
       );
 
@@ -1062,6 +1209,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           roundIndex: snap.scoredRoundCount,
           playedMetas: snap.scoredRounds.map((r) => r.meta).toList(),
           restoreMeta: restoreMeta,
+          totalsByPlayerId: snap.totalsByPlayerId,
+          currentPenalties: _currentPenaltyChips(l, snap),
+          onAddPenalty: () => _showKutPenaltyDialog(l, snap),
           onSave: save),
       GameType.king => KingPanel(
           key: ValueKey('panel-${type?.name}-${snap.scoredRoundCount}'),
@@ -1153,8 +1303,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
             padding: const EdgeInsets.only(top: 24),
             child: SizedBox(
                 width: double.infinity,
-                child: FilledButton(
-                    onPressed: _saveRound, child: Text(l.saveRound))),
+                child: FilledButton.icon(
+                    onPressed: _saveRound,
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(l.genericSaveHand))),
           ),
       ],
     );

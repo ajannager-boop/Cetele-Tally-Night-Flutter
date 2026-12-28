@@ -10,6 +10,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
 import '../game/panels/kut_panel.dart';
+import '../kut/kut_setup_screen.dart';
 import '../result/result_content.dart';
 import '../result/share_card.dart';
 
@@ -82,8 +83,22 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     });
   }
 
-  Future<void> _rematch() async {
+  Future<void> _rematch(SessionSnapshot snap, GameType type) async {
     if (_guard.isBusy) return;
+    if (type == GameType.kut) {
+      // Android: rövanş ön-dolu kurulum akışına gider, ilk konuşan
+      // koltuk başına döner.
+      await Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+            builder: (_) => KutSetupScreen(
+                  initialSeatOrder:
+                      snap.playersSeatOrder.map((p) => p.id).toList(),
+                  initialConfig: snap.config,
+                )),
+        (route) => route.isFirst,
+      );
+      return;
+    }
     await _guard.run(() async {
       final created =
           await ref.read(sessionRepositoryProvider).rematch(widget.sessionId);
@@ -160,12 +175,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         extendBodyBehindAppBar: true,
         appBar: BrandAppBar(
           title: l10n.resultTitle,
-          backTooltip: l10n.back,
+          backTooltip: l10n.commonBack,
           onBack: () =>
               Navigator.of(context).popUntil((route) => route.isFirst),
         ),
         body: BrandBackground(
           child: SafeArea(
+            top: false,
             child: snapshotAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, s) => Center(
@@ -177,7 +193,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                     TextButton(
                         onPressed: () => ref.invalidate(
                             sessionSnapshotProvider(widget.sessionId)),
-                        child: Text(l10n.retry))
+                        child: Text(l10n.feedbackRetry))
                   ],
                 ),
               ),
@@ -219,51 +235,48 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                       : l10n.genericHandFormat(snap.scoredRoundCount),
                   style: Theme.of(context).textTheme.headlineSmall),
             ),
-          BrandCard(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(children: [
-                const SizedBox(height: 8),
-                content,
-                const SizedBox(height: 24),
-                // Android sonuç butonları: paylaş tam genişlik, altında
-                // ana sayfa + rövanş eşit genişlikte (390dp taşması yok).
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _shareResult(snap, type, l10n),
-                    icon: const Icon(Icons.share),
-                    label: Text(l10n.shareScoreTitle),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                          onPressed: () => Navigator.of(context)
-                              .popUntil((route) => route.isFirst),
-                          child: Text(l10n.homeButton)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                          onPressed: _rematch, child: Text(l10n.rematch)),
-                    ),
-                  ],
-                ),
-                if (snap.scoredRoundCount > 0) ...[
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                        onPressed: () => _undoLastHand(snap, type),
-                        child: Text(l10n.undo)),
-                  ),
-                ],
-              ]),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            content,
+            const SizedBox(height: 24),
+            // Android sonuç butonları: paylaş tam genişlik, altında
+            // ana sayfa + rövanş eşit genişlikte (390dp taşması yok).
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => _shareResult(snap, type, l10n),
+                icon: const Icon(Icons.share_rounded),
+                label: Text(l10n.shareScoreTitle),
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                      onPressed: () => Navigator.of(context)
+                          .popUntil((route) => route.isFirst),
+                      child: Text(l10n.genericHomeButton)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                      onPressed: () => _rematch(snap, type),
+                      child: Text(type == GameType.kut
+                          ? l10n.kutRematch
+                          : l10n.genericRematch)),
+                ),
+              ],
+            ),
+            if (snap.scoredRoundCount > 0) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                    onPressed: () => _undoLastHand(snap, type),
+                    child: Text(l10n.commonUndo)),
+              ),
+            ],
+          ]),
         ],
       ),
     );

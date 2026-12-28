@@ -1649,5 +1649,8 @@
   "accountHomeCardBody": "İsteğe bağlı Google girişi; hesapsız kullanım aynen sürer.",
   "accountHomeCardAction": "Hesabı aç",
   "settingsAccount": "Hesap",
-  "settingsAccountGuest": "Hesapsız (çevrimdışı)"
+  "settingsAccountGuest": "Hesapsız (çevrimdışı)",
+  "genericSaveFailed": "El kaydedilemedi. Tekrar deneyin.",
+  "kingComplete20": "20 el tamamlandı.",
+  "accountErrorCode": "Hata kodu: {arg1}"
 }

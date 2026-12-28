@@ -103,7 +103,7 @@ Future<void> tapText(WidgetTester tester, String text, {int nth = 0}) async {
 Future<void> tapStepper(
     WidgetTester tester, int stepperIndex, int times) async {
   for (var i = 0; i < times; i++) {
-    final finder = find.byIcon(Icons.add).at(stepperIndex);
+    final finder = find.byIcon(Icons.add_rounded).at(stepperIndex);
     await tester.ensureVisible(finder);
     await tester.tap(finder);
     await tester.pump();
@@ -112,7 +112,7 @@ Future<void> tapStepper(
 }
 
 Future<void> save(WidgetTester tester) async {
-  final finder = find.text('Save round');
+  final finder = find.text('Save Hand');
   await tester.ensureVisible(finder);
   await tester.tap(finder);
   await settle(tester);
@@ -167,7 +167,7 @@ void main() {
   testWidgets('King seçimli: bölüm seçimi + selector meta DB ye yazılır',
       (tester) async {
     final h = await startGame(tester, type: GameType.king, playerCount: 4);
-    await tapText(tester, 'El (0)');
+    await tapText(tester, 'No Tricks (0/2)');
     await tapStepper(tester, 0, 13);
     await save(tester);
     final snap = await h.snapshot();
@@ -235,7 +235,8 @@ void main() {
     final h = await startGame(tester,
         type: GameType.okeyClassic, playerCount: 4, config: config);
     await tapText(tester, 'Player1', nth: 1); // bitiren (0=toplam kartı)
-    await tapText(tester, 'Player2', nth: 2); // gösteren (0=toplam,1=bitiren çipleri)
+    await tapText(tester, 'Player2',
+        nth: 2); // gösteren (0=toplam,1=bitiren çipleri)
     await save(tester);
     final snap = await h.snapshot();
     // Düşme 2 (eski: eş de düşer), gösterge 1 (rakip takım düşer).
@@ -291,18 +292,20 @@ void main() {
           'speakerBonus': 'false',
         });
     await tapText(tester, '1 Triple Set');
+    await tapText(tester, 'Enter Scores');
     for (var i = 0; i < 4; i++) {
       await tester.enterText(find.byType(TextField).at(i), '${(i + 1) * 10}');
       await tester.pump();
     }
-    await save(tester);
+    await tapText(tester, 'Save round');
     final snap = await h.snapshot();
     expect(snap.totalsByPlayerId, {1: 10, 2: 20, 3: 30, 4: 40});
     expect(snap.scoredRounds.single.meta['task'], 'one_triple_set');
-    // Oynanan görev listeden düştü, final hâlâ kilitli.
-    expect(find.text('1 Triple Set'), findsNothing);
+    // Tur sonucu tam ekran; sonraki elde oynanan görev işaretli, final kilitli.
+    await tester.scrollUntilVisible(find.text('Next Game'), 200);
+    await tapText(tester, 'Next Game');
     expect(find.text('1 Triple Run'), findsOneWidget);
-    expect(find.text('Finish From Hand'), findsNothing);
+    expect(find.text('Finish From Hand'), findsOneWidget);
   });
 
   testWidgets('Pişti: geçerli el + Android sides meta DB ye yazılır',

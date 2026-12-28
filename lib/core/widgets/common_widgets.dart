@@ -21,6 +21,7 @@ class BrandCard extends StatelessWidget {
   final Radius radius;
   @override
   Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
         color: backgroundColor ??
             Theme.of(context)
                 .colorScheme
@@ -75,9 +76,11 @@ class PlayerAvatar extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.message});
+  const EmptyState(
+      {super.key, required this.icon, required this.message, this.subtitle});
   final IconData icon;
   final String message;
+  final String? subtitle;
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
@@ -87,6 +90,13 @@ class EmptyState extends StatelessWidget {
           Text(message,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge),
+          if (subtitle != null) ...[
+            const SizedBox(height: 6),
+            Text(subtitle!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ],
         ]),
       );
 }
@@ -156,11 +166,11 @@ class IntStepper extends StatelessWidget {
           onTap: enabled ? onTap : null,
           borderRadius: BorderRadius.circular(8),
           child: SizedBox(
-            width: 30,
-            height: 32,
+            width: 40,
+            height: 40,
             child: Icon(
               icon,
-              size: 20,
+              size: 24,
               color: enabled
                   ? colors.onSurface
                   : colors.onSurface.withValues(alpha: .38),
@@ -170,11 +180,11 @@ class IntStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        button(Icons.remove, value > min, () => onChanged(value - 1)),
+        button(Icons.remove_rounded, value > min, () => onChanged(value - 1)),
         SizedBox(
-            width: 28,
+            width: 36,
             child: FittedBox(fit: BoxFit.scaleDown, child: Text('$value'))),
-        button(Icons.add, value < max, () => onChanged(value + 1)),
+        button(Icons.add_rounded, value < max, () => onChanged(value + 1)),
       ],
     );
   }
@@ -291,8 +301,8 @@ class BrandBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      width: 46,
-      height: 46,
+      width: 48,
+      height: 48,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: colors.surfaceContainer.withValues(alpha: .85),
@@ -301,7 +311,7 @@ class BrandBackButton extends StatelessWidget {
       child: IconButton(
         tooltip: tooltip,
         onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
-        icon: const Icon(Icons.arrow_back),
+        icon: const Icon(Icons.arrow_back_rounded),
       ),
     );
   }
@@ -325,7 +335,7 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget>? actions;
 
   @override
-  Size get preferredSize => const Size.fromHeight(72);
+  Size get preferredSize => const Size.fromHeight(64);
 
   @override
   Widget build(BuildContext context) {
@@ -333,9 +343,9 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
     return SafeArea(
       bottom: false,
       child: SizedBox(
-        height: 72,
+        height: 64,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Row(
             children: [
               BrandBackButton(onPressed: onBack, tooltip: backTooltip),
@@ -371,6 +381,6 @@ class AppPage extends StatelessWidget {
         extendBodyBehindAppBar: true,
         appBar: BrandAppBar(title: title),
         floatingActionButton: floatingActionButton,
-        body: BrandBackground(child: SafeArea(child: child)),
+        body: BrandBackground(child: SafeArea(top: false, child: child)),
       );
 }

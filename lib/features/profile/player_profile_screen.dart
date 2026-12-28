@@ -5,6 +5,7 @@ import '../../core/db/providers.dart';
 import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
+import '../../core/text_normalize.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -13,7 +14,7 @@ class _ProfileStats {
   const _ProfileStats(this.games, this.wins, this.headToHead);
   final int games;
   final int wins;
-  final Map<String, (int, int, int)> headToHead;
+  final List<(int, String, (int, int, int))> headToHead;
 }
 
 class PlayerProfileScreen extends ConsumerStatefulWidget {
@@ -58,10 +59,12 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
         );
       }
     }
-    return _ProfileStats(games, wins, {
+    // Aynı isimli rakipler kaybolmasın diye anahtar oyuncu id'si.
+    return _ProfileStats(games, wins, [
       for (final pair in pairs.entries)
-        if (names.containsKey(pair.key)) names[pair.key]!: pair.value
-    });
+        if (names.containsKey(pair.key))
+          (pair.key, names[pair.key]!, pair.value),
+    ]);
   }
 
   @override
@@ -69,9 +72,11 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: BrandAppBar(title: l10n.profile, backTooltip: l10n.back),
+        appBar: BrandAppBar(
+            title: l10n.playerProfileTitle, backTooltip: l10n.commonBack),
         body: BrandBackground(
             child: SafeArea(
+                top: false,
                 child: Center(
                     child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 840),
@@ -86,15 +91,12 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
                                 return Center(child: Text(l10n.loadingError));
                               }
                               final data = snapshot.data!;
-                              final pairs = data.headToHead.entries.toList()
-                                ..sort((a, b) {
-                                  final countOrder =
-                                      b.value.$3.compareTo(a.value.$3);
+                              final pairs = [...data.headToHead]..sort((a, b) {
+                                  final countOrder = b.$3.$3.compareTo(a.$3.$3);
                                   return countOrder != 0
                                       ? countOrder
-                                      : a.key
-                                          .toLowerCase()
-                                          .compareTo(b.key.toLowerCase());
+                                      : turkishLower(a.$2)
+                                          .compareTo(turkishLower(b.$2));
                                 });
                               return ListView(
                                   padding: const EdgeInsets.all(20),
@@ -116,31 +118,41 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
                                     Row(children: [
                                       Expanded(
                                           child: _MetricCard(
-                                              label: l10n.completedGames,
+                                              label: l10n
+                                                  .profileGamesFormat(0)
+                                                  .replaceAll(
+                                                      RegExp(r':\s*0$'), ''),
                                               value: data.games)),
                                       const SizedBox(width: 12),
                                       Expanded(
                                           child: _MetricCard(
-                                              label: l10n.wins,
+                                              label: l10n
+                                                  .profileWinsFormat(0)
+                                                  .replaceAll(
+                                                      RegExp(r':\s*0$'), ''),
                                               value: data.wins))
                                     ]),
                                     const SizedBox(height: 20),
-                                    Text(l10n.headToHead,
+                                    Text(l10n.profileHeadToHead,
                                         style: Theme.of(context)
                                             .textTheme
                                             .titleLarge),
                                     if (pairs.isEmpty)
                                       EmptyState(
-                                          icon: Icons.compare_arrows,
-                                          message: l10n.noHeadToHead)
+                                          icon: Icons.compare_arrows_rounded,
+                                          message: l10n.profileNoGames)
                                     else
                                       ...pairs.map((entry) => BrandCard(
                                               child: Row(children: [
-                                            const Icon(Icons.person),
+                                            const Icon(Icons.person_rounded),
                                             const SizedBox(width: 12),
-                                            Expanded(child: Text(entry.key)),
+                                            Expanded(child: Text(entry.$2)),
                                             Text(
-                                                '${entry.value.$1} : ${entry.value.$2}',
+                                                l10n.profileH2hFormat(
+                                                    widget.player.fullName,
+                                                    entry.$3.$1,
+                                                    entry.$2,
+                                                    entry.$3.$2),
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .titleMedium)

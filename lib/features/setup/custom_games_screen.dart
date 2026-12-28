@@ -23,7 +23,8 @@ class CustomGamesScreen extends ConsumerWidget {
     final repo = ref.watch(customDefinitionRepositoryProvider);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(title: l10n.customGamesTitle, backTooltip: l10n.back),
+      appBar: BrandAppBar(
+          title: l10n.customGamesTitle, backTooltip: l10n.commonBack),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('custom-create-button'),
         onPressed: () => AppNavigator.pushUnique<void>(
@@ -31,11 +32,12 @@ class CustomGamesScreen extends ConsumerWidget {
           'custom-create',
           (_) => const CreateCustomGameScreen(),
         ),
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: Text(l10n.createCustomGame),
       ),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -108,7 +110,7 @@ class CustomGamesScreen extends ConsumerWidget {
                               IconButton(
                                 key: ValueKey('custom-delete-${game.id}'),
                                 tooltip: l10n.deleteCustomGame,
-                                icon: Icon(Icons.delete,
+                                icon: Icon(Icons.delete_rounded,
                                     color: Theme.of(context).colorScheme.error),
                                 onPressed: () async {
                                   final confirmed = await showDialog<bool>(
@@ -123,7 +125,7 @@ class CustomGamesScreen extends ConsumerWidget {
                                             dialogContext,
                                             false,
                                           ),
-                                          child: Text(l10n.cancel),
+                                          child: Text(l10n.commonCancel),
                                         ),
                                         FilledButton(
                                           onPressed: () => Navigator.pop(
@@ -140,7 +142,7 @@ class CustomGamesScreen extends ConsumerWidget {
                                   }
                                 },
                               ),
-                              const Icon(Icons.chevron_right),
+                              const Icon(Icons.chevron_right_rounded),
                             ],
                           ),
                         ),
@@ -272,9 +274,10 @@ class _CreateCustomGameScreenState
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: BrandAppBar(
-          title: l10n.customGameCreateTitle, backTooltip: l10n.back),
+          title: l10n.customGameCreateTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -378,7 +381,7 @@ class _CreateCustomGameScreenState
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(l10n.save),
+                        : Text(l10n.commonSave),
                   ),
                 ],
               ),
@@ -482,7 +485,7 @@ class _CreateCustomGameScreenState
                 IconButton(
                   key: ValueKey('$keyPrefix-remove-$index'),
                   tooltip: l10n.deleteGame,
-                  icon: const Icon(Icons.remove_circle),
+                  icon: const Icon(Icons.remove_circle_rounded),
                   onPressed: rows.length == 1
                       ? null
                       : () => setState(() {
@@ -499,7 +502,7 @@ class _CreateCustomGameScreenState
           child: TextButton.icon(
             key: ValueKey('$keyPrefix-add'),
             onPressed: () => setState(() => rows.add(_PresetRow())),
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded),
             label: Text(l10n.addPreset),
           ),
         ),

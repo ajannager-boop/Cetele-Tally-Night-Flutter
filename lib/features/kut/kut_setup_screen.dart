@@ -13,6 +13,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
 import '../players/players_screen.dart';
+import 'kut_task_names.dart';
 import 'kut_engine.dart';
 
 final kutCustomSeriesProvider = StreamProvider<List<CustomSery>>(
@@ -22,7 +23,16 @@ final kutCustomSeriesProvider = StreamProvider<List<CustomSery>>(
 /// oyuncu seçimi → seçenekler (seri/mod/ceza/bonus) →
 /// koltuk sırası + ilk konuşan + hazır özeti.
 class KutSetupScreen extends ConsumerStatefulWidget {
-  const KutSetupScreen({super.key});
+  const KutSetupScreen({
+    super.key,
+    this.initialSeatOrder = const [],
+    this.initialConfig = const {},
+  });
+
+  /// Rövanş: biten oyunun koltukları ve ayarlarıyla ön-dolu açılır;
+  /// ilk konuşan koltuk sırasının başına döner.
+  final List<int> initialSeatOrder;
+  final Map<String, String> initialConfig;
 
   @override
   ConsumerState<KutSetupScreen> createState() => _KutSetupScreenState();
@@ -46,11 +56,36 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   int? _firstSpeakerId;
   String _selectedSeries = '1';
   int? _selectedCustomSeriesId;
+  String? _preservedTasks;
 
   @override
   void initState() {
     super.initState();
-    _firstSpeakerId = null;
+    _seatOrder.addAll(widget.initialSeatOrder);
+    _firstSpeakerId = _seatOrder.firstOrNull;
+    final init = widget.initialConfig;
+    for (final key in const [
+      'mode',
+      'islerPenalty',
+      'speakerBonus',
+      'speakerBonusPoints',
+    ]) {
+      if (init[key] != null) _config[key] = init[key]!;
+    }
+    final customId = int.tryParse(init['customSeries'] ?? '');
+    if (customId != null) {
+      _selectedSeries = 'custom:$customId';
+      _selectedCustomSeriesId = customId;
+    } else if (init['tasks'] != null) {
+      // Eski/özel görev listesi: rövanşta kaybolmasın.
+      _selectedSeries = 'custom:preserved';
+      _preservedTasks = init['tasks'];
+      if (init['customName'] != null) {
+        _config['customName'] = init['customName']!;
+      }
+    } else if (init['series'] != null) {
+      _selectedSeries = init['series']!;
+    }
   }
 
   void _toggle(PlayerRecord player, bool selected) => setState(() {
@@ -58,6 +93,10 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
           if (!_seatOrder.contains(player.id)) _seatOrder.add(player.id);
         } else {
           _seatOrder.remove(player.id);
+        }
+        // Konuşan varsayılan ilk kişi; çıkarılırsa ilk kişiye döner.
+        if (_firstSpeakerId == null || !_seatOrder.contains(_firstSpeakerId)) {
+          _firstSpeakerId = _seatOrder.firstOrNull;
         }
       });
 
@@ -86,7 +125,10 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
 
         final config = Map<String, String>.from(_config);
         config['firstSpeaker'] = _firstSpeakerId.toString();
-        if (_selectedSeries.startsWith('custom:')) {
+        if (_selectedSeries == 'custom:preserved' && _preservedTasks != null) {
+          config['tasks'] = _preservedTasks!;
+          config.remove('series');
+        } else if (_selectedSeries.startsWith('custom:')) {
           final series = await ref
               .read(customDefinitionRepositoryProvider)
               .getSeries(_selectedCustomSeriesId ??
@@ -130,8 +172,14 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: BrandAppBar(
-        title: l10n.setupTitle,
-        backTooltip: l10n.back,
+        title: switch (_step) {
+          0 => l10n.kutSelectPlayersTitle,
+          1 => l10n.kutSetupTitle,
+          2 => l10n.kutSeatOrderTitle,
+          3 => l10n.kutFirstSpeakerTitle,
+          _ => l10n.kutReadyTitle,
+        },
+        backTooltip: l10n.commonBack,
         onBack: () {
           if (_step > 0) {
             setState(() => _step -= 1);
@@ -142,36 +190,19 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
       ),
       body: BrandBackground(
         child: SafeArea(
+          top: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Row(children: [
-                      for (var index = 0; index < 3; index++)
-                        Expanded(
-                          child: Container(
-                            height: 4,
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                              color: index <= _step
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Theme.of(context)
-                                      .colorScheme
-                                      .outlineVariant,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
-                    ]),
-                  ),
                   Expanded(
                     child: switch (_step) {
                       0 => _playersStep(l10n, playersAsync),
                       1 => _optionsStep(l10n),
-                      _ => _seatStep(l10n),
+                      2 => _seatStep(l10n),
+                      3 => _speakerStep(l10n),
+                      _ => _readyStep(l10n),
                     },
                   ),
                   Padding(
@@ -181,9 +212,8 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                       child: FilledButton(
                         onPressed: _primaryButton(l10n),
                         child: Text(switch (_step) {
-                          0 => l10n.next,
-                          1 => l10n.next,
-                          _ => l10n.startGame,
+                          4 => l10n.kutStartGame,
+                          _ => l10n.kutContinue,
                         }),
                       ),
                     ),
@@ -202,151 +232,332 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     return switch (_step) {
       0 => _seatOrder.length >= 2 ? () => setState(() => _step = 1) : null,
       1 => () => setState(() => _step = 2),
+      2 => _seatOrder.length >= 2 ? () => setState(() => _step = 3) : null,
+      3 => _firstSpeakerId != null ? () => setState(() => _step = 4) : null,
       _ => (_firstSpeakerId != null && _seatOrder.length >= 2) ? _start : null,
     };
   }
 
   Widget _playersStep(
           AppLocalizations l10n, AsyncValue<List<PlayerRecord>> players) =>
-      Column(children: [
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(children: [
-            Expanded(
-                child: Text(l10n.setupPlayers,
-                    style: Theme.of(context).textTheme.titleLarge)),
-            Text('${_seatOrder.length}'),
-          ]),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Text(l10n.kutSelectPlayersTitle,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold)),
         ),
         if (_seatOrder.isNotEmpty &&
             !KutEngine.isUsualPlayerCount(_seatOrder.length))
           Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(l10n.kutWarningOutOfRange,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(l10n.kutPlayerCountWarning(_seatOrder.length),
                 style: const TextStyle(color: Color(0xFFE8A33D))),
           ),
-        if (_seatOrder.isNotEmpty && _seatOrder.length < 2)
+        if (_seatOrder.length < 2)
           Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(l10n.invalidPlayerCount,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text(l10n.kutMinPlayers(_seatOrder.length),
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.error)),
           ),
         Expanded(
           child: players.when(
             data: (items) {
               final active = items.where((p) => !p.archived).toList();
-              if (active.isEmpty) {
-                return EmptyState(icon: Icons.people, message: l10n.noPlayers);
-              }
-              return ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                itemCount: active.length,
-                itemBuilder: (context, index) {
-                  final player = active[index];
-                  return BrandCard(
-                    child: CheckboxListTile(
-                      value: _seatOrder.contains(player.id),
-                      onChanged: (value) => _toggle(player, value ?? false),
-                      title: Text(player.fullName),
-                      secondary: PlayerAvatar(
-                          label: player.initials,
-                          colorIndex: player.colorIndex),
-                    ),
-                  );
-                },
+              return ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final player in active) ...[
+                    _selectRow(player),
+                    const SizedBox(height: 12),
+                  ],
+                  OutlinedButton.icon(
+                    onPressed: () => AppNavigator.pushUnique<void>(
+                        context, 'players', (_) => const PlayersScreen()),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.playersAdd),
+                  ),
+                ],
               );
             },
             error: (error, stack) => Center(child: Text(l10n.loadingError)),
             loading: () => const Center(child: CircularProgressIndicator()),
           ),
         ),
-        TextButton.icon(
-          onPressed: () => AppNavigator.pushUnique<void>(
-              context, 'players', (_) => const PlayersScreen()),
-          icon: const Icon(Icons.person_add_alt_1),
-          label: Text(l10n.addPlayer),
-        ),
       ]);
+
+  Widget _selectRow(PlayerRecord player) {
+    final order = _seatOrder.indexOf(player.id);
+    final checked = order >= 0;
+    final theme = Theme.of(context);
+    return Material(
+      color: checked
+          ? theme.colorScheme.primaryContainer
+          : theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _toggle(player, !checked),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(children: [
+            PlayerAvatar(label: player.initials, colorIndex: player.colorIndex),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Text(player.fullName,
+                    style: theme.textTheme.bodyLarge
+                        ?.copyWith(fontWeight: FontWeight.w500))),
+            if (checked)
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle, color: theme.colorScheme.primary),
+                child: Text('${order + 1}',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.onPrimary,
+                        fontWeight: FontWeight.bold)),
+              ),
+            Checkbox(
+                value: checked,
+                onChanged: (value) => _toggle(player, value ?? false)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  void _showSeriesDetails(
+      AppLocalizations l10n, String label, List<String> taskKeys) {
+    final total = taskKeys.length + 1;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title:
+            Text(l10n.kutSeriesDetailsTitle(label, l10n.kutGamesCount(total))),
+        content: SizedBox(
+          width: 460,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (var i = 0; i < taskKeys.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text('${i + 1}. ${kutTaskName(l10n, taskKeys[i])}',
+                          style: Theme.of(context).textTheme.bodyLarge),
+                    ),
+                  Text(
+                      '${taskKeys.length + 1}. ${kutTaskName(l10n, KutEngine.finalKey)}',
+                      style: Theme.of(context).textTheme.bodyLarge),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.kutSeriesDetailsNote,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ]),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.commonOk)),
+        ],
+      ),
+    );
+  }
+
+  Widget _radioCard({
+    required bool selected,
+    required VoidCallback onTap,
+    required Widget child,
+  }) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: BrandCard(
+        padding: const EdgeInsets.all(12),
+        backgroundColor: selected
+            ? theme.colorScheme.primaryContainer
+            : theme.colorScheme.surface,
+        onTap: onTap,
+        child: Row(children: [
+          Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              color: theme.colorScheme.primary),
+          const SizedBox(width: 8),
+          Expanded(child: child),
+        ]),
+      ),
+    );
+  }
 
   Widget _optionsStep(AppLocalizations l10n) {
     final customSeriesAsync = ref.watch(kutCustomSeriesProvider);
+    final customs = customSeriesAsync.value ?? const <CustomSery>[];
+    final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       children: [
-        Text(l10n.setupOptions, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 16),
-        Text(l10n.kutSeries, style: Theme.of(context).textTheme.titleSmall),
+        Text(l10n.kutSetupSeries,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        for (var id = 1; id <= 6; id++)
+          _radioCard(
+            selected: _selectedSeries == '$id',
+            onTap: () => setState(() {
+              _selectedSeries = '$id';
+              _selectedCustomSeriesId = null;
+            }),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.kutSeriesFormat(id),
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w600)),
+                      Text(
+                          l10n.kutGamesCount(
+                              KutEngine.totalRounds(KutEngine.seriesById(id))),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant)),
+                    ]),
+              ),
+              IconButton(
+                tooltip: l10n.kutDetails,
+                icon:
+                    Icon(Icons.info_rounded, color: theme.colorScheme.primary),
+                onPressed: () => _showSeriesDetails(
+                    l10n,
+                    l10n.kutSeriesFormat(id),
+                    KutEngine.seriesById(id).taskKeys),
+              ),
+            ]),
+          ),
         const SizedBox(height: 8),
-        RadioGroup<String>(
-          groupValue: _selectedSeries,
-          onChanged: (value) {
-            if (value == null) return;
-            setState(() {
-              _selectedSeries = value;
-              if (value.startsWith('custom:')) {
-                _selectedCustomSeriesId = int.tryParse(value.split(':').last);
-              }
-            });
-          },
-          child: Column(children: [
-            for (var id = 1; id <= 6; id++)
-              RadioListTile<String>(
-                value: id.toString(),
-                contentPadding: EdgeInsets.zero,
-                title: Text(switch (id) {
-                  1 => l10n.kutSeriesName1,
-                  2 => l10n.kutSeriesName2,
-                  3 => l10n.kutSeriesName3,
-                  4 => l10n.kutSeriesName4,
-                  5 => l10n.kutSeriesName5,
-                  _ => l10n.kutSeriesName6,
-                }),
-                subtitle: Text(l10n.gameRoundCount(
-                    KutEngine.totalRounds(KutEngine.seriesById(id)))),
+        Text(l10n.kutCustomSeriesTitle,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        if (customs.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(l10n.kutCustomEmpty,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
+        for (final s in customs)
+          _radioCard(
+            selected: _selectedSeries == 'custom:${s.id}',
+            onTap: () => setState(() {
+              _selectedSeries = 'custom:${s.id}';
+              _selectedCustomSeriesId = s.id;
+            }),
+            child: Row(children: [
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Flexible(
+                          child: Text(s.name,
+                              style: theme.textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w600)),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.secondaryContainer,
+                            borderRadius: BorderRadius.circular(50),
+                          ),
+                          child: Text(l10n.kutCustomBadge,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                  color: theme.colorScheme.onSecondaryContainer,
+                                  fontWeight: FontWeight.bold)),
+                        ),
+                      ]),
+                      Text(
+                          l10n.kutGamesCount(s.taskKeysJson
+                                  .split(',')
+                                  .where((k) => k.isNotEmpty)
+                                  .length +
+                              1),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant)),
+                    ]),
               ),
-            for (final s in customSeriesAsync.value ?? const <CustomSery>[])
-              RadioListTile<String>(
-                value: 'custom:${s.id}',
-                contentPadding: EdgeInsets.zero,
-                title: Text(s.name),
-                subtitle: Text(l10n.kutTaskCount(s.taskKeysJson
-                    .split(',')
-                    .where((k) => k.isNotEmpty)
-                    .length)),
-                secondary: IconButton(
-                  icon: Icon(Icons.delete,
-                      color: Theme.of(context).colorScheme.error),
-                  onPressed: () => _confirmDeleteSeries(l10n, s),
-                ),
+              IconButton(
+                tooltip: l10n.kutDetails,
+                icon:
+                    Icon(Icons.info_rounded, color: theme.colorScheme.primary),
+                onPressed: () => _showSeriesDetails(
+                    l10n,
+                    s.name,
+                    s.taskKeysJson
+                        .split(',')
+                        .where((k) => k.isNotEmpty)
+                        .toList()),
               ),
+              IconButton(
+                tooltip: l10n.commonDelete,
+                icon:
+                    Icon(Icons.delete_rounded, color: theme.colorScheme.error),
+                onPressed: () => _confirmDeleteSeries(l10n, s),
+              ),
+            ]),
+          ),
+        OutlinedButton.icon(
+          onPressed: () => _createCustomSeries(l10n),
+          icon: const Icon(Icons.add_rounded),
+          label: Text(l10n.kutCustomCreateButton),
+        ),
+        const SizedBox(height: 20),
+        Text(l10n.kutSetupMode,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        _radioCard(
+          selected: _config['mode'] == 'SELECTABLE',
+          onTap: () => setState(() => _config['mode'] = 'SELECTABLE'),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l10n.kutModeSelectable,
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w600)),
+            Text(l10n.kutModeSelectableSub,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ]),
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: () => _createCustomSeries(l10n),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.kutCustomSeriesCreate),
-          ),
+        _radioCard(
+          selected: _config['mode'] == 'SEQUENTIAL',
+          onTap: () => setState(() => _config['mode'] = 'SEQUENTIAL'),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l10n.kutModeSequential,
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w600)),
+            Text(l10n.kutModeSequentialSub,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ]),
         ),
-        const SizedBox(height: 16),
-        Text(l10n.gameMode, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          BrandChip(
-            label: l10n.modeSelectable,
-            selected: _config['mode'] == 'SELECTABLE',
-            onSelected: () => setState(() => _config['mode'] = 'SELECTABLE'),
-          ),
-          BrandChip(
-            label: l10n.modeSequential,
-            selected: _config['mode'] == 'SEQUENTIAL',
-            onSelected: () => setState(() => _config['mode'] = 'SEQUENTIAL'),
-          ),
-        ]),
-        const SizedBox(height: 16),
-        Text(l10n.kutIslerPenaltyPoints,
-            style: Theme.of(context).textTheme.titleSmall),
+        Text(l10n.kutIslerPenaltyTitle, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final points in const [25, 50, 75])
@@ -358,39 +569,47 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
             ),
         ]),
         const SizedBox(height: 8),
-        IntStepper(
-          value: int.tryParse(_config['islerPenalty'] ?? '') ??
-              KutEngine.defaultIslerPenaltyPoints,
-          min: 0,
-          max: 500,
-          onChanged: (v) => setState(() => _config['islerPenalty'] = '$v'),
-        ),
-        const SizedBox(height: 16),
-        Text(l10n.kutSpeakerBonus,
-            style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          BrandChip(
-            label: l10n.kutBonusDisabled,
-            selected: _config['speakerBonus'] != 'true',
-            onSelected: () => setState(() => _config['speakerBonus'] = 'false'),
+        Row(children: [
+          Expanded(child: Text(l10n.kutCustomPoints)),
+          IntStepper(
+            value: int.tryParse(_config['islerPenalty'] ?? '') ??
+                KutEngine.defaultIslerPenaltyPoints,
+            min: 0,
+            max: 500,
+            onChanged: (v) => setState(() => _config['islerPenalty'] = '$v'),
           ),
-          BrandChip(
-            label: l10n.kutBonusEnabled,
-            selected: _config['speakerBonus'] == 'true',
-            onSelected: () => setState(() => _config['speakerBonus'] = 'true'),
+        ]),
+        const SizedBox(height: 16),
+        Row(children: [
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l10n.kutSpeakerBonusTitle,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w600)),
+              Text(l10n.kutSpeakerBonusSub,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ]),
+          ),
+          Switch(
+            value: _config['speakerBonus'] == 'true',
+            onChanged: (v) => setState(() => _config['speakerBonus'] = '$v'),
           ),
         ]),
         if (_config['speakerBonus'] == 'true') ...[
           const SizedBox(height: 8),
-          IntStepper(
-            value: int.tryParse(_config['speakerBonusPoints'] ?? '') ??
-                KutEngine.defaultSpeakerBonusPoints,
-            min: 0,
-            max: 500,
-            onChanged: (v) =>
-                setState(() => _config['speakerBonusPoints'] = '$v'),
-          ),
+          Row(children: [
+            Expanded(child: Text(l10n.kutSpeakerBonusPoints)),
+            IntStepper(
+              value: int.tryParse(_config['speakerBonusPoints'] ?? '') ??
+                  KutEngine.defaultSpeakerBonusPoints,
+              min: 0,
+              max: 500,
+              onChanged: (v) =>
+                  setState(() => _config['speakerBonusPoints'] = '$v'),
+            ),
+          ]),
         ],
       ],
     );
@@ -401,12 +620,12 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(series.name),
-        content: Text(l10n.deleteGameConfirm),
+        title: Text(l10n.kutCustomDeleteTitle(series.name)),
+        content: Text(l10n.kutCustomDeleteConfirm),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel)),
+              child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
               child: Text(l10n.deleteGame)),
@@ -437,24 +656,31 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     }
   }
 
+  Map<int, PlayerRecord> _byId() {
+    final players = ref.watch(playersProvider).value ?? const <PlayerRecord>[];
+    return {for (final p in players) p.id: p};
+  }
+
   Widget _seatStep(AppLocalizations l10n) {
-    final playersAsync = ref.watch(playersProvider);
-    final players = playersAsync.value ?? const <PlayerRecord>[];
-    final byId = {for (final p in players) p.id: p};
+    final byId = _byId();
+    final theme = Theme.of(context);
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       children: [
-        Row(children: [
-          Expanded(
-              child: Text(l10n.kutSeatOrder,
-                  style: Theme.of(context).textTheme.titleLarge)),
-          TextButton.icon(
-            onPressed: _shuffle,
-            icon: const Icon(Icons.shuffle),
-            label: Text(l10n.kutShuffle),
-          ),
-        ]),
-        for (var i = 0; i < _seatOrder.length; i++)
+        Text(l10n.kutSeatOrderTitle,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        Text(l10n.kutSeatOrderSub,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: _shuffle,
+          icon: const Icon(Icons.shuffle_rounded),
+          label: Text(l10n.kutShuffle),
+        ),
+        const SizedBox(height: 12),
+        for (var i = 0; i < _seatOrder.length; i++) ...[
           BrandCard(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Row(children: [
@@ -466,50 +692,111 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
               IconButton(
                 tooltip: l10n.kutMoveUp,
                 onPressed: i == 0 ? null : () => _move(i, i - 1),
-                icon: const Icon(Icons.arrow_upward),
+                icon: const Icon(Icons.arrow_upward_rounded),
               ),
               IconButton(
                 tooltip: l10n.kutMoveDown,
                 onPressed:
                     i == _seatOrder.length - 1 ? null : () => _move(i, i + 1),
-                icon: const Icon(Icons.arrow_downward),
-              ),
-              IconButton(
-                tooltip: l10n.kutFirstSpeaker,
-                onPressed: () =>
-                    setState(() => _firstSpeakerId = _seatOrder[i]),
-                icon: Icon(
-                  Icons.record_voice_over,
-                  color: _firstSpeakerId == _seatOrder[i]
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
-                ),
+                icon: const Icon(Icons.arrow_downward_rounded),
               ),
             ]),
           ),
-        if (_firstSpeakerId == null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(l10n.kutFirstSpeaker,
-                style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+
+  Widget _speakerStep(AppLocalizations l10n) {
+    final byId = _byId();
+    final theme = Theme.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(l10n.kutFirstSpeakerTitle,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        Text(l10n.kutFirstSpeakerSub,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 12),
+        for (final id in _seatOrder)
+          _radioCard(
+            selected: _firstSpeakerId == id,
+            onTap: () => setState(() => _firstSpeakerId = id),
+            child: Row(children: [
+              PlayerAvatar(
+                  label: byId[id]?.initials ?? '?',
+                  colorIndex: byId[id]?.colorIndex ?? 0),
+              const SizedBox(width: 10),
+              Expanded(child: Text(byId[id]?.fullName ?? '')),
+            ]),
           ),
-        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  Widget _readyStep(AppLocalizations l10n) {
+    final byId = _byId();
+    final theme = Theme.of(context);
+    Widget row(String label, String value) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(children: [
+            Expanded(
+                child: Text(label,
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant))),
+            Text(value, style: theme.textTheme.bodyLarge),
+          ]),
+        );
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(l10n.kutReadyTitle,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
         BrandCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.kutSummary,
-                  style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Text('${l10n.kutSeries}: ${_selectedSeriesName(l10n)}'),
-              Text('${l10n.gameMode}: '
-                  '${_config['mode'] == 'SEQUENTIAL' ? l10n.modeSequential : l10n.modeSelectable}'),
-              Text('${l10n.kutIslerPenalty}: ${_config['islerPenalty']}'),
-              Text('${l10n.kutSpeakerBonus}: '
-                  '${_config['speakerBonus'] == 'true' ? l10n.kutBonusEnabled : l10n.kutBonusDisabled}'),
+              row(l10n.kutReadySeries, _selectedSeriesName(l10n)),
+              row(
+                  l10n.kutReadyMode,
+                  _config['mode'] == 'SEQUENTIAL'
+                      ? l10n.kutModeSequential
+                      : l10n.kutModeSelectable),
+              row(l10n.kutIslerPenaltyTitle, '${_config['islerPenalty']}'),
+              row(
+                  l10n.kutSpeakerBonusTitle,
+                  _config['speakerBonus'] == 'true'
+                      ? '${l10n.kutOn} (${_config['speakerBonusPoints']})'
+                      : l10n.kutOff),
+              row(l10n.kutReadyFirstSpeaker,
+                  byId[_firstSpeakerId]?.fullName ?? ''),
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        Text(l10n.kutReadyPlayers(_seatOrder.length),
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        for (var i = 0; i < _seatOrder.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(children: [
+              PlayerAvatar(
+                  label: byId[_seatOrder[i]]?.initials ?? '?',
+                  colorIndex: byId[_seatOrder[i]]?.colorIndex ?? 0),
+              const SizedBox(width: 10),
+              Expanded(child: Text(byId[_seatOrder[i]]?.fullName ?? '')),
+              if (_firstSpeakerId == _seatOrder[i])
+                Icon(Icons.record_voice_over_rounded,
+                    color: theme.colorScheme.primary),
+            ]),
+          ),
       ],
     );
   }
@@ -522,14 +809,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
       return series.where((s) => s.id == id).map((s) => s.name).firstOrNull ??
           l10n.kutCustomSeries;
     }
-    return switch (_selectedSeries) {
-      '1' => l10n.kutSeriesName1,
-      '2' => l10n.kutSeriesName2,
-      '3' => l10n.kutSeriesName3,
-      '4' => l10n.kutSeriesName4,
-      '5' => l10n.kutSeriesName5,
-      _ => l10n.kutSeriesName6,
-    };
+    return l10n.kutSeriesFormat(int.tryParse(_selectedSeries) ?? 1);
   }
 }
 
@@ -558,7 +838,7 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
     if (_saving) return;
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = l10n.kutCustomSeriesNameRequired);
+      setState(() => _error = l10n.kutCustomNameRequired);
       return;
     }
     if (_tasks.isEmpty) {
@@ -590,14 +870,14 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
     final remaining =
         KutEngine.regularTasks.where((t) => !_tasks.contains(t)).toList();
     return AlertDialog(
-      title: Text(l10n.kutCustomSeriesCreate),
+      title: Text(l10n.kutCustomCreateTitle),
       content: SizedBox(
         width: 460,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(
             controller: _nameController,
             autofocus: true,
-            decoration: InputDecoration(labelText: l10n.kutCustomSeriesName),
+            decoration: InputDecoration(labelText: l10n.kutCustomNameHint),
           ),
           const SizedBox(height: 12),
           if (_tasks.isNotEmpty) ...[
@@ -607,7 +887,7 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
               children: [
                 for (final task in _tasks)
                   InputChip(
-                    label: Text(task),
+                    label: Text(kutTaskName(l10n, task)),
                     onDeleted: () => setState(() => _tasks.remove(task)),
                   ),
               ],
@@ -622,8 +902,8 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
                 final task = remaining[index];
                 return ListTile(
                   dense: true,
-                  title: Text(task),
-                  trailing: const Icon(Icons.add),
+                  title: Text(kutTaskName(l10n, task)),
+                  trailing: const Icon(Icons.add_rounded),
                   onTap: () => setState(() => _tasks.add(task)),
                 );
               },
@@ -640,11 +920,11 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _saving ? null : () => _save(l10n),
-          child: Text(l10n.save),
+          child: Text(l10n.commonSave),
         ),
       ],
     );

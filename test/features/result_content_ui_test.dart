@@ -14,7 +14,8 @@ Widget localized(Widget child) => MaterialApp(
     );
 
 void main() {
-  testWidgets('beraberlik: iki oyuncunun toplamı eşit → "Tie game" başlığı', (tester) async {
+  testWidgets('beraberlik: iki oyuncunun toplamı eşit → "Tie game" başlığı',
+      (tester) async {
     tester.view.physicalSize = const Size(600, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -35,11 +36,12 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tie game'), findsOneWidget);
-    expect(find.text('Totals'), findsOneWidget);
+    expect(find.text('Tie'), findsOneWidget);
+    expect(find.text('Ada'), findsOneWidget);
   });
 
-  testWidgets('kazanan: tek oyuncunun toplamı yüksek → "Winner" başlığı', (tester) async {
+  testWidgets('kazanan: tek oyuncunun toplamı yüksek → "Winner" başlığı',
+      (tester) async {
     tester.view.physicalSize = const Size(600, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
