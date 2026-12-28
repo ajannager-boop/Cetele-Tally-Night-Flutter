@@ -8,6 +8,17 @@ abstract final class SyncEntity {
   static const round = 'round';
   static const customGame = 'customGame';
   static const customSeries = 'customSeries';
+
+  /// K2 paylaşım aynası (§5.3): üst düzey `sharedSessions/{id}` belgesi;
+  /// `data` belgenin düz alanlarıdır (sarmalayıcı yok).
+  static const sharedSession = 'sharedSession';
+
+  /// K2 paylaşılan el: `sharedSessions/{id}/rounds/{roundSyncId}`.
+  static const sharedRound = 'sharedRound';
+
+  /// K2 etiketi: `tags/{sessionSyncId}_{taggedUid}` (deterministik id,
+  /// aynı oyunda tekrar etiket kuralla engellenir).
+  static const tag = 'tag';
 }
 
 /// Bulut aynasındaki tek kayıt. Drift ana kaynak, Firestore aynadır (§3.1).
@@ -70,7 +81,8 @@ class SyncRecord {
 
 /// Son-yazan-kazanır (§3.4): [incoming] yereldeki [localUpdatedAt]'ten
 /// yeniyse uygulanır. Eşitse uygulanmaz (deterministik, döngü yok).
-bool shouldApplyRemote({required int localUpdatedAt, required SyncRecord incoming}) =>
+bool shouldApplyRemote(
+        {required int localUpdatedAt, required SyncRecord incoming}) =>
     incoming.updatedAt > localUpdatedAt;
 
 /// UUID v4 (istemci üretimi, §3.2).
@@ -79,8 +91,10 @@ String newSyncId([Random? random]) {
   final bytes = List<int>.generate(16, (_) => rng.nextInt(256));
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  String hex(int start, int end) =>
-      bytes.sublist(start, end).map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  String hex(int start, int end) => bytes
+      .sublist(start, end)
+      .map((b) => b.toRadixString(16).padLeft(2, '0'))
+      .join();
   return '${hex(0, 4)}-${hex(4, 6)}-${hex(6, 8)}-${hex(8, 10)}-${hex(10, 16)}';
 }
 
@@ -90,7 +104,8 @@ const tombstoneRetention = Duration(days: 90);
 
 bool isTombstoneExpired(SyncRecord record, DateTime now) =>
     record.deleted &&
-    now.millisecondsSinceEpoch - record.updatedAt > tombstoneRetention.inMilliseconds;
+    now.millisecondsSinceEpoch - record.updatedAt >
+        tombstoneRetention.inMilliseconds;
 
 /// İlk giriş birleştirme durumu (şartname v2 §3.5).
 enum FirstSyncSituation { bothEmpty, localOnly, cloudOnly, bothFull }

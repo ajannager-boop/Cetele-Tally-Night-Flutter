@@ -15,6 +15,7 @@ class UserProfile {
     this.displayName,
     this.photoUrl,
     this.searchable = true,
+    this.taggable = true,
   });
 
   final String uid;
@@ -23,6 +24,9 @@ class UserProfile {
   final String? displayName;
   final String? photoUrl;
   final bool searchable;
+
+  /// Etiketlenmeye izin (§5.3): kapatılırsa yeni etiket kuralla reddedilir.
+  final bool taggable;
 
   String get displayLabel =>
       (displayName == null || displayName!.trim().isEmpty)
@@ -36,6 +40,7 @@ class UserProfile {
         'displayName': displayName,
         'photoUrl': photoUrl,
         'searchable': searchable,
+        'taggable': taggable,
       };
 
   static UserProfile fromCardJson(Map<String, dynamic> d) => UserProfile(
@@ -45,6 +50,7 @@ class UserProfile {
         displayName: d['displayName'] as String?,
         photoUrl: d['photoUrl'] as String?,
         searchable: d['searchable'] as bool? ?? true,
+        taggable: d['taggable'] as bool? ?? true,
       );
 }
 
@@ -63,8 +69,11 @@ class ProfileException implements Exception {
 String normalizeUsername(String raw) {
   var value = searchFold(raw.trim().replaceFirst(RegExp(r'^@'), ''));
   value = value.replaceAll(RegExp(r'[^a-z0-9_]'), '_');
-  value = value.replaceAll(RegExp(r'_+'), '_').replaceAll(RegExp(r'^_+|_+$'), '');
-  if (value.length > 20) value = value.substring(0, 20).replaceAll(RegExp(r'_+$'), '');
+  value =
+      value.replaceAll(RegExp(r'_+'), '_').replaceAll(RegExp(r'^_+|_+$'), '');
+  if (value.length > 20) {
+    value = value.substring(0, 20).replaceAll(RegExp(r'_+$'), '');
+  }
   return value;
 }
 
@@ -87,8 +96,9 @@ const codeAlphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 String generateUserCode([Random? random]) {
   final rng = random ?? Random.secure();
-  final chars = List.generate(
-      6, (_) => codeAlphabet[rng.nextInt(codeAlphabet.length)]).join();
+  final chars =
+      List.generate(6, (_) => codeAlphabet[rng.nextInt(codeAlphabet.length)])
+          .join();
   return 'CT-$chars';
 }
 
@@ -110,6 +120,7 @@ abstract interface class ProfileService {
     required bool searchable,
   });
   Future<void> setSearchable(UserProfile profile, bool searchable);
+  Future<void> setTaggable(UserProfile profile, bool taggable);
 
   /// Prefix arama (§4.0): min 3 karakter, en fazla 10, searchable=false
   /// ve kendisi sonuçta çıkmaz. Boş/kısa sorguda sorgu bile yapılmaz.
@@ -122,9 +133,12 @@ abstract interface class ProfileService {
 
 class FirestoreProfileService implements ProfileService {
   FirestoreProfileService([FirebaseFirestore? firestore])
-      : _db = firestore ?? FirebaseFirestore.instance;
+      : _firestore = firestore;
 
-  final FirebaseFirestore _db;
+  final FirebaseFirestore? _firestore;
+
+  // Tembel: kurulum Firebase başlatılmadan da güvenli (test/erken açılış).
+  FirebaseFirestore get _db => _firestore ?? FirebaseFirestore.instance;
 
   @override
   Future<UserProfile?> loadProfile(String uid) async {
@@ -175,7 +189,8 @@ class FirestoreProfileService implements ProfileService {
       );
       final now = DateTime.now().millisecondsSinceEpoch;
       final batch = _db.batch();
-      batch.set(_db.collection('usernames').doc(normalized), profile.toCardJson());
+      batch.set(
+          _db.collection('usernames').doc(normalized), profile.toCardJson());
       batch.set(_db.collection('codes').doc(code), {'uid': user.uid});
       batch.set(_db.collection('users').doc(user.uid), {
         'displayName': user.displayName,
@@ -183,6 +198,7 @@ class FirestoreProfileService implements ProfileService {
         'username': normalized,
         'code': code,
         'searchable': searchable,
+        'taggable': true,
         'createdAt': now,
         'updatedAt': now,
       });
@@ -211,6 +227,18 @@ class FirestoreProfileService implements ProfileService {
     });
     batch.update(_db.collection('usernames').doc(profile.username),
         {'searchable': searchable});
+    await batch.commit();
+  }
+
+  @override
+  Future<void> setTaggable(UserProfile profile, bool taggable) async {
+    final batch = _db.batch();
+    batch.update(_db.collection('users').doc(profile.uid), {
+      'taggable': taggable,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    });
+    batch.update(_db.collection('usernames').doc(profile.username),
+        {'taggable': taggable});
     await batch.commit();
   }
 

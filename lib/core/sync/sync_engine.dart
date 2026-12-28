@@ -22,9 +22,25 @@ class SyncEngine {
     return {for (final r in rows) r.syncId: r};
   }
 
-  Future<String> _syncIdFor(String entityType, int localId, int updatedAt) async {
+  /// Yerel kaydın bulut kimliği; yoksa üretip eşlemeye yazar (§3.2).
+  /// K2 paylaşım aynası oturum kimliğini buradan alır.
+  Future<String> ensureSyncId(String entityType, int localId) =>
+      _syncIdFor(entityType, localId, _now());
+
+  /// Var olan eşleme; yoksa null (üretmez).
+  Future<String?> syncIdOf(String entityType, int localId) async {
+    final row = await (_db.select(_db.syncMap)
+          ..where((m) =>
+              m.entityType.equals(entityType) & m.localId.equals(localId)))
+        .getSingleOrNull();
+    return row?.syncId;
+  }
+
+  Future<String> _syncIdFor(
+      String entityType, int localId, int updatedAt) async {
     final existing = await (_db.select(_db.syncMap)
-          ..where((m) => m.entityType.equals(entityType) & m.localId.equals(localId)))
+          ..where((m) =>
+              m.entityType.equals(entityType) & m.localId.equals(localId)))
         .getSingleOrNull();
     if (existing != null) return existing.syncId;
     final syncId = newSyncId();
@@ -69,7 +85,11 @@ class SyncEngine {
         entityType: SyncEntity.customGame,
         updatedAt: g.createdAt,
         deviceId: deviceId,
-        data: {'name': g.name, 'configJson': g.configJson, 'createdAt': g.createdAt},
+        data: {
+          'name': g.name,
+          'configJson': g.configJson,
+          'createdAt': g.createdAt
+        },
       ));
     }
     for (final s in await _db.select(_db.customSeries).get()) {
@@ -78,7 +98,11 @@ class SyncEngine {
         entityType: SyncEntity.customSeries,
         updatedAt: s.createdAt,
         deviceId: deviceId,
-        data: {'name': s.name, 'taskKeysJson': s.taskKeysJson, 'createdAt': s.createdAt},
+        data: {
+          'name': s.name,
+          'taskKeysJson': s.taskKeysJson,
+          'createdAt': s.createdAt
+        },
       ));
     }
     for (final session in await _db.select(_db.gameSessions).get()) {
@@ -99,6 +123,8 @@ class SyncEngine {
           'status': session.status,
           'createdAt': session.createdAt,
           'finishedAt': session.finishedAt,
+          'sharingEnabled': session.sharingEnabled,
+          'sharedOwnerUid': session.sharedOwnerUid,
           'participants': [
             for (final seat in seats)
               {
@@ -181,7 +207,8 @@ class SyncEngine {
 
   Future<int> pendingCount() async {
     final count = _db.syncOutbox.id.count();
-    final row = await (_db.selectOnly(_db.syncOutbox)..addColumns([count])).getSingle();
+    final row =
+        await (_db.selectOnly(_db.syncOutbox)..addColumns([count])).getSingle();
     return row.read(count) ?? 0;
   }
 
@@ -195,17 +222,49 @@ class SyncEngine {
     final records = rows.map((r) => SyncRecord.decode(r.payloadJson)).toList();
     try {
       await _gateway.push(uid, records);
-    } catch (_) {
-      await _db.batch((batch) {
-        for (final row in rows) {
-          batch.update(
-            _db.syncOutbox,
-            SyncOutboxCompanion(attempts: Value(row.attempts + 1)),
-            where: (o) => o.id.equals(row.id),
-          );
+    } catch (e) {
+      // Batch tek kayıt yüzünden reddedildiyse (örn. engellenen etiket,
+      // kuralla reddedilen ayna) kuyruk zehirlenmesin: tek tek dene,
+      // kalıcı reddedilen (permission-denied) kaydı düşür, geçici
+      // hatada kaydı kuyrukta bırak.
+      if (!'$e'.contains('permission-denied')) {
+        await _db.batch((batch) {
+          for (final row in rows) {
+            batch.update(
+              _db.syncOutbox,
+              SyncOutboxCompanion(attempts: Value(row.attempts + 1)),
+              where: (o) => o.id.equals(row.id),
+            );
+          }
+        });
+        rethrow;
+      }
+      var sent = 0;
+      Object? lastError;
+      for (var i = 0; i < rows.length; i++) {
+        try {
+          await _gateway.push(uid, [records[i]]);
+          sent++;
+          await (_db.delete(_db.syncOutbox)
+                ..where((o) => o.id.equals(rows[i].id)))
+              .go();
+        } catch (singleError) {
+          if ('$singleError'.contains('permission-denied')) {
+            // Kalıcı ret: kayıt düşürülür, kuyruk ilerler.
+            await (_db.delete(_db.syncOutbox)
+                  ..where((o) => o.id.equals(rows[i].id)))
+                .go();
+          } else {
+            lastError = singleError;
+            await (_db.update(_db.syncOutbox)
+                  ..where((o) => o.id.equals(rows[i].id)))
+                .write(
+                    SyncOutboxCompanion(attempts: Value(rows[i].attempts + 1)));
+          }
         }
-      });
-      rethrow;
+      }
+      if (lastError != null) throw lastError;
+      return sent;
     }
     await (_db.delete(_db.syncOutbox)
           ..where((o) => o.id.isIn(rows.map((r) => r.id).toList())))
@@ -231,12 +290,13 @@ class SyncEngine {
       SyncEntity.session,
       SyncEntity.round,
     ];
-    final sorted = [...remote]
-      ..sort((a, b) => order.indexOf(a.entityType).compareTo(order.indexOf(b.entityType)));
+    final sorted = [...remote]..sort((a, b) =>
+        order.indexOf(a.entityType).compareTo(order.indexOf(b.entityType)));
     for (final record in sorted) {
       final local = map[record.syncId];
       if (local != null &&
-          !shouldApplyRemote(localUpdatedAt: local.updatedAt, incoming: record)) {
+          !shouldApplyRemote(
+              localUpdatedAt: local.updatedAt, incoming: record)) {
         continue;
       }
       await _applyOne(record, local?.localId);
@@ -274,8 +334,7 @@ class SyncEngine {
           linkedUsername: Value(d['linkedUsername'] as String?),
           linkedCode: Value(d['linkedCode'] as String?),
         );
-        final id = localId ??
-            await _db.into(_db.players).insert(companion);
+        final id = localId ?? await _db.into(_db.players).insert(companion);
         if (localId != null) {
           await (_db.update(_db.players)..where((p) => p.id.equals(localId)))
               .write(companion);
@@ -284,7 +343,9 @@ class SyncEngine {
       case SyncEntity.customGame:
         if (r.deleted) {
           if (localId != null) {
-            await (_db.delete(_db.customGames)..where((g) => g.id.equals(localId))).go();
+            await (_db.delete(_db.customGames)
+                  ..where((g) => g.id.equals(localId)))
+                .go();
           }
           await _remember(r, localId ?? 0);
           return;
@@ -296,14 +357,17 @@ class SyncEngine {
         );
         final id = localId ?? await _db.into(_db.customGames).insert(companion);
         if (localId != null) {
-          await (_db.update(_db.customGames)..where((g) => g.id.equals(localId)))
+          await (_db.update(_db.customGames)
+                ..where((g) => g.id.equals(localId)))
               .write(companion);
         }
         await _remember(r, id);
       case SyncEntity.customSeries:
         if (r.deleted) {
           if (localId != null) {
-            await (_db.delete(_db.customSeries)..where((g) => g.id.equals(localId))).go();
+            await (_db.delete(_db.customSeries)
+                  ..where((g) => g.id.equals(localId)))
+                .go();
           }
           await _remember(r, localId ?? 0);
           return;
@@ -313,16 +377,20 @@ class SyncEngine {
           taskKeysJson: Value(d['taskKeysJson']! as String),
           createdAt: Value((d['createdAt'] as num?)?.toInt() ?? r.updatedAt),
         );
-        final id = localId ?? await _db.into(_db.customSeries).insert(companion);
+        final id =
+            localId ?? await _db.into(_db.customSeries).insert(companion);
         if (localId != null) {
-          await (_db.update(_db.customSeries)..where((g) => g.id.equals(localId)))
+          await (_db.update(_db.customSeries)
+                ..where((g) => g.id.equals(localId)))
               .write(companion);
         }
         await _remember(r, id);
       case SyncEntity.session:
         if (r.deleted) {
           if (localId != null) {
-            await (_db.delete(_db.gameSessions)..where((s) => s.id.equals(localId))).go();
+            await (_db.delete(_db.gameSessions)
+                  ..where((s) => s.id.equals(localId)))
+                .go();
           }
           await _remember(r, localId ?? 0);
           return;
@@ -333,10 +401,14 @@ class SyncEngine {
           status: Value(d['status'] as String? ?? 'ACTIVE'),
           createdAt: Value((d['createdAt'] as num?)?.toInt() ?? r.updatedAt),
           finishedAt: Value((d['finishedAt'] as num?)?.toInt()),
+          sharingEnabled: Value(d['sharingEnabled'] as bool? ?? false),
+          sharedOwnerUid: Value(d['sharedOwnerUid'] as String?),
         );
-        final id = localId ?? await _db.into(_db.gameSessions).insert(companion);
+        final id =
+            localId ?? await _db.into(_db.gameSessions).insert(companion);
         if (localId != null) {
-          await (_db.update(_db.gameSessions)..where((s) => s.id.equals(localId)))
+          await (_db.update(_db.gameSessions)
+                ..where((s) => s.id.equals(localId)))
               .write(companion);
         }
         // Katılımcılar yalnız yeni oturumda kurulur; mevcut oturumda
@@ -365,7 +437,8 @@ class SyncEngine {
         if (sessionLocal == null || sessionLocal == 0) return;
         if (r.deleted) {
           if (localId != null) {
-            await (_db.delete(_db.rounds)..where((x) => x.id.equals(localId))).go();
+            await (_db.delete(_db.rounds)..where((x) => x.id.equals(localId)))
+                .go();
           }
           await _remember(r, localId ?? 0);
           return;

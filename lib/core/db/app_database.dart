@@ -22,13 +22,22 @@ class GameSessions extends Table {
   TextColumn get status => text().withDefault(const Constant('ACTIVE'))();
   IntColumn get createdAt => integer()();
   IntColumn get finishedAt => integer().nullable()();
+
+  /// Paylaşım/etiketleme (şartname v2 §5): bağlı oyuncu varsa kurulumda
+  /// varsayılan açık; sahip kapatabilir. [sharedOwnerUid] aynayı yazan
+  /// hesabı kilitler; çıkış yapılırsa paylaşım duraklatılır (§5.4).
+  BoolColumn get sharingEnabled =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get sharedOwnerUid => text().nullable()();
 }
 
 @TableIndex(name: 'session_players_player_id_idx', columns: {#playerId})
 class SessionPlayers extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get sessionId => integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
-  IntColumn get playerId => integer().references(Players, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sessionId =>
+      integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get playerId =>
+      integer().references(Players, #id, onDelete: KeyAction.cascade)();
   IntColumn get seatOrder => integer()();
   IntColumn get teamIndex => integer().nullable()();
 
@@ -38,21 +47,28 @@ class SessionPlayers extends Table {
       ];
 }
 
-@TableIndex(name: 'rounds_session_round_idx', columns: {#sessionId, #roundIndex}, unique: true)
+@TableIndex(
+    name: 'rounds_session_round_idx',
+    columns: {#sessionId, #roundIndex},
+    unique: true)
 class Rounds extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get sessionId => integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sessionId =>
+      integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
   IntColumn get roundIndex => integer()();
   TextColumn get metaJson => text().withDefault(const Constant('{}'))();
   TextColumn get note => text().nullable()();
   IntColumn get createdAt => integer()();
 }
 
-@TableIndex(name: 'score_entries_session_player_idx', columns: {#sessionPlayerId})
+@TableIndex(
+    name: 'score_entries_session_player_idx', columns: {#sessionPlayerId})
 class ScoreEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get roundId => integer().references(Rounds, #id, onDelete: KeyAction.cascade)();
-  IntColumn get sessionPlayerId => integer().references(SessionPlayers, #id, onDelete: KeyAction.cascade)();
+  IntColumn get roundId =>
+      integer().references(Rounds, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sessionPlayerId =>
+      integer().references(SessionPlayers, #id, onDelete: KeyAction.cascade)();
   IntColumn get points => integer()();
   TextColumn get breakdownJson => text().withDefault(const Constant('{}'))();
   IntColumn get createdAt => integer()();
@@ -65,11 +81,14 @@ class ScoreEntries extends Table {
 }
 
 @TableIndex(name: 'penalty_entries_round_idx', columns: {#roundId})
-@TableIndex(name: 'penalty_entries_session_player_idx', columns: {#sessionPlayerId})
+@TableIndex(
+    name: 'penalty_entries_session_player_idx', columns: {#sessionPlayerId})
 class PenaltyEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get roundId => integer().references(Rounds, #id, onDelete: KeyAction.cascade)();
-  IntColumn get sessionPlayerId => integer().references(SessionPlayers, #id, onDelete: KeyAction.cascade)();
+  IntColumn get roundId =>
+      integer().references(Rounds, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sessionPlayerId =>
+      integer().references(SessionPlayers, #id, onDelete: KeyAction.cascade)();
   TextColumn get typeKey => text()();
   TextColumn get label => text()();
   IntColumn get points => integer()();
@@ -93,7 +112,8 @@ class CustomGames extends Table {
 @TableIndex(name: 'audit_logs_session_idx', columns: {#sessionId})
 class AuditLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get sessionId => integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get sessionId =>
+      integer().references(GameSessions, #id, onDelete: KeyAction.cascade)();
   IntColumn get roundIndex => integer()();
   IntColumn get playerId => integer()();
   TextColumn get field => text()();
@@ -136,7 +156,9 @@ class SyncOutbox extends Table {
   AuditLogs,
   SyncMap,
   SyncOutbox,
-], daos: [PlayerDao])
+], daos: [
+  PlayerDao
+])
 class AppDatabase extends _$AppDatabase {
   AppDatabase()
       : super(driftDatabase(
@@ -154,7 +176,7 @@ class AppDatabase extends _$AppDatabase {
   PlayerDao get playerDao => PlayerDao(this);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -171,6 +193,20 @@ class AppDatabase extends _$AppDatabase {
             await migrator.addColumn(players, players.linkedUid);
             await migrator.addColumn(players, players.linkedUsername);
             await migrator.addColumn(players, players.linkedCode);
+          }
+          if (from < 8) {
+            // Eski fixture/kısmi DB'lerde tablo olmayabilir; gerçek
+            // DB'lerde game_sessions ilk sürümden beri vardır.
+            final tables = await customSelect(
+              "SELECT name FROM sqlite_master WHERE type = 'table' "
+              "AND name = 'game_sessions'",
+            ).get();
+            if (tables.isNotEmpty) {
+              await migrator.addColumn(
+                  gameSessions, gameSessions.sharingEnabled);
+              await migrator.addColumn(
+                  gameSessions, gameSessions.sharedOwnerUid);
+            }
           }
         },
         beforeOpen: (details) async {
@@ -202,9 +238,11 @@ class PlayerDao extends DatabaseAccessor<AppDatabase> with _$PlayerDaoMixin {
 
   Future<List<Player>> getAllOnce() => select(players).get();
 
-  Future<Player?> getById(int id) => (select(players)..where((p) => p.id.equals(id))).getSingleOrNull();
+  Future<Player?> getById(int id) =>
+      (select(players)..where((p) => p.id.equals(id))).getSingleOrNull();
 
-  Future<int> insertPlayer(PlayersCompanion player) => into(players).insert(player);
+  Future<int> insertPlayer(PlayersCompanion player) =>
+      into(players).insert(player);
 
   Future<void> updatePlayer(Player player) => update(players).replace(player);
 

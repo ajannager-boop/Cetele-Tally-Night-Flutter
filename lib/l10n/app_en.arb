@@ -1739,5 +1739,87 @@
   "playerLinkConfirmTitle": "Add this person as a player?",
   "playerLinkedBadge": "Linked account",
   "playerUnlinkAction": "Remove account link",
-  "playerAlreadyLinked": "This account is already in your player list."
+  "playerAlreadyLinked": "This account is already in your player list.",
+  "sharingSetupTitle": "Share scores with linked players",
+  "sharingSetupBody": "Linked players get tagged; those who accept watch the scores live, read-only, on their own device. Only you enter scores.",
+  "sharingSetupGuest": "Sharing needs Google sign-in; in a guest game scores stay only on this device.",
+  "sharingOn": "Sharing on",
+  "sharingOff": "Sharing off",
+  "sharingPausedGuest": "Sharing is paused: it resumes when you sign in. Scores stay only on this device for now.",
+  "sharingOwnerNote": "Tagged players see scores live once they accept; only you enter scores.",
+  "sharingWithdrawn": "Sharing withdrawn; viewers can no longer see the scores.",
+  "tagStatusPending": "Tag pending",
+  "tagStatusAccepted": "Accepted · watching live",
+  "tagStatusRejected": "Declined the tag",
+  "tagStatusRemoved": "Removed the tag",
+  "tagStatusNone": "Tag could not be sent",
+  "tagsTitle": "Tags",
+  "tagsEmpty": "No tags yet. When someone tags you in a game it shows up here.",
+  "tagsPendingSection": "Pending tags",
+  "tagsAcceptedSection": "Accepted",
+  "tagsPastSection": "Past",
+  "tagInvitedYou": "{name} tagged you in a game",
+  "@tagInvitedYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagAccept": "Accept",
+  "tagReject": "Decline",
+  "tagRemove": "Remove tag",
+  "tagRemoveConfirm": "You will no longer see this game, and you cannot be tagged in it again.",
+  "tagHiddenNote": "Scores and players stay hidden until you accept.",
+  "joinedGamesTitle": "Games I joined",
+  "joinedGamesEmpty": "Tags you accept show up here with live scores.",
+  "sharedLive": "Live",
+  "sharedFinished": "Finished",
+  "sharedEnded": "Sharing ended",
+  "sharedEndedBody": "The game owner withdrew sharing; scores are no longer visible.",
+  "sharedReadOnly": "Read-only · only the owner enters scores",
+  "sharedLastUpdate": "Last updated: {date}",
+  "@sharedLastUpdate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedTotals": "Totals",
+  "sharedRounds": "Hands",
+  "sharedFinalTable": "Final scoreboard",
+  "sharedRoundLabel": "Hand {n}",
+  "@sharedRoundLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedOwnerLabel": "Game owner: {name}",
+  "@sharedOwnerLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedLeave": "Leave game",
+  "profileTaggableTitle": "Allow being tagged",
+  "profileTaggableBody": "If off, nobody can tag you in a new game; your existing tags are unaffected.",
+  "blockAction": "Block",
+  "unblockAction": "Unblock",
+  "blockedTitle": "Blocked people",
+  "blockedEmpty": "You have not blocked anyone.",
+  "blockConfirmBody": "{name} cannot tag you, and you cannot tag them.",
+  "@blockConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockDone": "Blocked.",
+  "unblockDone": "Block removed."
 }

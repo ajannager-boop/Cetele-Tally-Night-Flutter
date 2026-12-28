@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/settings/settings.dart';
 import 'core/sync/sync_service.dart';
 import 'features/account/account_service.dart';
+import 'features/sharing/sharing_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_navigator.dart';
 import 'features/home/home_screen.dart';
@@ -24,7 +25,10 @@ class CeteleApp extends ConsumerWidget {
     ref.listen(accountUserProvider, (previous, next) {
       final uid = next.value?.uid;
       if (uid != null && previous?.value?.uid != uid) {
-        runSync(ref, uid);
+        runSync(ref, uid).then((_) {
+          // Duraklatılmış paylaşım girişle kaldığı yerden sürer (§5.4).
+          ref.read(sharingServiceProvider).refreshAllSharing();
+        });
       }
     });
 

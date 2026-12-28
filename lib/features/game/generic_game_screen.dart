@@ -23,6 +23,7 @@ import 'panels/okey_classic_panel.dart';
 import 'panels/pisti_panel.dart';
 import 'panels/tavla_panel.dart';
 import '../result/result_screen.dart';
+import '../sharing/sharing_widgets.dart';
 import '../result/share_card.dart';
 
 /// Skorsuz oyun ekranı iskeleti (§5): oturum snapshot'ı yüklenir, oyuncu
@@ -1337,6 +1338,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                         fontWeight: FontWeight.bold,
                         color: Theme.of(context).colorScheme.primary)),
               ),
+            OwnerSharingCard(snapshot: snap),
             // Android >=840dp: iki sütun (tablo + giriş paneli 400dp).
             if (expanded)
               Row(

@@ -78,6 +78,8 @@ class _FakeProfileService implements ProfileService {
   @override
   Future<void> setSearchable(UserProfile profile, bool searchable) async {}
   @override
+  Future<void> setTaggable(UserProfile profile, bool taggable) async {}
+  @override
   Future<List<UserProfile>> searchByUsername(String query,
       {required String selfUid}) async {
     searchCalls++;

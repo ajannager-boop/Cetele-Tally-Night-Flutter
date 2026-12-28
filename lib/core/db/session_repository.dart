@@ -84,10 +84,23 @@ class ActiveSessionSummary {
   Map<String, String> get config => MetaCodec.decode(session.configJson);
 }
 
+/// Oturum değişikliği bildirimi (K2 paylaşım aynası): skor/el/durum
+/// değişince paylaşım servisi aynayı senkron kuyruğuna yazar. Silmede
+/// [deleted] true ve paylaşım bilgileri silme öncesi değerlerdir.
+typedef SessionChangedCallback = void Function(
+  int sessionId, {
+  bool deleted,
+  bool sharingEnabled,
+  String? sharedOwnerUid,
+});
+
 class SessionRepository {
-  const SessionRepository(this._db);
+  const SessionRepository(this._db, {this.onSessionChanged});
 
   final AppDatabase _db;
+  final SessionChangedCallback? onSessionChanged;
+
+  void _notify(int sessionId) => onSessionChanged?.call(sessionId);
 
   Future<(int sessionId, Map<int, int> sessionPlayerIdByPlayerId)>
       createSession({
@@ -95,13 +108,17 @@ class SessionRepository {
     required List<PlayerRecord> playersSeatOrder,
     required Map<String, String> config,
     int? createdAt,
+    bool sharingEnabled = false,
+    String? sharedOwnerUid,
   }) async {
-    return _db.transaction(() async {
+    final result = await _db.transaction(() async {
       final sessionId = await _db.into(_db.gameSessions).insert(
             GameSessionsCompanion.insert(
               gameType: gameType,
               configJson: Value(MetaCodec.encode(config)),
               createdAt: createdAt ?? DateTime.now().millisecondsSinceEpoch,
+              sharingEnabled: Value(sharingEnabled),
+              sharedOwnerUid: Value(sharedOwnerUid),
             ),
           );
       final mapping = <int, int>{};
@@ -118,6 +135,21 @@ class SessionRepository {
       }
       return (sessionId, mapping);
     });
+    _notify(result.$1);
+    return result;
+  }
+
+  /// Paylaşımı aç/kapat (§5.1, §5.3 geri alma). Sahip uid'i açılışta
+  /// kilitlenir; kapatmada ayna tombstone'u paylaşım servisince yazılır.
+  Future<void> setSharing(int sessionId,
+      {required bool enabled, String? ownerUid}) async {
+    await (_db.update(_db.gameSessions)
+          ..where((session) => session.id.equals(sessionId)))
+        .write(GameSessionsCompanion(
+      sharingEnabled: Value(enabled),
+      sharedOwnerUid: Value(ownerUid),
+    ));
+    _notify(sessionId);
   }
 
   Future<int> createRound({
@@ -200,17 +232,23 @@ class SessionRepository {
     required String label,
     required int points,
     int? timestamp,
-  }) =>
-      _db.into(_db.penaltyEntries).insert(
-            PenaltyEntriesCompanion.insert(
-              roundId: roundId,
-              sessionPlayerId: sessionPlayerId,
-              typeKey: typeKey,
-              label: label,
-              points: points,
-              createdAt: timestamp ?? DateTime.now().millisecondsSinceEpoch,
-            ),
-          );
+  }) async {
+    final id = await _db.into(_db.penaltyEntries).insert(
+          PenaltyEntriesCompanion.insert(
+            roundId: roundId,
+            sessionPlayerId: sessionPlayerId,
+            typeKey: typeKey,
+            label: label,
+            points: points,
+            createdAt: timestamp ?? DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+    final round = await (_db.select(_db.rounds)
+          ..where((row) => row.id.equals(roundId)))
+        .getSingleOrNull();
+    if (round != null) _notify(round.sessionId);
+    return id;
+  }
 
   /// El kaydını tek transaction'da yazar: tur (meta birleşimiyle) +
   /// skorlar + ek ceza kalemleri + isteğe bağlı config güncellemesi.
@@ -225,8 +263,8 @@ class SessionRepository {
     List<({int sessionPlayerId, String typeKey, String label, int points})>
         extraPenalties = const [],
     Map<String, String>? configUpdate,
-  }) {
-    return _db.transaction(() async {
+  }) async {
+    final roundId = await _db.transaction(() async {
       final existing = await (_db.select(_db.rounds)
             ..where((row) =>
                 row.sessionId.equals(sessionId) &
@@ -296,11 +334,22 @@ class SessionRepository {
       }
       return roundId;
     });
+    _notify(sessionId);
+    return roundId;
   }
 
   Future<void> deletePenalty(int id) async {
+    final penalty = await (_db.select(_db.penaltyEntries)
+          ..where((row) => row.id.equals(id)))
+        .getSingleOrNull();
     await (_db.delete(_db.penaltyEntries)..where((row) => row.id.equals(id)))
         .go();
+    if (penalty != null) {
+      final round = await (_db.select(_db.rounds)
+            ..where((row) => row.id.equals(penalty.roundId)))
+          .getSingleOrNull();
+      if (round != null) _notify(round.sessionId);
+    }
   }
 
   Future<void> finishSession(int sessionId, {int? timestamp}) async {
@@ -310,6 +359,7 @@ class SessionRepository {
       status: const Value('FINISHED'),
       finishedAt: Value(timestamp ?? DateTime.now().millisecondsSinceEpoch),
     ));
+    _notify(sessionId);
   }
 
   Future<void> reopenSession(int sessionId) async {
@@ -319,6 +369,7 @@ class SessionRepository {
       status: Value('ACTIVE'),
       finishedAt: Value(null),
     ));
+    _notify(sessionId);
   }
 
   Future<void> updateConfig(int sessionId, Map<String, String> config) async {
@@ -329,9 +380,18 @@ class SessionRepository {
   }
 
   Future<void> deleteSession(int sessionId) async {
+    final session = await (_db.select(_db.gameSessions)
+          ..where((row) => row.id.equals(sessionId)))
+        .getSingleOrNull();
     await (_db.delete(_db.gameSessions)
           ..where((session) => session.id.equals(sessionId)))
         .go();
+    if (session != null) {
+      onSessionChanged?.call(sessionId,
+          deleted: true,
+          sharingEnabled: session.sharingEnabled,
+          sharedOwnerUid: session.sharedOwnerUid);
+    }
   }
 
   Future<SessionSnapshot?> loadSnapshot(int sessionId) async {
@@ -357,6 +417,9 @@ class SessionRepository {
         lastName: player.lastName,
         colorIndex: player.colorIndex,
         archived: player.archived,
+        linkedUid: player.linkedUid,
+        linkedUsername: player.linkedUsername,
+        linkedCode: player.linkedCode,
       ));
       mapping[player.id] = member.id;
     }
@@ -459,7 +522,7 @@ class SessionRepository {
 
   Future<int?> undoLatestScoredRound(int sessionId,
       {int? expectedRoundIndex}) async {
-    return _db.transaction(() async {
+    final result = await _db.transaction(() async {
       final snapshot = await loadSnapshot(sessionId);
       if (snapshot == null) return null;
       final candidates = snapshot.rounds.where((round) =>
@@ -483,13 +546,15 @@ class SessionRepository {
       }
       return round.roundIndex;
     });
+    if (result != null) _notify(sessionId);
+    return result;
   }
 
   /// Küt undo keeps the round and work penalties for entering the same deal
   /// again. Only that round's scores and speaker bonus are removed.
   Future<int?> undoLatestKutRound(int sessionId,
       {int? expectedRoundIndex}) async {
-    return _db.transaction(() async {
+    final result = await _db.transaction(() async {
       final snapshot = await loadSnapshot(sessionId);
       if (snapshot == null || snapshot.session.gameType != 'KUT') return null;
       final candidates =
@@ -514,6 +579,8 @@ class SessionRepository {
       }
       return round.roundIndex;
     });
+    if (result != null) _notify(sessionId);
+    return result;
   }
 
   Future<void> updateRoundScores({
@@ -561,6 +628,7 @@ class SessionRepository {
         }
       }
     });
+    _notify(sessionId);
   }
 
   Future<(int sessionId, Map<int, int> sessionPlayerIdByPlayerId)?> rematch(
@@ -575,6 +643,8 @@ class SessionRepository {
       gameType: snapshot.session.gameType,
       playersSeatOrder: snapshot.playersSeatOrder,
       config: config,
+      sharingEnabled: snapshot.session.sharingEnabled,
+      sharedOwnerUid: snapshot.session.sharedOwnerUid,
       createdAt: createdAt,
     );
   }

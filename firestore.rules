@@ -3,6 +3,8 @@ rules_version = '2';
 // Çetele Firestore kuralları (şartname v2 §6.1).
 // İlke: kullanıcı yalnız kendi ağacını okur/yazar; profil kartı alanları
 // dışında kimse başkasının verisini göremez; e-posta profilde tutulmaz.
+// Paylaşılan oyunda skor girişi yalnız sahiptir; etiketlenen kabul
+// öncesi skor/katılımcı/el göremez, kabul sonrası salt okur (§5.3).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -28,17 +30,18 @@ service cloud.firestore {
         && d.schemaVersion is number;
     }
 
+    function profileFields() {
+      return ['displayName', 'photoUrl', 'username', 'code', 'searchable',
+              'taggable', 'createdAt', 'updatedAt'];
+    }
+
     // Profil: sahibi yazar; başkası yalnız kart alanlarını okur.
     match /users/{uid} {
       allow read: if isOwner(uid)
         || (signedIn()
-            && resource.data.keys().hasOnly(['displayName', 'photoUrl',
-                                             'username', 'code', 'searchable',
-                                             'createdAt', 'updatedAt']));
+            && resource.data.keys().hasOnly(profileFields()));
       allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['displayName', 'photoUrl',
-                                                 'username', 'code', 'searchable',
-                                                 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(profileFields())
         && !('email' in request.resource.data);
       allow delete: if isOwner(uid);
 
@@ -86,11 +89,14 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'username', 'code',
                                                  'displayName', 'photoUrl',
-                                                 'searchable'])
+                                                 'searchable', 'taggable'])
         && request.resource.data.username == username;
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'code',
+                                                 'displayName', 'photoUrl',
+                                                 'searchable', 'taggable']);
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
@@ -105,15 +111,163 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
-    // Paylaşılan oyun + etiketler K2'de açılır; o zamana kadar kapalı.
+    // --- K2 paylaşım/etiketleme (§5, §6.1) ---
+
+    function sharedFields() {
+      return ['ownerUid', 'ownerName', 'ownerPhotoUrl', 'ownerUsername',
+              'gameType', 'gameName', 'status', 'participants',
+              'participantUids', 'roundCount', 'createdAt', 'updatedAt',
+              'finishedAt', 'deleted', 'finalScoreboard', 'deviceId',
+              'schemaVersion'];
+    }
+
+    // Ayna şema kilidi: katılımcı üst sınırı 12, tip/boyut doğrulaması.
+    function validSharedDoc() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(sharedFields())
+        && d.ownerUid == request.auth.uid
+        && d.gameType is string && d.gameType.size() <= 32
+        && d.status in ['ACTIVE', 'FINISHED']
+        && d.participants is list && d.participants.size() <= 12
+        && d.participantUids is list && d.participantUids.size() <= 12
+        && d.roundCount is number && d.roundCount >= 0 && d.roundCount <= 10000
+        && d.createdAt is number
+        && d.updatedAt is number
+        && d.deleted is bool
+        && d.schemaVersion is number;
+    }
+
+    // Kabul edilmiş etiket, aynayı salt-okunur açar. Etiket kimliği
+    // deterministiktir: {sessionSyncId}_{taggedUid}.
+    function hasAcceptedTag(sessionId) {
+      let tagPath = /databases/$(database)/documents/tags/$(sessionId + '_' + request.auth.uid);
+      return exists(tagPath) && get(tagPath).data.status == 'accepted';
+    }
+
+    // Paylaşılan oyun aynası: yalnız sahip yazar (skor girişi tek
+    // kişide); kabul etmiş etiketlenen salt okur. İzleyici yazması
+    // (skor/el/toplam/durum) kuralca reddedilir (§6.3-3).
     match /sharedSessions/{id} {
-      allow read, write: if false;
+      allow get: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid
+            || hasAcceptedTag(id));
+      // Liste yalnız sahibin kendi aynaları (hesap silme taraması).
+      allow list: if signedIn()
+        && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && validSharedDoc();
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && validSharedDoc();
+      allow delete: if signedIn()
+        && resource.data.ownerUid == request.auth.uid;
+
       match /rounds/{roundId} {
-        allow read, write: if false;
+        function parentDoc() {
+          return get(/databases/$(database)/documents/sharedSessions/$(id)).data;
+        }
+        function validSharedRound() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['sessionId', 'sessionSyncId', 'ownerUid',
+                                   'roundIndex', 'scores', 'penalties',
+                                   'createdAt', 'updatedAt', 'deleted',
+                                   'schemaVersion', 'deviceId'])
+            && d.ownerUid == request.auth.uid
+            && d.sessionId == id
+            && d.roundIndex is number
+            && d.scores is list && d.scores.size() <= 12
+            && d.penalties is list && d.penalties.size() <= 24
+            && d.updatedAt is number
+            && d.deleted is bool
+            && d.schemaVersion is number;
+        }
+        // Okuma: sahip veya kabul etmiş etiketlenen; geri alınmış
+        // (deleted) aynanın elleri kimseye açılmaz. Elin sahibi ayna
+        // sahibiyle aynı olmalı (sahte el sızamaz).
+        allow get, list: if signedIn()
+          && parentDoc().deleted == false
+          && resource.data.ownerUid == parentDoc().ownerUid
+          && (parentDoc().ownerUid == request.auth.uid
+              || hasAcceptedTag(id));
+        // Yazma yalnız sahip. Ayna ile aynı batch'te ilk el yazılırken
+        // üst belge henüz görünmez; var olan aynada sahip eşleşmesi şart.
+        allow create, update: if signedIn() && validSharedRound()
+          && (!exists(/databases/$(database)/documents/sharedSessions/$(id))
+              || parentDoc().ownerUid == request.auth.uid);
+        allow delete: if signedIn()
+          && resource.data.ownerUid == request.auth.uid;
       }
     }
-    match /tags/{id} {
-      allow read, write: if false;
+
+    // Etiketler: sahip oluşturur (create-only; aynı oyunda tekrar
+    // etiket yok), etiketlenen yalnız durum günceller (kabul/red/
+    // kaldırma). Etiket skor/katılımcı taşımaz (§5.3, §6.3-4).
+    match /tags/{tagId} {
+      function validTagCreate() {
+        let d = request.resource.data;
+        let targetPath = /databases/$(database)/documents/users/$(d.taggedUid);
+        return d.keys().hasOnly(['sessionId', 'ownerUid', 'taggedUid',
+                                 'gameType', 'gameName', 'ownerName',
+                                 'ownerPhotoUrl', 'ownerUsername', 'status',
+                                 'createdAt', 'updatedAt', 'schemaVersion'])
+          && d.ownerUid == request.auth.uid
+          && d.taggedUid is string && d.taggedUid != request.auth.uid
+          && tagId == d.sessionId + '_' + d.taggedUid
+          && d.sessionId is string && d.sessionId.size() <= 64
+          && d.gameType is string && d.gameType.size() <= 32
+          && d.status == 'pending'
+          && d.createdAt is number
+          && d.updatedAt is number
+          && d.schemaVersion is number
+          // Engel: iki yönde de etiket yok (§5.3).
+          && !exists(/databases/$(database)/documents/blocks/$(d.taggedUid + '_' + request.auth.uid))
+          && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + d.taggedUid))
+          // "Etiketlenmeyi kapat" ayarı (§5.3).
+          && exists(targetPath)
+          && get(targetPath).data.get('taggable', true) == true;
+      }
+      allow get: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid
+            || resource.data.taggedUid == request.auth.uid);
+      allow list: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid
+            || resource.data.taggedUid == request.auth.uid);
+      allow create: if signedIn() && validTagCreate();
+      // Durum geçişi yalnız etiketlenende ve yalnız status+updatedAt:
+      // pending -> accepted/rejected, accepted -> removed.
+      allow update: if signedIn()
+        && resource.data.taggedUid == request.auth.uid
+        && request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly(['status', 'updatedAt'])
+        && ((resource.data.status == 'pending'
+              && request.resource.data.status in ['accepted', 'rejected'])
+            || (resource.data.status == 'accepted'
+              && request.resource.data.status == 'removed'));
+      allow delete: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid
+            || resource.data.taggedUid == request.auth.uid);
+    }
+
+    // Engelleme: engellenen etiketleyemez/etiketlenemez (§5.3).
+    // Kimlik deterministik: {blockerUid}_{blockedUid}.
+    match /blocks/{blockId} {
+      allow get: if signedIn()
+        && (resource.data.blockerUid == request.auth.uid
+            || resource.data.blockedUid == request.auth.uid);
+      allow list: if signedIn()
+        && (resource.data.blockerUid == request.auth.uid
+            || resource.data.blockedUid == request.auth.uid);
+      allow create, update: if signedIn()
+        && request.resource.data.blockerUid == request.auth.uid
+        && request.resource.data.blockedUid is string
+        && request.resource.data.blockedUid != request.auth.uid
+        && blockId == request.auth.uid + '_' + request.resource.data.blockedUid
+        && request.resource.data.keys().hasOnly(['blockerUid', 'blockedUid',
+                                                 'blockedName',
+                                                 'blockedUsername',
+                                                 'createdAt', 'schemaVersion']);
+      allow delete: if signedIn()
+        && (resource.data.blockerUid == request.auth.uid
+            || resource.data.blockedUid == request.auth.uid);
     }
   }
 }

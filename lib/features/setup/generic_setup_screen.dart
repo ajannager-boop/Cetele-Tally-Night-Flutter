@@ -9,7 +9,9 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/account_service.dart';
 import '../game/generic_game_screen.dart';
+import '../sharing/sharing_widgets.dart';
 import '../players/linked_player_search.dart';
 import '../players/players_screen.dart';
 
@@ -36,6 +38,10 @@ class GenericSetupScreen extends ConsumerStatefulWidget {
 class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
   var _step = 0;
   var _starting = false;
+
+  /// Paylaşım/etiket varsayılan açık (§5.1); bağlı oyuncu varsa
+  /// kurulumda görünür anahtarla kapatılır.
+  var _sharing = true;
   late Map<String, String> _config = {
     ...GameDefinitions.defaultsFor(widget.type),
     ...?widget.initialConfig,
@@ -207,36 +213,36 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
           title: Text(l10n.playersAdd),
           content: SingleChildScrollView(
             child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                key: const ValueKey('setup-add-first-name'),
-                controller: first,
-                autofocus: true,
-                decoration: InputDecoration(labelText: l10n.fieldFirstName),
-              ),
-              TextField(
-                key: const ValueKey('setup-add-last-name'),
-                controller: last,
-                decoration: InputDecoration(labelText: l10n.fieldLastName),
-              ),
-              if (error != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  error!,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.error,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  key: const ValueKey('setup-add-first-name'),
+                  controller: first,
+                  autofocus: true,
+                  decoration: InputDecoration(labelText: l10n.fieldFirstName),
+                ),
+                TextField(
+                  key: const ValueKey('setup-add-last-name'),
+                  controller: last,
+                  decoration: InputDecoration(labelText: l10n.fieldLastName),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
+                ],
+                const SizedBox(height: 16),
+                const Divider(),
+                LinkedPlayerSearch(
+                  onLinked: (id) {
+                    if (dialogContext.mounted) Navigator.pop(dialogContext, id);
+                  },
                 ),
               ],
-              const SizedBox(height: 16),
-              const Divider(),
-              LinkedPlayerSearch(
-                onLinked: (id) {
-                  if (dialogContext.mounted) Navigator.pop(dialogContext, id);
-                },
-              ),
-            ],
             ),
           ),
           actions: [
@@ -298,6 +304,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
             gameType: widget.type.storageKey,
             playersSeatOrder: players,
             config: Map.unmodifiable(_config),
+            sharingEnabled: _sharing && players.any((p) => p.isLinked),
+            sharedOwnerUid: ref.read(accountUserProvider).value?.uid,
           );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil<void>(
@@ -553,7 +561,21 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
               .titleMedium
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
+        SharingSetupCard(
+          selectedPlayers: [
+            for (final id in _selected)
+              if (ref
+                      .watch(playersProvider)
+                      .value
+                      ?.where((p) => p.id == id)
+                      .firstOrNull
+                  case final player?)
+                player,
+          ],
+          sharing: _sharing,
+          onChanged: (value) => setState(() => _sharing = value),
+        ),
         if (!startValid) ...[
           const SizedBox(height: 12),
           Text(

@@ -3446,4 +3446,166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playerAlreadyLinked =>
       'This account is already in your player list.';
+
+  @override
+  String get sharingSetupTitle => 'Share scores with linked players';
+
+  @override
+  String get sharingSetupBody =>
+      'Linked players get tagged; those who accept watch the scores live, read-only, on their own device. Only you enter scores.';
+
+  @override
+  String get sharingSetupGuest =>
+      'Sharing needs Google sign-in; in a guest game scores stay only on this device.';
+
+  @override
+  String get sharingOn => 'Sharing on';
+
+  @override
+  String get sharingOff => 'Sharing off';
+
+  @override
+  String get sharingPausedGuest =>
+      'Sharing is paused: it resumes when you sign in. Scores stay only on this device for now.';
+
+  @override
+  String get sharingOwnerNote =>
+      'Tagged players see scores live once they accept; only you enter scores.';
+
+  @override
+  String get sharingWithdrawn =>
+      'Sharing withdrawn; viewers can no longer see the scores.';
+
+  @override
+  String get tagStatusPending => 'Tag pending';
+
+  @override
+  String get tagStatusAccepted => 'Accepted · watching live';
+
+  @override
+  String get tagStatusRejected => 'Declined the tag';
+
+  @override
+  String get tagStatusRemoved => 'Removed the tag';
+
+  @override
+  String get tagStatusNone => 'Tag could not be sent';
+
+  @override
+  String get tagsTitle => 'Tags';
+
+  @override
+  String get tagsEmpty =>
+      'No tags yet. When someone tags you in a game it shows up here.';
+
+  @override
+  String get tagsPendingSection => 'Pending tags';
+
+  @override
+  String get tagsAcceptedSection => 'Accepted';
+
+  @override
+  String get tagsPastSection => 'Past';
+
+  @override
+  String tagInvitedYou(String name) {
+    return '$name tagged you in a game';
+  }
+
+  @override
+  String get tagAccept => 'Accept';
+
+  @override
+  String get tagReject => 'Decline';
+
+  @override
+  String get tagRemove => 'Remove tag';
+
+  @override
+  String get tagRemoveConfirm =>
+      'You will no longer see this game, and you cannot be tagged in it again.';
+
+  @override
+  String get tagHiddenNote =>
+      'Scores and players stay hidden until you accept.';
+
+  @override
+  String get joinedGamesTitle => 'Games I joined';
+
+  @override
+  String get joinedGamesEmpty =>
+      'Tags you accept show up here with live scores.';
+
+  @override
+  String get sharedLive => 'Live';
+
+  @override
+  String get sharedFinished => 'Finished';
+
+  @override
+  String get sharedEnded => 'Sharing ended';
+
+  @override
+  String get sharedEndedBody =>
+      'The game owner withdrew sharing; scores are no longer visible.';
+
+  @override
+  String get sharedReadOnly => 'Read-only · only the owner enters scores';
+
+  @override
+  String sharedLastUpdate(String date) {
+    return 'Last updated: $date';
+  }
+
+  @override
+  String get sharedTotals => 'Totals';
+
+  @override
+  String get sharedRounds => 'Hands';
+
+  @override
+  String get sharedFinalTable => 'Final scoreboard';
+
+  @override
+  String sharedRoundLabel(int n) {
+    return 'Hand $n';
+  }
+
+  @override
+  String sharedOwnerLabel(String name) {
+    return 'Game owner: $name';
+  }
+
+  @override
+  String get sharedLeave => 'Leave game';
+
+  @override
+  String get profileTaggableTitle => 'Allow being tagged';
+
+  @override
+  String get profileTaggableBody =>
+      'If off, nobody can tag you in a new game; your existing tags are unaffected.';
+
+  @override
+  String get blockAction => 'Block';
+
+  @override
+  String get unblockAction => 'Unblock';
+
+  @override
+  String get blockedTitle => 'Blocked people';
+
+  @override
+  String get blockedEmpty => 'You have not blocked anyone.';
+
+  @override
+  String blockConfirmBody(String name) {
+    return '$name cannot tag you, and you cannot tag them.';
+  }
+
+  @override
+  String get blockDone => 'Blocked.';
+
+  @override
+  String get unblockDone => 'Block removed.';
 }

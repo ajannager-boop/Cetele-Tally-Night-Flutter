@@ -13,10 +13,12 @@ abstract interface class SyncGateway {
 /// users/{uid}/players|sessions|customGames|customSeries/{syncId}
 /// users/{uid}/sessions/{syncId}/rounds/{roundSyncId}
 class FirestoreSyncGateway implements SyncGateway {
-  FirestoreSyncGateway([FirebaseFirestore? firestore])
-      : _db = firestore ?? FirebaseFirestore.instance;
+  FirestoreSyncGateway([FirebaseFirestore? firestore]) : _firestore = firestore;
 
-  final FirebaseFirestore _db;
+  final FirebaseFirestore? _firestore;
+
+  // Tembel: kurulum Firebase başlatılmadan da güvenli (test/erken açılış).
+  FirebaseFirestore get _db => _firestore ?? FirebaseFirestore.instance;
 
   DocumentReference<Map<String, dynamic>> _doc(String uid, SyncRecord r) {
     final user = _db.collection('users').doc(uid);
@@ -30,9 +32,28 @@ class FirestoreSyncGateway implements SyncGateway {
           .doc(r.data['sessionSyncId']! as String)
           .collection('rounds')
           .doc(r.syncId),
+      // K2 (§5.3): paylaşım aynası + etiket üst düzey koleksiyonlarda.
+      SyncEntity.sharedSession =>
+        _db.collection('sharedSessions').doc(r.syncId),
+      SyncEntity.sharedRound => _db
+          .collection('sharedSessions')
+          .doc(r.data['sessionSyncId']! as String)
+          .collection('rounds')
+          .doc(r.syncId),
+      SyncEntity.tag => _db.collection('tags').doc(r.syncId),
       _ => throw ArgumentError('Bilinmeyen senkron türü: ${r.entityType}'),
     };
   }
+
+  /// Paylaşım/etiket belgeleri düz alan taşır; kullanıcı ağacı kayıtları
+  /// SyncRecord sarmalayıcısıyla yazılır (§3.3).
+  Map<String, dynamic> _payload(SyncRecord r) => switch (r.entityType) {
+        SyncEntity.sharedSession ||
+        SyncEntity.sharedRound ||
+        SyncEntity.tag =>
+          Map<String, dynamic>.from(r.data),
+        _ => r.toJson(),
+      };
 
   @override
   Future<void> push(String uid, List<SyncRecord> records) async {
@@ -40,7 +61,7 @@ class FirestoreSyncGateway implements SyncGateway {
     for (var i = 0; i < records.length; i += 400) {
       final batch = _db.batch();
       for (final record in records.skip(i).take(400)) {
-        batch.set(_doc(uid, record), record.toJson());
+        batch.set(_doc(uid, record), _payload(record));
       }
       await batch.commit();
     }
@@ -50,7 +71,12 @@ class FirestoreSyncGateway implements SyncGateway {
   Future<List<SyncRecord>> pullAll(String uid) async {
     final user = _db.collection('users').doc(uid);
     final records = <SyncRecord>[];
-    for (final collection in ['players', 'sessions', 'customGames', 'customSeries']) {
+    for (final collection in [
+      'players',
+      'sessions',
+      'customGames',
+      'customSeries'
+    ]) {
       final snap = await user.collection(collection).get();
       records.addAll(snap.docs.map((d) => SyncRecord.fromJson(d.data())));
     }
@@ -78,6 +104,32 @@ class FirestoreSyncGateway implements SyncGateway {
         await round.reference.delete();
       }
       await session.reference.delete();
+    }
+    // Paylaşım üyelikleri (§2.2): sahip olunan aynalar tombstone olur
+    // (izleyicide "paylaşım sona erdi"), etiketler ve engeller silinir.
+    final shared = await _db
+        .collection('sharedSessions')
+        .where('ownerUid', isEqualTo: uid)
+        .get();
+    for (final doc in shared.docs) {
+      await doc.reference.update({
+        'deleted': true,
+        'updatedAt': DateTime.now().millisecondsSinceEpoch,
+      });
+    }
+    for (final field in ['ownerUid', 'taggedUid']) {
+      final tags =
+          await _db.collection('tags').where(field, isEqualTo: uid).get();
+      for (final doc in tags.docs) {
+        await doc.reference.delete();
+      }
+    }
+    for (final field in ['blockerUid', 'blockedUid']) {
+      final blocks =
+          await _db.collection('blocks').where(field, isEqualTo: uid).get();
+      for (final doc in blocks.docs) {
+        await doc.reference.delete();
+      }
     }
     // Profil kartı belgeleri (§4): kullanıcı adı + kod serbest kalır.
     final profile = await user.get();

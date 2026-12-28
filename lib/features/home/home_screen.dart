@@ -21,6 +21,7 @@ import '../history/history_screen.dart';
 import '../kut/kut_setup_screen.dart';
 import '../players/players_screen.dart';
 import '../settings/settings_screen.dart';
+import '../sharing/sharing_widgets.dart';
 import '../setup/custom_games_screen.dart';
 import '../setup/generic_setup_screen.dart';
 import '../statistics/statistics_screen.dart';
@@ -125,6 +126,8 @@ class HomeScreen extends ConsumerWidget {
                             (_) => const GameSelectionScreen()),
                       ),
                       const _AccountIntroCard(),
+                      const TagsEntryCard(),
+                      const JoinedGamesSection(),
                       activeGames.when(
                         loading: () => const Padding(
                             padding: EdgeInsets.all(18),
