@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/settings/settings.dart';
+import 'core/sync/sync_service.dart';
+import 'features/account/account_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/app_navigator.dart';
 import 'features/home/home_screen.dart';
@@ -16,6 +18,15 @@ class CeteleApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(appSettingsProvider);
+
+    // Girişli kullanıcıda senkron arka planda bir kez çalışır (§3.1);
+    // hesapsızda senkron katmanı hiç çalışmaz.
+    ref.listen(accountUserProvider, (previous, next) {
+      final uid = next.value?.uid;
+      if (uid != null && previous?.value?.uid != uid) {
+        runSync(ref, uid);
+      }
+    });
 
     return MaterialApp(
       title: 'Çetele - Tally Night',

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
+import '../../core/sync/sync_service.dart';
 import '../../firebase_options.dart';
 
 /// Hesap kullanıcısı (şartname v2 §2.2). E-posta yalnız kullanıcının
@@ -102,9 +103,9 @@ const googleWebClientId =
 class FirebaseAccountService implements AccountService {
   FirebaseAccountService({
     FirebaseAuth? auth,
-    CloudDataDeleter cloudDataDeleter = const NoCloudDataDeleter(),
+    CloudDataDeleter? cloudDataDeleter,
   })  : _auth = auth ?? FirebaseAuth.instance,
-        _cloudDataDeleter = cloudDataDeleter;
+        _cloudDataDeleter = cloudDataDeleter ?? FirestoreCloudDataDeleter();
 
   final FirebaseAuth _auth;
   final CloudDataDeleter _cloudDataDeleter;
