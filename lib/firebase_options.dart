@@ -22,7 +22,11 @@ class DefaultFirebaseOptions {
     appId: '1:232872903013:web:4e3d892ebc34eb1b9fe18c',
     messagingSenderId: '232872903013',
     projectId: 'cetele-tally-night',
-    authDomain: 'cetele-tally-night.firebaseapp.com',
+    // authDomain uygulama alan adıyla aynı: Firebase Hosting __/auth
+    // işleyicisini bu alan adında sunar. Farklı alan adı (firebaseapp.com)
+    // Chrome'un üçüncü taraf depolama bölümlemesinde redirect dönüşünde
+    // oturumun kaybolmasına yol açıyordu.
+    authDomain: 'cetele-tally-night.web.app',
     storageBucket: 'cetele-tally-night.firebasestorage.app',
     measurementId: 'G-K7ZBF6ZFB6',
   );

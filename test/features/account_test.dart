@@ -69,7 +69,7 @@ Future<Widget> _app(_FakeAccountService service) async {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(preferences),
-      firebaseReadyProvider.overrideWithValue(true),
+      firebaseReadyProvider.overrideWith(() => FirebaseReadyNotifier(true)),
       accountServiceProvider.overrideWithValue(service),
     ],
     child: const MaterialApp(

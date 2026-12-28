@@ -27,7 +27,17 @@ class CeteleApp extends ConsumerWidget {
       themeMode: settings.themeMode,
       locale: settings.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: const [Locale('tr'), Locale('en')],
+      localeResolutionCallback: (locale, supported) {
+        for (final candidate in supported) {
+          if (candidate.languageCode == locale?.languageCode) {
+            return candidate;
+          }
+        }
+        // Sistem dili desteklenmiyorsa (örn. Hollandaca) varsayılan Türkçe;
+        // şablon sırası yüzünden İngilizceye düşülmez.
+        return const Locale('tr');
+      },
       home: skipSplash ? const HomeScreen() : const SplashScreen(),
     );
   }

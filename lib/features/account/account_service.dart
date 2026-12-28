@@ -1,8 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../firebase_options.dart';
 
 /// Hesap kullanıcısı (şartname v2 §2.2). E-posta yalnız kullanıcının
 /// kendisine, hesap ekranında gösterilir; profile/buluta yazılmaz.
@@ -297,7 +300,40 @@ AccountError mapGoogleSignInError(GoogleSignInExceptionCode code) =>
 
 /// Firebase başlatılabildi mi? Başlatılamazsa uygulama misafir/offline
 /// tam çalışır; hesap ekranı bunu anlaşılır mesajla söyler.
-final firebaseReadyProvider = Provider<bool>((ref) => false);
+final firebaseReadyProvider =
+    NotifierProvider<FirebaseReadyNotifier, bool>(FirebaseReadyNotifier.new);
+
+class FirebaseReadyNotifier extends Notifier<bool> {
+  FirebaseReadyNotifier([this._initial = false]);
+
+  final bool _initial;
+
+  @override
+  bool build() => _initial;
+
+  void set(bool value) => state = value;
+}
+
+/// Firebase'i başlatır; zaten başlatılmışsa (duplicate-app) hazır sayar.
+/// Başlatma hatası yutulmaz, konsola yazılır ve false döner — hesap ekranı
+/// butonu pasif bırakmak yerine girişte yeniden dener.
+Future<bool> ensureFirebaseInitialized() async {
+  if (Firebase.apps.isNotEmpty) return true;
+  for (var attempt = 0; attempt < 2; attempt++) {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ).timeout(const Duration(seconds: 15));
+      return true;
+    } on FirebaseException catch (e) {
+      if (e.code == 'duplicate-app') return true;
+      debugPrint('Çetele Firebase başlatma hatası: ${e.code} ${e.message}');
+    } catch (e) {
+      debugPrint('Çetele Firebase başlatma hatası: $e');
+    }
+  }
+  return Firebase.apps.isNotEmpty;
+}
 
 final accountServiceProvider = Provider<AccountService>(
   (ref) => FirebaseAccountService(),

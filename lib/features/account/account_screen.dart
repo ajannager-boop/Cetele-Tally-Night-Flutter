@@ -63,6 +63,14 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   }
 
   Future<void> _signIn() => _run(() async {
+        if (!ref.read(firebaseReadyProvider)) {
+          final ready = await ensureFirebaseInitialized();
+          ref.read(firebaseReadyProvider.notifier).set(ready);
+          if (!ready) {
+            throw const AccountException(
+                AccountError.notConfigured, 'firebase-init-failed');
+          }
+        }
         final user = await ref.read(accountServiceProvider).signInWithGoogle();
         if (!mounted || user == null) return;
         final l10n = AppLocalizations.of(context)!;
@@ -201,7 +209,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     ],
                     const SizedBox(height: 22),
                     FilledButton.icon(
-                      onPressed: _busy || !firebaseReady ? null : _signIn,
+                      onPressed: _busy ? null : _signIn,
                       icon: const Icon(Icons.login_rounded),
                       label: Text(l10n.accountSignInGoogle),
                       style: FilledButton.styleFrom(
