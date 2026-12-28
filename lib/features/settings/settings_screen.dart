@@ -14,6 +14,8 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/account_screen.dart';
+import '../account/account_service.dart';
 import '../feedback/feedback_screen.dart';
 import '../history/history_providers.dart';
 import '../statistics/statistics_screen.dart';
@@ -163,6 +165,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  _AccountSettingsCard(),
+                  const SizedBox(height: 18),
                   Text(l10n.settingsLanguage,
                       style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
@@ -300,6 +304,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Ayarlar > Hesap bölümü (§2.2): giriş durumu + hesap ekranı.
+class _AccountSettingsCard extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final user = ref.watch(accountUserProvider).value;
+    return BrandCard(
+      onTap: () => AppNavigator.pushUnique<void>(
+          context, 'account', (_) => const AccountScreen()),
+      child: Row(children: [
+        CircleAvatar(
+          radius: 24,
+          backgroundImage:
+              user?.photoUrl == null ? null : NetworkImage(user!.photoUrl!),
+          child: user?.photoUrl == null
+              ? const Icon(Icons.account_circle, size: 28)
+              : null,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.settingsAccount,
+                  style: theme.textTheme.titleMedium),
+              Text(
+                user == null
+                    ? l10n.settingsAccountGuest
+                    : (user.displayName ?? user.email ?? l10n.accountSignedInAs),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+        const Icon(Icons.chevron_right),
+      ]),
     );
   }
 }

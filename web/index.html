@@ -55,6 +55,14 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    // PWA kurulum istemini Flutter başlamadan yakala (hesap ekranı kullanır).
+    window.__deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__deferredInstallPrompt = e;
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
   <script>
     // Çevrimdışı açılış için özel service worker (web/service_worker.js).

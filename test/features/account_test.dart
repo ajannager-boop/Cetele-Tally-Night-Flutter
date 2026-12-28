@@ -1,0 +1,153 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:cetele/core/settings/settings.dart';
+import 'package:cetele/features/account/account_screen.dart';
+import 'package:cetele/features/account/account_service.dart';
+import 'package:cetele/l10n/generated/app_localizations.dart';
+
+class _FakeAccountService implements AccountService {
+  _FakeAccountService(this._user);
+
+  AccountUser? _user;
+  final _controller = StreamController<AccountUser?>.broadcast();
+  int signInCalls = 0;
+  int signOutCalls = 0;
+  int deleteCalls = 0;
+
+  @override
+  Stream<AccountUser?> watchUser() async* {
+    yield _user;
+    yield* _controller.stream;
+  }
+
+  @override
+  Future<AccountUser?> signInWithGoogle() async {
+    signInCalls++;
+    _user = const AccountUser(
+      uid: 'u1',
+      email: 'ercan@example.com',
+      displayName: 'Ercan',
+    );
+    _controller.add(_user);
+    return _user;
+  }
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+    _user = null;
+    _controller.add(null);
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteCalls++;
+    _user = null;
+    _controller.add(null);
+  }
+}
+
+Future<Widget> _app(_FakeAccountService service) async {
+  SharedPreferences.setMockInitialValues({});
+  final preferences = await SharedPreferences.getInstance();
+  return ProviderScope(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(preferences),
+      firebaseReadyProvider.overrideWithValue(true),
+      accountServiceProvider.overrideWithValue(service),
+    ],
+    child: const MaterialApp(
+      locale: Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: AccountScreen(),
+    ),
+  );
+}
+
+void main() {
+  test('hata eşleme: ağ, popup, yapılandırma, iptal', () {
+    expect(mapFirebaseAuthError('network-request-failed'),
+        AccountError.offline);
+    expect(mapFirebaseAuthError('popup-blocked'), AccountError.popupBlocked);
+    expect(mapFirebaseAuthError('unauthorized-domain'),
+        AccountError.notConfigured);
+    expect(mapFirebaseAuthError('requires-recent-login'),
+        AccountError.requiresRecentLogin);
+    expect(mapGoogleSignInError(GoogleSignInExceptionCode.canceled),
+        AccountError.cancelled);
+    expect(
+        mapGoogleSignInError(GoogleSignInExceptionCode.clientConfigurationError),
+        AccountError.notConfigured);
+  });
+
+  testWidgets('hesap ekranı: misafirde giriş + hesapsız devam eşit görünür',
+      (tester) async {
+    final service = _FakeAccountService(null);
+    await tester.pumpWidget(await _app(service));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hesapsız kullanıyorsun'), findsOneWidget);
+    expect(find.text('Google ile giriş yap'), findsOneWidget);
+    expect(find.text('Hesapsız devam et'), findsOneWidget);
+
+    await tester.tap(find.text('Google ile giriş yap'));
+    await tester.pumpAndSettle();
+    expect(service.signInCalls, 1);
+    expect(find.text('Ercan'), findsOneWidget);
+    expect(find.text('ercan@example.com'), findsOneWidget);
+    expect(find.text('Çıkış yap'), findsOneWidget);
+    expect(find.text('Hesabı sil'), findsOneWidget);
+  });
+
+  testWidgets('hesap ekranı: çıkış onay ister, yerel veri notu gösterir',
+      (tester) async {
+    final service = _FakeAccountService(const AccountUser(
+      uid: 'u1',
+      email: 'ercan@example.com',
+      displayName: 'Ercan',
+    ));
+    await tester.pumpWidget(await _app(service));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Çıkış yap'));
+    await tester.pumpAndSettle();
+    expect(find.text('Çıkış yapılsın mı?'), findsOneWidget);
+    expect(
+      find.textContaining('oyun kayıtların silinmez'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
+    await tester.pumpAndSettle();
+    expect(service.signOutCalls, 1);
+    expect(find.text('Hesapsız kullanıyorsun'), findsOneWidget);
+  });
+
+  testWidgets('hesap ekranı: silme onay + yeniden doğrulama notu',
+      (tester) async {
+    final service = _FakeAccountService(const AccountUser(
+      uid: 'u1',
+      email: 'ercan@example.com',
+      displayName: 'Ercan',
+    ));
+    await tester.pumpWidget(await _app(service));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hesabı sil'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hesabın silinsin mi?'), findsOneWidget);
+    expect(find.textContaining('yeniden doğrulama'), findsOneWidget);
+
+    await tester.tap(find.text('Hesabı kalıcı olarak sil'));
+    await tester.pumpAndSettle();
+    expect(service.deleteCalls, 1);
+    expect(find.text('Hesapsız kullanıyorsun'), findsOneWidget);
+  });
+}

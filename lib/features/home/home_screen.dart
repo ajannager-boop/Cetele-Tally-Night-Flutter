@@ -12,6 +12,9 @@ import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../core/settings/settings.dart';
+import '../account/account_screen.dart';
+import '../account/account_service.dart';
 import '../game/generic_game_screen.dart';
 import '../guide/guide_screen.dart';
 import '../history/history_screen.dart';
@@ -121,6 +124,7 @@ class HomeScreen extends ConsumerWidget {
                             'game-selection',
                             (_) => const GameSelectionScreen()),
                       ),
+                      const _AccountIntroCard(),
                       activeGames.when(
                         loading: () => const Padding(
                             padding: EdgeInsets.all(18),
@@ -743,6 +747,75 @@ class GameSelectionScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+/// Ana sayfada küçük, kapatılabilir hesap tanıtım kartı (§2.2): yalnız
+/// hesapsızken ve kapatılmamışsa görünür, ısrar yok.
+class _AccountIntroCard extends ConsumerStatefulWidget {
+  const _AccountIntroCard();
+
+  @override
+  ConsumerState<_AccountIntroCard> createState() => _AccountIntroCardState();
+}
+
+class _AccountIntroCardState extends ConsumerState<_AccountIntroCard> {
+  bool _dismissed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final user = ref.watch(accountUserProvider).value;
+    final prefs = ref.watch(sharedPreferencesProvider);
+    if (user != null ||
+        _dismissed ||
+        (prefs.getBool('account_intro_dismissed') ?? false)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: BrandCard(
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        child: Row(children: [
+          const GradientBadge(
+            colors: (Color(0xFF6E520E), BrandColors.gold),
+            size: 44,
+            child: Icon(Icons.cloud_outlined,
+                color: BrandColors.cream, size: 24),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.accountHomeCardTitle,
+                    style: theme.textTheme.titleSmall),
+                Text(
+                  l10n.accountHomeCardBody,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: () => AppNavigator.pushUnique<void>(
+                context, 'account', (_) => const AccountScreen()),
+            child: Text(l10n.accountHomeCardAction),
+          ),
+          IconButton(
+            tooltip: l10n.cancel,
+            icon: const Icon(Icons.close, size: 20),
+            onPressed: () async {
+              await prefs.setBool('account_intro_dismissed', true);
+              if (mounted) setState(() => _dismissed = true);
+            },
+          ),
+        ]),
       ),
     );
   }

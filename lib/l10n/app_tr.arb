@@ -851,7 +851,6 @@
   "genericNextHand": "Sonraki El",
   "genericTeamA": "Takım 1",
   "genericTeamB": "Takım 2",
-  "genericScoreHint": "Puan",
   "genericModeSingle": "Tekli",
   "genericModeTeams": "Eşli",
   "genericEndTitle": "Bitiş Şekli",
@@ -1611,5 +1610,44 @@
   "pistiErrorMostCardsDuplicate": "En çok kart iki tarafa birden verilemez.",
   "pistiErrorValePistiJacks": "Vale piştisi için en az iki katı vale gerekir.",
   "pistiErrorCardsTooFew": "Alınan kart, belirtilen puanlar için çok az.",
-  "pistiErrorPointsTotal": "Kart puanları belirtilen birleşimle uyuşmuyor."
+  "pistiErrorPointsTotal": "Kart puanları belirtilen birleşimle uyuşmuyor.",
+  "accountTitle": "Hesap",
+  "accountGuestTitle": "Hesapsız kullanıyorsun",
+  "accountGuestBody": "Çetele hesapsız ve çevrimdışı tam çalışır. Google hesabınla giriş yaparsan kayıtların ileride bulutta da saklanır; uygulama silinse bile girişle geri çekebilirsin.",
+  "accountSignInGoogle": "Google ile giriş yap",
+  "accountContinueGuest": "Hesapsız devam et",
+  "accountSignedInAs": "Giriş yapıldı",
+  "accountSignOut": "Çıkış yap",
+  "accountSignOutTitle": "Çıkış yapılsın mı?",
+  "accountSignOutBody": "Bu cihazdaki oyun kayıtların silinmez, hesapsız kullanmaya devam edebilirsin.",
+  "accountDelete": "Hesabı sil",
+  "accountDeleteTitle": "Hesabın silinsin mi?",
+  "accountDeleteBody": "Önce Google ile yeniden doğrulama istenecek. Bulut verilerin ve hesabın kalıcı olarak silinir; bu cihazdaki yerel kayıtların silinmez.",
+  "accountDeleteConfirm": "Hesabı kalıcı olarak sil",
+  "accountDeleted": "Hesabın silindi.",
+  "accountSignedOut": "Çıkış yapıldı.",
+  "accountWelcome": "Hoş geldin, {name}",
+  "@accountWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountErrorOffline": "Çevrimdışısın; giriş için internet gerekli.",
+  "accountErrorCancelled": "Giriş iptal edildi.",
+  "accountErrorPopup": "Giriş penceresi açılamadı; tarayıcı engelini kaldırıp tekrar dene.",
+  "accountErrorNotConfigured": "Google girişi bu sürümde henüz yapılandırılmadı.",
+  "accountErrorRecentLogin": "Güvenlik için tekrar giriş yapman gerekiyor.",
+  "accountErrorUnknown": "Bir şeyler ters gitti; tekrar dene.",
+  "accountInstallTitle": "Ana ekrana / masaüstüne kur",
+  "accountInstallBody": "Çetele'yi uygulama gibi açmak için cihazına kurabilirsin; hesap gerekmez.",
+  "accountInstallButton": "Şimdi kur",
+  "accountInstallIosSteps": "1. Safari'de Paylaş düğmesine dokun.\n2. Aşağı kaydırıp \"Ana Ekrana Ekle\"yi seç.\n3. \"Ekle\"ye dokun; Çetele uygulama gibi açılır.",
+  "accountInstallManualSteps": "1. Chrome adres çubuğundaki kurulum simgesine ya da ⋮ menüsüne dokun.\n2. \"Çetele'yi yükle\" / \"Uygulamayı yükle\"yi seç.\n3. Çetele kendi penceresinde, simgesiyle açılır.",
+  "accountHomeCardTitle": "Kayıtların bulutta da olsun mu?",
+  "accountHomeCardBody": "İsteğe bağlı Google girişi; hesapsız kullanım aynen sürer.",
+  "accountHomeCardAction": "Hesabı aç",
+  "settingsAccount": "Hesap",
+  "settingsAccountGuest": "Hesapsız (çevrimdışı)"
 }

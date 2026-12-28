@@ -5809,6 +5809,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'★'**
   String get kutSpeakerStar;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// No description provided for @accountGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You are using Çetele without an account'**
+  String get accountGuestTitle;
+
+  /// No description provided for @accountGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Çetele works fully offline without an account. Sign in with Google and your records will also be kept in the cloud, so you can restore them after reinstalling.'**
+  String get accountGuestBody;
+
+  /// No description provided for @accountSignInGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google'**
+  String get accountSignInGoogle;
+
+  /// No description provided for @accountContinueGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an account'**
+  String get accountContinueGuest;
+
+  /// No description provided for @accountSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get accountSignedInAs;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSignOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get accountSignOutTitle;
+
+  /// No description provided for @accountSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Game records on this device are not deleted; you can keep using Çetele without an account.'**
+  String get accountSignOutBody;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will first re-verify with Google. Your cloud data and account are permanently deleted; local records on this device are not deleted.'**
+  String get accountDeleteBody;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete account'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeleted;
+
+  /// No description provided for @accountSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out.'**
+  String get accountSignedOut;
+
+  /// No description provided for @accountWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String accountWelcome(String name);
+
+  /// No description provided for @accountErrorOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline; sign-in needs internet.'**
+  String get accountErrorOffline;
+
+  /// No description provided for @accountErrorCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in was cancelled.'**
+  String get accountErrorCancelled;
+
+  /// No description provided for @accountErrorPopup.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in window could not open; allow popups and try again.'**
+  String get accountErrorPopup;
+
+  /// No description provided for @accountErrorNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in is not configured in this build yet.'**
+  String get accountErrorNotConfigured;
+
+  /// No description provided for @accountErrorRecentLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'For security, please sign in again.'**
+  String get accountErrorRecentLogin;
+
+  /// No description provided for @accountErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong; please try again.'**
+  String get accountErrorUnknown;
+
+  /// No description provided for @accountInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install on home screen / desktop'**
+  String get accountInstallTitle;
+
+  /// No description provided for @accountInstallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Çetele to open it like an app; no account needed.'**
+  String get accountInstallBody;
+
+  /// No description provided for @accountInstallButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Install now'**
+  String get accountInstallButton;
+
+  /// No description provided for @accountInstallIosSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Tap the Share button in Safari.\n2. Scroll down and tap \"Add to Home Screen\".\n3. Tap \"Add\"; Çetele opens like an app.'**
+  String get accountInstallIosSteps;
+
+  /// No description provided for @accountInstallManualSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Tap the install icon in Chrome\'s address bar or the ⋮ menu.\n2. Choose \"Install Çetele\" / \"Install app\".\n3. Çetele opens in its own window with its own icon.'**
+  String get accountInstallManualSteps;
+
+  /// No description provided for @accountHomeCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your records in the cloud too?'**
+  String get accountHomeCardTitle;
+
+  /// No description provided for @accountHomeCardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional Google sign-in; account-free use stays as it is.'**
+  String get accountHomeCardBody;
+
+  /// No description provided for @accountHomeCardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open account'**
+  String get accountHomeCardAction;
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// No description provided for @settingsAccountGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'No account (offline)'**
+  String get settingsAccountGuest;
 }
 
 class _AppLocalizationsDelegate

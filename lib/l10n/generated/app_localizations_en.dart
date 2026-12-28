@@ -3170,4 +3170,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kutSpeakerStar => '★';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get accountGuestTitle => 'You are using Çetele without an account';
+
+  @override
+  String get accountGuestBody =>
+      'Çetele works fully offline without an account. Sign in with Google and your records will also be kept in the cloud, so you can restore them after reinstalling.';
+
+  @override
+  String get accountSignInGoogle => 'Sign in with Google';
+
+  @override
+  String get accountContinueGuest => 'Continue without an account';
+
+  @override
+  String get accountSignedInAs => 'Signed in';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountSignOutTitle => 'Sign out?';
+
+  @override
+  String get accountSignOutBody =>
+      'Game records on this device are not deleted; you can keep using Çetele without an account.';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteTitle => 'Delete your account?';
+
+  @override
+  String get accountDeleteBody =>
+      'You will first re-verify with Google. Your cloud data and account are permanently deleted; local records on this device are not deleted.';
+
+  @override
+  String get accountDeleteConfirm => 'Permanently delete account';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String get accountSignedOut => 'Signed out.';
+
+  @override
+  String accountWelcome(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get accountErrorOffline => 'You are offline; sign-in needs internet.';
+
+  @override
+  String get accountErrorCancelled => 'Sign-in was cancelled.';
+
+  @override
+  String get accountErrorPopup =>
+      'The sign-in window could not open; allow popups and try again.';
+
+  @override
+  String get accountErrorNotConfigured =>
+      'Google sign-in is not configured in this build yet.';
+
+  @override
+  String get accountErrorRecentLogin => 'For security, please sign in again.';
+
+  @override
+  String get accountErrorUnknown => 'Something went wrong; please try again.';
+
+  @override
+  String get accountInstallTitle => 'Install on home screen / desktop';
+
+  @override
+  String get accountInstallBody =>
+      'Install Çetele to open it like an app; no account needed.';
+
+  @override
+  String get accountInstallButton => 'Install now';
+
+  @override
+  String get accountInstallIosSteps =>
+      '1. Tap the Share button in Safari.\n2. Scroll down and tap \"Add to Home Screen\".\n3. Tap \"Add\"; Çetele opens like an app.';
+
+  @override
+  String get accountInstallManualSteps =>
+      '1. Tap the install icon in Chrome\'s address bar or the ⋮ menu.\n2. Choose \"Install Çetele\" / \"Install app\".\n3. Çetele opens in its own window with its own icon.';
+
+  @override
+  String get accountHomeCardTitle => 'Keep your records in the cloud too?';
+
+  @override
+  String get accountHomeCardBody =>
+      'Optional Google sign-in; account-free use stays as it is.';
+
+  @override
+  String get accountHomeCardAction => 'Open account';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsAccountGuest => 'No account (offline)';
 }

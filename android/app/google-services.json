@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "232872903013",
+    "project_id": "cetele-tally-night",
+    "storage_bucket": "cetele-tally-night.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:232872903013:android:03c0fe5b3668b9ec9fe18c",
+        "android_client_info": {
+          "package_name": "com.nagerlabs.cetele"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwh3FICjeBghQyhofyCaOQt7JAIZTQ12s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

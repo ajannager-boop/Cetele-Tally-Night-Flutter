@@ -3161,4 +3161,113 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kutSpeakerStar => '★';
+
+  @override
+  String get accountTitle => 'Hesap';
+
+  @override
+  String get accountGuestTitle => 'Hesapsız kullanıyorsun';
+
+  @override
+  String get accountGuestBody =>
+      'Çetele hesapsız ve çevrimdışı tam çalışır. Google hesabınla giriş yaparsan kayıtların ileride bulutta da saklanır; uygulama silinse bile girişle geri çekebilirsin.';
+
+  @override
+  String get accountSignInGoogle => 'Google ile giriş yap';
+
+  @override
+  String get accountContinueGuest => 'Hesapsız devam et';
+
+  @override
+  String get accountSignedInAs => 'Giriş yapıldı';
+
+  @override
+  String get accountSignOut => 'Çıkış yap';
+
+  @override
+  String get accountSignOutTitle => 'Çıkış yapılsın mı?';
+
+  @override
+  String get accountSignOutBody =>
+      'Bu cihazdaki oyun kayıtların silinmez, hesapsız kullanmaya devam edebilirsin.';
+
+  @override
+  String get accountDelete => 'Hesabı sil';
+
+  @override
+  String get accountDeleteTitle => 'Hesabın silinsin mi?';
+
+  @override
+  String get accountDeleteBody =>
+      'Önce Google ile yeniden doğrulama istenecek. Bulut verilerin ve hesabın kalıcı olarak silinir; bu cihazdaki yerel kayıtların silinmez.';
+
+  @override
+  String get accountDeleteConfirm => 'Hesabı kalıcı olarak sil';
+
+  @override
+  String get accountDeleted => 'Hesabın silindi.';
+
+  @override
+  String get accountSignedOut => 'Çıkış yapıldı.';
+
+  @override
+  String accountWelcome(String name) {
+    return 'Hoş geldin, $name';
+  }
+
+  @override
+  String get accountErrorOffline =>
+      'Çevrimdışısın; giriş için internet gerekli.';
+
+  @override
+  String get accountErrorCancelled => 'Giriş iptal edildi.';
+
+  @override
+  String get accountErrorPopup =>
+      'Giriş penceresi açılamadı; tarayıcı engelini kaldırıp tekrar dene.';
+
+  @override
+  String get accountErrorNotConfigured =>
+      'Google girişi bu sürümde henüz yapılandırılmadı.';
+
+  @override
+  String get accountErrorRecentLogin =>
+      'Güvenlik için tekrar giriş yapman gerekiyor.';
+
+  @override
+  String get accountErrorUnknown => 'Bir şeyler ters gitti; tekrar dene.';
+
+  @override
+  String get accountInstallTitle => 'Ana ekrana / masaüstüne kur';
+
+  @override
+  String get accountInstallBody =>
+      'Çetele\'yi uygulama gibi açmak için cihazına kurabilirsin; hesap gerekmez.';
+
+  @override
+  String get accountInstallButton => 'Şimdi kur';
+
+  @override
+  String get accountInstallIosSteps =>
+      '1. Safari\'de Paylaş düğmesine dokun.\n2. Aşağı kaydırıp \"Ana Ekrana Ekle\"yi seç.\n3. \"Ekle\"ye dokun; Çetele uygulama gibi açılır.';
+
+  @override
+  String get accountInstallManualSteps =>
+      '1. Chrome adres çubuğundaki kurulum simgesine ya da ⋮ menüsüne dokun.\n2. \"Çetele\'yi yükle\" / \"Uygulamayı yükle\"yi seç.\n3. Çetele kendi penceresinde, simgesiyle açılır.';
+
+  @override
+  String get accountHomeCardTitle => 'Kayıtların bulutta da olsun mu?';
+
+  @override
+  String get accountHomeCardBody =>
+      'İsteğe bağlı Google girişi; hesapsız kullanım aynen sürer.';
+
+  @override
+  String get accountHomeCardAction => 'Hesabı aç';
+
+  @override
+  String get settingsAccount => 'Hesap';
+
+  @override
+  String get settingsAccountGuest => 'Hesapsız (çevrimdışı)';
 }

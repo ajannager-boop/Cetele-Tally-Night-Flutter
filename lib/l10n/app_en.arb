@@ -860,7 +860,6 @@
   "genericNextHand": "Next Hand",
   "genericTeamA": "Team 1",
   "genericTeamB": "Team 2",
-  "genericScoreHint": "Points",
   "genericModeSingle": "Single",
   "genericModeTeams": "Teams",
   "genericEndTitle": "Ending",
@@ -1621,5 +1620,44 @@
   "pistiErrorValePistiJacks": "Vale pişti requires at least twice as many jacks.",
   "pistiErrorCardsTooFew": "Cards taken too few for the claimed points.",
   "pistiErrorPointsTotal": "Card points do not match the declared combination.",
-  "kutSpeakerStar": "★"
+  "kutSpeakerStar": "★",
+  "accountTitle": "Account",
+  "accountGuestTitle": "You are using Çetele without an account",
+  "accountGuestBody": "Çetele works fully offline without an account. Sign in with Google and your records will also be kept in the cloud, so you can restore them after reinstalling.",
+  "accountSignInGoogle": "Sign in with Google",
+  "accountContinueGuest": "Continue without an account",
+  "accountSignedInAs": "Signed in",
+  "accountSignOut": "Sign out",
+  "accountSignOutTitle": "Sign out?",
+  "accountSignOutBody": "Game records on this device are not deleted; you can keep using Çetele without an account.",
+  "accountDelete": "Delete account",
+  "accountDeleteTitle": "Delete your account?",
+  "accountDeleteBody": "You will first re-verify with Google. Your cloud data and account are permanently deleted; local records on this device are not deleted.",
+  "accountDeleteConfirm": "Permanently delete account",
+  "accountDeleted": "Your account was deleted.",
+  "accountSignedOut": "Signed out.",
+  "accountWelcome": "Welcome, {name}",
+  "@accountWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountErrorOffline": "You are offline; sign-in needs internet.",
+  "accountErrorCancelled": "Sign-in was cancelled.",
+  "accountErrorPopup": "The sign-in window could not open; allow popups and try again.",
+  "accountErrorNotConfigured": "Google sign-in is not configured in this build yet.",
+  "accountErrorRecentLogin": "For security, please sign in again.",
+  "accountErrorUnknown": "Something went wrong; please try again.",
+  "accountInstallTitle": "Install on home screen / desktop",
+  "accountInstallBody": "Install Çetele to open it like an app; no account needed.",
+  "accountInstallButton": "Install now",
+  "accountInstallIosSteps": "1. Tap the Share button in Safari.\n2. Scroll down and tap \"Add to Home Screen\".\n3. Tap \"Add\"; Çetele opens like an app.",
+  "accountInstallManualSteps": "1. Tap the install icon in Chrome's address bar or the ⋮ menu.\n2. Choose \"Install Çetele\" / \"Install app\".\n3. Çetele opens in its own window with its own icon.",
+  "accountHomeCardTitle": "Keep your records in the cloud too?",
+  "accountHomeCardBody": "Optional Google sign-in; account-free use stays as it is.",
+  "accountHomeCardAction": "Open account",
+  "settingsAccount": "Account",
+  "settingsAccountGuest": "No account (offline)"
 }
