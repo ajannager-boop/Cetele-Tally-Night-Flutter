@@ -74,8 +74,9 @@ class ResultContent extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.bold))),
       if (teams)
-        ...teamTotals.entries.map((entry) => BrandCard(
-                child: Row(children: [
+        ...teamTotals.entries.map((entry) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(children: [
               Expanded(child: Text('${l10n.players} ${entry.key + 1}')),
               Text('${entry.value}',
                   style: Theme.of(context).textTheme.titleLarge)
@@ -86,7 +87,8 @@ class ResultContent extends StatelessWidget {
         final id = entry.value;
         final player = players.firstWhere((item) => item.id == id);
         final isWinner = winners.contains(id);
-        return BrandCard(
+        return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(children: [
           Text('${entry.key + 1}',
               style: Theme.of(context).textTheme.titleMedium),

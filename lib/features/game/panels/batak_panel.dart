@@ -262,20 +262,28 @@ class _BatakPanelState extends State<BatakPanel> {
                   .textTheme
                   .bodySmall
                   ?.copyWith(color: Theme.of(context).colorScheme.error)),
-        const Divider(),
-        Text(l.preview, style: Theme.of(context).textTheme.titleSmall),
-        if (!_isKozMaca && _bidderId != null)
-          Text(_bidMade ? l.bidMade : l.bidFailed,
-              style: TextStyle(color: _bidMade ? Colors.green : Colors.red)),
-        for (final p in widget.players)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        const SizedBox(height: 12),
+        BrandCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(p.fullName),
-              Text('${preview[p.id] ?? 0}',
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(l.preview, style: Theme.of(context).textTheme.titleSmall),
+              if (!_isKozMaca && _bidderId != null)
+                Text(_bidMade ? l.bidMade : l.bidFailed,
+                    style: TextStyle(
+                        color: _bidMade ? Colors.green : Colors.red)),
+              for (final p in widget.players)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(p.fullName),
+                    Text('${preview[p.id] ?? 0}',
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ],
+                ),
             ],
           ),
+        ),
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
