@@ -292,19 +292,17 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         if (!didPop && _step == 1) setState(() => _step = 0);
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(_config['name'] ?? l10n.setupTitle),
-          leading: IconButton(
-            tooltip: l10n.back,
-            onPressed: () {
-              if (_step == 1) {
-                setState(() => _step = 0);
-              } else {
-                Navigator.of(context).maybePop();
-              }
-            },
-            icon: const Icon(Icons.arrow_back),
-          ),
+        extendBodyBehindAppBar: true,
+        appBar: BrandAppBar(
+          title: _config['name'] ?? l10n.setupTitle,
+          backTooltip: l10n.back,
+          onBack: () {
+            if (_step == 1) {
+              setState(() => _step = 0);
+            } else {
+              Navigator.of(context).maybePop();
+            }
+          },
         ),
         body: BrandBackground(
           child: SafeArea(
@@ -424,7 +422,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
             child: players.when(
               data: (items) => items.isEmpty
                   ? EmptyState(
-                      icon: Icons.people_outline,
+                      icon: Icons.people,
                       message: l10n.noPlayers,
                     )
                   : ListView.builder(
@@ -474,9 +472,6 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 8),
-        BrandCard(
-          child: Text('${l10n.setupPlayers}: ${_selected.length}'),
-        ),
         if (!startValid) ...[
           const SizedBox(height: 12),
           Text(
@@ -814,11 +809,11 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
             runSpacing: 8,
             children: [
               for (final (value, text) in options)
-                ChoiceChip(
+                BrandChip(
                   key: ValueKey('setup-option-$key-$value'),
-                  label: Text(text),
+                  label: text,
                   selected: current == value,
-                  onSelected: (_) => _set(key, value),
+                  onSelected: () => _set(key, value),
                 ),
             ],
           ),

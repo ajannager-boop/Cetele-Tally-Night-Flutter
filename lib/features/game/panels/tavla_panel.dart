@@ -132,92 +132,84 @@ class _TavlaPanelState extends State<TavlaPanel> {
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.tavlaWinnerTitle, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Text(l.tavlaWinnerTitle,
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final p in widget.players)
-                  ChoiceChip(
-                    label: Text(p.fullName),
-                    selected: _winnerId == p.id,
-                    onSelected: (_) => setState(() => _winnerId = p.id),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(l.tavlaTypeTitle,
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final t in _typeOptions)
-                  ChoiceChip(
-                    label: Text(_typeLabel(t)),
-                    selected: _type == t,
-                    onSelected: (_) => setState(() => _type = t),
-                  ),
-              ],
-            ),
-            if (_rules.cube && !_cubeLocked) ...[
-              const SizedBox(height: 12),
-              Text(l.tavlaCubeTitle,
-                  style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final v in TavlaEngine.cubeValues)
-                    ChoiceChip(
-                      label: Text('$v'),
-                      selected: _cube == v,
-                      onSelected: (_) => setState(() => _cube = v),
-                    ),
-                ],
+            for (final p in widget.players)
+              BrandChip(
+                label: p.fullName,
+                kind: BrandChipKind.player,
+                selected: _winnerId == p.id,
+                onSelected: () => setState(() => _winnerId = p.id),
               ),
-            ],
-            if (_cubeLocked) ...[
-              const SizedBox(height: 12),
-              Text(_deadCubeGame ? l.panelDeadCube : l.panelCrawfordGame,
-                  style: Theme.of(context).textTheme.bodySmall),
-            ],
-            if (_winnerId != null) ...[
-              const Divider(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(widget.players
-                      .firstWhere((p) => p.id == _winnerId)
-                      .fullName),
-                  Text('$_winnerPoints',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                ],
-              ),
-            ],
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _saveEnabled
-                    ? () => widget.onSave(_computeScores(), _buildMeta())
-                    : null,
-                child: Text(l.saveRound),
-              ),
-            ),
           ],
         ),
-      ),
+        const SizedBox(height: 12),
+        Text(l.tavlaTypeTitle, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final t in _typeOptions)
+              BrandChip(
+                label: _typeLabel(t),
+                selected: _type == t,
+                onSelected: () => setState(() => _type = t),
+              ),
+          ],
+        ),
+        if (_rules.cube && !_cubeLocked) ...[
+          const SizedBox(height: 12),
+          Text(l.tavlaCubeTitle, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final v in TavlaEngine.cubeValues)
+                BrandChip(
+                  label: '$v',
+                  selected: _cube == v,
+                  onSelected: () => setState(() => _cube = v),
+                ),
+            ],
+          ),
+        ],
+        if (_cubeLocked) ...[
+          const SizedBox(height: 12),
+          Text(_deadCubeGame ? l.panelDeadCube : l.panelCrawfordGame,
+              style: Theme.of(context).textTheme.bodySmall),
+        ],
+        if (_winnerId != null) ...[
+          const Divider(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                  widget.players.firstWhere((p) => p.id == _winnerId).fullName),
+              Text('$_winnerPoints',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _saveEnabled
+                ? () => widget.onSave(_computeScores(), _buildMeta())
+                : null,
+            child: Text(l.saveRound),
+          ),
+        ),
+      ],
     );
   }
 }

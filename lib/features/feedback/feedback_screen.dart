@@ -125,16 +125,16 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         final device =
             await ref.read(feedbackDeviceBuilderProvider)(localeCode);
         final response = await ref.read(feedbackClientProvider).post(
-              Uri.parse(formspreeFeedbackUrl),
-              headers: const {'Accept': 'application/json'},
-              body: {
-                'category': _category,
-                'name': _nameController.text.trim(),
-                'message': message,
-                'device': device,
-                '_subject': l10n.feedbackSubject(_categoryLabel(l10n)),
-              },
-            ).timeout(const Duration(seconds: 10));
+          Uri.parse(formspreeFeedbackUrl),
+          headers: const {'Accept': 'application/json'},
+          body: {
+            'category': _category,
+            'name': _nameController.text.trim(),
+            'message': message,
+            'device': device,
+            '_subject': l10n.feedbackSubject(_categoryLabel(l10n)),
+          },
+        ).timeout(const Duration(seconds: 10));
         ok = response.statusCode >= 200 && response.statusCode < 300;
       } catch (_) {
         ok = false;
@@ -174,7 +174,8 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.feedbackTitle)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.feedbackTitle, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(
           child: Center(
@@ -209,12 +210,11 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               ('complaint', l10n.feedbackCategoryComplaint),
               ('other', l10n.feedbackCategoryOther),
             ])
-              ChoiceChip(
-                label: Text(label),
+              BrandChip(
+                label: label,
                 selected: _category == value,
-                onSelected: sending
-                    ? null
-                    : (_) => setState(() => _category = value),
+                onSelected:
+                    sending ? null : () => setState(() => _category = value),
               ),
           ],
         ),
@@ -262,8 +262,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.check_circle_outline,
-              size: 64, color: theme.colorScheme.primary),
+          Icon(Icons.check_circle, size: 64, color: theme.colorScheme.primary),
           const SizedBox(height: 16),
           Text(l10n.feedbackSuccess, style: theme.textTheme.headlineMedium),
           const SizedBox(height: 8),
@@ -286,7 +285,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 64, color: theme.colorScheme.error),
+          Icon(Icons.error, size: 64, color: theme.colorScheme.error),
           const SizedBox(height: 16),
           Text(l10n.feedbackError,
               style: theme.textTheme.titleLarge, textAlign: TextAlign.center),

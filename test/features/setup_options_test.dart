@@ -1,3 +1,4 @@
+import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/core/db/app_database.dart';
 import 'package:cetele/core/db/providers.dart';
 import 'package:cetele/core/meta_codec.dart';
@@ -278,7 +279,7 @@ void main() {
       await settle(tester);
       expect(
         tester
-            .widget<ChoiceChip>(
+            .widget<BrandChip>(
               find.byKey(const ValueKey('setup-option-mode-gommeli')),
             )
             .selected,

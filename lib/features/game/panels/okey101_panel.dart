@@ -165,7 +165,7 @@ class _Okey101PanelState extends State<Okey101Panel> {
         TileOkeyScoring.statusPairs => widget.l.okey101StatusPairs,
         TileOkeyScoring.statusNotOpen => widget.l.okey101StatusNotopen,
         TileOkeyScoring.statusPairsNotOpen =>
-            widget.l.okey101StatusPairsNotopen,
+          widget.l.okey101StatusPairsNotopen,
         _ => status,
       };
 
@@ -183,63 +183,60 @@ class _Okey101PanelState extends State<Okey101Panel> {
   Widget build(BuildContext context) {
     final l = widget.l;
     final preview = _computeScores();
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.okeyFinisherTitle,
+            style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Text(l.okeyFinisherTitle,
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                ChoiceChip(
-                  label: Text(l.okey101NoFinisher),
-                  selected: _finisherId == null,
-                  onSelected: (_) => setState(() => _finisherId = null),
-                ),
-                for (final p in widget.players)
-                  ChoiceChip(
-                    label: Text(p.fullName),
-                    selected: _finisherId == p.id,
-                    onSelected: (_) => setState(() => _finisherId = p.id),
-                  ),
-              ],
+            BrandChip(
+              label: l.okey101NoFinisher,
+              kind: BrandChipKind.player,
+              selected: _finisherId == null,
+              onSelected: () => setState(() => _finisherId = null),
             ),
-            if (_finisherId != null) ...[
-              const SizedBox(height: 12),
-              Text(l.okey101FinishTypeTitle,
-                  style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final t in _finishTypes)
-                    ChoiceChip(
-                      label: Text(_finishTypeLabel(t)),
-                      selected: _finishType == t,
-                      onSelected: (_) => setState(() => _finishType = t),
-                    ),
-                ],
+            for (final p in widget.players)
+              BrandChip(
+                label: p.fullName,
+                kind: BrandChipKind.player,
+                selected: _finisherId == p.id,
+                onSelected: () => setState(() => _finisherId = p.id),
               ),
-            ],
-            const SizedBox(height: 12),
-            for (final p in widget.players) _playerRow(p, preview),
-            const Divider(),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => widget.onSave(_computeScores(), _buildMeta()),
-                child: Text(l.saveRound),
-              ),
-            ),
           ],
         ),
-      ),
+        if (_finisherId != null) ...[
+          const SizedBox(height: 12),
+          Text(l.okey101FinishTypeTitle,
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final t in _finishTypes)
+                BrandChip(
+                  label: _finishTypeLabel(t),
+                  selected: _finishType == t,
+                  onSelected: () => setState(() => _finishType = t),
+                ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
+        for (final p in widget.players) _playerRow(p, preview),
+        const Divider(),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: () => widget.onSave(_computeScores(), _buildMeta()),
+            child: Text(l.saveRound),
+          ),
+        ),
+      ],
     );
   }
 
@@ -272,10 +269,10 @@ class _Okey101PanelState extends State<Okey101Panel> {
               runSpacing: 8,
               children: [
                 for (final s in _statuses)
-                  ChoiceChip(
-                    label: Text(_statusLabel(s)),
+                  BrandChip(
+                    label: _statusLabel(s),
                     selected: status == s,
-                    onSelected: (_) =>
+                    onSelected: () =>
                         setState(() => _statusByPlayerId[p.id] = s),
                   ),
               ],

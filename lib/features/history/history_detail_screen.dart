@@ -58,7 +58,9 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     final auditAsync = ref.watch(historyAuditLogsProvider(widget.sessionId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyDetailTitle)),
+      extendBodyBehindAppBar: true,
+      appBar:
+          BrandAppBar(title: l10n.historyDetailTitle, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(
           child: Center(
@@ -72,8 +74,8 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                     children: [
                       Text(l10n.loadingError),
                       TextButton(
-                        onPressed: () =>
-                            ref.invalidate(sessionSnapshotProvider(widget.sessionId)),
+                        onPressed: () => ref.invalidate(
+                            sessionSnapshotProvider(widget.sessionId)),
                         child: Text(l10n.retry),
                       ),
                     ],
@@ -111,8 +113,8 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
         .formatMediumDate(DateTime.fromMillisecondsSinceEpoch(finishedAt));
     final scored = snap.scoredRounds;
     final shownRounds = snap.rounds
-        .where((r) =>
-            r.scoresByPlayerId.isNotEmpty || r.meta['kingMade'] == '1')
+        .where(
+            (r) => r.scoresByPlayerId.isNotEmpty || r.meta['kingMade'] == '1')
         .toList();
     final audits = auditAsync.value ?? const <AuditLog>[];
 
@@ -135,8 +137,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
           ),
           if (offset != 0) ...[
             const SizedBox(height: 6),
-            Text(l10n.historyOffset(offset),
-                style: theme.textTheme.bodySmall),
+            Text(l10n.historyOffset(offset), style: theme.textTheme.bodySmall),
           ],
           const SizedBox(height: 16),
           BrandCard(
@@ -151,12 +152,9 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Row(children: [
                         PlayerAvatar(
-                          label: players
-                              .firstWhere((p) => p.id == id)
-                              .initials,
-                          colorIndex: players
-                              .firstWhere((p) => p.id == id)
-                              .colorIndex,
+                          label: players.firstWhere((p) => p.id == id).initials,
+                          colorIndex:
+                              players.firstWhere((p) => p.id == id).colorIndex,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -186,7 +184,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                       snap.totalsByPlayerId.values
                                   .fold<int>(0, (sum, v) => sum + v) ==
                               0
-                          ? Icons.check_circle_outline
+                          ? Icons.check_circle
                           : Icons.warning_amber_rounded,
                       size: 18,
                       color: theme.colorScheme.primary,
@@ -289,22 +287,22 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
             Expanded(
               child: Text(
                 isKing && section != null
-                    ? '${l10n.roundLabel(round.roundIndex)} · $section'
-                    : l10n.roundLabel(round.roundIndex),
+                    ? '${l10n.genericHandFormat(round.roundIndex)} · $section'
+                    : l10n.genericHandFormat(round.roundIndex),
                 style: theme.textTheme.titleMedium,
               ),
             ),
             TextButton.icon(
               onPressed: () => _editRound(snap, round),
-              icon: const Icon(Icons.edit_outlined, size: 18),
+              icon: const Icon(Icons.edit, size: 18),
               label: Text(l10n.historyEditRound),
             ),
           ]),
           if (kingMade)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Text(l10n.kingMadeResult,
-                  style: theme.textTheme.bodySmall),
+              child:
+                  Text(l10n.kingMadeResult, style: theme.textTheme.bodySmall),
             ),
           for (final player in players)
             if ((round.scoresByPlayerId[player.id] ?? 0) != 0 ||
@@ -315,10 +313,8 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                 child: Row(children: [
                   Expanded(child: Text(player.fullName)),
                   Text(
-                    _roundScoreLine(
-                        round.scoresByPlayerId[player.id] ?? 0,
-                        penaltyByPlayer[player.id] ?? 0,
-                        l10n),
+                    _roundScoreLine(round.scoresByPlayerId[player.id] ?? 0,
+                        penaltyByPlayer[player.id] ?? 0, l10n),
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ]),
@@ -328,8 +324,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     );
   }
 
-  String? _kingSectionName(AppLocalizations l10n, String? key) =>
-      switch (key) {
+  String? _kingSectionName(AppLocalizations l10n, String? key) => switch (key) {
         'el' => l10n.sectionEl,
         'kupa' => l10n.sectionKupa,
         'erkek' => l10n.sectionErkek,
@@ -448,10 +443,9 @@ class _RoundEditDialogState extends ConsumerState<_RoundEditDialog> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: TextField(
                     controller: _controllers[player.id],
-                    keyboardType: const TextInputType.numberWithOptions(
-                        signed: true),
-                    decoration:
-                        InputDecoration(labelText: player.fullName),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(signed: true),
+                    decoration: InputDecoration(labelText: player.fullName),
                     onChanged: (_) => setState(() => _error = null),
                   ),
                 ),
@@ -460,7 +454,8 @@ class _RoundEditDialogState extends ConsumerState<_RoundEditDialog> {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error),
                   ),
                 ),
             ],
@@ -516,9 +511,7 @@ class _CumulativeChart extends StatelessWidget {
       for (final player in players)
         _ChartSeries(
           label: player.fullName,
-          color: avatarGradients[
-                  player.colorIndex % avatarGradients.length]
-              .$2,
+          color: avatarGradients[player.colorIndex % avatarGradients.length].$2,
           values: seriesFor(player.id),
         ),
     ];
@@ -599,8 +592,8 @@ class _ChartPainter extends CustomPainter {
       final zeroPaint = Paint()
         ..color = Colors.white24
         ..strokeWidth = 1;
-      canvas.drawLine(Offset(left, y(0)), Offset(left + width, y(0)),
-          zeroPaint);
+      canvas.drawLine(
+          Offset(left, y(0)), Offset(left + width, y(0)), zeroPaint);
     }
     for (final s in series) {
       final path = Path();

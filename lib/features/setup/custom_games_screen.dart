@@ -22,7 +22,8 @@ class CustomGamesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.watch(customDefinitionRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.customGames)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.customGamesTitle, backTooltip: l10n.back),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('custom-create-button'),
         onPressed: () => AppNavigator.pushUnique<void>(
@@ -107,7 +108,8 @@ class CustomGamesScreen extends ConsumerWidget {
                               IconButton(
                                 key: ValueKey('custom-delete-${game.id}'),
                                 tooltip: l10n.deleteCustomGame,
-                                icon: const Icon(Icons.delete_outline),
+                                icon: Icon(Icons.delete,
+                                    color: Theme.of(context).colorScheme.error),
                                 onPressed: () async {
                                   final confirmed = await showDialog<bool>(
                                     context: context,
@@ -268,7 +270,9 @@ class _CreateCustomGameScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.createCustomGame)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(
+          title: l10n.customGameCreateTitle, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(
           child: Center(
@@ -428,11 +432,11 @@ class _CreateCustomGameScreenState
               runSpacing: 8,
               children: [
                 for (final (value, text) in options)
-                  ChoiceChip(
+                  BrandChip(
                     key: ValueKey('$keyPrefix-$value'),
-                    label: Text(text),
+                    label: text,
                     selected: current == value,
-                    onSelected: (_) => onChanged(value),
+                    onSelected: () => onChanged(value),
                   ),
               ],
             ),
@@ -478,7 +482,7 @@ class _CreateCustomGameScreenState
                 IconButton(
                   key: ValueKey('$keyPrefix-remove-$index'),
                   tooltip: l10n.deleteGame,
-                  icon: const Icon(Icons.remove_circle_outline),
+                  icon: const Icon(Icons.remove_circle),
                   onPressed: rows.length == 1
                       ? null
                       : () => setState(() {

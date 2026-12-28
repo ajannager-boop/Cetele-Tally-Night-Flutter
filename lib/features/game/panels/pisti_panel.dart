@@ -177,20 +177,16 @@ class _PistiPanelState extends State<PistiPanel> {
 
   String _errorLabel(PistiValidationError e) => switch (e) {
         PistiValidationError.countOutOfRange =>
-            widget.l.pistiErrorCountOutOfRange,
+          widget.l.pistiErrorCountOutOfRange,
         PistiValidationError.cardsTotal => widget.l.pistiErrorCardsTotal,
-        PistiValidationError.aceJackTotal =>
-          widget.l.pistiErrorAceJackTotal,
-        PistiValidationError.specialCard =>
-          widget.l.pistiErrorSpecialCard,
+        PistiValidationError.aceJackTotal => widget.l.pistiErrorAceJackTotal,
+        PistiValidationError.specialCard => widget.l.pistiErrorSpecialCard,
         PistiValidationError.mostCardsDuplicate =>
           widget.l.pistiErrorMostCardsDuplicate,
         PistiValidationError.valePistiJacks =>
           widget.l.pistiErrorValePistiJacks,
-        PistiValidationError.cardsTooFew =>
-          widget.l.pistiErrorCardsTooFew,
-        PistiValidationError.pointsTotal =>
-          widget.l.pistiErrorPointsTotal,
+        PistiValidationError.cardsTooFew => widget.l.pistiErrorCardsTooFew,
+        PistiValidationError.pointsTotal => widget.l.pistiErrorPointsTotal,
       };
 
   Widget _countRow(
@@ -214,146 +210,142 @@ class _PistiPanelState extends State<PistiPanel> {
     final enabled = errors.isEmpty;
     final bothCardsEntered = _resolvedMostCards() != null;
 
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ...List.generate(2, (side) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...List.generate(2, (side) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    ..._playersForSide(side).map((p) => Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: PlayerAvatar(
+                              label: p.initials, colorIndex: p.colorIndex),
+                        )),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(_sideTitle(side))),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 4,
+                  children: [
+                    _countRow(l.pistiCount, _pisti[side], _pistiMax,
+                        (v) => setState(() => _pisti[side] = v)),
+                    _countRow(l.valePisti, _valePisti[side], _valePistiMax,
+                        (v) => setState(() => _valePisti[side] = v)),
+                    _countRow(l.aceCount, _ace[side], _aceJackMax,
+                        (v) => setState(() => _ace[side] = v)),
+                    _countRow(l.valeCount, _jack[side], _aceJackMax,
+                        (v) => setState(() => _jack[side] = v)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        ..._playersForSide(side).map((p) => Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: PlayerAvatar(
-                                  label: p.initials, colorIndex: p.colorIndex),
-                            )),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(_sideTitle(side))),
+                        Checkbox(
+                          value: _sinek2[side],
+                          onChanged: (v) =>
+                              setState(() => _sinek2[side] = v ?? false),
+                        ),
+                        Text(l.sinek2),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 16,
-                      runSpacing: 4,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        _countRow(l.pistiCount, _pisti[side], _pistiMax,
-                            (v) => setState(() => _pisti[side] = v)),
-                        _countRow(l.valePisti, _valePisti[side], _valePistiMax,
-                            (v) => setState(() => _valePisti[side] = v)),
-                        _countRow(l.aceCount, _ace[side], _aceJackMax,
-                            (v) => setState(() => _ace[side] = v)),
-                        _countRow(l.valeCount, _jack[side], _aceJackMax,
-                            (v) => setState(() => _jack[side] = v)),
+                        Checkbox(
+                          value: _karo10[side],
+                          onChanged: (v) =>
+                              setState(() => _karo10[side] = v ?? false),
+                        ),
+                        Text(l.karo10),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Checkbox(
-                              value: _sinek2[side],
-                              onChanged: (v) =>
-                                  setState(() => _sinek2[side] = v ?? false),
-                            ),
-                            Text(l.sinek2),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Checkbox(
-                              value: _karo10[side],
-                              onChanged: (v) =>
-                                  setState(() => _karo10[side] = v ?? false),
-                            ),
-                            Text(l.karo10),
-                          ],
-                        ),
-                        // Most cards is auto-resolved once both sides
-                        // report cards taken, so the checkbox is hidden.
-                        if (!bothCardsEntered)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Checkbox(
-                                value: _mostCards[side],
-                                onChanged: (v) => setState(
-                                    () => _mostCards[side] = v ?? false),
-                              ),
-                              Text(l.mostCards),
-                            ],
+                    // Most cards is auto-resolved once both sides
+                    // report cards taken, so the checkbox is hidden.
+                    if (!bothCardsEntered)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Checkbox(
+                            value: _mostCards[side],
+                            onChanged: (v) =>
+                                setState(() => _mostCards[side] = v ?? false),
                           ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IntStepper(
-                              value: _cardsTaken[side] ?? 0,
-                              min: 0,
-                              max: _cardsMax,
-                              onChanged: (v) =>
-                                  setState(() => _cardsTaken[side] = v),
-                            ),
-                            if (_cardsTaken[side] != null)
-                              IconButton(
-                                icon: const Icon(Icons.clear),
-                                tooltip: l.cardsTaken,
-                                onPressed: () =>
-                                    setState(() => _cardsTaken[side] = null),
-                              ),
-                            const SizedBox(width: 6),
-                            Text(l.cardsTaken),
-                          ],
+                          Text(l.mostCards),
+                        ],
+                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IntStepper(
+                          value: _cardsTaken[side] ?? 0,
+                          min: 0,
+                          max: _cardsMax,
+                          onChanged: (v) =>
+                              setState(() => _cardsTaken[side] = v),
                         ),
+                        if (_cardsTaken[side] != null)
+                          IconButton(
+                            icon: const Icon(Icons.clear),
+                            tooltip: l.cardsTaken,
+                            onPressed: () =>
+                                setState(() => _cardsTaken[side] = null),
+                          ),
+                        const SizedBox(width: 6),
+                        Text(l.cardsTaken),
                       ],
                     ),
                   ],
                 ),
-              );
-            }),
-            const Divider(),
-            if (errors.isNotEmpty) ...[
-              Text(l.validationErrors,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.error)),
-              const SizedBox(height: 4),
-              ...errors.map((e) => Padding(
-                    padding: const EdgeInsets.only(left: 12, top: 2),
-                    child: Text('• ${_errorLabel(e)}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.error)),
-                  )),
-              const SizedBox(height: 4),
-              Text(l.fixErrors,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.error)),
-              const SizedBox(height: 8),
-            ],
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed:
-                    enabled ? () => widget.onSave(scores(), meta()) : null,
-                child: Text(l.saveRound),
-              ),
+              ],
             ),
-          ],
+          );
+        }),
+        const Divider(),
+        if (errors.isNotEmpty) ...[
+          Text(l.validationErrors,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error)),
+          const SizedBox(height: 4),
+          ...errors.map((e) => Padding(
+                padding: const EdgeInsets.only(left: 12, top: 2),
+                child: Text('• ${_errorLabel(e)}',
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: Theme.of(context).colorScheme.error)),
+              )),
+          const SizedBox(height: 4),
+          Text(l.fixErrors,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error)),
+          const SizedBox(height: 8),
+        ],
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: enabled ? () => widget.onSave(scores(), meta()) : null,
+            child: Text(l.saveRound),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

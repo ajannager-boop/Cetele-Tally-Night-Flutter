@@ -599,7 +599,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     }
     if (lines.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -615,21 +615,30 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   Widget _scoreField(
       PlayerRecord p, List<PenaltyPreset> quick, AppLocalizations l) {
     final c = _controllerFor(p.id);
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
+    // Android CustomScorePanel: açık zeminde satır, kart yok.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
-            const SizedBox(width: 12),
+            PlayerAvatar(
+                label: p.initials, colorIndex: p.colorIndex, radius: 18),
+            const SizedBox(width: 8),
             Expanded(
+              child: Text(p.fullName,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis),
+            ),
+            const SizedBox(width: 8),
+            SizedBox(
+              width: 110,
               child: TextFormField(
                 key: ValueKey('score-${p.id}-$_formForRound'),
                 restorationId: 'score-${widget.sessionId}-${p.id}',
                 controller: c,
                 decoration: InputDecoration(
-                  labelText: l.scoreValue(p.fullName),
-                  hintText: l.manualScore,
+                  labelText: l.genericScoreHint,
+                  isDense: true,
                 ),
                 validator: (v) {
                   final val = v ?? '';
@@ -641,19 +650,29 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                 },
               ),
             ),
-            if (quick.isNotEmpty)
-              ...quick.map((pen) => Padding(
-                    padding: const EdgeInsets.only(left: 4),
-                    child: ChoiceChip(
-                      label: Text('+${pen.points}'),
-                      selected: (int.tryParse(c.text) ?? 0) >= pen.points,
-                      onSelected: (_) => setState(() => c.text =
-                          '${(int.tryParse(c.text) ?? 0) + pen.points}'),
-                    ),
-                  )),
           ],
         ),
-      ),
+        if (quick.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final pen in quick) ...[
+                  BrandChip(
+                    label: '+${pen.points}',
+                    selected: false,
+                    kind: BrandChipKind.player,
+                    onSelected: () => setState(() =>
+                        c.text = '${(int.tryParse(c.text) ?? 0) + pen.points}'),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 
@@ -693,7 +712,6 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final presets = GameDefinitions.penaltyPresets(type, snap.config);
     if (presets.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final currentRound = snap.rounds
         .where((r) => r.roundIndex == snap.scoredRoundCount + 1)
         .lastOrNull;
@@ -709,7 +727,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     }
 
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -729,14 +747,12 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                     child: Row(
                       children: [
                         for (final preset in presets) ...[
-                          ActionChip(
-                            label: Text(
+                          BrandChip(
+                            label:
                                 '${_presetLabel(l, preset)} (${preset.points})',
-                                style:
-                                    TextStyle(color: colors.onErrorContainer)),
-                            backgroundColor: colors.errorContainer,
-                            side: BorderSide.none,
-                            onPressed: () => _addPenalty(player, preset),
+                            selected: false,
+                            kind: BrandChipKind.penalty,
+                            onSelected: () => _addPenalty(player, preset),
                           ),
                           const SizedBox(width: 8),
                         ],
@@ -805,29 +821,11 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     return l.leaderGap(sorted[0].$1, (sorted[0].$2 - sorted[1].$2).abs());
   }
 
-  Widget _rankBadge(int rank, bool leader) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      constraints: const BoxConstraints(minWidth: 30),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: leader ? colors.primary : colors.secondaryContainer,
-        borderRadius: BorderRadius.circular(50),
-      ),
-      child: Text('#$rank',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: leader ? colors.onPrimary : colors.onSecondaryContainer)),
-    );
-  }
-
-  /// Toplam kartları (panelin üstünde): oyuncu kartları kazanan yönüne
-  /// göre sıralı, sıralama rozetli; lider (ilk elden sonra, eşlide takım
-  /// kartı) vurgulanır. Gösterilen toplam başlangıç ofsetini içerir
-  /// (Klasik yarış startPoints, Özel start — Android displayTotals);
-  /// eşli takım toplamında ofset yalnız Klasik eşli takım hesabında
-  /// eklenir (Android teamOffset).
+  /// Toplam Puanlar (Android totalsBlock): tek kart içinde koltuk
+  /// sırasında satırlar, tek harf avatar, sıra rozeti yok. Eşlide
+  /// takım toplamları kartın üstünde tek satır. Gösterilen toplam
+  /// başlangıç ofsetini içerir; eşli takım ofseti yalnız Klasik
+  /// eşli takım hesabında eklenir (Android teamOffset).
   Widget _totalsSection(AppLocalizations l, SessionSnapshot snap) {
     final type = GameType.fromStorageKey(snap.session.gameType);
     if (type == null) return const SizedBox.shrink();
@@ -835,34 +833,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final players = snap.playersSeatOrder;
     if (players.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final high = GameDefinitions.winnerHighest(type, config);
     final displayed =
         GameDefinitions.displayedTotals(type, config, snap.totalsByPlayerId);
     final teams = GameDefinitions.isTeams(type, config) && players.length == 4;
-    final started = snap.scoredRoundCount > 0;
-
-    int rankOf(int value, Iterable<int> values) =>
-        1 + values.where((v) => high ? v > value : v < value).length;
-
-    final ordered = players.indexed.toList()
-      ..sort((a, b) {
-        final av = displayed[a.$2.id] ?? 0;
-        final bv = displayed[b.$2.id] ?? 0;
-        final byTotal = high ? bv.compareTo(av) : av.compareTo(bv);
-        return byTotal != 0 ? byTotal : a.$1.compareTo(b.$1);
-      });
-
-    Widget totalCard({required bool leader, required Widget child}) => Card(
-          color: leader
-              ? colors.primaryContainer
-              : colors.surfaceContainer.withValues(alpha: .94),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: child),
-        );
-
     final teamTotals = teams
         ? GameDefinitions.teamTotals(
                 players.map((p) => p.id).toList(), snap.totalsByPlayerId)
@@ -876,88 +849,50 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         : const <int, int>{};
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.totalsTitle,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          if (teams) ...[
-            Row(
-              children: [
-                for (var team = 0; team < 2; team++) ...[
-                  if (team > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: totalCard(
-                      leader: started &&
-                          rankOf(teamTotals[team] ?? 0, teamTotals.values) == 1,
-                      child: Row(
-                        children: [
-                          _rankBadge(
-                              rankOf(teamTotals[team] ?? 0, teamTotals.values),
-                              started &&
-                                  rankOf(teamTotals[team] ?? 0,
-                                          teamTotals.values) ==
-                                      1),
-                          const SizedBox(width: 8),
-                          Expanded(
-                              child: Text(l.teamLabel(team + 1),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold),
-                                  overflow: TextOverflow.ellipsis)),
-                          Text('${teamTotals[team] ?? 0}',
-                              style: theme.textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 8),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: BrandCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.totalsTitle,
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold)),
+            if (teams) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                Text('${l.teamLabel(1)}: ${teamTotals[0] ?? 0}',
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(width: 12),
+                Text('${l.teamLabel(2)}: ${teamTotals[1] ?? 0}',
+                    style: const TextStyle(fontWeight: FontWeight.bold)),
+              ]),
+            ],
+            for (final player in players) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                PlayerAvatar(
+                    label: player.initials.characters.first,
+                    colorIndex: player.colorIndex,
+                    radius: 16),
+                const SizedBox(width: 8),
+                Expanded(
+                    child:
+                        Text(player.fullName, overflow: TextOverflow.ellipsis)),
+                Text('${displayed[player.id] ?? 0}',
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w600)),
+              ]),
+            ],
           ],
-          for (final (_, player) in ordered) ...[
-            () {
-              final total = displayed[player.id] ?? 0;
-              final rank = rankOf(total, displayed.values);
-              final leader = started && !teams && rank == 1;
-              return totalCard(
-                leader: leader,
-                child: Row(
-                  children: [
-                    _rankBadge(rank, leader),
-                    const SizedBox(width: 8),
-                    PlayerAvatar(
-                        label: player.initials,
-                        colorIndex: player.colorIndex,
-                        radius: 16),
-                    const SizedBox(width: 8),
-                    Expanded(
-                        child: Text(player.fullName,
-                            style: TextStyle(
-                                fontWeight:
-                                    leader ? FontWeight.bold : FontWeight.w500),
-                            overflow: TextOverflow.ellipsis)),
-                    Text('$total',
-                        style: theme.textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              );
-            }(),
-            const SizedBox(height: 8),
-          ],
-        ],
+        ),
       ),
     );
   }
 
   Widget _actionRow(AppLocalizations l, SessionSnapshot snap) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Wrap(
         alignment: WrapAlignment.end,
         spacing: 8,
@@ -1046,36 +981,55 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final title = type == null ? l10n.gameNameCustom : _gameName(l10n, type);
 
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: title, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(child: _buildBody(snap, l10n)),
       ),
     );
   }
 
-  Widget _loadingBody(AppLocalizations l) => Center(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const CircularProgressIndicator(),
-        const SizedBox(height: 16),
-        Text(l.loadingMessage),
-      ]));
+  Widget _stateScaffold(AppLocalizations l, Widget body) => Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: BrandAppBar(title: l.homeTitle, backTooltip: l.back),
+        body: BrandBackground(child: SafeArea(child: body)),
+      );
 
-  Widget _errorBody(AppLocalizations l) => Center(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text(l.loadingError),
-        const SizedBox(height: 16),
-        TextButton(onPressed: () => _refresh(), child: Text(l.retry))
-      ]));
+  Widget _loadingBody(AppLocalizations l) => _stateScaffold(
+        l,
+        Center(
+            child:
+                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: 16),
+          Text(l.loadingMessage),
+        ])),
+      );
 
-  Widget _notFoundBody(AppLocalizations l) => Center(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text(l.gameNotFound),
-        const SizedBox(height: 16),
-        TextButton(
-            onPressed: () =>
-                Navigator.of(context).popUntil((route) => route.isFirst),
-            child: Text(l.goHome))
-      ]));
+  Widget _errorBody(AppLocalizations l) => _stateScaffold(
+        l,
+        Center(
+            child:
+                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(l.loadingError),
+          const SizedBox(height: 16),
+          TextButton(onPressed: () => _refresh(), child: Text(l.retry))
+        ])),
+      );
+
+  Widget _notFoundBody(AppLocalizations l) => _stateScaffold(
+        l,
+        Center(
+            child:
+                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(l.gameNotFound),
+          const SizedBox(height: 16),
+          TextButton(
+              onPressed: () =>
+                  Navigator.of(context).popUntil((route) => route.isFirst),
+              child: Text(l.goHome))
+        ])),
+      );
 
   bool _hasPanel(GameType? type) =>
       type == GameType.kut ||
@@ -1205,23 +1159,27 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       ],
     );
 
+    final expected = type == GameType.kut
+        ? kutAllTaskKeys(config).length
+        : (type == null ? 0 : GameDefinitions.expectedRounds(type, config));
+    final handTitle = expected > 0
+        ? l.genericHandOfFormat(snap.scoredRoundCount + 1, expected)
+        : l.genericHandFormat(snap.scoredRoundCount + 1);
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       child: AdaptiveContent(
         maxWidth: expanded ? Adaptive.gridMaxWidth : Adaptive.listMaxWidth,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Text(l.roundLabel(snap.scoredRoundCount + 1),
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  textAlign: TextAlign.center),
-            ),
+            // Android HandHeader: "El X / Y" solda, serif headlineSmall.
+            Text(handTitle, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
             _buildGameHeader(l, snap),
             if (leaderLine != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Text(leaderLine,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -1233,7 +1191,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: _totalsSection(l, snap)),
-                  const SizedBox(width: 20),
+                  const SizedBox(width: 16),
                   SizedBox(width: Adaptive.panelWidth, child: entry),
                 ],
               )

@@ -104,7 +104,7 @@ abstract class AppLocalizations {
   /// No description provided for @newGame.
   ///
   /// In en, this message translates to:
-  /// **'New game'**
+  /// **'New Game'**
   String get newGame;
 
   /// No description provided for @loadingMessage.
@@ -266,7 +266,7 @@ abstract class AppLocalizations {
   /// No description provided for @activeGameDate.
   ///
   /// In en, this message translates to:
-  /// **'{date} · {count} rounds'**
+  /// **'{date} · Hand {count}'**
   String activeGameDate(Object count, Object date);
 
   /// No description provided for @deleteGame.
@@ -460,6 +460,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter score'**
   String get manualScore;
+
+  /// No description provided for @genericScoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get genericScoreHint;
 
   /// No description provided for @kingMadeResult.
   ///
@@ -3791,12 +3797,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Team 2'**
   String get genericTeamB;
-
-  /// No description provided for @genericScoreHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Points'**
-  String get genericScoreHint;
 
   /// No description provided for @genericModeSingle.
   ///

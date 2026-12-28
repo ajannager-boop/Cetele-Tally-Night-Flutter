@@ -157,7 +157,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.resultTitle)),
+        extendBodyBehindAppBar: true,
+        appBar: BrandAppBar(
+          title: l10n.resultTitle,
+          backTooltip: l10n.back,
+          onBack: () =>
+              Navigator.of(context).popUntil((route) => route.isFirst),
+        ),
         body: BrandBackground(
           child: SafeArea(
             child: snapshotAsync.when(
@@ -199,20 +205,19 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     );
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (snap.scoredRoundCount > 0)
             Padding(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                   type == GameType.kut
                       ? l10n.kutRoundOfTotal(snap.scoredRoundCount,
                           kutAllTaskKeys(snap.config).length)
-                      : l10n.roundLabel(snap.scoredRoundCount),
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  textAlign: TextAlign.center),
+                      : l10n.genericHandFormat(snap.scoredRoundCount),
+                  style: Theme.of(context).textTheme.headlineSmall),
             ),
           BrandCard(
             child: Padding(
@@ -221,18 +226,30 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 const SizedBox(height: 8),
                 content,
                 const SizedBox(height: 24),
+                // Android sonuç butonları: paylaş tam genişlik, altında
+                // ana sayfa + rövanş eşit genişlikte (390dp taşması yok).
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _shareResult(snap, type, l10n),
+                    icon: const Icon(Icons.share),
+                    label: Text(l10n.shareScoreTitle),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    FilledButton.tonal(
-                        onPressed: () => _shareResult(snap, type, l10n),
-                        child: Text(l10n.shareResult)),
-                    FilledButton(
-                        onPressed: () => Navigator.of(context)
-                            .popUntil((route) => route.isFirst),
-                        child: Text(l10n.homeButton)),
-                    FilledButton(
-                        onPressed: _rematch, child: Text(l10n.rematch)),
+                    Expanded(
+                      child: OutlinedButton(
+                          onPressed: () => Navigator.of(context)
+                              .popUntil((route) => route.isFirst),
+                          child: Text(l10n.homeButton)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                          onPressed: _rematch, child: Text(l10n.rematch)),
+                    ),
                   ],
                 ),
                 if (snap.scoredRoundCount > 0) ...[

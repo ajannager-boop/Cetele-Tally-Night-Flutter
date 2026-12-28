@@ -83,7 +83,7 @@ void main() {
 
     // Küt paneli ve round etiketi render edilir
     expect(find.byType(KutPanel), findsOneWidget);
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.textContaining('Hand 1 /'), findsOneWidget);
   });
 
   test('Küt undo boş sessionda null döner', () async {

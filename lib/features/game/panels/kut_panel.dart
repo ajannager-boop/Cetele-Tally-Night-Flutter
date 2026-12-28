@@ -333,9 +333,8 @@ class _KutPanelState extends State<KutPanel> {
     final taskKeys = _availableTaskKeys();
     final effectiveTask =
         _sequential && taskKeys.isNotEmpty ? taskKeys.first : _taskKey;
-    final taskLabel = effectiveTask == null
-        ? l.kutTaskHint
-        : kutTaskName(l, effectiveTask);
+    final taskLabel =
+        effectiveTask == null ? l.kutTaskHint : kutTaskName(l, effectiveTask);
     final speakerId = _computeSpeakerId();
     final speakerName = widget.players.any((p) => p.id == speakerId)
         ? widget.players.firstWhere((p) => p.id == speakerId).fullName
@@ -349,67 +348,62 @@ class _KutPanelState extends State<KutPanel> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmExit();
       },
-      child: BrandCard(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(taskLabel, style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              if (_sequential)
-                Text(taskLabel, style: Theme.of(context).textTheme.bodyLarge)
-              else
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final k in taskKeys)
-                      ChoiceChip(
-                        label: Text(kutTaskName(l, k)),
-                        selected: _taskKey == k,
-                        onSelected: (_) => _setTask(k),
-                      ),
-                  ],
-                ),
-              const SizedBox(height: 8),
-              Text(l.kutCurrentSpeaker(speakerName),
-                  style: Theme.of(context).textTheme.bodySmall),
-              if (bonusEnabled) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: _outcomeOptions.map((o) {
-                    return ChoiceChip(
-                      label: Text(switch (o) {
-                        'finished' => l.kutOutcomeFinished,
-                        'notOpened' => l.kutOutcomeNotOpened,
-                        _ => l.kutOutcomeOpened,
-                      }),
-                      selected: _outcome == o,
-                      onSelected: (v) => _chooseOutcome(o),
-                    );
-                  }).toList(),
-                ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(taskLabel, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          if (_sequential)
+            Text(taskLabel, style: Theme.of(context).textTheme.bodyLarge)
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final k in taskKeys)
+                  BrandChip(
+                    label: kutTaskName(l, k),
+                    selected: _taskKey == k,
+                    onSelected: () => _setTask(k),
+                  ),
               ],
-              const Divider(),
-              for (final p in widget.players) ...[
-                _playerRow(p),
-              ],
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _saveEnabled
-                      ? () => widget.onSave(_computeScores(), _buildMeta())
-                      : null,
-                  child: Text(l.saveRound),
-                ),
-              ),
-            ],
+            ),
+          const SizedBox(height: 8),
+          Text(l.kutCurrentSpeaker(speakerName),
+              style: Theme.of(context).textTheme.bodySmall),
+          if (bonusEnabled) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _outcomeOptions.map((o) {
+                return BrandChip(
+                  label: switch (o) {
+                    'finished' => l.kutOutcomeFinished,
+                    'notOpened' => l.kutOutcomeNotOpened,
+                    _ => l.kutOutcomeOpened,
+                  },
+                  selected: _outcome == o,
+                  onSelected: () => _chooseOutcome(o),
+                );
+              }).toList(),
+            ),
+          ],
+          const Divider(),
+          for (final p in widget.players) ...[
+            _playerRow(p),
+          ],
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _saveEnabled
+                  ? () => widget.onSave(_computeScores(), _buildMeta())
+                  : null,
+              child: Text(l.saveRound),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -458,11 +452,11 @@ class _KutPanelState extends State<KutPanel> {
           ),
           Padding(
             padding: const EdgeInsets.only(left: 8),
-            child: ChoiceChip(
-              label: Text(widget.l.kutFinishChip),
+            child: BrandChip(
+              label: widget.l.kutFinishChip,
               selected: _bitirdiIds.contains(p.id),
-              onSelected: (v) => setState(() {
-                if (v) {
+              onSelected: () => setState(() {
+                if (!_bitirdiIds.contains(p.id)) {
                   _bitirdiIds.add(p.id);
                   c.text = '0';
                 } else {

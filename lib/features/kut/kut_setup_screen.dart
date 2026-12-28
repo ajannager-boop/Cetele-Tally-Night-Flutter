@@ -80,10 +80,8 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
         final allPlayers =
             await ref.read(playerRepositoryProvider).loadActiveOnce();
         final byId = {for (final p in allPlayers) p.id: p};
-        final players = _seatOrder
-            .map((id) => byId[id])
-            .whereType<PlayerRecord>()
-            .toList();
+        final players =
+            _seatOrder.map((id) => byId[id]).whereType<PlayerRecord>().toList();
         if (players.length < 2 || _firstSpeakerId == null) return;
 
         final config = Map<String, String>.from(_config);
@@ -96,8 +94,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                   -1);
           if (series != null) {
             config['customSeries'] = series.id.toString();
-            config['customName'] =
-                series.name.replaceAll(RegExp(r'[;=]'), ' ');
+            config['customName'] = series.name.replaceAll(RegExp(r'[;=]'), ' ');
             config['tasks'] = series.taskKeysJson;
             config.remove('series');
           }
@@ -131,12 +128,17 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     final playersAsync = ref.watch(playersProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.setupTitle),
-        leading: IconButton(
-          onPressed: _step == 0 ? null : () => setState(() => _step -= 1),
-          icon: const Icon(Icons.arrow_back),
-        ),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(
+        title: l10n.setupTitle,
+        backTooltip: l10n.back,
+        onBack: () {
+          if (_step > 0) {
+            setState(() => _step -= 1);
+          } else {
+            Navigator.of(context).maybePop();
+          }
+        },
       ),
       body: BrandBackground(
         child: SafeArea(
@@ -227,16 +229,14 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
           Padding(
             padding: const EdgeInsets.all(12),
             child: Text(l10n.invalidPlayerCount,
-                style:
-                    TextStyle(color: Theme.of(context).colorScheme.error)),
+                style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ),
         Expanded(
           child: players.when(
             data: (items) {
               final active = items.where((p) => !p.archived).toList();
               if (active.isEmpty) {
-                return EmptyState(
-                    icon: Icons.people_outline, message: l10n.noPlayers);
+                return EmptyState(icon: Icons.people, message: l10n.noPlayers);
               }
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -246,8 +246,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                   return BrandCard(
                     child: CheckboxListTile(
                       value: _seatOrder.contains(player.id),
-                      onChanged: (value) =>
-                          _toggle(player, value ?? false),
+                      onChanged: (value) => _toggle(player, value ?? false),
                       title: Text(player.fullName),
                       secondary: PlayerAvatar(
                           label: player.initials,
@@ -258,8 +257,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
               );
             },
             error: (error, stack) => Center(child: Text(l10n.loadingError)),
-            loading: () =>
-                const Center(child: CircularProgressIndicator()),
+            loading: () => const Center(child: CircularProgressIndicator()),
           ),
         ),
         TextButton.icon(
@@ -275,8 +273,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(l10n.setupOptions,
-            style: Theme.of(context).textTheme.titleLarge),
+        Text(l10n.setupOptions, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 16),
         Text(l10n.kutSeries, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
@@ -304,22 +301,21 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                   5 => l10n.kutSeriesName5,
                   _ => l10n.kutSeriesName6,
                 }),
-                subtitle: Text(
-                    l10n.gameRoundCount(
-                        KutEngine.totalRounds(KutEngine.seriesById(id)))),
+                subtitle: Text(l10n.gameRoundCount(
+                    KutEngine.totalRounds(KutEngine.seriesById(id)))),
               ),
             for (final s in customSeriesAsync.value ?? const <CustomSery>[])
               RadioListTile<String>(
                 value: 'custom:${s.id}',
                 contentPadding: EdgeInsets.zero,
                 title: Text(s.name),
-                subtitle: Text(
-                    l10n.kutTaskCount(s.taskKeysJson
-                        .split(',')
-                        .where((k) => k.isNotEmpty)
-                        .length)),
+                subtitle: Text(l10n.kutTaskCount(s.taskKeysJson
+                    .split(',')
+                    .where((k) => k.isNotEmpty)
+                    .length)),
                 secondary: IconButton(
-                  icon: const Icon(Icons.delete_outline),
+                  icon: Icon(Icons.delete,
+                      color: Theme.of(context).colorScheme.error),
                   onPressed: () => _confirmDeleteSeries(l10n, s),
                 ),
               ),
@@ -337,17 +333,15 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
         Text(l10n.gameMode, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          ChoiceChip(
-            label: Text(l10n.modeSelectable),
+          BrandChip(
+            label: l10n.modeSelectable,
             selected: _config['mode'] == 'SELECTABLE',
-            onSelected: (_) =>
-                setState(() => _config['mode'] = 'SELECTABLE'),
+            onSelected: () => setState(() => _config['mode'] = 'SELECTABLE'),
           ),
-          ChoiceChip(
-            label: Text(l10n.modeSequential),
+          BrandChip(
+            label: l10n.modeSequential,
             selected: _config['mode'] == 'SEQUENTIAL',
-            onSelected: (_) =>
-                setState(() => _config['mode'] = 'SEQUENTIAL'),
+            onSelected: () => setState(() => _config['mode'] = 'SEQUENTIAL'),
           ),
         ]),
         const SizedBox(height: 16),
@@ -356,10 +350,10 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final points in const [25, 50, 75])
-            ChoiceChip(
-              label: Text('$points'),
+            BrandChip(
+              label: '$points',
               selected: _config['islerPenalty'] == '$points',
-              onSelected: (_) =>
+              onSelected: () =>
                   setState(() => _config['islerPenalty'] = '$points'),
             ),
         ]),
@@ -376,17 +370,15 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
             style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          ChoiceChip(
-            label: Text(l10n.kutBonusDisabled),
+          BrandChip(
+            label: l10n.kutBonusDisabled,
             selected: _config['speakerBonus'] != 'true',
-            onSelected: (_) =>
-                setState(() => _config['speakerBonus'] = 'false'),
+            onSelected: () => setState(() => _config['speakerBonus'] = 'false'),
           ),
-          ChoiceChip(
-            label: Text(l10n.kutBonusEnabled),
+          BrandChip(
+            label: l10n.kutBonusEnabled,
             selected: _config['speakerBonus'] == 'true',
-            onSelected: (_) =>
-                setState(() => _config['speakerBonus'] = 'true'),
+            onSelected: () => setState(() => _config['speakerBonus'] = 'true'),
           ),
         ]),
         if (_config['speakerBonus'] == 'true') ...[
@@ -470,8 +462,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                   label: byId[_seatOrder[i]]?.initials ?? '?',
                   colorIndex: byId[_seatOrder[i]]?.colorIndex ?? 0),
               const SizedBox(width: 10),
-              Expanded(
-                  child: Text(byId[_seatOrder[i]]?.fullName ?? '')),
+              Expanded(child: Text(byId[_seatOrder[i]]?.fullName ?? '')),
               IconButton(
                 tooltip: l10n.kutMoveUp,
                 onPressed: i == 0 ? null : () => _move(i, i - 1),
@@ -479,9 +470,8 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
               ),
               IconButton(
                 tooltip: l10n.kutMoveDown,
-                onPressed: i == _seatOrder.length - 1
-                    ? null
-                    : () => _move(i, i + 1),
+                onPressed:
+                    i == _seatOrder.length - 1 ? null : () => _move(i, i + 1),
                 icon: const Icon(Icons.arrow_downward),
               ),
               IconButton(
@@ -527,12 +517,9 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   String _selectedSeriesName(AppLocalizations l10n) {
     if (_selectedSeries.startsWith('custom:')) {
       final id = int.tryParse(_selectedSeries.split(':').last);
-      final series = ref.watch(kutCustomSeriesProvider).value ??
-          const <CustomSery>[];
-      return series
-              .where((s) => s.id == id)
-              .map((s) => s.name)
-              .firstOrNull ??
+      final series =
+          ref.watch(kutCustomSeriesProvider).value ?? const <CustomSery>[];
+      return series.where((s) => s.id == id).map((s) => s.name).firstOrNull ??
           l10n.kutCustomSeries;
     }
     return switch (_selectedSeries) {
@@ -584,8 +571,7 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
     });
     try {
       final repo = ref.read(customDefinitionRepositoryProvider);
-      final id = await repo.addSeries(
-          name: name, taskKeys: _tasks.join(','));
+      final id = await repo.addSeries(name: name, taskKeys: _tasks.join(','));
       final created = await repo.getSeries(id);
       if (mounted) Navigator.of(context).pop(created);
     } catch (_) {
@@ -601,9 +587,8 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final remaining = KutEngine.regularTasks
-        .where((t) => !_tasks.contains(t))
-        .toList();
+    final remaining =
+        KutEngine.regularTasks.where((t) => !_tasks.contains(t)).toList();
     return AlertDialog(
       title: Text(l10n.kutCustomSeriesCreate),
       content: SizedBox(
@@ -648,8 +633,7 @@ class _CustomSeriesDialogState extends ConsumerState<_CustomSeriesDialog> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(_error!,
-                  style: TextStyle(
-                      color: Theme.of(context).colorScheme.error)),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
         ]),
       ),

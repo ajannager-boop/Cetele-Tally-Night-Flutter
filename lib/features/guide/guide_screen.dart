@@ -30,7 +30,8 @@ class _GuideScreenState extends State<GuideScreen> {
       (l10n.gameNameTavla, l10n.guideTavla),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.guideTitle)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.guideTitle, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(
           child: Center(
@@ -55,9 +56,7 @@ class _GuideScreenState extends State<GuideScreen> {
                               child: Text(title,
                                   style: theme.textTheme.titleMedium),
                             ),
-                            Icon(open
-                                ? Icons.expand_less
-                                : Icons.expand_more),
+                            Icon(open ? Icons.expand_less : Icons.expand_more),
                           ]),
                           if (open) ...[
                             const SizedBox(height: 8),

@@ -28,12 +28,14 @@ abstract final class AppTheme {
     scaffoldBackgroundColor: BrandColors.night,
     cardTheme: CardThemeData(
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(BrandRadii.card)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(BrandRadii.card)),
     ),
     // Android dialogMaxWidth: dialoglar tablette 560dp'yi aşmaz.
     dialogTheme: const DialogThemeData(
       constraints: BoxConstraints(maxWidth: 560),
     ),
+    chipTheme: _chipTheme,
     textTheme: _darkTextTheme,
   );
 
@@ -44,12 +46,25 @@ abstract final class AppTheme {
     scaffoldBackgroundColor: Color(0xFFF7F3E8),
     cardTheme: CardThemeData(
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(BrandRadii.card)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(BrandRadii.card)),
     ),
     dialogTheme: const DialogThemeData(
       constraints: BoxConstraints(maxWidth: 560),
     ),
+    chipTheme: _chipTheme,
     textTheme: _lightTextTheme,
+  );
+
+  /// Kalan Material çipleri (InputChip/ActionChip) de hap biçimli ve
+  /// ✓ işaretsiz olur; seçim çipleri BrandChip bileşenini kullanır.
+  static const _chipTheme = ChipThemeData(
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(50)),
+    ),
+    showCheckmark: false,
+    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+    labelPadding: EdgeInsets.symmetric(horizontal: 6),
   );
 
   static const _darkScheme = ColorScheme.dark(
@@ -122,14 +137,57 @@ abstract final class AppTheme {
     surfaceBright: Color(0xFFFFFCF4),
   );
 
+  /// Android Type.kt birebir: başlıklar serif kalın, gövde sans;
+  /// titleLarge sans kalın 20, titleSmall yarı kalın 14.
   static const _darkTextTheme = TextTheme(
-    displayLarge: TextStyle(fontFamily: 'serif', fontWeight: FontWeight.w700),
-    displayMedium: TextStyle(fontFamily: 'serif', fontWeight: FontWeight.w700),
-    displaySmall: TextStyle(fontFamily: 'serif', fontWeight: FontWeight.w700),
-    headlineLarge: TextStyle(fontFamily: 'serif', fontWeight: FontWeight.w700),
-    headlineMedium: TextStyle(fontFamily: 'serif', fontWeight: FontWeight.w700),
-    headlineSmall: TextStyle(fontFamily: 'serif', fontWeight: FontWeight.w700),
-    titleLarge: TextStyle(fontFamily: 'serif', fontWeight: FontWeight.w700),
+    displayLarge: TextStyle(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+        fontSize: 44,
+        height: 48 / 44),
+    displayMedium: TextStyle(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+        fontSize: 36,
+        height: 40 / 36),
+    displaySmall: TextStyle(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+        fontSize: 30,
+        height: 34 / 30),
+    headlineLarge: TextStyle(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+        fontSize: 28,
+        height: 32 / 28),
+    headlineMedium: TextStyle(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+        fontSize: 24,
+        height: 28 / 24),
+    headlineSmall: TextStyle(
+        fontFamily: 'serif',
+        fontWeight: FontWeight.w700,
+        fontSize: 21,
+        height: 26 / 21),
+    titleLarge:
+        TextStyle(fontWeight: FontWeight.w700, fontSize: 20, height: 25 / 20),
+    titleMedium:
+        TextStyle(fontWeight: FontWeight.w600, fontSize: 16, height: 21 / 16),
+    titleSmall:
+        TextStyle(fontWeight: FontWeight.w600, fontSize: 14, height: 18 / 14),
+    bodyLarge: TextStyle(fontSize: 16, height: 23 / 16),
+    bodyMedium: TextStyle(fontSize: 14, height: 20 / 14),
+    bodySmall: TextStyle(fontSize: 12, height: 16 / 12),
+    labelLarge:
+        TextStyle(fontWeight: FontWeight.w700, fontSize: 14, height: 18 / 14),
+    labelMedium:
+        TextStyle(fontWeight: FontWeight.w600, fontSize: 12, height: 16 / 12),
+    labelSmall: TextStyle(
+        fontWeight: FontWeight.w700,
+        fontSize: 11,
+        height: 14 / 11,
+        letterSpacing: .6),
   );
 
   static const _lightTextTheme = _darkTextTheme;

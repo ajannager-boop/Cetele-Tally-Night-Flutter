@@ -67,7 +67,7 @@ class HomeScreen extends ConsumerWidget {
 
     final navCards = <Widget>[
       _HomeNavCard(
-        icon: Icons.groups_outlined,
+        icon: Icons.groups,
         accent: (BrandColors.green, const Color(0xFF12A150)),
         title: l10n.players,
         subtitle: l10n.playersRegistered(playerCount),
@@ -77,21 +77,21 @@ class HomeScreen extends ConsumerWidget {
       _HomeNavCard(
         icon: Icons.history,
         accent: (BrandColors.tea, BrandColors.teaLight),
-        title: l10n.history,
+        title: l10n.homeHistory,
         subtitle: l10n.homeHistorySub,
         onTap: () => AppNavigator.pushUnique<void>(
             context, 'history', (_) => const HistoryScreen()),
       ),
       _HomeNavCard(
-        icon: Icons.leaderboard_outlined,
+        icon: Icons.leaderboard,
         accent: (const Color(0xFF8F6B14), BrandColors.gold),
-        title: l10n.statistics,
+        title: l10n.statisticsTitle,
         subtitle: l10n.homeStatisticsSub,
         onTap: () => AppNavigator.pushUnique<void>(
             context, 'statistics', (_) => const StatisticsScreen()),
       ),
       _HomeNavCard(
-        icon: Icons.handyman_outlined,
+        icon: Icons.handyman,
         accent: (const Color(0xFF0E5A6E), const Color(0xFF1B9AAA)),
         title: l10n.tools,
         subtitle: l10n.toolsSubtitle,
@@ -178,7 +178,7 @@ class HomeScreen extends ConsumerWidget {
                           const GradientBadge(
                             colors: (Color(0xFF37474F), Color(0xFF78909C)),
                             size: 48,
-                            child: Icon(Icons.settings_outlined,
+                            child: Icon(Icons.settings,
                                 color: BrandColors.cream, size: 26),
                           ),
                           const SizedBox(width: 14),
@@ -241,8 +241,10 @@ class _HomeHeader extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: BrandColors.gold.withValues(alpha: .35)),
         ),
-        child:
-            Image.asset('assets/images/cetele_icon.png', width: 56, height: 56),
+        child: const Padding(
+          padding: EdgeInsets.all(7),
+          child: TeaGlassLogo(size: 48),
+        ),
       ),
       const SizedBox(width: 14),
       Expanded(
@@ -264,7 +266,7 @@ class _HomeHeader extends StatelessWidget {
         child: IconButton(
           tooltip: l10n.settings,
           onPressed: onSettings,
-          icon: const Icon(Icons.settings_outlined),
+          icon: const Icon(Icons.settings),
         ),
       ),
     ]);
@@ -337,8 +339,7 @@ class _NewGameHero extends StatelessWidget {
                         ),
                       ]),
                 ),
-                Image.asset('assets/images/cetele_icon.png',
-                    width: wide ? 150 : 118, height: wide ? 150 : 118),
+                TeaGlassLogo(size: wide ? 150 : 118),
               ]),
             ),
           ]),
@@ -491,12 +492,14 @@ class _ActiveGameCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final type = GameType.fromStorageKey(summary.session.gameType);
-    final date = MaterialLocalizations.of(context).formatMediumDate(
+    final date = formatActiveGameDate(context,
         DateTime.fromMillisecondsSinceEpoch(summary.session.createdAt));
-    final names = summary.playersSeatOrder.map((p) => p.fullName).join(' · ');
+    final names = summary.playersSeatOrder.map((p) => p.fullName).join(', ');
     final title =
         type == null ? l10n.gameNameCustom : gameDisplayName(l10n, type);
     return BrandCard(
+      padding: const EdgeInsets.all(14),
+      borderColor: BrandColors.gold.withValues(alpha: .35),
       onTap: () => AppNavigator.pushUnique<void>(
           context,
           'game-${summary.session.id}',
@@ -505,11 +508,13 @@ class _ActiveGameCard extends ConsumerWidget {
         if (type != null)
           GradientBadge(
             colors: gameAccent(type),
+            size: 54,
             child: GameGlyph(type: type),
           )
         else
           const GradientBadge(
             colors: (Color(0xFF5A2E6E), Color(0xFFB06BD9)),
+            size: 54,
             child: GameGlyph(type: GameType.custom),
           ),
         const SizedBox(width: 14),
@@ -519,14 +524,16 @@ class _ActiveGameCard extends ConsumerWidget {
           Text(title, style: theme.textTheme.titleMedium),
           const SizedBox(height: 2),
           Text(names,
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 4),
           Text(l10n.activeGameDate(summary.roundCount, date),
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.brightness == Brightness.dark
+                      ? BrandColors.gold
+                      : theme.colorScheme.secondary)),
         ])),
         IconButton(
             tooltip: l10n.deleteGame,
@@ -551,11 +558,65 @@ class _ActiveGameCard extends ConsumerWidget {
                 ref.invalidate(activeGamesProvider);
               }
             },
-            icon: const Icon(Icons.delete_outline)),
+            icon: Icon(Icons.delete, color: theme.colorScheme.error)),
       ]),
     );
   }
 }
+
+/// Android aktif oyun tarihi: DateFormat MEDIUM + SHORT
+/// (TR "18 Ara 2026 20:30", EN "Dec 18, 2026, 8:30 PM").
+String formatActiveGameDate(BuildContext context, DateTime date) {
+  final isTr = Localizations.localeOf(context).languageCode == 'tr';
+  const trMonths = [
+    'Oca',
+    'Şub',
+    'Mar',
+    'Nis',
+    'May',
+    'Haz',
+    'Tem',
+    'Ağu',
+    'Eyl',
+    'Eki',
+    'Kas',
+    'Ara'
+  ];
+  const enMonths = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
+  String two(int v) => v.toString().padLeft(2, '0');
+  if (isTr) {
+    return '${date.day} ${trMonths[date.month - 1]} ${date.year} '
+        '${two(date.hour)}:${two(date.minute)}';
+  }
+  final hour12 = date.hour % 12 == 0 ? 12 : date.hour % 12;
+  final amPm = date.hour < 12 ? 'AM' : 'PM';
+  return '${enMonths[date.month - 1]} ${date.day}, ${date.year}, '
+      '$hour12:${two(date.minute)} $amPm';
+}
+
+String gameSubtitle(AppLocalizations l10n, GameType type) => switch (type) {
+      GameType.kut => l10n.gameKutSub,
+      GameType.king => l10n.gameKingSub,
+      GameType.okey101 => l10n.game101Sub,
+      GameType.okeyClassic => l10n.gameOkeySub,
+      GameType.batak => l10n.gameBatakSub,
+      GameType.pisti => l10n.gamePistiSub,
+      GameType.tavla => l10n.gameTavlaSub,
+      GameType.custom => l10n.gameCustomSub,
+    };
 
 class GameSelectionScreen extends StatelessWidget {
   const GameSelectionScreen({super.key, this.resumeGameId});
@@ -579,55 +640,91 @@ class GameSelectionScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    // Android: >=1200dp 4 sütun, genişte 2 sütun, telefonda liste.
-    final columns = width >= 1200 ? 4 : (width >= 600 ? 2 : 1);
+    // Android: >=1200dp 4, >=840dp 3, >=600dp 2 sütun, telefonda liste.
+    final columns =
+        width >= 1200 ? 4 : (width >= 840 ? 3 : (width >= 600 ? 2 : 1));
 
+    // Android Nasıl Oynanır: secondaryContainer zemin, altın ikon,
+    // radius 22, padding 18x14.
     Widget guideCard() => BrandCard(
           onTap: () => AppNavigator.pushUnique<void>(
               context, 'guide', (_) => const GuideScreen()),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          radius: const Radius.circular(22),
+          backgroundColor:
+              theme.colorScheme.secondaryContainer.withValues(alpha: .75),
+          borderColor: BrandColors.gold.withValues(alpha: .35),
           child: Row(children: [
-            const GradientBadge(
-              colors: (Color(0xFF0E5A6E), Color(0xFF1B9AAA)),
-              size: 48,
-              child: Icon(Icons.menu_book_outlined,
-                  color: BrandColors.cream, size: 26),
-            ),
-            const SizedBox(width: 14),
-            Expanded(child: Text(l10n.guideTitle)),
-            const Icon(Icons.chevron_right)
+            const Icon(Icons.menu_book, color: BrandColors.gold, size: 24),
+            const SizedBox(width: 12),
+            Expanded(
+                child:
+                    Text(l10n.guideTitle, style: theme.textTheme.titleMedium)),
+            Icon(Icons.chevron_right,
+                color: theme.colorScheme.onSurfaceVariant),
           ]),
         );
 
-    Widget gameCard(GameType type) => BrandCard(
-          onTap: () => _open(context, type),
-          child: Row(children: [
-            GradientBadge(
-              colors: gameAccent(type),
-              child: GameGlyph(type: type),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-                child: Text(gameDisplayName(l10n, type),
-                    style: theme.textTheme.titleMedium)),
-            const Icon(Icons.chevron_right)
-          ]),
-        );
+    Widget gameCard(GameType type) {
+      final accent = gameAccent(type);
+      return BrandCard(
+        onTap: () => _open(context, type),
+        padding: const EdgeInsets.all(16),
+        borderColor: accent.$2.withValues(alpha: .35),
+        child: Row(children: [
+          GradientBadge(
+            colors: accent,
+            size: 62,
+            child: GameGlyph(type: type, size: 40),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(gameDisplayName(l10n, type),
+                  style: theme.textTheme.titleLarge),
+              const SizedBox(height: 2),
+              Text(gameSubtitle(l10n, type),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ]),
+          ),
+          Icon(Icons.chevron_right, color: accent.$2),
+        ]),
+      );
+    }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.newGame)),
       body: BrandBackground(
         child: SafeArea(
           child: AdaptiveContent(
             maxWidth: Adaptive.gridMaxWidth,
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 52, 20, 28),
               children: [
+                // Android başlık bloğu: geri dairesi + serif başlık + alt başlık.
+                Row(children: [
+                  BrandBackButton(tooltip: l10n.back),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.gamesTitle,
+                              style: theme.textTheme.headlineLarge),
+                          Text(l10n.gamesSubtitle,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant)),
+                        ]),
+                  ),
+                ]),
+                const SizedBox(height: 12),
                 guideCard(),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 if (columns == 1)
                   for (final type in GameType.values)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: gameCard(type),
                     )
                 else
@@ -637,7 +734,7 @@ class GameSelectionScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
-                    childAspectRatio: columns == 4 ? 1.9 : 2.6,
+                    mainAxisExtent: 104,
                     children: [
                       for (final type in GameType.values) gameCard(type)
                     ],

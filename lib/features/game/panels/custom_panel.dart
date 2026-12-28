@@ -57,52 +57,45 @@ class _CustomPanelState extends State<CustomPanel> {
   }
 
   Map<String, String> _buildMeta() => {
-        'scores': _scores.entries
-            .map((e) => '${e.key}:${e.value}')
-            .join(','),
+        'scores': _scores.entries.map((e) => '${e.key}:${e.value}').join(','),
       };
 
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ...widget.players.map((p) => Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Row(
-                    children: [
-                      PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(p.fullName)),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        width: 90,
-                        child: IntStepper(
-                          value: _scores[p.id] ?? 0,
-                          min: -1000000,
-                          max: 1000000,
-                          onChanged: (v) => setState(() => _scores[p.id] = v),
-                        ),
-                      ),
-                    ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...widget.players.map((p) => Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Row(
+                children: [
+                  PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(p.fullName)),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 90,
+                    child: IntStepper(
+                      value: _scores[p.id] ?? 0,
+                      min: -1000000,
+                      max: 1000000,
+                      onChanged: (v) => setState(() => _scores[p.id] = v),
+                    ),
                   ),
-                )),
-            const Divider(),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => widget.onSave(_scores, _buildMeta()),
-                child: Text(l.saveRound),
+                ],
               ),
-            ),
-          ],
+            )),
+        const Divider(),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: () => widget.onSave(_scores, _buildMeta()),
+            child: Text(l.saveRound),
+          ),
         ),
-      ),
+      ],
     );
   }
 }

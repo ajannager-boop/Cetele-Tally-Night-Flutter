@@ -75,7 +75,7 @@ void main() {
       // Oyunu başlat → oyun ekranı açılır, tur etiketi görünür
       await tester.tap(find.text('Start game'));
       await settle(tester, 6);
-      expect(find.text('Round 1'), findsOneWidget);
+      expect(find.text('Hand 1 / 20'), findsOneWidget);
     } finally {
       // playersProvider (Drift stream) aboneliği kapanmadan db.close()
       // FakeAsync içinde bekleyen Timer.run'ları bekler; önce ağacı sök.
@@ -121,7 +121,7 @@ void main() {
     await settle(tester);
 
     // Tur 1 etiketi + 2 skor alanı
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.text('Hand 1'), findsOneWidget);
     final fields = find.byType(TextField);
     expect(fields, findsNWidgets(2));
 
@@ -135,12 +135,12 @@ void main() {
     await settle(tester);
     expect(find.text('Round saved'), findsOneWidget);
     expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
-    expect(find.text('Round 2'), findsOneWidget);
+    expect(find.text('Hand 2'), findsOneWidget);
 
     // Snackbar'daki Geri al → tur silinir, form geri yüklenir
     await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
     await settle(tester);
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.text('Hand 1'), findsOneWidget);
 
     final restored = tester.widgetList<TextField>(fields).toList();
     expect(restored[0].controller?.text, '10');

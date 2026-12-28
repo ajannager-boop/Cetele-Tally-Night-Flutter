@@ -140,7 +140,8 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
     final players = playersAsync.value ?? const <PlayerRecord>[];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.tools)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.tools, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(
           child: Center(
@@ -151,7 +152,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                 children: [
                   _card(
                     theme,
-                    icon: Icons.casino_outlined,
+                    icon: Icons.casino,
                     title: l10n.toolsDice,
                     children: [
                       Row(children: [
@@ -179,7 +180,8 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                                 height: 44,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.surfaceContainerHighest,
+                                  color:
+                                      theme.colorScheme.surfaceContainerHighest,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text('$value',
@@ -202,7 +204,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                   const SizedBox(height: 12),
                   _card(
                     theme,
-                    icon: Icons.monetization_on_outlined,
+                    icon: Icons.monetization_on,
                     title: l10n.toolsCoin,
                     children: [
                       Row(children: [
@@ -244,7 +246,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                   const SizedBox(height: 12),
                   _card(
                     theme,
-                    icon: Icons.timer_outlined,
+                    icon: Icons.timer,
                     title: l10n.toolsTimer,
                     children: [
                       Wrap(
@@ -252,12 +254,12 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                         runSpacing: 8,
                         children: [
                           for (final minutes in _timerPresets)
-                            ChoiceChip(
-                              label: Text(l10n.toolsMinutes(minutes)),
+                            BrandChip(
+                              label: l10n.toolsMinutes(minutes),
                               selected: _timerMinutes == minutes,
                               onSelected: _timerRunning
                                   ? null
-                                  : (_) => _selectMinutes(minutes),
+                                  : () => _selectMinutes(minutes),
                             ),
                         ],
                       ),
@@ -274,9 +276,8 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                       Row(children: [
                         FilledButton.icon(
                           onPressed: _timerDone ? null : _toggleTimer,
-                          icon: Icon(_timerRunning
-                              ? Icons.pause
-                              : Icons.play_arrow),
+                          icon: Icon(
+                              _timerRunning ? Icons.pause : Icons.play_arrow),
                           label: Text(_timerRunning
                               ? l10n.toolsPause
                               : l10n.toolsStart),
@@ -292,13 +293,12 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen> {
                   const SizedBox(height: 12),
                   _card(
                     theme,
-                    icon: Icons.shuffle_outlined,
+                    icon: Icons.shuffle,
                     title: l10n.toolsNamePicker,
                     children: [
                       if (_nameError && _pickedName == null)
                         Text(l10n.toolsNamePickerEmpty,
-                            style: TextStyle(
-                                color: theme.colorScheme.error)),
+                            style: TextStyle(color: theme.colorScheme.error)),
                       if (_pickedName != null)
                         Text(l10n.toolsPickedName(_pickedName!),
                             style: theme.textTheme.titleLarge),

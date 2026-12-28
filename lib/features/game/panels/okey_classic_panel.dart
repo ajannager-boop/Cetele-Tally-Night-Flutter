@@ -117,16 +117,18 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          ChoiceChip(
-            label: Text(noneLabel),
+          BrandChip(
+            label: noneLabel,
+            kind: BrandChipKind.player,
             selected: selected == null,
-            onSelected: (_) => onSelect(null),
+            onSelected: () => onSelect(null),
           ),
           for (final p in widget.players)
-            ChoiceChip(
-              label: Text(p.fullName),
+            BrandChip(
+              label: p.fullName,
+              kind: BrandChipKind.player,
               selected: selected == p.id,
-              onSelected: (_) => onSelect(p.id),
+              onSelected: () => onSelect(p.id),
             ),
         ],
       );
@@ -135,70 +137,65 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
   Widget build(BuildContext context) {
     final l = widget.l;
     final preview = _computeScores();
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l.okeyFinisherTitle,
-                style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
-            _playerChips(
-              noneLabel: l.okeyNoFinisher,
-              selected: _finisherId,
-              onSelect: (id) => setState(() => _finisherId = id),
-            ),
-            if (_finisherId != null) ...[
-              const SizedBox(height: 12),
-              Text(l.okey101FinishTypeTitle,
-                  style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final t in _finishTypes)
-                    ChoiceChip(
-                      label: Text(_finishTypeLabel(t)),
-                      selected: _finishType == t,
-                      onSelected: (_) => setState(() => _finishType = t),
-                    ),
-                ],
-              ),
-            ],
-            if (_indicatorEnabled) ...[
-              const SizedBox(height: 12),
-              Text(l.okeyIndicatorSelect,
-                  style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              _playerChips(
-                noneLabel: l.panelNoIndicator,
-                selected: _indicatorId,
-                onSelect: (id) => setState(() => _indicatorId = id),
-              ),
-            ],
-            const Divider(),
-            for (final p in widget.players)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(p.fullName),
-                  Text('${preview[p.id] ?? 0}',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                ],
-              ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => widget.onSave(_computeScores(), _buildMeta()),
-                child: Text(l.saveRound),
-              ),
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.okeyFinisherTitle,
+            style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        _playerChips(
+          noneLabel: l.okeyNoFinisher,
+          selected: _finisherId,
+          onSelect: (id) => setState(() => _finisherId = id),
         ),
-      ),
+        if (_finisherId != null) ...[
+          const SizedBox(height: 12),
+          Text(l.okey101FinishTypeTitle,
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final t in _finishTypes)
+                BrandChip(
+                  label: _finishTypeLabel(t),
+                  selected: _finishType == t,
+                  onSelected: () => setState(() => _finishType = t),
+                ),
+            ],
+          ),
+        ],
+        if (_indicatorEnabled) ...[
+          const SizedBox(height: 12),
+          Text(l.okeyIndicatorSelect,
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          _playerChips(
+            noneLabel: l.panelNoIndicator,
+            selected: _indicatorId,
+            onSelect: (id) => setState(() => _indicatorId = id),
+          ),
+        ],
+        const Divider(),
+        for (final p in widget.players)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(p.fullName),
+              Text('${preview[p.id] ?? 0}',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ],
+          ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: () => widget.onSave(_computeScores(), _buildMeta()),
+            child: Text(l.saveRound),
+          ),
+        ),
+      ],
     );
   }
 }

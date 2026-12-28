@@ -68,7 +68,8 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-        appBar: AppBar(title: Text(l10n.profile)),
+        extendBodyBehindAppBar: true,
+        appBar: BrandAppBar(title: l10n.profile, backTooltip: l10n.back),
         body: BrandBackground(
             child: SafeArea(
                 child: Center(
@@ -135,7 +136,7 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
                                     else
                                       ...pairs.map((entry) => BrandCard(
                                               child: Row(children: [
-                                            const Icon(Icons.person_outline),
+                                            const Icon(Icons.person),
                                             const SizedBox(width: 12),
                                             Expanded(child: Text(entry.key)),
                                             Text(

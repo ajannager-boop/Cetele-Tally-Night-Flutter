@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:drift/native.dart';
 
+import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/core/db/app_database.dart';
 import 'package:cetele/core/db/providers.dart';
 import 'package:cetele/core/settings/player_repository.dart';
@@ -29,8 +30,8 @@ Future<void> settle(WidgetTester tester, [int repetitions = 3]) async {
 }
 
 void main() {
-  testWidgets(
-      'King Made üç seçenek görünür (kırpılma regresyonu)', (tester) async {
+  testWidgets('King Made üç seçenek görünür (kırpılma regresyonu)',
+      (tester) async {
     tester.view.physicalSize = const Size(900, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -64,23 +65,30 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
-      // King Made kural başlığı + üç ChoiceChip görünür (kırpılma regresyonu:
+      // King Made kural başlığı + üç BrandChip görünür (kırpılma regresyonu:
       // seçenekler kesilmemeli, hepsi render edilmeli)
       expect(find.text('King made rule'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Trump Points Ignored + Game Ends (King Alone)'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Trump Points Count + Game Ends'), findsOneWidget);
-      expect(find.widgetWithText(ChoiceChip, 'Celebrate Only (Game Continues to 20)'), findsOneWidget);
+      expect(
+          find.widgetWithText(
+              BrandChip, 'Trump Points Ignored + Game Ends (King Alone)'),
+          findsOneWidget);
+      expect(find.widgetWithText(BrandChip, 'Trump Points Count + Game Ends'),
+          findsOneWidget);
+      expect(
+          find.widgetWithText(
+              BrandChip, 'Celebrate Only (Game Continues to 20)'),
+          findsOneWidget);
 
       // Varsayılan 'Trump Points Ignored + Game Ends (King Alone)' seçili
-      final ignoreChip = tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Trump Points Ignored + Game Ends (King Alone)'));
+      final ignoreChip = tester.widget<BrandChip>(find.widgetWithText(
+          BrandChip, 'Trump Points Ignored + Game Ends (King Alone)'));
       expect(ignoreChip.selected, isTrue);
 
       await tester.tap(find.text('Trump Points Count + Game Ends'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
-      final countChip = tester
-          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Trump Points Count + Game Ends'));
+      final countChip = tester.widget<BrandChip>(
+          find.widgetWithText(BrandChip, 'Trump Points Count + Game Ends'));
       expect(countChip.selected, isTrue);
     } finally {
       // playersProvider (Drift stream) aboneliği kapanmadan db.close()

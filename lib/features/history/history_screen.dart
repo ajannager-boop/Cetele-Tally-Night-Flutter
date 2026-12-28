@@ -25,7 +25,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(finishedSessionsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.history)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.historyTitle, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(
           child: Center(
@@ -70,16 +71,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            ChoiceChip(
-                              label: Text(l10n.historyAll),
+                            BrandChip(
+                              label: l10n.historyAll,
                               selected: _filter == null,
-                              onSelected: (_) => setState(() => _filter = null),
+                              onSelected: () => setState(() => _filter = null),
                             ),
                             for (final type in present)
-                              ChoiceChip(
-                                label: Text(gameNameOf(l10n, type)),
+                              BrandChip(
+                                label: gameNameOf(l10n, type),
                                 selected: _filter == type,
-                                onSelected: (_) => setState(() => _filter = type),
+                                onSelected: () =>
+                                    setState(() => _filter = type),
                               ),
                           ],
                         ),

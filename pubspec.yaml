@@ -37,4 +37,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/cetele_icon.png
+    - assets/images/cetele_logo.png
     - assets/images/cetele_loading.gif

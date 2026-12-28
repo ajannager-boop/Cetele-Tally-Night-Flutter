@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Tally Night';
 
   @override
-  String get newGame => 'New game';
+  String get newGame => 'New Game';
 
   @override
   String get loadingMessage => 'Brewing tea…';
@@ -98,7 +98,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String activeGameDate(Object count, Object date) {
-    return '$date · $count rounds';
+    return '$date · Hand $count';
   }
 
   @override
@@ -199,6 +199,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualScore => 'Enter score';
+
+  @override
+  String get genericScoreHint => 'Points';
 
   @override
   String get kingMadeResult => 'King made';
@@ -2018,9 +2021,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genericTeamB => 'Team 2';
-
-  @override
-  String get genericScoreHint => 'Points';
 
   @override
   String get genericModeSingle => 'Single';

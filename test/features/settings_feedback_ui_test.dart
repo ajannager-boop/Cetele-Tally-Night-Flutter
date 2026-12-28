@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/app.dart';
 import 'package:cetele/core/backup/backup_file_service.dart';
 import 'package:cetele/core/backup/backup_manager.dart';
@@ -76,14 +77,14 @@ void main() {
       expect(preferences.getString('language'), isNull);
       expect(preferences.getString('theme'), isNull);
       final darkChip =
-          tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Dark'));
+          tester.widget<BrandChip>(find.widgetWithText(BrandChip, 'Dark'));
       expect(darkChip.selected, isTrue);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Türkçe'));
+      await tester.tap(find.widgetWithText(BrandChip, 'Türkçe'));
       await settle(tester);
       expect(preferences.getString('language'), 'tr');
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Light'));
+      await tester.tap(find.widgetWithText(BrandChip, 'Light'));
       await settle(tester);
       expect(preferences.getString('theme'), 'light');
 
@@ -129,13 +130,13 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
 
       // Türkçe seç → ekran anında Türkçe
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Türkçe'));
+      await tester.tap(find.widgetWithText(BrandChip, 'Türkçe'));
       await settle(tester);
       expect(find.text('Ayarlar'), findsOneWidget);
       expect(preferences.getString('language'), 'tr');
 
       // Tema açık → uygulama açık temaya geçer
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Açık'));
+      await tester.tap(find.widgetWithText(BrandChip, 'Açık'));
       await settle(tester);
       expect(preferences.getString('theme'), 'light');
       final context = tester.element(find.byType(SettingsScreen));
@@ -317,8 +318,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         feedbackClientProvider.overrideWithValue(client),
-        feedbackDeviceBuilderProvider
-            .overrideWithValue((locale) async => 'Çetele 1.0.0 · TestOS · $locale'),
+        feedbackDeviceBuilderProvider.overrideWithValue(
+            (locale) async => 'Çetele 1.0.0 · TestOS · $locale'),
       ],
       child: localized(const FeedbackScreen()),
     ));
@@ -326,7 +327,7 @@ void main() {
 
     // Varsayılan kategori Öneri
     final suggestion = tester
-        .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Suggestion'));
+        .widget<BrandChip>(find.widgetWithText(BrandChip, 'Suggestion'));
     expect(suggestion.selected, isTrue);
 
     // Mesaj zorunlu: boşken gönderilmez
@@ -335,7 +336,7 @@ void main() {
     expect(find.text('Please write a message'), findsOneWidget);
     expect(captured, isNull);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Complaint'));
+    await tester.tap(find.widgetWithText(BrandChip, 'Complaint'));
     await tester.pump();
     await tester.enterText(
         find.widgetWithText(TextField, 'Name (optional)'), 'Ada');
@@ -373,8 +374,8 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         feedbackClientProvider.overrideWithValue(client),
-        feedbackDeviceBuilderProvider
-            .overrideWithValue((locale) async => 'Çetele 1.0.0 · TestOS · $locale'),
+        feedbackDeviceBuilderProvider.overrideWithValue(
+            (locale) async => 'Çetele 1.0.0 · TestOS · $locale'),
       ],
       child: localized(const FeedbackScreen()),
     ));
@@ -385,8 +386,12 @@ void main() {
     await tester.tap(find.text('Send'));
     await settle(tester);
 
-    expect(find.text('Could not send the message. Check your connection and try again.'), findsOneWidget);
+    expect(
+        find.text(
+            'Could not send the message. Check your connection and try again.'),
+        findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Send by email'), findsOneWidget);
+    expect(
+        find.widgetWithText(OutlinedButton, 'Send by email'), findsOneWidget);
   });
 }

@@ -55,6 +55,37 @@ const avatarGradients = <(Color, Color)>[
   (Color(0xFF37474F), Color(0xFF546E7A)),
 ];
 
+/// Çay bardağı logosu (Android ic_launcher_foreground, şeffaf zemin).
+/// Asset yüklenemezse boş kutu yerine çetele çentikleri çizilir.
+class TeaGlassLogo extends StatelessWidget {
+  const TeaGlassLogo({super.key, required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        'assets/images/cetele_logo.png',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => CustomPaint(
+          size: Size.square(size),
+          painter: _TallyFallbackPainter(),
+        ),
+      );
+}
+
+class _TallyFallbackPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    drawTallyMarks(canvas, Offset(size.width * .18, size.height * .2),
+        size.width / 130, BrandColors.gold,
+        stroke: 9);
+  }
+
+  @override
+  bool shouldRepaint(_TallyFallbackPainter old) => false;
+}
+
 /// Çetele çentikleri: dört dik çizgi + çapraz beşinci (Android drawTallyMarks).
 void drawTallyMarks(Canvas canvas, Offset origin, double scale, Color color,
     {double stroke = 7}) {

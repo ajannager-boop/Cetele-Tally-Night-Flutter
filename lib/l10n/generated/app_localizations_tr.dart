@@ -12,7 +12,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeTitle => 'Çetele';
 
   @override
-  String get newGame => 'Yeni oyun';
+  String get newGame => 'Yeni Oyun';
 
   @override
   String get loadingMessage => 'Çaylar demleniyor…';
@@ -98,7 +98,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activeGameDate(Object count, Object date) {
-    return '$date · $count el';
+    return '$date · El $count';
   }
 
   @override
@@ -198,6 +198,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get manualScore => 'Skor gir';
+
+  @override
+  String get genericScoreHint => 'Puan';
 
   @override
   String get kingMadeResult => 'King yaptı';
@@ -2015,9 +2018,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get genericTeamB => 'Takım 2';
-
-  @override
-  String get genericScoreHint => 'Puan';
 
   @override
   String get genericModeSingle => 'Tekli';

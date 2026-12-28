@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:cetele/core/widgets/common_widgets.dart';
 import 'package:cetele/app.dart';
 import 'package:cetele/core/db/app_database.dart';
 import 'package:cetele/core/db/providers.dart';
@@ -102,8 +103,8 @@ void main() {
 
     // Tür filtresi: Tümü + mevcut tür (Pişti); kartta da oyun adı
     expect(find.text('All'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Pişti'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Batak'), findsNothing);
+    expect(find.widgetWithText(BrandChip, 'Pişti'), findsOneWidget);
+    expect(find.widgetWithText(BrandChip, 'Batak'), findsNothing);
     expect(find.text('Pişti'), findsNWidgets(2));
     expect(find.text('Ada · Bora'), findsOneWidget);
     // Kupa ile kazanan: Ada (80 > 40)
@@ -275,8 +276,8 @@ void main() {
     await tester.tap(find.text('King'));
     await tester.pump();
     expect(find.textContaining('rummy-style'), findsNothing);
-    expect(
-        find.textContaining('King is a card game for four players'), findsOneWidget);
+    expect(find.textContaining('King is a card game for four players'),
+        findsOneWidget);
     expect(find.text('Goal:'), findsOneWidget);
   });
 
@@ -302,7 +303,7 @@ void main() {
       ));
       await settle(tester);
 
-      await tester.tap(find.text('History'));
+      await tester.tap(find.text('Game History'));
       await settle(tester);
       expect(find.byType(HistoryScreen), findsOneWidget);
       await tester.pageBack();

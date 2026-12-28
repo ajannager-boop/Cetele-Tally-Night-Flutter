@@ -72,7 +72,7 @@ void main() {
     await settle(tester);
 
     // Tur etiketi ve Batak panel
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.text('Hand 1 / 11'), findsOneWidget);
     expect(find.byType(BatakPanel), findsOneWidget);
 
     // Ham el (no bidder) → preview metni toplamı gösterir
@@ -118,12 +118,12 @@ void main() {
 
     // Panel ve round etiketi
     expect(find.byType(PistiPanel), findsOneWidget);
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.text('Hand 1'), findsOneWidget);
 
     // Pişti default input (0,0,0,0) → validation hataları gösterilir
     // (specialCard vb.) ve Save disabled.
     // Undo: henüz tur yok, undo butonu yok.
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.text('Hand 1'), findsOneWidget);
   });
 
   testWidgets('Batak paneli restore dayanıklılıgı (undo restore durability)', (

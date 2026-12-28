@@ -27,7 +27,8 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     final l10n = AppLocalizations.of(context)!;
     final players = ref.watch(playersProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.playerListTitle)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.playerListTitle, backTooltip: l10n.back),
       floatingActionButton: FloatingActionButton.extended(
           onPressed: () => showDialog<void>(
               context: context, builder: (_) => const PlayerEditDialog()),
@@ -53,8 +54,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                   .toList();
                           return Column(children: [
                             Padding(
-                              padding:
-                                  const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                               child: SearchBar(
                                 hintText: l10n.playersSearchHint,
                                 leading: const Icon(Icons.search),
@@ -64,75 +64,79 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                             Expanded(
                               child: items.isEmpty
                                   ? EmptyState(
-                                      icon: Icons.people_outline,
+                                      icon: Icons.people,
                                       message: l10n.noPlayers)
                                   : ListView.builder(
                                       padding: const EdgeInsets.all(16),
                                       itemCount: items.length,
-                                itemBuilder: (context, index) {
-                                  final player = items[index];
-                                  return BrandCard(
-                                      child: ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    leading: PlayerAvatar(
-                                        label: player.initials,
-                                        colorIndex: player.colorIndex),
-                                    title: Text(player.fullName),
-                                    onTap: () => AppNavigator.pushUnique<void>(
-                                        context,
-                                        'profile-${player.id}',
-                                        (_) => PlayerProfileScreen(
-                                            player: player)),
-                                    trailing: PopupMenuButton<String>(
-                                        onSelected: (action) async {
-                                          if (action == 'edit') {
-                                            await showDialog<void>(
-                                                context: context,
-                                                builder: (_) =>
-                                                    PlayerEditDialog(
-                                                        player: player));
-                                          } else {
-                                            final yes = await showDialog<bool>(
-                                                context: context,
-                                                builder: (_) => AlertDialog(
-                                                        title: Text(
-                                                            l10n.archivePlayer),
-                                                        content: Text(l10n
-                                                            .archivePlayerConfirm),
-                                                        actions: [
-                                                          TextButton(
-                                                              onPressed: () =>
-                                                                  Navigator.pop(
-                                                                      context,
-                                                                      false),
-                                                              child: Text(
-                                                                  l10n.cancel)),
-                                                          FilledButton(
-                                                              onPressed: () =>
-                                                                  Navigator.pop(
-                                                                      context,
-                                                                      true),
-                                                              child: Text(l10n
-                                                                  .archivePlayer))
-                                                        ]));
-                                            if (yes == true) {
-                                              await ref
-                                                  .read(
-                                                      playerRepositoryProvider)
-                                                  .archive(player);
-                                            }
-                                          }
-                                        },
-                                        itemBuilder: (_) => [
-                                              PopupMenuItem(
-                                                  value: 'edit',
-                                                  child: Text(l10n.editPlayer)),
-                                              PopupMenuItem(
-                                                  value: 'archive',
-                                                  child:
-                                                      Text(l10n.archivePlayer))
-                                            ]),
-                                  ));
+                                      itemBuilder: (context, index) {
+                                        final player = items[index];
+                                        return BrandCard(
+                                            child: ListTile(
+                                          contentPadding: EdgeInsets.zero,
+                                          leading: PlayerAvatar(
+                                              label: player.initials,
+                                              colorIndex: player.colorIndex),
+                                          title: Text(player.fullName),
+                                          onTap: () =>
+                                              AppNavigator.pushUnique<void>(
+                                                  context,
+                                                  'profile-${player.id}',
+                                                  (_) => PlayerProfileScreen(
+                                                      player: player)),
+                                          trailing: PopupMenuButton<String>(
+                                              onSelected: (action) async {
+                                                if (action == 'edit') {
+                                                  await showDialog<void>(
+                                                      context: context,
+                                                      builder: (_) =>
+                                                          PlayerEditDialog(
+                                                              player: player));
+                                                } else {
+                                                  final yes = await showDialog<
+                                                          bool>(
+                                                      context: context,
+                                                      builder: (_) =>
+                                                          AlertDialog(
+                                                              title: Text(l10n
+                                                                  .archivePlayer),
+                                                              content: Text(l10n
+                                                                  .archivePlayerConfirm),
+                                                              actions: [
+                                                                TextButton(
+                                                                    onPressed: () =>
+                                                                        Navigator.pop(
+                                                                            context,
+                                                                            false),
+                                                                    child: Text(
+                                                                        l10n.cancel)),
+                                                                FilledButton(
+                                                                    onPressed: () =>
+                                                                        Navigator.pop(
+                                                                            context,
+                                                                            true),
+                                                                    child: Text(
+                                                                        l10n.archivePlayer))
+                                                              ]));
+                                                  if (yes == true) {
+                                                    await ref
+                                                        .read(
+                                                            playerRepositoryProvider)
+                                                        .archive(player);
+                                                  }
+                                                }
+                                              },
+                                              itemBuilder: (_) => [
+                                                    PopupMenuItem(
+                                                        value: 'edit',
+                                                        child: Text(
+                                                            l10n.editPlayer)),
+                                                    PopupMenuItem(
+                                                        value: 'archive',
+                                                        child: Text(
+                                                            l10n.archivePlayer))
+                                                  ]),
+                                        ));
                                       }),
                             ),
                           ]);

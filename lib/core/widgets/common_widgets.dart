@@ -9,23 +9,31 @@ class BrandCard extends StatelessWidget {
       {super.key,
       required this.child,
       this.onTap,
-      this.padding = const EdgeInsets.all(18)});
+      this.padding = const EdgeInsets.all(18),
+      this.borderColor,
+      this.backgroundColor,
+      this.radius = BrandRadii.card});
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
+  final Color? borderColor;
+  final Color? backgroundColor;
+  final Radius radius;
   @override
   Widget build(BuildContext context) => Card(
-        color: Theme.of(context)
-            .colorScheme
-            .surfaceContainer
-            .withValues(alpha: .92),
+        color: backgroundColor ??
+            Theme.of(context)
+                .colorScheme
+                .surfaceContainer
+                .withValues(alpha: .92),
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(BrandRadii.card),
+          borderRadius: BorderRadius.all(radius),
           side: BorderSide(
-              color: Theme.of(context)
-                  .colorScheme
-                  .outlineVariant
-                  .withValues(alpha: .7)),
+              color: borderColor ??
+                  Theme.of(context)
+                      .colorScheme
+                      .outlineVariant
+                      .withValues(alpha: .7)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -47,8 +55,7 @@ class PlayerAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = radius * 2;
-    final colors =
-        avatarGradients[colorIndex % avatarGradients.length];
+    final colors = avatarGradients[colorIndex % avatarGradients.length];
     return Container(
       width: size,
       height: size,
@@ -166,8 +173,7 @@ class IntStepper extends StatelessWidget {
         button(Icons.remove, value > min, () => onChanged(value - 1)),
         SizedBox(
             width: 28,
-            child: FittedBox(
-                fit: BoxFit.scaleDown, child: Text('$value'))),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text('$value'))),
         button(Icons.add, value < max, () => onChanged(value + 1)),
       ],
     );
@@ -186,6 +192,171 @@ class FormStatus {
       phase == FormPhase.validating || phase == FormPhase.submitting;
 }
 
+/// Android iki çip dili: OptionChips seçili altın, PlayerChips seçili
+/// yeşil (primaryContainer). İkisi de dolu hap, min 48dp, ✓ işareti yok.
+enum BrandChipKind { option, player, penalty }
+
+class BrandChip extends StatelessWidget {
+  const BrandChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+    this.kind = BrandChipKind.option,
+  });
+
+  final String label;
+  final bool selected;
+
+  /// null ise çip devre dışıdır (Android enabled=false paritesi).
+  final VoidCallback? onSelected;
+  final BrandChipKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final enabled = onSelected != null;
+    final (background, foreground, border) = switch ((kind, selected)) {
+      (BrandChipKind.option, true) => (
+          BrandColors.gold,
+          const Color(0xFF2E1F00),
+          BrandColors.gold
+        ),
+      (BrandChipKind.player, true) => (
+          colors.primaryContainer,
+          colors.onPrimaryContainer,
+          colors.primaryContainer
+        ),
+      (BrandChipKind.option, false) => (
+          colors.surfaceContainer.withValues(alpha: .9),
+          colors.onSurfaceVariant,
+          colors.outlineVariant
+        ),
+      (BrandChipKind.player, false) => (
+          colors.surfaceContainerHighest,
+          colors.onSurfaceVariant,
+          colors.surfaceContainerHighest
+        ),
+      (BrandChipKind.penalty, _) => (
+          colors.errorContainer,
+          colors.onErrorContainer,
+          colors.errorContainer
+        ),
+    };
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      label: label,
+      child: Opacity(
+        opacity: enabled ? 1 : .45,
+        child: Material(
+          color: background,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(50),
+            side: BorderSide(color: border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onSelected,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                child: Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: foreground,
+                        fontWeight:
+                            selected ? FontWeight.bold : FontWeight.normal,
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Android geri dairesi: 46dp, surfaceContainer %85, outlineVariant çerçeve.
+class BrandBackButton extends StatelessWidget {
+  const BrandBackButton({super.key, this.onPressed, this.tooltip});
+  final VoidCallback? onPressed;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colors.surfaceContainer.withValues(alpha: .85),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+        icon: const Icon(Icons.arrow_back),
+      ),
+    );
+  }
+}
+
+/// Ortak üst bar (Android TopAppBar paritesi): şeffaf zemin (BrandBackground
+/// üstünde), serif büyük başlık, solda geri dairesi. Geri oku her ekranda
+/// vardır; [onBack] verilmezse maybePop çalışır.
+class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const BrandAppBar({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.backTooltip,
+    this.actions,
+  });
+
+  final String title;
+  final VoidCallback? onBack;
+  final String? backTooltip;
+  final List<Widget>? actions;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(72);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      bottom: false,
+      child: SizedBox(
+        height: 72,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+          child: Row(
+            children: [
+              BrandBackButton(onPressed: onBack, tooltip: backTooltip),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.headlineSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              ...?actions,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class AppPage extends StatelessWidget {
   const AppPage(
       {super.key,
@@ -197,7 +368,8 @@ class AppPage extends StatelessWidget {
   final Widget? floatingActionButton;
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
+        extendBodyBehindAppBar: true,
+        appBar: BrandAppBar(title: title),
         floatingActionButton: floatingActionButton,
         body: BrandBackground(child: SafeArea(child: child)),
       );

@@ -51,8 +51,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
         if (!mounted) return;
         if (saved) {
-          messenger
-              .showSnackBar(SnackBar(content: Text(l10n.backupExported)));
+          messenger.showSnackBar(SnackBar(content: Text(l10n.backupExported)));
         }
       } catch (_) {
         if (!mounted) return;
@@ -98,8 +97,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 12),
               Text(
                 l10n.backupOverwriteWarning,
-                style: TextStyle(
-                    color: Theme.of(dialogContext).colorScheme.error),
+                style:
+                    TextStyle(color: Theme.of(dialogContext).colorScheme.error),
               ),
             ],
           ),
@@ -154,7 +153,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final notifier = ref.read(appSettingsProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.settings, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(
           child: Center(
@@ -175,10 +175,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ('tr', l10n.settingsLanguageTr),
                         ('en', l10n.settingsLanguageEn),
                       ])
-                        ChoiceChip(
-                          label: Text(label),
+                        BrandChip(
+                          label: label,
                           selected: settings.language == value,
-                          onSelected: (_) => notifier.setLanguage(value),
+                          onSelected: () => notifier.setLanguage(value),
                         ),
                     ],
                   ),
@@ -194,10 +194,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ('light', l10n.settingsThemeLight),
                         ('dark', l10n.settingsThemeDark),
                       ])
-                        ChoiceChip(
-                          label: Text(label),
+                        BrandChip(
+                          label: label,
                           selected: settings.theme == value,
-                          onSelected: (_) => notifier.setTheme(value),
+                          onSelected: () => notifier.setTheme(value),
                         ),
                     ],
                   ),
@@ -232,8 +232,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(children: [
-                          Icon(Icons.backup_outlined,
-                              color: theme.colorScheme.primary),
+                          Icon(Icons.backup, color: theme.colorScheme.primary),
                           const SizedBox(width: 10),
                           Text(l10n.settingsBackup,
                               style: theme.textTheme.titleMedium),
@@ -245,12 +244,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           children: [
                             OutlinedButton.icon(
                               onPressed: _exportBackup,
-                              icon: const Icon(Icons.file_upload_outlined),
+                              icon: const Icon(Icons.file_upload),
                               label: Text(l10n.backupExport),
                             ),
                             OutlinedButton.icon(
                               onPressed: _importBackup,
-                              icon: const Icon(Icons.file_download_outlined),
+                              icon: const Icon(Icons.file_download),
                               label: Text(l10n.backupImport),
                             ),
                           ],
@@ -266,8 +265,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       (_) => const FeedbackScreen(),
                     ),
                     child: Row(children: [
-                      Icon(Icons.chat_bubble_outline,
-                          color: theme.colorScheme.primary),
+                      Icon(Icons.chat_bubble, color: theme.colorScheme.primary),
                       const SizedBox(width: 10),
                       Expanded(child: Text(l10n.settingsFeedback)),
                       const Icon(Icons.chevron_right),
@@ -277,8 +275,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   BrandCard(
                     onTap: _openPrivacy,
                     child: Row(children: [
-                      Icon(Icons.privacy_tip_outlined,
-                          color: theme.colorScheme.primary),
+                      Icon(Icons.privacy_tip, color: theme.colorScheme.primary),
                       const SizedBox(width: 10),
                       Expanded(child: Text(l10n.settingsPrivacy)),
                       const Icon(Icons.open_in_new, size: 18),

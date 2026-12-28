@@ -227,10 +227,11 @@ class _KingPanelState extends State<KingPanel> {
         runSpacing: 8,
         children: [
           for (final p in widget.players)
-            ChoiceChip(
-              label: Text(p.fullName),
+            BrandChip(
+              label: p.fullName,
+              kind: BrandChipKind.player,
               selected: selected == p.id,
-              onSelected: (_) => onSelect(p.id),
+              onSelected: () => onSelect(p.id),
             ),
         ],
       );
@@ -259,121 +260,107 @@ class _KingPanelState extends State<KingPanel> {
       if (!kozBlockedByFirstFour) KingEngine.koz,
     ];
 
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_choiceMode) ...[
-              Text(l.selectorLabel,
-                  style: Theme.of(context).textTheme.titleSmall),
-              if (selector != null) Text(selector.fullName),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final shown in shownSections)
-                    ChoiceChip(
-                      label: Text(shown.key == KingEngine.koz.key
-                          ? _sectionLabel(shown.key)
-                          : '${_sectionLabel(shown.key)} (${playCounts[shown.key] ?? 0})'),
-                      selected: shown.key == section.key,
-                      onSelected: availableKeys.contains(shown.key)
-                          ? (_) =>
-                              setState(() => _selectedSectionKey = shown.key)
-                          : null,
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ] else
-              Text(l.currentSection(_sectionLabel(section.key)),
-                  style: Theme.of(context).textTheme.titleSmall),
-            if (section.key == KingEngine.koz.key) ...[
-              const SizedBox(height: 8),
-              Text(l.trumpSuit, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final s in const [
-                    'spades',
-                    'hearts',
-                    'diamonds',
-                    'clubs'
-                  ])
-                    ChoiceChip(
-                      label: Text(_suitLabel(s)),
-                      selected: _trump == s,
-                      onSelected: (_) => setState(() => _trump = s),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-            ],
-            if (section.kind == KingKind.counts) ...[
-              for (final p in widget.players)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(
-                    children: [
-                      PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(p.fullName)),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        width: 90,
-                        child: IntStepper(
-                          value: _counts[p.id] ?? 0,
-                          min: 0,
-                          max: 13,
-                          onChanged: (v) => setState(() => _counts[p.id] = v),
-                        ),
-                      ),
-                    ],
-                  ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_choiceMode) ...[
+          Text(l.selectorLabel, style: Theme.of(context).textTheme.titleSmall),
+          if (selector != null) Text(selector.fullName),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final shown in shownSections)
+                BrandChip(
+                  label: shown.key == KingEngine.koz.key
+                      ? _sectionLabel(shown.key)
+                      : '${_sectionLabel(shown.key)} (${playCounts[shown.key] ?? 0})',
+                  selected: shown.key == section.key,
+                  onSelected: availableKeys.contains(shown.key)
+                      ? () => setState(() => _selectedSectionKey = shown.key)
+                      : null,
                 ),
-              Text(
-                  '${l.handCount}: ${_counts.values.fold(0, (a, b) => a + b)} / ${section.expectedTotal}',
-                  style: Theme.of(context).textTheme.bodySmall),
-              if (_hasMismatch)
-                Text(l.countsMismatch(section.expectedTotal),
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: Theme.of(context).colorScheme.error)),
             ],
-            if (section.kind == KingKind.selectOne) ...[
-              Text(l.rifkiRequired,
-                  style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              _playerChips(_rifkiSelectedId,
-                  (id) => setState(() => _rifkiSelectedId = id)),
+          ),
+          const SizedBox(height: 12),
+        ] else
+          Text(l.currentSection(_sectionLabel(section.key)),
+              style: Theme.of(context).textTheme.titleSmall),
+        if (section.key == KingEngine.koz.key) ...[
+          const SizedBox(height: 8),
+          Text(l.trumpSuit, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in const ['spades', 'hearts', 'diamonds', 'clubs'])
+                BrandChip(
+                  label: _suitLabel(s),
+                  selected: _trump == s,
+                  onSelected: () => setState(() => _trump = s),
+                ),
             ],
-            if (section.kind == KingKind.selectTwo) ...[
-              Text(l.sonIkiRequired,
-                  style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              _playerChips(_sonIkiTwelfthId,
-                  (id) => setState(() => _sonIkiTwelfthId = id)),
-              const SizedBox(height: 12),
-              _playerChips(_sonIkiThirteenthId,
-                  (id) => setState(() => _sonIkiThirteenthId = id)),
-            ],
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _saveEnabled ? _save : null,
-                child: Text(l.saveRound),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (section.kind == KingKind.counts) ...[
+          for (final p in widget.players)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(p.fullName)),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 90,
+                    child: IntStepper(
+                      value: _counts[p.id] ?? 0,
+                      min: 0,
+                      max: 13,
+                      onChanged: (v) => setState(() => _counts[p.id] = v),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          Text(
+              '${l.handCount}: ${_counts.values.fold(0, (a, b) => a + b)} / ${section.expectedTotal}',
+              style: Theme.of(context).textTheme.bodySmall),
+          if (_hasMismatch)
+            Text(l.countsMismatch(section.expectedTotal),
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.error)),
+        ],
+        if (section.kind == KingKind.selectOne) ...[
+          Text(l.rifkiRequired, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          _playerChips(
+              _rifkiSelectedId, (id) => setState(() => _rifkiSelectedId = id)),
+        ],
+        if (section.kind == KingKind.selectTwo) ...[
+          Text(l.sonIkiRequired, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          _playerChips(
+              _sonIkiTwelfthId, (id) => setState(() => _sonIkiTwelfthId = id)),
+          const SizedBox(height: 12),
+          _playerChips(_sonIkiThirteenthId,
+              (id) => setState(() => _sonIkiThirteenthId = id)),
+        ],
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _saveEnabled ? _save : null,
+            child: Text(l.saveRound),
+          ),
         ),
-      ),
+      ],
     );
   }
 

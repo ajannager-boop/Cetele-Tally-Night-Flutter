@@ -183,114 +183,109 @@ class _BatakPanelState extends State<BatakPanel> {
   Widget build(BuildContext context) {
     final l = widget.l;
     final preview = _preview();
-    return BrandCard(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (!_isKozMaca) ...[
-              Text(l.bidder, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final p in widget.players)
-                    ChoiceChip(
-                      label: Text(p.fullName),
-                      selected: _bidderId == p.id,
-                      onSelected: (_) => setState(() => _bidderId = p.id),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(l.bid, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final b in BatakEngine.bidOptions(_mode))
-                    ChoiceChip(
-                      label: Text('$b'),
-                      selected: _bid == b,
-                      onSelected: (_) => setState(() => _bid = b),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(l.trumpSuit, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final s in _suits)
-                    ChoiceChip(
-                      label: Text(_suitLabel(l, s)),
-                      selected: _trump == s,
-                      onSelected: (_) => setState(() => _trump = s),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (_isKozMaca && _kozSoz) ...[
-              Text(l.soz, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!_isKozMaca) ...[
+          Text(l.batakBidderTitle,
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
               for (final p in widget.players)
-                _stepperRow(
-                  p,
-                  _contracts[p.id] ?? 3,
-                  1,
-                  13,
-                  (v) => setState(() => _contracts[p.id] = v),
+                BrandChip(
+                  label: p.fullName,
+                  kind: BrandChipKind.player,
+                  selected: _bidderId == p.id,
+                  onSelected: () => setState(() => _bidderId = p.id),
                 ),
-              const SizedBox(height: 12),
             ],
-            for (final p in widget.players)
-              _stepperRow(
-                p,
-                _hands[p.id] ?? 0,
-                0,
-                _expected,
-                (v) => setState(() => _hands[p.id] = v),
-              ),
-            if (!_totalValid)
-              Text(l.handsMustTotal(_expected),
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.error)),
-            const Divider(),
-            Text(l.preview, style: Theme.of(context).textTheme.titleSmall),
-            if (!_isKozMaca && _bidderId != null)
-              Text(_bidMade ? l.bidMade : l.bidFailed,
-                  style:
-                      TextStyle(color: _bidMade ? Colors.green : Colors.red)),
-            for (final p in widget.players)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(p.fullName),
-                  Text('${preview[p.id] ?? 0}',
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                ],
-              ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _saveEnabled
-                    ? () => widget.onSave(_preview(), _meta())
-                    : null,
-                child: Text(l.saveRound),
-              ),
+          ),
+          const SizedBox(height: 12),
+          Text(l.batakBidTitle, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final b in BatakEngine.bidOptions(_mode))
+                BrandChip(
+                  label: '$b',
+                  selected: _bid == b,
+                  onSelected: () => setState(() => _bid = b),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(l.trumpSuit, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in _suits)
+                BrandChip(
+                  label: _suitLabel(l, s),
+                  selected: _trump == s,
+                  onSelected: () => setState(() => _trump = s),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (_isKozMaca && _kozSoz) ...[
+          Text(l.soz, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 8),
+          for (final p in widget.players)
+            _stepperRow(
+              p,
+              _contracts[p.id] ?? 3,
+              1,
+              13,
+              (v) => setState(() => _contracts[p.id] = v),
             ),
-          ],
+          const SizedBox(height: 12),
+        ],
+        for (final p in widget.players)
+          _stepperRow(
+            p,
+            _hands[p.id] ?? 0,
+            0,
+            _expected,
+            (v) => setState(() => _hands[p.id] = v),
+          ),
+        if (!_totalValid)
+          Text(l.handsMustTotal(_expected),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: Theme.of(context).colorScheme.error)),
+        const Divider(),
+        Text(l.preview, style: Theme.of(context).textTheme.titleSmall),
+        if (!_isKozMaca && _bidderId != null)
+          Text(_bidMade ? l.bidMade : l.bidFailed,
+              style: TextStyle(color: _bidMade ? Colors.green : Colors.red)),
+        for (final p in widget.players)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(p.fullName),
+              Text('${preview[p.id] ?? 0}',
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
+            ],
+          ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed:
+                _saveEnabled ? () => widget.onSave(_preview(), _meta()) : null,
+            child: Text(l.saveRound),
+          ),
         ),
-      ),
+      ],
     );
   }
 

@@ -21,7 +21,8 @@ class StatisticsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final async = ref.watch(statisticsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.statistics)),
+      extendBodyBehindAppBar: true,
+      appBar: BrandAppBar(title: l10n.statisticsTitle, backTooltip: l10n.back),
       body: BrandBackground(
         child: SafeArea(
           child: Center(
@@ -35,7 +36,8 @@ class StatisticsScreen extends ConsumerWidget {
                     children: [
                       Text(l10n.loadingError),
                       TextButton(
-                        onPressed: () => ref.invalidate(finishedSessionsProvider),
+                        onPressed: () =>
+                            ref.invalidate(finishedSessionsProvider),
                         child: Text(l10n.retry),
                       ),
                     ],
@@ -73,8 +75,8 @@ class _StatisticsBody extends StatelessWidget {
             children: [
               _statTile(theme, l10n.statsTotalGames, '${summary.totalGames}'),
               _statTile(theme, l10n.statsTotalRounds, '${summary.totalRounds}'),
-              _statTile(theme, l10n.statsUniquePlayers,
-                  '${summary.uniquePlayers}'),
+              _statTile(
+                  theme, l10n.statsUniquePlayers, '${summary.uniquePlayers}'),
               _statTile(theme, l10n.statsMostPlayed,
                   gameNameOf(l10n, summary.mostPlayedType)),
             ],
@@ -107,7 +109,7 @@ class _StatisticsBody extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 18),
-        Text(l10n.statistics, style: theme.textTheme.titleLarge),
+        Text(l10n.statisticsTitle, style: theme.textTheme.titleLarge),
         const SizedBox(height: 8),
         for (final type in summary.types)
           Padding(
