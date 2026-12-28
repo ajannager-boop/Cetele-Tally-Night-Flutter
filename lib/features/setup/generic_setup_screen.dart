@@ -10,6 +10,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../game/generic_game_screen.dart';
+import '../players/linked_player_search.dart';
 import '../players/players_screen.dart';
 
 /// Android'deki iki adımlı jenerik kurulum (§4.0/§5):
@@ -204,7 +205,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: Text(l10n.playersAdd),
-          content: Column(
+          content: SingleChildScrollView(
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
@@ -227,7 +229,15 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                   ),
                 ),
               ],
+              const SizedBox(height: 16),
+              const Divider(),
+              LinkedPlayerSearch(
+                onLinked: (id) {
+                  if (dialogContext.mounted) Navigator.pop(dialogContext, id);
+                },
+              ),
             ],
+            ),
           ),
           actions: [
             TextButton(

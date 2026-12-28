@@ -6134,6 +6134,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account records were downloaded to this device.'**
   String get syncWelcomeDownloaded;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile'**
+  String get profileTitle;
+
+  /// No description provided for @profileSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your username'**
+  String get profileSetupTitle;
+
+  /// No description provided for @profileSetupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends find you by this name when adding players. Your code stays as a backup to tell apart people with the same name.'**
+  String get profileSetupBody;
+
+  /// No description provided for @profileUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get profileUsernameLabel;
+
+  /// No description provided for @profileUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. ercanilman'**
+  String get profileUsernameHint;
+
+  /// No description provided for @profileUsernameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'3–20 characters; use lowercase letters, digits and underscores.'**
+  String get profileUsernameInvalid;
+
+  /// No description provided for @profileUsernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is taken.'**
+  String get profileUsernameTaken;
+
+  /// No description provided for @profileUsernameAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is available.'**
+  String get profileUsernameAvailable;
+
+  /// No description provided for @profileChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get profileChecking;
+
+  /// No description provided for @profileClaimButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save username'**
+  String get profileClaimButton;
+
+  /// No description provided for @profileCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your code'**
+  String get profileCodeLabel;
+
+  /// No description provided for @profileCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get profileCopyCode;
+
+  /// No description provided for @profileCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied.'**
+  String get profileCodeCopied;
+
+  /// No description provided for @profileSearchableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appear in search'**
+  String get profileSearchableTitle;
+
+  /// No description provided for @profileSearchableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If off, you won\'t appear in username search; you can still be added by code.'**
+  String get profileSearchableBody;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile could not be loaded; try again.'**
+  String get profileLoadError;
+
+  /// No description provided for @playerSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search registered users'**
+  String get playerSearchTitle;
+
+  /// No description provided for @playerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a username (at least 3 letters)'**
+  String get playerSearchHint;
+
+  /// No description provided for @playerSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No similar user found.'**
+  String get playerSearchEmpty;
+
+  /// No description provided for @playerSearchGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to add registered users.'**
+  String get playerSearchGuest;
+
+  /// No description provided for @playerCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'or add by code'**
+  String get playerCodeLabel;
+
+  /// No description provided for @playerCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'CT-XXXXXX'**
+  String get playerCodeHint;
+
+  /// No description provided for @playerCodeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Find by code'**
+  String get playerCodeAdd;
+
+  /// No description provided for @playerCodeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Code not found.'**
+  String get playerCodeNotFound;
+
+  /// No description provided for @playerLinkConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this person as a player?'**
+  String get playerLinkConfirmTitle;
+
+  /// No description provided for @playerLinkedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked account'**
+  String get playerLinkedBadge;
+
+  /// No description provided for @playerUnlinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove account link'**
+  String get playerUnlinkAction;
+
+  /// No description provided for @playerAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already in your player list.'**
+  String get playerAlreadyLinked;
 }
 
 class _AppLocalizationsDelegate

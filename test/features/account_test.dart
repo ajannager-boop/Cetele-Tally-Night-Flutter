@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cetele/core/settings/settings.dart';
 import 'package:cetele/features/account/account_screen.dart';
 import 'package:cetele/features/account/account_service.dart';
+import 'package:cetele/features/account/profile_service.dart';
 import 'package:cetele/l10n/generated/app_localizations.dart';
 
 class _FakeAccountService implements AccountService {
@@ -68,6 +69,32 @@ class _FakeAccountService implements AccountService {
   }
 }
 
+class _FakeProfileService implements ProfileService {
+  @override
+  Future<UserProfile?> loadProfile(String uid) async => UserProfile(
+      uid: uid,
+      username: 'ercan',
+      code: 'CT-7K4P2M',
+      displayName: 'Ercan');
+  @override
+  Future<bool> isUsernameAvailable(String username) async => true;
+  @override
+  Future<UserProfile> claimProfile(
+          {required AccountUser user,
+          required String username,
+          required bool searchable}) async =>
+      UserProfile(uid: user.uid, username: username, code: 'CT-7K4P2M');
+  @override
+  Future<void> setSearchable(UserProfile profile, bool searchable) async {}
+  @override
+  Future<List<UserProfile>> searchByUsername(String query,
+          {required String selfUid}) async =>
+      const [];
+  @override
+  Future<UserProfile> resolveCode(String code) async =>
+      throw const ProfileException(ProfileError.codeNotFound);
+}
+
 Future<Widget> _app(_FakeAccountService service) async {
   SharedPreferences.setMockInitialValues({});
   final preferences = await SharedPreferences.getInstance();
@@ -76,6 +103,7 @@ Future<Widget> _app(_FakeAccountService service) async {
       sharedPreferencesProvider.overrideWithValue(preferences),
       firebaseReadyProvider.overrideWith(() => FirebaseReadyNotifier(true)),
       accountServiceProvider.overrideWithValue(service),
+      profileServiceProvider.overrideWithValue(_FakeProfileService()),
     ],
     child: const MaterialApp(
       locale: Locale('tr'),
@@ -198,6 +226,8 @@ void main() {
     expect(service.signInCalls, 1);
     expect(find.text('Ercan'), findsOneWidget);
     expect(find.text('ercan@example.com'), findsOneWidget);
+    expect(find.text('@ercan'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Çıkış yap'), 200);
     expect(find.text('Çıkış yap'), findsOneWidget);
     expect(find.text('Hesabı sil'), findsOneWidget);
   });
@@ -212,6 +242,7 @@ void main() {
     await tester.pumpWidget(await _app(service));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Çıkış yap'), 200);
     await tester.tap(find.text('Çıkış yap'));
     await tester.pumpAndSettle();
     expect(find.text('Çıkış yapılsın mı?'), findsOneWidget);
@@ -236,6 +267,7 @@ void main() {
     await tester.pumpWidget(await _app(service));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Hesabı sil'), 200);
     await tester.tap(find.text('Hesabı sil'));
     await tester.pumpAndSettle();
     expect(find.text('Hesabın silinsin mi?'), findsOneWidget);

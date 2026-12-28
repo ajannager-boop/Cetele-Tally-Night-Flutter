@@ -10,6 +10,9 @@ class Players extends Table {
   IntColumn get colorIndex => integer().withDefault(const Constant(0))();
   IntColumn get createdAt => integer()();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  TextColumn get linkedUid => text().nullable()();
+  TextColumn get linkedUsername => text().nullable()();
+  TextColumn get linkedCode => text().nullable()();
 }
 
 class GameSessions extends Table {
@@ -151,7 +154,7 @@ class AppDatabase extends _$AppDatabase {
   PlayerDao get playerDao => PlayerDao(this);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -163,6 +166,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 6) {
             await migrator.createTable(syncMap);
             await migrator.createTable(syncOutbox);
+          }
+          if (from < 7) {
+            await migrator.addColumn(players, players.linkedUid);
+            await migrator.addColumn(players, players.linkedUsername);
+            await migrator.addColumn(players, players.linkedCode);
           }
         },
         beforeOpen: (details) async {

@@ -79,6 +79,16 @@ class FirestoreSyncGateway implements SyncGateway {
       }
       await session.reference.delete();
     }
+    // Profil kartı belgeleri (§4): kullanıcı adı + kod serbest kalır.
+    final profile = await user.get();
+    final username = profile.data()?['username'] as String?;
+    final code = profile.data()?['code'] as String?;
+    if (username != null) {
+      await _db.collection('usernames').doc(username).delete();
+    }
+    if (code != null) {
+      await _db.collection('codes').doc(code).delete();
+    }
     await user.delete();
   }
 }

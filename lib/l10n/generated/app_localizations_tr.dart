@@ -3350,4 +3350,92 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get syncWelcomeDownloaded =>
       'Hesabındaki kayıtlar bu cihaza indirildi.';
+
+  @override
+  String get profileTitle => 'Profilin';
+
+  @override
+  String get profileSetupTitle => 'Kullanıcı adını belirle';
+
+  @override
+  String get profileSetupBody =>
+      'Arkadaşların oyuncu eklerken seni bu adla bulur. Kodun aynı isimdeki kişileri ayırt etmek için yedek olarak kalır.';
+
+  @override
+  String get profileUsernameLabel => 'Kullanıcı adı';
+
+  @override
+  String get profileUsernameHint => 'ornek: ercanilman';
+
+  @override
+  String get profileUsernameInvalid =>
+      '3–20 karakter; küçük harf, rakam ve alt çizgi kullan.';
+
+  @override
+  String get profileUsernameTaken => 'Bu kullanıcı adı alınmış.';
+
+  @override
+  String get profileUsernameAvailable => 'Bu kullanıcı adı uygun.';
+
+  @override
+  String get profileChecking => 'Kontrol ediliyor…';
+
+  @override
+  String get profileClaimButton => 'Kullanıcı adını kaydet';
+
+  @override
+  String get profileCodeLabel => 'Kodun';
+
+  @override
+  String get profileCopyCode => 'Kodu kopyala';
+
+  @override
+  String get profileCodeCopied => 'Kod kopyalandı.';
+
+  @override
+  String get profileSearchableTitle => 'Aramada görün';
+
+  @override
+  String get profileSearchableBody =>
+      'Kapatırsan kullanıcı adı aramasında çıkmazsın; kodla eklenebilirsin.';
+
+  @override
+  String get profileLoadError => 'Profil yüklenemedi; tekrar dene.';
+
+  @override
+  String get playerSearchTitle => 'Kayıtlı kullanıcı ara';
+
+  @override
+  String get playerSearchHint => 'Kullanıcı adı yaz (en az 3 harf)';
+
+  @override
+  String get playerSearchEmpty => 'Benzer kullanıcı bulunamadı.';
+
+  @override
+  String get playerSearchGuest =>
+      'Kayıtlı kullanıcı eklemek için Google ile giriş yap.';
+
+  @override
+  String get playerCodeLabel => 'veya kod ile ekle';
+
+  @override
+  String get playerCodeHint => 'CT-XXXXXX';
+
+  @override
+  String get playerCodeAdd => 'Kodla bul';
+
+  @override
+  String get playerCodeNotFound => 'Kod bulunamadı.';
+
+  @override
+  String get playerLinkConfirmTitle => 'Bu kişiyi oyuncu olarak ekle?';
+
+  @override
+  String get playerLinkedBadge => 'Bağlı hesap';
+
+  @override
+  String get playerUnlinkAction => 'Hesap bağlantısını kaldır';
+
+  @override
+  String get playerAlreadyLinked => 'Bu hesap zaten oyuncu listende.';
 }

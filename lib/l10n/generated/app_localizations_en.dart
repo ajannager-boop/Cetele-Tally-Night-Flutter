@@ -3357,4 +3357,93 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncWelcomeDownloaded =>
       'Your account records were downloaded to this device.';
+
+  @override
+  String get profileTitle => 'Your profile';
+
+  @override
+  String get profileSetupTitle => 'Choose your username';
+
+  @override
+  String get profileSetupBody =>
+      'Friends find you by this name when adding players. Your code stays as a backup to tell apart people with the same name.';
+
+  @override
+  String get profileUsernameLabel => 'Username';
+
+  @override
+  String get profileUsernameHint => 'e.g. ercanilman';
+
+  @override
+  String get profileUsernameInvalid =>
+      '3–20 characters; use lowercase letters, digits and underscores.';
+
+  @override
+  String get profileUsernameTaken => 'This username is taken.';
+
+  @override
+  String get profileUsernameAvailable => 'This username is available.';
+
+  @override
+  String get profileChecking => 'Checking…';
+
+  @override
+  String get profileClaimButton => 'Save username';
+
+  @override
+  String get profileCodeLabel => 'Your code';
+
+  @override
+  String get profileCopyCode => 'Copy code';
+
+  @override
+  String get profileCodeCopied => 'Code copied.';
+
+  @override
+  String get profileSearchableTitle => 'Appear in search';
+
+  @override
+  String get profileSearchableBody =>
+      'If off, you won\'t appear in username search; you can still be added by code.';
+
+  @override
+  String get profileLoadError => 'Profile could not be loaded; try again.';
+
+  @override
+  String get playerSearchTitle => 'Search registered users';
+
+  @override
+  String get playerSearchHint => 'Type a username (at least 3 letters)';
+
+  @override
+  String get playerSearchEmpty => 'No similar user found.';
+
+  @override
+  String get playerSearchGuest =>
+      'Sign in with Google to add registered users.';
+
+  @override
+  String get playerCodeLabel => 'or add by code';
+
+  @override
+  String get playerCodeHint => 'CT-XXXXXX';
+
+  @override
+  String get playerCodeAdd => 'Find by code';
+
+  @override
+  String get playerCodeNotFound => 'Code not found.';
+
+  @override
+  String get playerLinkConfirmTitle => 'Add this person as a player?';
+
+  @override
+  String get playerLinkedBadge => 'Linked account';
+
+  @override
+  String get playerUnlinkAction => 'Remove account link';
+
+  @override
+  String get playerAlreadyLinked =>
+      'This account is already in your player list.';
 }

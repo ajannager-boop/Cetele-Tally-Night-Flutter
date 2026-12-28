@@ -74,6 +74,7 @@ void main() {
     expect(rows, hasLength(1));
     expect(rows.single.firstName, 'Ali');
     expect(rows.single.archived, isFalse);
+    expect(rows.single.linkedUid, isNull);
 
     // Yazma çalışır (eski satır + yeni satır birlikte).
     await database.into(database.players).insert(
@@ -87,6 +88,6 @@ void main() {
         .customSelect('PRAGMA user_version')
         .map((row) => row.data.values.first as int)
         .getSingle();
-    expect(version, 6);
+    expect(version, 7);
   });
 }

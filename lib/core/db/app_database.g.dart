@@ -55,9 +55,36 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("archived" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _linkedUidMeta =
+      const VerificationMeta('linkedUid');
   @override
-  List<GeneratedColumn> get $columns =>
-      [id, firstName, lastName, colorIndex, createdAt, archived];
+  late final GeneratedColumn<String> linkedUid = GeneratedColumn<String>(
+      'linked_uid', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _linkedUsernameMeta =
+      const VerificationMeta('linkedUsername');
+  @override
+  late final GeneratedColumn<String> linkedUsername = GeneratedColumn<String>(
+      'linked_username', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _linkedCodeMeta =
+      const VerificationMeta('linkedCode');
+  @override
+  late final GeneratedColumn<String> linkedCode = GeneratedColumn<String>(
+      'linked_code', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        firstName,
+        lastName,
+        colorIndex,
+        createdAt,
+        archived,
+        linkedUid,
+        linkedUsername,
+        linkedCode
+      ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -97,6 +124,22 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
       context.handle(_archivedMeta,
           archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta));
     }
+    if (data.containsKey('linked_uid')) {
+      context.handle(_linkedUidMeta,
+          linkedUid.isAcceptableOrUnknown(data['linked_uid']!, _linkedUidMeta));
+    }
+    if (data.containsKey('linked_username')) {
+      context.handle(
+          _linkedUsernameMeta,
+          linkedUsername.isAcceptableOrUnknown(
+              data['linked_username']!, _linkedUsernameMeta));
+    }
+    if (data.containsKey('linked_code')) {
+      context.handle(
+          _linkedCodeMeta,
+          linkedCode.isAcceptableOrUnknown(
+              data['linked_code']!, _linkedCodeMeta));
+    }
     return context;
   }
 
@@ -118,6 +161,12 @@ class $PlayersTable extends Players with TableInfo<$PlayersTable, Player> {
           .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       archived: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}archived'])!,
+      linkedUid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}linked_uid']),
+      linkedUsername: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}linked_username']),
+      linkedCode: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}linked_code']),
     );
   }
 
@@ -134,13 +183,19 @@ class Player extends DataClass implements Insertable<Player> {
   final int colorIndex;
   final int createdAt;
   final bool archived;
+  final String? linkedUid;
+  final String? linkedUsername;
+  final String? linkedCode;
   const Player(
       {required this.id,
       required this.firstName,
       required this.lastName,
       required this.colorIndex,
       required this.createdAt,
-      required this.archived});
+      required this.archived,
+      this.linkedUid,
+      this.linkedUsername,
+      this.linkedCode});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -150,6 +205,15 @@ class Player extends DataClass implements Insertable<Player> {
     map['color_index'] = Variable<int>(colorIndex);
     map['created_at'] = Variable<int>(createdAt);
     map['archived'] = Variable<bool>(archived);
+    if (!nullToAbsent || linkedUid != null) {
+      map['linked_uid'] = Variable<String>(linkedUid);
+    }
+    if (!nullToAbsent || linkedUsername != null) {
+      map['linked_username'] = Variable<String>(linkedUsername);
+    }
+    if (!nullToAbsent || linkedCode != null) {
+      map['linked_code'] = Variable<String>(linkedCode);
+    }
     return map;
   }
 
@@ -161,6 +225,15 @@ class Player extends DataClass implements Insertable<Player> {
       colorIndex: Value(colorIndex),
       createdAt: Value(createdAt),
       archived: Value(archived),
+      linkedUid: linkedUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedUid),
+      linkedUsername: linkedUsername == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedUsername),
+      linkedCode: linkedCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkedCode),
     );
   }
 
@@ -174,6 +247,9 @@ class Player extends DataClass implements Insertable<Player> {
       colorIndex: serializer.fromJson<int>(json['colorIndex']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       archived: serializer.fromJson<bool>(json['archived']),
+      linkedUid: serializer.fromJson<String?>(json['linkedUid']),
+      linkedUsername: serializer.fromJson<String?>(json['linkedUsername']),
+      linkedCode: serializer.fromJson<String?>(json['linkedCode']),
     );
   }
   @override
@@ -186,6 +262,9 @@ class Player extends DataClass implements Insertable<Player> {
       'colorIndex': serializer.toJson<int>(colorIndex),
       'createdAt': serializer.toJson<int>(createdAt),
       'archived': serializer.toJson<bool>(archived),
+      'linkedUid': serializer.toJson<String?>(linkedUid),
+      'linkedUsername': serializer.toJson<String?>(linkedUsername),
+      'linkedCode': serializer.toJson<String?>(linkedCode),
     };
   }
 
@@ -195,7 +274,10 @@ class Player extends DataClass implements Insertable<Player> {
           String? lastName,
           int? colorIndex,
           int? createdAt,
-          bool? archived}) =>
+          bool? archived,
+          Value<String?> linkedUid = const Value.absent(),
+          Value<String?> linkedUsername = const Value.absent(),
+          Value<String?> linkedCode = const Value.absent()}) =>
       Player(
         id: id ?? this.id,
         firstName: firstName ?? this.firstName,
@@ -203,6 +285,10 @@ class Player extends DataClass implements Insertable<Player> {
         colorIndex: colorIndex ?? this.colorIndex,
         createdAt: createdAt ?? this.createdAt,
         archived: archived ?? this.archived,
+        linkedUid: linkedUid.present ? linkedUid.value : this.linkedUid,
+        linkedUsername:
+            linkedUsername.present ? linkedUsername.value : this.linkedUsername,
+        linkedCode: linkedCode.present ? linkedCode.value : this.linkedCode,
       );
   Player copyWithCompanion(PlayersCompanion data) {
     return Player(
@@ -213,6 +299,12 @@ class Player extends DataClass implements Insertable<Player> {
           data.colorIndex.present ? data.colorIndex.value : this.colorIndex,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       archived: data.archived.present ? data.archived.value : this.archived,
+      linkedUid: data.linkedUid.present ? data.linkedUid.value : this.linkedUid,
+      linkedUsername: data.linkedUsername.present
+          ? data.linkedUsername.value
+          : this.linkedUsername,
+      linkedCode:
+          data.linkedCode.present ? data.linkedCode.value : this.linkedCode,
     );
   }
 
@@ -224,14 +316,17 @@ class Player extends DataClass implements Insertable<Player> {
           ..write('lastName: $lastName, ')
           ..write('colorIndex: $colorIndex, ')
           ..write('createdAt: $createdAt, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('linkedUid: $linkedUid, ')
+          ..write('linkedUsername: $linkedUsername, ')
+          ..write('linkedCode: $linkedCode')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, firstName, lastName, colorIndex, createdAt, archived);
+  int get hashCode => Object.hash(id, firstName, lastName, colorIndex,
+      createdAt, archived, linkedUid, linkedUsername, linkedCode);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -241,7 +336,10 @@ class Player extends DataClass implements Insertable<Player> {
           other.lastName == this.lastName &&
           other.colorIndex == this.colorIndex &&
           other.createdAt == this.createdAt &&
-          other.archived == this.archived);
+          other.archived == this.archived &&
+          other.linkedUid == this.linkedUid &&
+          other.linkedUsername == this.linkedUsername &&
+          other.linkedCode == this.linkedCode);
 }
 
 class PlayersCompanion extends UpdateCompanion<Player> {
@@ -251,6 +349,9 @@ class PlayersCompanion extends UpdateCompanion<Player> {
   final Value<int> colorIndex;
   final Value<int> createdAt;
   final Value<bool> archived;
+  final Value<String?> linkedUid;
+  final Value<String?> linkedUsername;
+  final Value<String?> linkedCode;
   const PlayersCompanion({
     this.id = const Value.absent(),
     this.firstName = const Value.absent(),
@@ -258,6 +359,9 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     this.colorIndex = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.archived = const Value.absent(),
+    this.linkedUid = const Value.absent(),
+    this.linkedUsername = const Value.absent(),
+    this.linkedCode = const Value.absent(),
   });
   PlayersCompanion.insert({
     this.id = const Value.absent(),
@@ -266,6 +370,9 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     this.colorIndex = const Value.absent(),
     required int createdAt,
     this.archived = const Value.absent(),
+    this.linkedUid = const Value.absent(),
+    this.linkedUsername = const Value.absent(),
+    this.linkedCode = const Value.absent(),
   })  : firstName = Value(firstName),
         createdAt = Value(createdAt);
   static Insertable<Player> custom({
@@ -275,6 +382,9 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     Expression<int>? colorIndex,
     Expression<int>? createdAt,
     Expression<bool>? archived,
+    Expression<String>? linkedUid,
+    Expression<String>? linkedUsername,
+    Expression<String>? linkedCode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -283,6 +393,9 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       if (colorIndex != null) 'color_index': colorIndex,
       if (createdAt != null) 'created_at': createdAt,
       if (archived != null) 'archived': archived,
+      if (linkedUid != null) 'linked_uid': linkedUid,
+      if (linkedUsername != null) 'linked_username': linkedUsername,
+      if (linkedCode != null) 'linked_code': linkedCode,
     });
   }
 
@@ -292,7 +405,10 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       Value<String>? lastName,
       Value<int>? colorIndex,
       Value<int>? createdAt,
-      Value<bool>? archived}) {
+      Value<bool>? archived,
+      Value<String?>? linkedUid,
+      Value<String?>? linkedUsername,
+      Value<String?>? linkedCode}) {
     return PlayersCompanion(
       id: id ?? this.id,
       firstName: firstName ?? this.firstName,
@@ -300,6 +416,9 @@ class PlayersCompanion extends UpdateCompanion<Player> {
       colorIndex: colorIndex ?? this.colorIndex,
       createdAt: createdAt ?? this.createdAt,
       archived: archived ?? this.archived,
+      linkedUid: linkedUid ?? this.linkedUid,
+      linkedUsername: linkedUsername ?? this.linkedUsername,
+      linkedCode: linkedCode ?? this.linkedCode,
     );
   }
 
@@ -324,6 +443,15 @@ class PlayersCompanion extends UpdateCompanion<Player> {
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
+    if (linkedUid.present) {
+      map['linked_uid'] = Variable<String>(linkedUid.value);
+    }
+    if (linkedUsername.present) {
+      map['linked_username'] = Variable<String>(linkedUsername.value);
+    }
+    if (linkedCode.present) {
+      map['linked_code'] = Variable<String>(linkedCode.value);
+    }
     return map;
   }
 
@@ -335,7 +463,10 @@ class PlayersCompanion extends UpdateCompanion<Player> {
           ..write('lastName: $lastName, ')
           ..write('colorIndex: $colorIndex, ')
           ..write('createdAt: $createdAt, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('linkedUid: $linkedUid, ')
+          ..write('linkedUsername: $linkedUsername, ')
+          ..write('linkedCode: $linkedCode')
           ..write(')'))
         .toString();
   }
@@ -3833,6 +3964,9 @@ typedef $$PlayersTableCreateCompanionBuilder = PlayersCompanion Function({
   Value<int> colorIndex,
   required int createdAt,
   Value<bool> archived,
+  Value<String?> linkedUid,
+  Value<String?> linkedUsername,
+  Value<String?> linkedCode,
 });
 typedef $$PlayersTableUpdateCompanionBuilder = PlayersCompanion Function({
   Value<int> id,
@@ -3841,6 +3975,9 @@ typedef $$PlayersTableUpdateCompanionBuilder = PlayersCompanion Function({
   Value<int> colorIndex,
   Value<int> createdAt,
   Value<bool> archived,
+  Value<String?> linkedUid,
+  Value<String?> linkedUsername,
+  Value<String?> linkedCode,
 });
 
 final class $$PlayersTableReferences
@@ -3888,6 +4025,16 @@ class $$PlayersTableFilterComposer
 
   ColumnFilters<bool> get archived => $composableBuilder(
       column: $table.archived, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get linkedUid => $composableBuilder(
+      column: $table.linkedUid, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get linkedUsername => $composableBuilder(
+      column: $table.linkedUsername,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get linkedCode => $composableBuilder(
+      column: $table.linkedCode, builder: (column) => ColumnFilters(column));
 
   Expression<bool> sessionPlayersRefs(
       Expression<bool> Function($$SessionPlayersTableFilterComposer f) f) {
@@ -3937,6 +4084,16 @@ class $$PlayersTableOrderingComposer
 
   ColumnOrderings<bool> get archived => $composableBuilder(
       column: $table.archived, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get linkedUid => $composableBuilder(
+      column: $table.linkedUid, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get linkedUsername => $composableBuilder(
+      column: $table.linkedUsername,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get linkedCode => $composableBuilder(
+      column: $table.linkedCode, builder: (column) => ColumnOrderings(column));
 }
 
 class $$PlayersTableAnnotationComposer
@@ -3965,6 +4122,15 @@ class $$PlayersTableAnnotationComposer
 
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<String> get linkedUid =>
+      $composableBuilder(column: $table.linkedUid, builder: (column) => column);
+
+  GeneratedColumn<String> get linkedUsername => $composableBuilder(
+      column: $table.linkedUsername, builder: (column) => column);
+
+  GeneratedColumn<String> get linkedCode => $composableBuilder(
+      column: $table.linkedCode, builder: (column) => column);
 
   Expression<T> sessionPlayersRefs<T extends Object>(
       Expression<T> Function($$SessionPlayersTableAnnotationComposer a) f) {
@@ -4017,6 +4183,9 @@ class $$PlayersTableTableManager extends RootTableManager<
             Value<int> colorIndex = const Value.absent(),
             Value<int> createdAt = const Value.absent(),
             Value<bool> archived = const Value.absent(),
+            Value<String?> linkedUid = const Value.absent(),
+            Value<String?> linkedUsername = const Value.absent(),
+            Value<String?> linkedCode = const Value.absent(),
           }) =>
               PlayersCompanion(
             id: id,
@@ -4025,6 +4194,9 @@ class $$PlayersTableTableManager extends RootTableManager<
             colorIndex: colorIndex,
             createdAt: createdAt,
             archived: archived,
+            linkedUid: linkedUid,
+            linkedUsername: linkedUsername,
+            linkedCode: linkedCode,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -4033,6 +4205,9 @@ class $$PlayersTableTableManager extends RootTableManager<
             Value<int> colorIndex = const Value.absent(),
             required int createdAt,
             Value<bool> archived = const Value.absent(),
+            Value<String?> linkedUid = const Value.absent(),
+            Value<String?> linkedUsername = const Value.absent(),
+            Value<String?> linkedCode = const Value.absent(),
           }) =>
               PlayersCompanion.insert(
             id: id,
@@ -4041,6 +4216,9 @@ class $$PlayersTableTableManager extends RootTableManager<
             colorIndex: colorIndex,
             createdAt: createdAt,
             archived: archived,
+            linkedUid: linkedUid,
+            linkedUsername: linkedUsername,
+            linkedCode: linkedCode,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
