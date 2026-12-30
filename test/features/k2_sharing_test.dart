@@ -538,6 +538,15 @@ void main() {
       expect(rules, isNot(contains("'participants', 'ownerUid', 'taggedUid'")));
     });
 
+    test('6: var olmayan belge yoklaması reddedilmez (etiket akışı)', () {
+      // Oluşturma öncesi getTag/isBlocked/profil yoklamaları belge
+      // yokken permission-denied dönerse etiket hiç oluşmaz.
+      final nullGets = 'resource == null'.allMatches(rules).length;
+      expect(nullGets, greaterThanOrEqualTo(4));
+      expect(rules, contains('match /tags/{tagId}'));
+      expect(rules, contains('match /blocks/{blockId}'));
+    });
+
     test('5: şema dışı alan / aşırı boyut reddi + kötüye kullanım', () {
       expect(rules, contains('d.keys().hasOnly(sharedFields())'));
       expect(rules, contains('d.participants.size() <= 12'));

@@ -37,7 +37,12 @@ service cloud.firestore {
 
     // Profil: sahibi yazar; başkası yalnız kart alanlarını okur.
     match /users/{uid} {
-      allow read: if isOwner(uid)
+      // Var olmayan profil yoklaması (ilk kurulum) bilgi sızdırmaz.
+      allow get: if isOwner(uid)
+        || (signedIn()
+            && (resource == null
+                || resource.data.keys().hasOnly(profileFields())));
+      allow list: if isOwner(uid)
         || (signedIn()
             && resource.data.keys().hasOnly(profileFields()));
       allow create, update: if isOwner(uid)
@@ -225,8 +230,12 @@ service cloud.firestore {
           && exists(targetPath)
           && get(targetPath).data.get('taggable', true) == true;
       }
+      // Var olmayan etiket yoklaması (oluşturma öncesi kontrol)
+      // bilgi sızdırmaz; resource null iken reddedilirse etiket
+      // hiç oluşturulamaz.
       allow get: if signedIn()
-        && (resource.data.ownerUid == request.auth.uid
+        && (resource == null
+            || resource.data.ownerUid == request.auth.uid
             || resource.data.taggedUid == request.auth.uid);
       allow list: if signedIn()
         && (resource.data.ownerUid == request.auth.uid
@@ -251,7 +260,8 @@ service cloud.firestore {
     // Kimlik deterministik: {blockerUid}_{blockedUid}.
     match /blocks/{blockId} {
       allow get: if signedIn()
-        && (resource.data.blockerUid == request.auth.uid
+        && (resource == null
+            || resource.data.blockerUid == request.auth.uid
             || resource.data.blockedUid == request.auth.uid);
       allow list: if signedIn()
         && (resource.data.blockerUid == request.auth.uid
