@@ -146,10 +146,16 @@ class FirestoreSharingGateway implements SharingGateway {
 
   @override
   Future<bool?> profileTaggable(String uid) async {
-    final snap = await _db.collection('users').doc(uid).get();
-    final data = snap.data();
-    if (data == null) return null;
-    return data['taggable'] as bool? ?? true;
+    try {
+      final snap = await _db.collection('users').doc(uid).get();
+      final data = snap.data();
+      if (data == null) return null;
+      return data['taggable'] is bool ? data['taggable'] as bool : true;
+    } on FirebaseException catch (e) {
+      // searchable=false profil kapalı: bilinmiyor sayılır.
+      if (e.code == 'permission-denied') return null;
+      rethrow;
+    }
   }
 }
 
@@ -252,7 +258,9 @@ class SharingService {
     if (!session.sharingEnabled) {
       if (_prefs.getBool(_mirrorSentKey(syncId)) ?? false) {
         await _enqueueTombstone(syncId, user.uid, snap: snap);
-        await _flush(user.uid);
+        if (await _flush(user.uid)) {
+          await _prefs.setBool(_mirrorSentKey(syncId), false);
+        }
       }
       return;
     }
@@ -314,19 +322,24 @@ class SharingService {
     }
 
     await _engine.enqueue(records, ownerUid: user.uid);
-    await _prefs.setBool(_mirrorSentKey(syncId), true);
-    await _prefs.setStringList(_roundIdsKey(syncId), currentRoundIds.toList());
-    await _prefs.setString(
-      _summaryKey(syncId),
-      jsonEncode({
-        'gameType': session.gameType,
-        'gameName': snap.config['name'],
-        'ownerName': ownerName,
-        'ownerUsername': profile?.username,
-        'createdAt': session.createdAt,
-      }),
-    );
-    await _flush(user.uid);
+    final flushed = await _flush(user.uid);
+    if (flushed) {
+      // Prefs işaretleri yalnız gönderim başarısından sonra yazılır;
+      // çevrimdışı kuyruk "gönderildi" sayılmaz.
+      await _prefs.setBool(_mirrorSentKey(syncId), true);
+      await _prefs.setStringList(
+          _roundIdsKey(syncId), currentRoundIds.toList());
+      await _prefs.setString(
+        _summaryKey(syncId),
+        jsonEncode({
+          'gameType': session.gameType,
+          'gameName': snap.config['name'],
+          'ownerName': ownerName,
+          'ownerUsername': profile?.username,
+          'createdAt': session.createdAt,
+        }),
+      );
+    }
     await _ensureTags(snap, syncId, user, ownerName, profile);
   }
 
@@ -337,7 +350,7 @@ class SharingService {
     String? ownerUsername,
   ) {
     final session = snap.session;
-    final totals = snap.totalsByPlayerId;
+    final totals = snap.scoredTotalsByPlayerId;
     final participants = [
       for (var i = 0; i < snap.playersSeatOrder.length; i++)
         SharedParticipant(
@@ -367,9 +380,18 @@ class SharingService {
               p.name == byId[id]?.fullName &&
               p.seatOrder == snap.playersSeatOrder.indexOf(byId[id]!)),
       ];
-      final entries = buildFinalScoreboard(ranked, winnerNames: {
-        for (final id in winnerIds) byId[id]?.fullName ?? '',
-      });
+      // Kazanan koltuk/uid ile işaretlenir; aynı adlı iki oyuncu karışmaz.
+      final entries = buildFinalScoreboard(
+        ranked,
+        winnerSeatOrders: {
+          for (final id in winnerIds)
+            snap.playersSeatOrder.indexWhere((p) => p.id == id),
+        },
+        winnerUids: {
+          for (final id in winnerIds)
+            if (byId[id]?.linkedUid != null) byId[id]!.linkedUid!,
+        },
+      );
       finalScoreboard = {
         'finishedAt': session.finishedAt ?? _nowMs(),
         'ranking': [for (final e in entries) e.toJson()],
@@ -461,8 +483,10 @@ class SharingService {
               existing == null && await _gateway.isBlocked(taggedUid, user.uid),
           blockedTarget:
               existing == null && await _gateway.isBlocked(user.uid, taggedUid),
+          // Bilinmiyorsa (searchable=false profil kapalı) deneme yapılır;
+          // taggable kuralı sunucuda kesin denetler.
           targetTaggable: existing != null ||
-              (await _gateway.profileTaggable(taggedUid) ?? false),
+              (await _gateway.profileTaggable(taggedUid) ?? true),
           tagsSentTodayToTarget: existing == null
               ? countTagsToday(
                   await _gateway.tagsFromTo(user.uid, taggedUid), _now())
@@ -485,7 +509,9 @@ class SharingService {
         );
         try {
           await _gateway.createTag(tag);
-        } catch (_) {
+        } catch (e) {
+          // Kalıcı ret (engel/taggable kapalı) kuyruğa atılmaz.
+          if ('$e'.contains('permission-denied')) continue;
           // Çevrimdışı: etiket senkron kuyruğuna girer, bağlantıda gider.
           await _engine.enqueue([
             SyncRecord(
@@ -549,7 +575,7 @@ class SharingService {
         },
       ),
     ], ownerUid: ownerUid);
-    await _prefs.setBool(_mirrorSentKey(syncId), false);
+    // mirrorSent işareti çağıran tarafta flush başarısıyla temizlenir.
   }
 
   /// Silinen oturumun aynasını tombstone yapar.
@@ -560,15 +586,19 @@ class SharingService {
     if (syncId == null) return;
     if (!(_prefs.getBool(_mirrorSentKey(syncId)) ?? false)) return;
     await _enqueueTombstone(syncId, ownerUid);
-    await _flush(ownerUid);
+    if (await _flush(ownerUid)) {
+      await _prefs.setBool(_mirrorSentKey(syncId), false);
+    }
   }
 
-  Future<void> _flush(String uid) async {
+  Future<bool> _flush(String uid) async {
     try {
       await _engine.flushOutbox(uid);
+      return true;
     } catch (e) {
       // Çevrimdışı: kayıtlar kuyrukta kalır, senkronla gider (§3.6).
       debugPrint('Çetele paylaşım kuyruğu bekliyor: $e');
+      return false;
     }
   }
 

@@ -16,18 +16,35 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // İsteğe bağlı metin: alan yoksa veya null ise geçerli (istemci
+    // artık null yazmaz ama eski belgeler/istemciler reddedilmez),
+    // varsa string + boyut sınırı.
+    function optString(data, field, maxSize) {
+      return !(field in data) || data[field] == null
+        || (data[field] is string && data[field].size() <= maxSize);
+    }
+    function optBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+    function optNumber(data, field) {
+      return !(field in data) || data[field] == null
+        || data[field] is number;
+    }
+
     // Senkron belgesi şema kilidi: zorunlu alanlar + boyut sınırı (§6.1).
     function validSyncDoc() {
       let d = request.resource.data;
       return d.keys().hasOnly(['syncId', 'entityType', 'data', 'updatedAt',
                                'deviceId', 'deleted', 'schemaVersion'])
-        && d.syncId is string && d.syncId.size() <= 64
-        && d.entityType is string
+        && d.syncId is string && d.syncId.size() > 0 && d.syncId.size() <= 64
+        && d.entityType in ['player', 'session', 'round', 'customGame',
+                            'customSeries']
         && d.data is map
-        && d.updatedAt is number
+        && d.updatedAt is number && d.updatedAt >= 0
         && d.deviceId is string && d.deviceId.size() <= 64
         && d.deleted is bool
-        && d.schemaVersion is number;
+        && d.schemaVersion is number && d.schemaVersion >= 1
+        && d.schemaVersion <= 10;
     }
 
     function profileFields() {
@@ -38,24 +55,27 @@ service cloud.firestore {
     // Profil: sahibi yazar; başkası yalnız kart alanlarını okur.
     match /users/{uid} {
       // Var olmayan profil yoklaması (ilk kurulum) bilgi sızdırmaz.
+      // searchable=false profil başkasına kapalıdır; kodla ekleme
+      // codes belgesindeki karttan çözülür, buradan değil.
       allow get: if isOwner(uid)
         || (signedIn()
             && (resource == null
-                || resource.data.keys().hasOnly(profileFields())));
+                || (resource.data.keys().hasOnly(profileFields())
+                    && resource.data.get('searchable', true) == true)));
       // Liste yok: arama usernames üzerinden; searchable=false ve
       // CT kodları toplu çekilemez.
       allow list: if false;
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasOnly(profileFields())
         && !('email' in request.resource.data)
-        && request.resource.data.get('displayName', '') is string
-        && request.resource.data.get('displayName', '').size() <= 80
-        && request.resource.data.get('username', '') is string
-        && request.resource.data.get('username', '').size() <= 20
-        && request.resource.data.get('code', '') is string
-        && request.resource.data.get('code', '').size() <= 16
-        && request.resource.data.get('searchable', true) is bool
-        && request.resource.data.get('taggable', true) is bool;
+        && optString(request.resource.data, 'displayName', 80)
+        && optString(request.resource.data, 'photoUrl', 2048)
+        && optString(request.resource.data, 'username', 20)
+        && optString(request.resource.data, 'code', 16)
+        && optBool(request.resource.data, 'searchable')
+        && optBool(request.resource.data, 'taggable')
+        && optNumber(request.resource.data, 'createdAt')
+        && optNumber(request.resource.data, 'updatedAt');
       allow delete: if isOwner(uid);
 
       // Senkron ağacı: yalnız sahibi.
@@ -104,7 +124,12 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'username', 'code',
                                                  'displayName', 'photoUrl',
                                                  'searchable', 'taggable'])
-        && request.resource.data.username == username;
+        && request.resource.data.username == username
+        && optString(request.resource.data, 'code', 16)
+        && optString(request.resource.data, 'displayName', 80)
+        && optString(request.resource.data, 'photoUrl', 2048)
+        && optBool(request.resource.data, 'searchable')
+        && optBool(request.resource.data, 'taggable');
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == request.auth.uid
@@ -112,25 +137,41 @@ service cloud.firestore {
                                                  'displayName', 'photoUrl',
                                                  'searchable', 'taggable'])
         && request.resource.data.username == username
-        && request.resource.data.code is string
-        && request.resource.data.code.size() <= 16
-        && request.resource.data.get('displayName', '') is string
-        && request.resource.data.get('displayName', '').size() <= 80
-        && request.resource.data.get('searchable', true) is bool
-        && request.resource.data.get('taggable', true) is bool;
+        && optString(request.resource.data, 'code', 16)
+        && optString(request.resource.data, 'displayName', 80)
+        && optString(request.resource.data, 'photoUrl', 2048)
+        && optBool(request.resource.data, 'searchable')
+        && optBool(request.resource.data, 'taggable');
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
-    // CT kodu çözümleme (§4.1): tek belge okunur, listeleme yok.
+    // CT kodu çözümleme (§4.1): kodu bilen kartı okur (searchable=false
+    // olsa bile kodla ekleme çalışır); listeleme yok. Kart alanları
+    // burada da tutulur ki profil belgesi kapalı kalabilsin.
     match /codes/{code} {
+      function validCodeCard() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['uid', 'username', 'code', 'displayName',
+                                 'photoUrl', 'searchable', 'taggable'])
+          && optString(d, 'username', 20)
+          && optString(d, 'code', 16)
+          && optString(d, 'displayName', 80)
+          && optString(d, 'photoUrl', 2048)
+          && optBool(d, 'searchable')
+          && optBool(d, 'taggable');
+      }
       allow get: if signedIn();
       allow list: if signedIn()
         && resource.data.uid == request.auth.uid;
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && code.matches('CT-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}')
-        && request.resource.data.keys().hasOnly(['uid']);
-      allow update: if false;
+        && validCodeCard();
+      // Sahip kartı tazeler (ad değişimi vb.); uid değişemez.
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && validCodeCard();
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
@@ -149,21 +190,24 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(sharedFields())
         && d.ownerUid == request.auth.uid
-        && d.get('ownerName', '') is string
-        && d.get('ownerName', '').size() <= 80
-        && d.get('ownerUsername', '') is string
-        && d.get('ownerUsername', '').size() <= 20
-        && d.get('gameName', '') is string
-        && d.get('gameName', '').size() <= 80
+        && optString(d, 'ownerName', 80)
+        && optString(d, 'ownerPhotoUrl', 2048)
+        && optString(d, 'ownerUsername', 20)
+        && optString(d, 'gameName', 80)
         && d.gameType is string && d.gameType.size() <= 32
         && d.status in ['ACTIVE', 'FINISHED']
         && d.participants is list && d.participants.size() <= 12
         && d.participantUids is list && d.participantUids.size() <= 12
         && d.roundCount is number && d.roundCount >= 0 && d.roundCount <= 10000
-        && d.createdAt is number
-        && d.updatedAt is number
+        && d.createdAt is number && d.createdAt >= 0
+        && d.updatedAt is number && d.updatedAt >= 0
+        && optNumber(d, 'finishedAt')
         && d.deleted is bool
-        && d.schemaVersion is number;
+        && d.schemaVersion is number && d.schemaVersion >= 1
+        && d.schemaVersion <= 10
+        && (!('finalScoreboard' in d) || d.finalScoreboard == null
+            || d.finalScoreboard is map)
+        && optString(d, 'deviceId', 64);
     }
 
     // Kabul edilmiş etiket, aynayı salt-okunur açar. Etiket kimliği
@@ -180,9 +224,13 @@ service cloud.firestore {
     // kişide); kabul etmiş etiketlenen salt okur. İzleyici yazması
     // (skor/el/toplam/durum) kuralca reddedilir (§6.3-3).
     match /sharedSessions/{id} {
+      // Kabul etmiş etiketlenen yalnız silinmemiş ve katılımcısı
+      // olduğu aynayı okur; geri alınmış ayna kimseye açılmaz.
       allow get: if signedIn()
         && (resource.data.ownerUid == request.auth.uid
-            || hasAcceptedTag(id, resource.data.ownerUid));
+            || (resource.data.deleted == false
+                && request.auth.uid in resource.data.participantUids
+                && hasAcceptedTag(id, resource.data.ownerUid)));
       // Liste yalnız sahibin kendi aynaları (hesap silme taraması).
       allow list: if signedIn()
         && resource.data.ownerUid == request.auth.uid;
@@ -205,12 +253,17 @@ service cloud.firestore {
                                    'schemaVersion', 'deviceId'])
             && d.ownerUid == request.auth.uid
             && d.sessionId == id
-            && d.roundIndex is number
+            && d.roundIndex is number && d.roundIndex >= 0
+            && d.roundIndex <= 10000
             && d.scores is list && d.scores.size() <= 12
             && d.penalties is list && d.penalties.size() <= 24
-            && d.updatedAt is number
+            && optNumber(d, 'createdAt')
+            && d.updatedAt is number && d.updatedAt >= 0
             && d.deleted is bool
-            && d.schemaVersion is number;
+            && d.schemaVersion is number && d.schemaVersion >= 1
+            && d.schemaVersion <= 10
+            && optString(d, 'sessionSyncId', 64)
+            && optString(d, 'deviceId', 64);
         }
         // Okuma: sahip veya kabul etmiş etiketlenen; geri alınmış
         // (deleted) aynanın elleri kimseye açılmaz. Elin sahibi ayna
@@ -219,7 +272,8 @@ service cloud.firestore {
           && parentDoc().deleted == false
           && resource.data.ownerUid == parentDoc().ownerUid
           && (parentDoc().ownerUid == request.auth.uid
-              || hasAcceptedTag(id, resource.data.ownerUid));
+              || (request.auth.uid in parentDoc().participantUids
+                  && hasAcceptedTag(id, resource.data.ownerUid)));
         // Yazma yalnız sahip. Ayna ile aynı batch'te ilk el yazılırken
         // üst belge henüz görünmez; var olan aynada sahip eşleşmesi şart.
         allow create, update: if signedIn() && validSharedRound()
@@ -248,20 +302,19 @@ service cloud.firestore {
           && tagId == d.sessionId + '_' + d.taggedUid
           && d.sessionId is string && d.sessionId.size() <= 64
           && d.gameType is string && d.gameType.size() <= 32
-          && d.get('ownerName', '') is string
-          && d.get('ownerName', '').size() <= 80
-          && d.get('ownerUsername', '') is string
-          && d.get('ownerUsername', '').size() <= 20
-          && d.get('gameName', '') is string
-          && d.get('gameName', '').size() <= 80
+          && optString(d, 'ownerName', 80)
+          && optString(d, 'ownerPhotoUrl', 2048)
+          && optString(d, 'ownerUsername', 20)
+          && optString(d, 'gameName', 80)
           && exists(/databases/$(database)/documents/sharedSessions/$(d.sessionId))
           && get(/databases/$(database)/documents/sharedSessions/$(d.sessionId)).data.ownerUid == request.auth.uid
           && get(/databases/$(database)/documents/sharedSessions/$(d.sessionId)).data.deleted == false
           && d.taggedUid in get(/databases/$(database)/documents/sharedSessions/$(d.sessionId)).data.participantUids
           && d.status == 'pending'
-          && d.createdAt is number
-          && d.updatedAt is number
-          && d.schemaVersion is number
+          && d.createdAt is number && d.createdAt >= 0
+          && d.updatedAt is number && d.updatedAt >= 0
+          && d.schemaVersion is number && d.schemaVersion >= 1
+          && d.schemaVersion <= 10
           // Engel: iki yönde de etiket yok (§5.3).
           && !exists(/databases/$(database)/documents/blocks/$(d.taggedUid + '_' + request.auth.uid))
           && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + d.taggedUid))
@@ -287,7 +340,10 @@ service cloud.firestore {
       allow update: if signedIn()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.diff(resource.data)
-             .affectedKeys().hasOnly(['ownerUsername', 'updatedAt']);
+             .affectedKeys().hasOnly(['ownerUsername', 'updatedAt'])
+        && optString(request.resource.data, 'ownerUsername', 20)
+        && request.resource.data.updatedAt is number
+        && request.resource.data.updatedAt >= resource.data.updatedAt;
       allow update: if signedIn()
         && resource.data.taggedUid == request.auth.uid
         && request.resource.data.diff(resource.data)
@@ -295,7 +351,9 @@ service cloud.firestore {
         && ((resource.data.status == 'pending'
               && request.resource.data.status in ['accepted', 'rejected'])
             || (resource.data.status == 'accepted'
-              && request.resource.data.status == 'removed'));
+              && request.resource.data.status == 'removed'))
+        && request.resource.data.updatedAt is number
+        && request.resource.data.updatedAt >= resource.data.updatedAt;
       allow delete: if signedIn()
         && (resource.data.ownerUid == request.auth.uid
             || resource.data.taggedUid == request.auth.uid);
@@ -319,7 +377,10 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['blockerUid', 'blockedUid',
                                                  'blockedName',
                                                  'blockedUsername',
-                                                 'createdAt', 'schemaVersion']);
+                                                 'createdAt', 'schemaVersion'])
+        && optString(request.resource.data, 'blockedName', 80)
+        && optString(request.resource.data, 'blockedUsername', 20)
+        && optNumber(request.resource.data, 'createdAt');
       // Engeli yalnız engelleyen kaldırır.
       allow delete: if signedIn()
         && resource.data.blockerUid == request.auth.uid;

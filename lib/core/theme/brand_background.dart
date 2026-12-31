@@ -11,9 +11,11 @@ class BrandBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return CustomPaint(
-      painter: _BrandBackgroundPainter(isDark: isDark),
-      child: child,
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: _BrandBackgroundPainter(isDark: isDark),
+        child: child,
+      ),
     );
   }
 }

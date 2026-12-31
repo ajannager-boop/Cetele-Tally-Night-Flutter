@@ -85,7 +85,8 @@ class _FakeSharingGateway implements SharingGateway {
       _watchTags((t) => t.taggedUid == uid);
 
   @override
-  Stream<List<GameTag>> watchTagsForSession(String sessionId, String ownerUid) =>
+  Stream<List<GameTag>> watchTagsForSession(
+          String sessionId, String ownerUid) =>
       _watchTags((t) => t.sessionId == sessionId && t.ownerUid == ownerUid);
 
   @override
@@ -244,8 +245,7 @@ void main() {
       expect(eval(today: 4), TagBlockReason.none);
     });
 
-    test('günlük sayaç yalnız bugünü sayar; final tablo eşitliği paylaşır',
-        () {
+    test('günlük sayaç yalnız bugünü sayar; final tablo eşitliği paylaşır', () {
       final now = DateTime(2026, 12, 28, 20);
       GameTag tagAt(int ms) => GameTag(
             id: 'x$ms',
@@ -268,7 +268,10 @@ void main() {
         SharedParticipant(name: 'A', colorIndex: 0, seatOrder: 0, total: 10),
         SharedParticipant(name: 'B', colorIndex: 1, seatOrder: 1, total: 10),
         SharedParticipant(name: 'C', colorIndex: 2, seatOrder: 2, total: 4),
-      ], winnerNames: {'A', 'B'});
+      ], winnerNames: {
+        'A',
+        'B'
+      });
       expect(board.map((e) => e.rank), [1, 1, 3]);
       expect(board.map((e) => e.winner), [true, true, false]);
     });
@@ -327,8 +330,7 @@ void main() {
         .where((r) => r.entityType == SyncEntity.sharedSession)
         .toList();
 
-    test(
-        'ayna + etiket: sahip yazar, toplamlar aynada, etiket skorsuz bekler',
+    test('ayna + etiket: sahip yazar, toplamlar aynada, etiket skorsuz bekler',
         () async {
       final (sessionId, mapping, players) = await sharedGame();
       await service.refreshSession(sessionId);
@@ -358,8 +360,7 @@ void main() {
       await service.refreshSession(sessionId);
       final updated = mirrors().last.data;
       final totals = [
-        for (final p in updated['participants']! as List)
-          (p as Map)['total'],
+        for (final p in updated['participants']! as List) (p as Map)['total'],
       ];
       expect(totals, [30, 12]);
       expect(updated['roundCount'], 1);
@@ -503,7 +504,7 @@ void main() {
             data: {},
             updatedAt: 1,
             deviceId: 'd'),
-      ]);
+      ], ownerUid: 'owner');
       final sent = await engine.flushOutbox('owner');
       expect(sent, 2);
       expect(await engine.pendingCount(), 0);
@@ -519,20 +520,23 @@ void main() {
       expect(rules, contains("!('email' in request.resource.data)"));
     });
 
-    test('2: codes listelenemez, tek belge okunur, üstüne yazılamaz', () {
+    test('2: codes listelenemez, kartı yalnız sahibi tazeler', () {
       expect(rules, contains('match /codes/{code}'));
       expect(rules, contains('allow list: if false;'));
       expect(rules, contains('resource.data.uid == request.auth.uid'));
-      expect(rules, contains('allow update: if false;'));
+      expect(rules, contains('validCodeCard()'));
     });
 
     test('3: katılımcı olmayan ayna okuyamaz, izleyici yazamaz', () {
       expect(rules, contains('hasAcceptedTag(id, resource.data.ownerUid)'));
-      expect(rules,
-          contains("get(tagPath).data.status == 'accepted'"));
+      expect(rules, contains("get(tagPath).data.status == 'accepted'"));
       // Yazma yalnız sahip: create/update ownerUid eşleşmesi ister.
-      expect(rules, contains('allow create: if signedIn() && validSharedDoc();'));
-      expect(rules, contains('resource.data.ownerUid == request.auth.uid\n        && validSharedDoc()'));
+      expect(
+          rules, contains('allow create: if signedIn() && validSharedDoc();'));
+      expect(
+          rules,
+          contains(
+              'resource.data.ownerUid == request.auth.uid\n        && validSharedDoc()'));
       expect(rules, contains('d.ownerUid == request.auth.uid'));
       // Eller de yalnız sahip yazar, geri alınmış aynada okuma kapalı.
       expect(rules, contains('parentDoc().deleted == false'));
@@ -541,8 +545,10 @@ void main() {
     test('4: etiketi yalnız etiketlenen kabul/reddeder, kabul öncesi gizli',
         () {
       expect(rules, contains('resource.data.taggedUid == request.auth.uid'));
-      expect(rules, contains(".affectedKeys().hasOnly(['status', 'updatedAt'])"));
-      expect(rules, contains("request.resource.data.status in ['accepted', 'rejected']"));
+      expect(
+          rules, contains(".affectedKeys().hasOnly(['status', 'updatedAt'])"));
+      expect(rules,
+          contains("request.resource.data.status in ['accepted', 'rejected']"));
       // Etiket belgesinde skor alanı şema kilidiyle yok.
       expect(rules, isNot(contains("'participants', 'ownerUid', 'taggedUid'")));
     });
@@ -561,9 +567,12 @@ void main() {
       expect(rules, contains('d.participants.size() <= 12'));
       expect(rules, contains('d.scores.size() <= 12'));
       // Engel iki yönde + etiketlenmeyi kapatma + deterministik kimlik.
-      expect(rules, contains("blocks/\$(d.taggedUid + '_' + request.auth.uid)"));
-      expect(rules, contains("blocks/\$(request.auth.uid + '_' + d.taggedUid)"));
-      expect(rules, contains("get(targetPath).data.get('taggable', true) == true"));
+      expect(
+          rules, contains("blocks/\$(d.taggedUid + '_' + request.auth.uid)"));
+      expect(
+          rules, contains("blocks/\$(request.auth.uid + '_' + d.taggedUid)"));
+      expect(rules,
+          contains("get(targetPath).data.get('taggable', true) == true"));
       expect(rules, contains("tagId == d.sessionId + '_' + d.taggedUid"));
       expect(rules, contains("d.status == 'pending'"));
     });
@@ -603,8 +612,7 @@ void main() {
             appDatabaseProvider.overrideWithValue(db),
             firebaseReadyProvider
                 .overrideWith(() => FirebaseReadyNotifier(true)),
-            accountServiceProvider
-                .overrideWithValue(_FakeAccountService(user)),
+            accountServiceProvider.overrideWithValue(_FakeAccountService(user)),
             sharingGatewayProvider.overrideWithValue(gateway),
             sharingServiceProvider.overrideWithValue(service),
           ],
@@ -620,7 +628,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    testWidgets('etiketler: kabul öncesi yalnız sahip/oyun/tarih, kabul çalışır',
+    testWidgets(
+        'etiketler: kabul öncesi yalnız sahip/oyun/tarih, kabul çalışır',
         (tester) async {
       final tag = GameTag(
         id: 's1_friend',

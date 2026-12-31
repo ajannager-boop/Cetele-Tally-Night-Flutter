@@ -324,7 +324,7 @@ class _BatakPanelState extends State<BatakPanel> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(p.fullName),
+                    Expanded(child: Text(p.fullName)),
                     Text('${preview[p.id] ?? 0}',
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                   ],

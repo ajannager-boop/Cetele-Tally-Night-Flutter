@@ -51,7 +51,9 @@ class FirestoreSyncGateway implements SyncGateway {
         SyncEntity.sharedSession ||
         SyncEntity.sharedRound ||
         SyncEntity.tag =>
-          Map<String, dynamic>.from(r.data),
+          // Null alan kural tip kilidine takılır; hiç yazılmaz.
+          Map<String, dynamic>.fromEntries(
+              r.data.entries.where((e) => e.value != null)),
         _ => r.toJson(),
       };
 
@@ -65,8 +67,7 @@ class FirestoreSyncGateway implements SyncGateway {
           SyncEntity.tag => 3,
           _ => 0,
         };
-    final ordered = [...records]
-      ..sort((a, b) => phase(a).compareTo(phase(b)));
+    final ordered = [...records]..sort((a, b) => phase(a).compareTo(phase(b)));
     // Firestore batch sınırı 500; faz içinde 400'lük parçalarla yaz.
     for (var i = 0; i < ordered.length;) {
       final currentPhase = phase(ordered[i]);
@@ -88,6 +89,16 @@ class FirestoreSyncGateway implements SyncGateway {
   Future<List<SyncRecord>> pullAll(String uid) async {
     final user = _db.collection('users').doc(uid);
     final records = <SyncRecord>[];
+    // Belge bazlı ayrıştırma: tek bozuk belge tüm çekmeyi düşürmez.
+    void addDoc(Map<String, dynamic> data) {
+      try {
+        records.add(SyncRecord.fromJson(data));
+      } catch (_) {
+        // Bozuk belge atlanır; gerisi uygulanır.
+      }
+    }
+
+    QuerySnapshot<Map<String, dynamic>>? sessions;
     for (final collection in [
       'players',
       'sessions',
@@ -95,12 +106,16 @@ class FirestoreSyncGateway implements SyncGateway {
       'customSeries'
     ]) {
       final snap = await user.collection(collection).get();
-      records.addAll(snap.docs.map((d) => SyncRecord.fromJson(d.data())));
+      if (collection == 'sessions') sessions = snap;
+      for (final doc in snap.docs) {
+        addDoc(doc.data());
+      }
     }
-    final sessions = await user.collection('sessions').get();
-    for (final session in sessions.docs) {
+    for (final session in sessions?.docs ?? const []) {
       final rounds = await session.reference.collection('rounds').get();
-      records.addAll(rounds.docs.map((d) => SyncRecord.fromJson(d.data())));
+      for (final doc in rounds.docs) {
+        addDoc(doc.data());
+      }
     }
     return records;
   }
@@ -153,10 +168,8 @@ class FirestoreSyncGateway implements SyncGateway {
     // Profil kartı belgeleri (§4): uid'ye ait tüm kullanıcı adı/kod
     // belgeleri silinir (orphan kalıntı aramada yaşamasın).
     for (final collection in ['usernames', 'codes']) {
-      final snap = await _db
-          .collection(collection)
-          .where('uid', isEqualTo: uid)
-          .get();
+      final snap =
+          await _db.collection(collection).where('uid', isEqualTo: uid).get();
       for (final doc in snap.docs) {
         await doc.reference.delete();
       }

@@ -363,12 +363,11 @@ void main() {
       expect(TavlaEngine.pointsFor(TavlaEngine.typeDrop, 2), 2);
       expect(TavlaEngine.pointsFor(TavlaEngine.typeDrop, 8), 8);
     });
-    test('points_unknownTypeAndCubeRejected', () {
-      expect(() => TavlaEngine.pointsFor('unknown', 1), throwsArgumentError);
-      expect(() => TavlaEngine.pointsFor(TavlaEngine.typeNormal, 0),
-          throwsArgumentError);
-      expect(() => TavlaEngine.pointsFor(TavlaEngine.typeMars, 3),
-          throwsArgumentError);
+    test('points_unknownTypeAndCubeClampedNotCrash', () {
+      // Bozuk meta paneli çökertmez: bilinmeyen tip normal, küp 1.
+      expect(TavlaEngine.pointsFor('unknown', 1), 1);
+      expect(TavlaEngine.pointsFor(TavlaEngine.typeNormal, 0), 1);
+      expect(TavlaEngine.pointsFor(TavlaEngine.typeMars, 3), 2);
     });
     test('customPoints_fromConfigAndScoring', () {
       final p = TavlaEngine.pointsFromConfig({'tavlaMarsPoints': '3'});

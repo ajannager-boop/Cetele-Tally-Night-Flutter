@@ -178,7 +178,7 @@ class AppDatabase extends _$AppDatabase {
   PlayerDao get playerDao => PlayerDao(this);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -217,6 +217,32 @@ class AppDatabase extends _$AppDatabase {
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
+          // syncMap tekilliği: aynı yerel kayıt iki syncId'ye bağlanamaz
+          // (local_id=0 tombstone/karantina satırları hariç, kısmi indeks).
+          // Önce yinelenenler en yeni damgayla tekilleştirilir.
+          await customStatement(
+            'DELETE FROM sync_map WHERE local_id > 0 AND rowid NOT IN '
+            '(SELECT rowid FROM sync_map AS kept WHERE kept.local_id > 0 '
+            'AND kept.updated_at = (SELECT MAX(other.updated_at) '
+            'FROM sync_map AS other WHERE other.entity_type = kept.entity_type '
+            'AND other.local_id = kept.local_id) '
+            'GROUP BY kept.entity_type, kept.local_id)',
+          );
+          await customStatement(
+            'CREATE UNIQUE INDEX IF NOT EXISTS sync_map_entity_local_idx '
+            'ON sync_map (entity_type, local_id) WHERE local_id > 0',
+          );
+          // linkedUid tekilliği: aynı hesap iki oyuncuya bağlanamaz.
+          await customStatement(
+            'UPDATE players SET linked_uid = NULL, linked_username = NULL, '
+            'linked_code = NULL WHERE linked_uid IS NOT NULL AND id NOT IN '
+            '(SELECT MIN(id) FROM players WHERE linked_uid IS NOT NULL '
+            'GROUP BY linked_uid)',
+          );
+          await customStatement(
+            'CREATE UNIQUE INDEX IF NOT EXISTS players_linked_uid_idx '
+            'ON players (linked_uid) WHERE linked_uid IS NOT NULL',
+          );
         },
       );
 }

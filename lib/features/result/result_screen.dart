@@ -37,8 +37,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final totals = snap.totalsByPlayerId;
     final expected = GameDefinitions.expectedRounds(type, snap.config);
     final reachedHands = expected > 0 && snap.scoredRoundCount >= expected;
-    final targetReached =
-        GameDefinitions.targetReached(type, snap.config, totals);
+    final targetReached = GameDefinitions.targetReached(
+        type, snap.config, totals,
+        seatPlayerIds: ids);
     final tiedAtTarget =
         GameDefinitions.isTiedAtTarget(type, snap.config, ids, totals);
     if (snap.config.containsKey(GameDefinitions.keyKingMadeWinner)) {
@@ -241,77 +242,82 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final isTie = winners.length > 1;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 24),
-            child: Column(children: [
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 840),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               Padding(
-                padding: const EdgeInsets.all(8),
-                child:
-                    Icon(Icons.star_rounded, color: theme.colorScheme.primary),
+                padding: const EdgeInsets.only(top: 24),
+                child: Column(children: [
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Icon(Icons.star_rounded,
+                        color: theme.colorScheme.primary),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(isTie ? l10n.kutTieTitle : l10n.kutWinnerTitle,
+                      style: theme.textTheme.headlineMedium
+                          ?.copyWith(fontWeight: FontWeight.bold)),
+                  if (winnerNames.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(winnerNames,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.primary)),
+                  ],
+                ]),
+              ),
+              const SizedBox(height: 12),
+              Text(l10n.kutFinalRanking,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold)),
+              for (final (index, player) in sorted.indexed) ...[
+                const SizedBox(height: 12),
+                BrandCard(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(children: [
+                    Text('${index + 1}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onSurfaceVariant)),
+                    const SizedBox(width: 12),
+                    PlayerAvatar(
+                        label: player.initials,
+                        colorIndex: player.colorIndex,
+                        radius: 20),
+                    const SizedBox(width: 12),
+                    Expanded(
+                        child: Text(player.fullName,
+                            style: theme.textTheme.bodyLarge
+                                ?.copyWith(fontWeight: FontWeight.w500))),
+                    Text('${snap.totalsByPlayerId[player.id] ?? 0}',
+                        style: theme.textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.bold)),
+                  ]),
+                ),
+              ],
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () => _shareResult(snap, GameType.kut, l10n),
+                icon: const Icon(Icons.share_rounded),
+                label: Text(l10n.shareScoreTitle),
               ),
               const SizedBox(height: 8),
-              Text(isTie ? l10n.kutTieTitle : l10n.kutWinnerTitle,
-                  style: theme.textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-              if (winnerNames.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(winnerNames,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: theme.colorScheme.primary)),
-              ],
-            ]),
+              FilledButton(
+                onPressed: () => _rematch(snap, GameType.kut),
+                child: Text(l10n.kutRematch),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
+                child: Text(l10n.kutHome),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Text(l10n.kutFinalRanking,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold)),
-          for (final (index, player) in sorted.indexed) ...[
-            const SizedBox(height: 12),
-            BrandCard(
-              padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                Text('${index + 1}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.onSurfaceVariant)),
-                const SizedBox(width: 12),
-                PlayerAvatar(
-                    label: player.initials,
-                    colorIndex: player.colorIndex,
-                    radius: 20),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Text(player.fullName,
-                        style: theme.textTheme.bodyLarge
-                            ?.copyWith(fontWeight: FontWeight.w500))),
-                Text('${snap.totalsByPlayerId[player.id] ?? 0}',
-                    style: theme.textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.bold)),
-              ]),
-            ),
-          ],
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: () => _shareResult(snap, GameType.kut, l10n),
-            icon: const Icon(Icons.share_rounded),
-            label: Text(l10n.shareScoreTitle),
-          ),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: () => _rematch(snap, GameType.kut),
-            child: Text(l10n.kutRematch),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () =>
-                Navigator.of(context).popUntil((route) => route.isFirst),
-            child: Text(l10n.kutHome),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -332,51 +338,56 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            content,
-            // Android sonuç butonları: paylaş tam genişlik, altında
-            // ana sayfa + rövanş eşit genişlikte (390dp taşması yok).
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => _shareResult(snap, type, l10n),
-                icon: const Icon(Icons.share_rounded),
-                label: Text(l10n.shareScoreTitle),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 840),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                content,
+                // Android sonuç butonları: paylaş tam genişlik, altında
+                // ana sayfa + rövanş eşit genişlikte (390dp taşması yok).
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _shareResult(snap, type, l10n),
+                    icon: const Icon(Icons.share_rounded),
+                    label: Text(l10n.shareScoreTitle),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                          onPressed: () => Navigator.of(context)
+                              .popUntil((route) => route.isFirst),
+                          child: Text(l10n.genericHomeButton)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                          onPressed: () => _rematch(snap, type),
+                          child: Text(type == GameType.kut
+                              ? l10n.kutRematch
+                              : l10n.genericRematch)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
                   child: OutlinedButton(
-                      onPressed: () => Navigator.of(context)
-                          .popUntil((route) => route.isFirst),
-                      child: Text(l10n.genericHomeButton)),
+                      onPressed: snap.scoredRoundCount > 0
+                          ? () => _undoLastHand(snap, type)
+                          : null,
+                      child: Text(l10n.commonUndo)),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: FilledButton(
-                      onPressed: () => _rematch(snap, type),
-                      child: Text(type == GameType.kut
-                          ? l10n.kutRematch
-                          : l10n.genericRematch)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                  onPressed: snap.scoredRoundCount > 0
-                      ? () => _undoLastHand(snap, type)
-                      : null,
-                  child: Text(l10n.commonUndo)),
-            ),
-          ]),
-        ],
+              ]),
+            ],
+          ),
+        ),
       ),
     );
   }

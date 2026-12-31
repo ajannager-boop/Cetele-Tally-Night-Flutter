@@ -5,6 +5,23 @@
 /// yoktur, `sharedSessions` aynası kabulle açılır (kurallar denetler).
 library;
 
+/// Firestore'a null alan yazılmaz (kural tip kilidi); okurken bozuk
+/// tipli alan varsayılana düşer, belge akışı kilitlemez.
+Map<String, Object?> omitNulls(Map<String, Object?> map) => {
+      for (final e in map.entries)
+        if (e.value != null) e.key: e.value,
+    };
+
+String? _str(Object? v) => v is String ? v : null;
+int _int(Object? v, [int fallback = 0]) =>
+    v is num && v.isFinite ? v.toInt().clamp(-100000000, 100000000) : fallback;
+bool _bool(Object? v, [bool fallback = false]) => v is bool ? v : fallback;
+List<Map<String, Object?>> _mapList(Object? v) => [
+      if (v is List)
+        for (final raw in v)
+          if (raw is Map) Map<String, Object?>.from(raw),
+    ];
+
 enum TagStatus {
   pending,
   accepted,
@@ -73,7 +90,7 @@ class GameTag {
   /// Özel oyun adı; standart oyunlarda null (UI oyun tipinden yerelleştirir).
   final String? gameName;
 
-  Map<String, Object?> toJson() => {
+  Map<String, Object?> toJson() => omitNulls({
         'sessionId': sessionId,
         'ownerUid': ownerUid,
         'taggedUid': taggedUid,
@@ -86,21 +103,21 @@ class GameTag {
         'createdAt': createdAt,
         'updatedAt': updatedAt,
         'schemaVersion': 1,
-      };
+      });
 
   factory GameTag.fromJson(String id, Map<String, Object?> json) => GameTag(
         id: id,
-        sessionId: json['sessionId'] as String? ?? '',
-        ownerUid: json['ownerUid'] as String? ?? '',
-        taggedUid: json['taggedUid'] as String? ?? '',
-        gameType: json['gameType'] as String? ?? '',
-        gameName: json['gameName'] as String?,
-        ownerName: json['ownerName'] as String?,
-        ownerPhotoUrl: json['ownerPhotoUrl'] as String?,
-        ownerUsername: json['ownerUsername'] as String?,
+        sessionId: _str(json['sessionId']) ?? '',
+        ownerUid: _str(json['ownerUid']) ?? '',
+        taggedUid: _str(json['taggedUid']) ?? '',
+        gameType: _str(json['gameType']) ?? '',
+        gameName: _str(json['gameName']),
+        ownerName: _str(json['ownerName']),
+        ownerPhotoUrl: _str(json['ownerPhotoUrl']),
+        ownerUsername: _str(json['ownerUsername']),
         status: TagStatus.fromWire(json['status']),
-        createdAt: (json['createdAt'] as num?)?.toInt() ?? 0,
-        updatedAt: (json['updatedAt'] as num?)?.toInt() ?? 0,
+        createdAt: _int(json['createdAt']),
+        updatedAt: _int(json['updatedAt']),
       );
 
   GameTag copyWith({TagStatus? status, int? updatedAt}) => GameTag(
@@ -138,7 +155,7 @@ class SharedParticipant {
   final int? teamIndex;
   final int total;
 
-  Map<String, Object?> toJson() => {
+  Map<String, Object?> toJson() => omitNulls({
         'name': name,
         'username': username,
         'uid': uid,
@@ -146,17 +163,17 @@ class SharedParticipant {
         'seatOrder': seatOrder,
         'teamIndex': teamIndex,
         'total': total,
-      };
+      });
 
   factory SharedParticipant.fromJson(Map<String, Object?> json) =>
       SharedParticipant(
-        name: json['name'] as String? ?? '',
-        username: json['username'] as String?,
-        uid: json['uid'] as String?,
-        colorIndex: (json['colorIndex'] as num?)?.toInt() ?? 0,
-        seatOrder: (json['seatOrder'] as num?)?.toInt() ?? 0,
-        teamIndex: (json['teamIndex'] as num?)?.toInt(),
-        total: (json['total'] as num?)?.toInt() ?? 0,
+        name: _str(json['name']) ?? '',
+        username: _str(json['username']),
+        uid: _str(json['uid']),
+        colorIndex: _int(json['colorIndex']),
+        seatOrder: _int(json['seatOrder']),
+        teamIndex: json['teamIndex'] is num ? _int(json['teamIndex']) : null,
+        total: _int(json['total']),
       );
 }
 
@@ -177,23 +194,23 @@ class FinalScoreEntry {
   final int rank;
   final bool winner;
 
-  Map<String, Object?> toJson() => {
+  Map<String, Object?> toJson() => omitNulls({
         'name': name,
         'username': username,
         'uid': uid,
         'total': total,
         'rank': rank,
         'winner': winner,
-      };
+      });
 
   factory FinalScoreEntry.fromJson(Map<String, Object?> json) =>
       FinalScoreEntry(
-        name: json['name'] as String? ?? '',
-        username: json['username'] as String?,
-        uid: json['uid'] as String?,
-        total: (json['total'] as num?)?.toInt() ?? 0,
-        rank: (json['rank'] as num?)?.toInt() ?? 0,
-        winner: json['winner'] as bool? ?? false,
+        name: _str(json['name']) ?? '',
+        username: _str(json['username']),
+        uid: _str(json['uid']),
+        total: _int(json['total']),
+        rank: _int(json['rank']),
+        winner: _bool(json['winner']),
       );
 }
 
@@ -202,6 +219,8 @@ class FinalScoreEntry {
 List<FinalScoreEntry> buildFinalScoreboard(
   List<SharedParticipant> ranked, {
   Set<String> winnerNames = const {},
+  Set<int> winnerSeatOrders = const {},
+  Set<String> winnerUids = const {},
 }) {
   final entries = <FinalScoreEntry>[];
   for (var i = 0; i < ranked.length; i++) {
@@ -215,7 +234,11 @@ List<FinalScoreEntry> buildFinalScoreboard(
       uid: participant.uid,
       total: participant.total,
       rank: rank,
-      winner: winnerNames.contains(participant.name),
+      winner: winnerSeatOrders.contains(participant.seatOrder) ||
+          (participant.uid != null && winnerUids.contains(participant.uid)) ||
+          (winnerSeatOrders.isEmpty &&
+              winnerUids.isEmpty &&
+              winnerNames.contains(participant.name)),
     ));
   }
   return entries;
@@ -274,26 +297,26 @@ class SharedSessionView {
     final board = json['finalScoreboard'];
     return SharedSessionView(
       id: id,
-      ownerUid: json['ownerUid'] as String? ?? '',
-      ownerName: json['ownerName'] as String?,
-      ownerPhotoUrl: json['ownerPhotoUrl'] as String?,
-      ownerUsername: json['ownerUsername'] as String?,
-      gameType: json['gameType'] as String? ?? '',
-      gameName: json['gameName'] as String?,
-      status: json['status'] as String? ?? 'ACTIVE',
+      ownerUid: _str(json['ownerUid']) ?? '',
+      ownerName: _str(json['ownerName']),
+      ownerPhotoUrl: _str(json['ownerPhotoUrl']),
+      ownerUsername: _str(json['ownerUsername']),
+      gameType: _str(json['gameType']) ?? '',
+      gameName: _str(json['gameName']),
+      status: _str(json['status']) ?? 'ACTIVE',
       participants: [
-        for (final raw in (json['participants'] as List? ?? const []))
-          SharedParticipant.fromJson(Map<String, Object?>.from(raw as Map)),
+        for (final raw in _mapList(json['participants']))
+          SharedParticipant.fromJson(raw),
       ],
-      roundCount: (json['roundCount'] as num?)?.toInt() ?? 0,
-      createdAt: (json['createdAt'] as num?)?.toInt() ?? 0,
-      updatedAt: (json['updatedAt'] as num?)?.toInt() ?? 0,
-      finishedAt: (json['finishedAt'] as num?)?.toInt(),
-      deleted: json['deleted'] as bool? ?? false,
+      roundCount: _int(json['roundCount']),
+      createdAt: _int(json['createdAt']),
+      updatedAt: _int(json['updatedAt']),
+      finishedAt: json['finishedAt'] is num ? _int(json['finishedAt']) : null,
+      deleted: _bool(json['deleted']),
       finalScoreboard: board is Map
           ? [
-              for (final raw in (board['ranking'] as List? ?? const []))
-                FinalScoreEntry.fromJson(Map<String, Object?>.from(raw as Map)),
+              for (final raw in _mapList(board['ranking']))
+                FinalScoreEntry.fromJson(raw),
             ]
           : null,
     );
@@ -318,23 +341,20 @@ class SharedRoundView {
   factory SharedRoundView.fromJson(String id, Map<String, Object?> json) =>
       SharedRoundView(
         id: id,
-        roundIndex: (json['roundIndex'] as num?)?.toInt() ?? 0,
+        roundIndex: _int(json['roundIndex']),
         scores: [
-          for (final raw in (json['scores'] as List? ?? const []))
-            (
-              name: (raw as Map)['name'] as String? ?? '',
-              points: (raw['points'] as num?)?.toInt() ?? 0,
-            ),
+          for (final raw in _mapList(json['scores']))
+            (name: _str(raw['name']) ?? '', points: _int(raw['points'])),
         ],
         penalties: [
-          for (final raw in (json['penalties'] as List? ?? const []))
+          for (final raw in _mapList(json['penalties']))
             (
-              name: (raw as Map)['name'] as String? ?? '',
-              label: raw['label'] as String? ?? '',
-              points: (raw['points'] as num?)?.toInt() ?? 0,
+              name: _str(raw['name']) ?? '',
+              label: _str(raw['label']) ?? '',
+              points: _int(raw['points']),
             ),
         ],
-        createdAt: (json['createdAt'] as num?)?.toInt() ?? 0,
+        createdAt: _int(json['createdAt']),
       );
 }
 
@@ -353,21 +373,21 @@ class BlockRecord {
   final String? blockedName;
   final String? blockedUsername;
 
-  Map<String, Object?> toJson() => {
+  Map<String, Object?> toJson() => omitNulls({
         'blockerUid': blockerUid,
         'blockedUid': blockedUid,
         'blockedName': blockedName,
         'blockedUsername': blockedUsername,
         'createdAt': createdAt,
         'schemaVersion': 1,
-      };
+      });
 
   factory BlockRecord.fromJson(Map<String, Object?> json) => BlockRecord(
-        blockerUid: json['blockerUid'] as String? ?? '',
-        blockedUid: json['blockedUid'] as String? ?? '',
-        blockedName: json['blockedName'] as String?,
-        blockedUsername: json['blockedUsername'] as String?,
-        createdAt: (json['createdAt'] as num?)?.toInt() ?? 0,
+        blockerUid: _str(json['blockerUid']) ?? '',
+        blockedUid: _str(json['blockedUid']) ?? '',
+        blockedName: _str(json['blockedName']),
+        blockedUsername: _str(json['blockedUsername']),
+        createdAt: _int(json['createdAt']),
       );
 }
 

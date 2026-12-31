@@ -3628,4 +3628,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileUsernameSame => 'This is already your username.';
+
+  @override
+  String get stepperDecrease => 'Decrease';
+
+  @override
+  String get stepperIncrease => 'Increase';
+
+  @override
+  String get chartSummary => 'Score chart';
 }

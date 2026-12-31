@@ -134,6 +134,11 @@ abstract final class BackupManager {
       AppDatabase db, BackupDocument backup) async {
     try {
       await db.transaction(() async {
+        // Eski senkron eşlemesi/kuyruğu yeni veriye ait değildir:
+        // import sonrası ilk senkronda taze kimlikler üretilir,
+        // eski kuyruk yanlış hesabın verisini itemez.
+        await db.delete(db.syncOutbox).go();
+        await db.delete(db.syncMap).go();
         await db.delete(db.auditLogs).go();
         await db.delete(db.penaltyEntries).go();
         await db.delete(db.scoreEntries).go();
@@ -206,6 +211,8 @@ abstract final class BackupManager {
         row['status'] = _optionalString(input, 'status', 'ACTIVE');
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
         row['finishedAt'] = nullableInteger('finishedAt');
+        row['sharingEnabled'] = _optionalBool(input, 'sharingEnabled', false);
+        row['sharedOwnerUid'] = nullableString('sharedOwnerUid');
       case 'sessionPlayers':
         row['id'] = integer('id');
         row['sessionId'] = integer('sessionId');
@@ -278,18 +285,65 @@ abstract final class BackupManager {
         }
       }
     }
+    bool tooLong(Map<String, Object?> row, String key, int max) =>
+        (row[key] as String? ?? '').length > max;
     if (players.any((row) =>
         _requiredString(row, 'firstName').trim().isEmpty ||
+        tooLong(row, 'firstName', 80) ||
+        tooLong(row, 'lastName', 80) ||
+        tooLong(row, 'linkedUid', 128) ||
+        tooLong(row, 'linkedUsername', 20) ||
+        tooLong(row, 'linkedCode', 16) ||
         _requiredInt(row, 'colorIndex') < 0 ||
+        _requiredInt(row, 'colorIndex') > 63 ||
         _requiredInt(row, 'createdAt') < 0)) {
       return false;
     }
+    // linkedUid tekilliği yedekte de geçerli.
+    final linkedUids = <String>{};
+    for (final row in players) {
+      final uid = row['linkedUid'] as String?;
+      if (uid != null && uid.isNotEmpty && !linkedUids.add(uid)) {
+        return false;
+      }
+    }
     if (sessions.any((row) =>
         _requiredString(row, 'gameType').trim().isEmpty ||
+        tooLong(row, 'gameType', 32) ||
+        tooLong(row, 'configJson', 20000) ||
+        tooLong(row, 'sharedOwnerUid', 128) ||
         !const {'ACTIVE', 'FINISHED'}
             .contains(_requiredString(row, 'status')) ||
         _requiredInt(row, 'createdAt') < 0 ||
-        (_nullableInt(row['finishedAt']) ?? 0) < 0)) {
+        (_nullableInt(row['finishedAt']) ?? 0) < 0 ||
+        ((row['finishedAt'] as int?) != null &&
+            (row['finishedAt'] as int) < _requiredInt(row, 'createdAt')))) {
+      return false;
+    }
+    if (rounds.any((row) =>
+        tooLong(row, 'metaJson', 20000) || tooLong(row, 'note', 500))) {
+      return false;
+    }
+    if (scores.any((row) => tooLong(row, 'breakdownJson', 20000))) {
+      return false;
+    }
+    if (penalties.any(
+        (row) => tooLong(row, 'typeKey', 64) || tooLong(row, 'label', 120))) {
+      return false;
+    }
+    if (series.any((row) =>
+            tooLong(row, 'name', 80) || tooLong(row, 'taskKeysJson', 20000)) ||
+        games.any((row) =>
+            tooLong(row, 'name', 80) || tooLong(row, 'configJson', 20000))) {
+      return false;
+    }
+    // Tablo boyutu üst sınırları: şişirilmiş yedek import'u kilitlemez.
+    if (players.length > 10000 ||
+        sessions.length > 10000 ||
+        members.length > 120000 ||
+        rounds.length > 200000 ||
+        scores.length > 1000000 ||
+        penalties.length > 1000000) {
       return false;
     }
     if (series.any((row) =>
@@ -319,7 +373,8 @@ abstract final class BackupManager {
       if (!sessionIds.contains(sessionId) ||
           !playerIds.contains(playerId) ||
           seat < 0 ||
-          (team != null && team < 0) ||
+          seat > 11 ||
+          (team != null && (team < 0 || team > 3)) ||
           !memberKeys.add('$sessionId:$playerId') ||
           !seatKeys.add('$sessionId:$seat')) {
         return false;
@@ -331,6 +386,7 @@ abstract final class BackupManager {
       final index = _requiredInt(row, 'roundIndex');
       if (!sessionIds.contains(sessionId) ||
           index < 0 ||
+          index > 10000 ||
           _requiredInt(row, 'createdAt') < 0 ||
           !roundKeys.add('$sessionId:$index')) {
         return false;
@@ -502,6 +558,8 @@ abstract final class BackupManager {
         'status': row.status,
         'createdAt': row.createdAt,
         'finishedAt': row.finishedAt,
+        'sharingEnabled': row.sharingEnabled,
+        'sharedOwnerUid': row.sharedOwnerUid,
       };
   static Map<String, Object?> _sessionPlayerJson(SessionPlayer row) => {
         'id': row.id,
@@ -579,6 +637,8 @@ abstract final class BackupManager {
         status: Value(_requiredString(r, 'status')),
         createdAt: _requiredInt(r, 'createdAt'),
         finishedAt: Value(_nullableInt(r['finishedAt'])),
+        sharingEnabled: Value(r['sharingEnabled'] as bool? ?? false),
+        sharedOwnerUid: Value(r['sharedOwnerUid'] as String?),
       );
   static SessionPlayersCompanion _sessionPlayerCompanion(
           Map<String, Object?> r) =>

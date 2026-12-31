@@ -89,13 +89,22 @@ class TagsScreen extends ConsumerWidget {
   }
 }
 
-class _TagCard extends ConsumerWidget {
+class _TagCard extends ConsumerStatefulWidget {
   const _TagCard({required this.tag});
 
   final GameTag tag;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TagCard> createState() => _TagCardState();
+}
+
+class _TagCardState extends ConsumerState<_TagCard> {
+  bool _busy = false;
+  String? _error;
+
+  @override
+  Widget build(BuildContext context) {
+    final tag = widget.tag;
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final ownerLabel = tag.ownerName ??
@@ -113,7 +122,18 @@ class _TagCard extends ConsumerWidget {
             : tagStatusLabel(l10n, tag.status);
 
     Future<void> respond(TagStatus status) async {
-      await ref.read(sharingServiceProvider).respondToTag(tag, status);
+      if (_busy) return;
+      setState(() {
+        _busy = true;
+        _error = null;
+      });
+      try {
+        await ref.read(sharingServiceProvider).respondToTag(tag, status);
+      } catch (_) {
+        if (mounted) setState(() => _error = l10n.loadingError);
+      } finally {
+        if (mounted) setState(() => _busy = false);
+      }
     }
 
     return BrandCard(
@@ -179,11 +199,19 @@ class _TagCard extends ConsumerWidget {
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 10),
+            if (_error != null) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(_error!,
+                    style: TextStyle(color: theme.colorScheme.error)),
+              ),
+              const SizedBox(height: 8),
+            ],
             Row(children: [
               Expanded(
                 child: FilledButton(
                   key: ValueKey('tag-accept-${tag.id}'),
-                  onPressed: () => respond(TagStatus.accepted),
+                  onPressed: _busy ? null : () => respond(TagStatus.accepted),
                   child: Text(l10n.tagAccept),
                 ),
               ),
@@ -191,7 +219,7 @@ class _TagCard extends ConsumerWidget {
               Expanded(
                 child: OutlinedButton(
                   key: ValueKey('tag-reject-${tag.id}'),
-                  onPressed: () => respond(TagStatus.rejected),
+                  onPressed: _busy ? null : () => respond(TagStatus.rejected),
                   child: Text(l10n.tagReject),
                 ),
               ),

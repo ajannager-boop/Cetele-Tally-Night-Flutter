@@ -5,7 +5,9 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/db/providers.dart';
 import '../../core/install/install_prompt.dart';
+import '../../core/settings/settings.dart';
 import '../../core/sync/sync_models.dart';
 import '../../core/sync/sync_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -163,8 +165,20 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       ),
     );
     if (confirmed != true) return;
+    final uid = ref.read(accountUserProvider).value?.uid;
     await _run(() async {
-      await ref.read(accountServiceProvider).deleteAccount();
+      // Senkron kilidi: silme sürerken bulut ağacına yazı gitmez;
+      // sonra yerel kuyruk/prefs/bağlantı temizliği yapılır.
+      await withSyncBlocked(() async {
+        await ref.read(accountServiceProvider).deleteAccount();
+        if (uid != null) {
+          await cleanupAfterAccountDeletion(
+            db: ref.read(appDatabaseProvider),
+            prefs: ref.read(sharedPreferencesProvider),
+            uid: uid,
+          );
+        }
+      });
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.accountDeleted)));
@@ -204,6 +218,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         child: Image.asset(
                           'assets/images/cetele_logo.png',
                           width: 64,
+                          cacheWidth:
+                              (64 * MediaQuery.devicePixelRatioOf(context))
+                                  .round(),
                           height: 64,
                           fit: BoxFit.contain,
                         ),
@@ -306,8 +323,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                               ],
                             ),
                           ),
-                          const Icon(Icons.verified_user_rounded,
-                              color: BrandColors.gold),
+                          Icon(Icons.verified_user_rounded,
+                              color: theme.colorScheme.secondary),
                         ],
                       ),
                     ),
@@ -477,7 +494,7 @@ class _SyncCard extends ConsumerWidget {
                     : Icons.cloud_done_rounded,
                 color: sync.status == SyncStatus.error
                     ? theme.colorScheme.error
-                    : BrandColors.gold,
+                    : theme.colorScheme.secondary,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -738,7 +755,9 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                                       : null,
                   helperStyle: TextStyle(
                     color: available == true && !same
-                        ? Colors.green
+                        ? (Theme.of(dialogContext).brightness == Brightness.dark
+                            ? BrandColors.mint
+                            : BrandColors.green)
                         : Theme.of(dialogContext).colorScheme.error,
                   ),
                 ),
@@ -882,7 +901,9 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                                     : null,
                     helperStyle: TextStyle(
                       color: _available == true
-                          ? Colors.green
+                          ? (theme.brightness == Brightness.dark
+                              ? BrandColors.mint
+                              : BrandColors.green)
                           : theme.colorScheme.error,
                     ),
                   ),

@@ -109,9 +109,11 @@ class _StatisticsBody extends StatelessWidget {
                     colorIndex: stat.player.colorIndex,
                   ),
                   const SizedBox(width: 12),
-                  Text(stat.player.fullName,
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600)),
+                  Expanded(
+                    child: Text(stat.player.fullName,
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  ),
                 ]),
                 const SizedBox(height: 4),
                 Text(l10n.statsPlayedFormat(stat.played)),
@@ -123,7 +125,9 @@ class _StatisticsBody extends StatelessWidget {
                     l10n.statsByGameFormat(
                         gameNameOf(l10n, line.type),
                         (Localizations.localeOf(context).languageCode == 'tr'
-                            ? line.average.toStringAsFixed(1).replaceAll('.', ',')
+                            ? line.average
+                                .toStringAsFixed(1)
+                                .replaceAll('.', ',')
                             : line.average.toStringAsFixed(1)),
                         line.best,
                         line.worst,

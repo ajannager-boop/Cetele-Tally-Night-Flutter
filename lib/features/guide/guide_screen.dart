@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/model/game_type.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/adaptive.dart';
 import '../../core/widgets/brand_widgets.dart';
@@ -75,7 +74,7 @@ class _GuideScreenState extends State<GuideScreen> {
                 open
                     ? Icons.keyboard_arrow_up_rounded
                     : Icons.keyboard_arrow_down_rounded,
-                color: BrandColors.gold,
+                color: theme.colorScheme.secondary,
               ),
             ]),
             if (open) ...[
@@ -94,7 +93,7 @@ class _GuideScreenState extends State<GuideScreen> {
                           ? Text(
                               line.substring(0, line.length - 1),
                               style: theme.textTheme.titleSmall?.copyWith(
-                                color: BrandColors.gold,
+                                color: theme.colorScheme.secondary,
                                 fontWeight: FontWeight.w700,
                               ),
                             )
@@ -116,7 +115,7 @@ class _GuideScreenState extends State<GuideScreen> {
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1100),
+              constraints: const BoxConstraints(maxWidth: 1080),
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [

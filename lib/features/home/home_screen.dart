@@ -260,8 +260,8 @@ class _HomeHeader extends StatelessWidget {
         ]),
       ),
       Container(
-        width: 46,
-        height: 46,
+        width: 48,
+        height: 48,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: theme.colorScheme.surfaceContainer.withValues(alpha: .85),
@@ -577,44 +577,12 @@ class _ActiveGameCard extends ConsumerWidget {
 /// Android aktif oyun tarihi: DateFormat MEDIUM + SHORT
 /// (TR "18 Ara 2026 20:30", EN "Dec 18, 2026, 8:30 PM").
 String formatActiveGameDate(BuildContext context, DateTime date) {
-  final isTr = Localizations.localeOf(context).languageCode == 'tr';
-  const trMonths = [
-    'Oca',
-    'Şub',
-    'Mar',
-    'Nis',
-    'May',
-    'Haz',
-    'Tem',
-    'Ağu',
-    'Eyl',
-    'Eki',
-    'Kas',
-    'Ara'
-  ];
-  const enMonths = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec'
-  ];
-  String two(int v) => v.toString().padLeft(2, '0');
-  if (isTr) {
-    return '${date.day} ${trMonths[date.month - 1]} ${date.year} '
-        '${two(date.hour)}:${two(date.minute)}';
-  }
-  final hour12 = date.hour % 12 == 0 ? 12 : date.hour % 12;
-  final amPm = date.hour < 12 ? 'AM' : 'PM';
-  return '${enMonths[date.month - 1]} ${date.day}, ${date.year}, '
-      '$hour12:${two(date.minute)} $amPm';
+  final localizations = MaterialLocalizations.of(context);
+  final medium = localizations.formatMediumDate(date);
+  final withYear =
+      medium.contains('${date.year}') ? medium : '$medium ${date.year}';
+  return '$withYear '
+      '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
 }
 
 String gameSubtitle(AppLocalizations l10n, GameType type) => switch (type) {

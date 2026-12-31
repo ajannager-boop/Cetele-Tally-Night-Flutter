@@ -17,6 +17,7 @@ class BatakEngine {
 
   static int expectedHandTotal(String mode) => mode == modeGommeli ? 16 : 13;
   static bool handTotalIsValid(String mode, Map<int, int> tricks) =>
+      tricks.values.every((v) => v >= 0 && v <= maxTricks) &&
       tricks.values.fold(0, (a, b) => a + b) == expectedHandTotal(mode);
   static List<int> bidOptions(String mode) => mode == modeGommeli
       ? [for (var i = 50; i <= 160; i += 10) i]

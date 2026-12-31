@@ -249,14 +249,19 @@ abstract final class GameDefinitions {
   static bool targetReached(
     GameType type,
     Map<String, String> config,
-    Map<int, int> totals,
-  ) {
+    Map<int, int> totals, {
+    List<int> seatPlayerIds = const [],
+  }) {
     final target = targetPoints(type, config);
     if (target <= 0 || totals.isEmpty) return false;
     // Android: hedef kontrolü görünen toplamlara bakar (başlangıç
-    // ofseti dahil), ham toplamlara değil.
+    // ofseti dahil), ham toplamlara değil. Eşli oyunda hedef takım
+    // toplamıyla ölçülür, tek oyuncuyla değil.
     final displayed = displayedTotals(type, config, totals);
-    final highest = displayed.values.reduce((a, b) => a > b ? a : b);
+    final values = isTeams(type, config) && seatPlayerIds.length == 4
+        ? teamTotals(seatPlayerIds, displayed).values
+        : displayed.values;
+    final highest = values.reduce((a, b) => a > b ? a : b);
     return winnerHighest(type, config) ? highest >= target : highest > target;
   }
 
@@ -389,8 +394,11 @@ abstract final class GameDefinitions {
     if (type == GameType.okey101 && !isTeams(type, config)) {
       final descending = [...seatPlayerIds]
         ..sort((a, b) => (totals[b] ?? 0).compareTo(totals[a] ?? 0));
-      final loserCount = (config['lossRule'] == 'last2' ? 2 : 1)
-          .clamp(1, seatPlayerIds.length);
+      // 2 oyuncuda last2 herkes kaybeder demek olurdu: kilitli,
+      // etkin kural last1'dir.
+      final loserCount =
+          (config['lossRule'] == 'last2' && seatPlayerIds.length > 2 ? 2 : 1)
+              .clamp(1, seatPlayerIds.length);
       final threshold = totals[descending[loserCount - 1]] ?? 0;
       return {
         for (final id in seatPlayerIds)
@@ -427,13 +435,16 @@ abstract final class GameDefinitions {
     List<int> seatPlayerIds,
     Map<int, int> totals,
   ) {
+    // Eşitlikte koltuk sırası korunur (ters çevirme eşitleri bozardı).
+    final descending = winnerHighest(type, config);
     final indexed = seatPlayerIds.indexed.toList()
       ..sort((a, b) {
-        final compare = (totals[a.$2] ?? 0).compareTo(totals[b.$2] ?? 0);
+        final compare = descending
+            ? (totals[b.$2] ?? 0).compareTo(totals[a.$2] ?? 0)
+            : (totals[a.$2] ?? 0).compareTo(totals[b.$2] ?? 0);
         return compare == 0 ? a.$1.compareTo(b.$1) : compare;
       });
-    final sorted = indexed.map((entry) => entry.$2).toList();
-    return winnerHighest(type, config) ? sorted.reversed.toList() : sorted;
+    return indexed.map((entry) => entry.$2).toList();
   }
 
   static int teamOf(int seatIndex) => seatIndex % 2;

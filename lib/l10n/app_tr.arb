@@ -1817,5 +1817,8 @@
   "profileChangeUsername": "Kullanıcı adını değiştir",
   "profileChangeUsernameBody": "Yeni adın etiketlendiğin ve sahip olduğun oyunlarda da güncellenir. Eski adın başkası tarafından alınabilir.",
   "profileChangeUsernameDone": "Kullanıcı adın güncellendi.",
-  "profileUsernameSame": "Bu zaten mevcut kullanıcı adın."
+  "profileUsernameSame": "Bu zaten mevcut kullanıcı adın.",
+  "stepperDecrease": "Azalt",
+  "stepperIncrease": "Artır",
+  "chartSummary": "Puan grafiği"
 }

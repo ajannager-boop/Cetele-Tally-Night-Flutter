@@ -68,6 +68,7 @@ class TeaGlassLogo extends StatelessWidget {
           'assets/images/cetele_logo.png',
           width: size,
           height: size,
+          cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) => CustomPaint(
             size: Size.square(size),

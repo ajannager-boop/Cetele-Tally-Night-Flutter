@@ -53,34 +53,48 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     if (_finished) return const HomeScreen();
 
     final l10n = AppLocalizations.of(context)!;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _finish,
-      child: Scaffold(
-        backgroundColor: BrandColors.green,
-        body: SizedBox.expand(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final height = constraints.maxHeight;
-              final splashWidth = kIsWeb
-                  ? (width < height * (720 / 1560)
-                      ? width
-                      : height * (720 / 1560))
-                  : width;
-              final splashHeight = kIsWeb ? splashWidth * (1560 / 720) : height;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      // Animasyon kapalıysa bekletmeden ana ekrana geç.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
+    }
+    return Semantics(
+      button: true,
+      label: l10n.loadingMessage,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _finish,
+          child: Scaffold(
+            backgroundColor: BrandColors.green,
+            body: SizedBox.expand(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  final height = constraints.maxHeight;
+                  final splashWidth = kIsWeb
+                      ? (width < height * (720 / 1560)
+                          ? width
+                          : height * (720 / 1560))
+                      : width;
+                  final splashHeight =
+                      kIsWeb ? splashWidth * (1560 / 720) : height;
 
-              return Center(
-                child: Image.asset(
-                  'assets/images/cetele_loading.gif',
-                  width: splashWidth,
-                  height: splashHeight,
-                  fit: kIsWeb ? BoxFit.fill : BoxFit.cover,
-                  gaplessPlayback: true,
-                  semanticLabel: l10n.loadingMessage,
-                ),
-              );
-            },
+                  return Center(
+                    child: Image.asset(
+                      'assets/images/cetele_loading.gif',
+                      width: splashWidth,
+                      height: splashHeight,
+                      fit: kIsWeb ? BoxFit.fill : BoxFit.cover,
+                      gaplessPlayback: true,
+                      cacheWidth:
+                          (splashWidth * MediaQuery.devicePixelRatioOf(context))
+                              .round()
+                              .clamp(1, 1440),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ),

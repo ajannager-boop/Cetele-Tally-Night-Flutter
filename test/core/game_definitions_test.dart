@@ -476,7 +476,7 @@ void main() {
   });
 
   test(
-      'ranking sorts by winner direction and preserves reversed high-score ties',
+      'ranking sorts by winner direction and preserves seat order on ties',
       () {
     expect(
       GameDefinitions.ranking(
@@ -485,7 +485,7 @@ void main() {
         const [1, 2, 3, 4],
         const {1: -100, 2: -100, 3: 60, 4: 60},
       ),
-      [4, 3, 2, 1],
+      [3, 4, 1, 2],
     );
     expect(
       GameDefinitions.ranking(

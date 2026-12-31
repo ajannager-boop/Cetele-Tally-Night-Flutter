@@ -189,9 +189,9 @@ class _Okey101PanelState extends State<Okey101Panel> {
       children: [
         Text(l.okeyFinisherTitle,
             style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600)),
+                .textTheme
+                .titleSmall
+                ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -265,13 +265,12 @@ class _Okey101PanelState extends State<Okey101Panel> {
               PlayerAvatar(
                   label: p.initials, colorIndex: p.colorIndex, radius: 18),
               const SizedBox(width: 8),
-              Text(p.fullName,
-                  style: const TextStyle(fontWeight: FontWeight.w500)),
               Expanded(
-                child: Text('${preview[p.id] ?? 0}',
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(p.fullName,
+                    style: const TextStyle(fontWeight: FontWeight.w500)),
               ),
+              Text('${preview[p.id] ?? 0}',
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
           if (isZeroPartner) ...[

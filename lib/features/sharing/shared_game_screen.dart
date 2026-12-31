@@ -38,7 +38,16 @@ class SharedGameScreen extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 840),
               child: sharedAsync.when(
                 loading: () => const BrandLoading(),
-                error: (error, stack) => Center(child: Text(l10n.loadingError)),
+                error: (error, stack) => '$error'.contains('permission-denied')
+                    // Geri alınmış ayna kuralca kapalı: "sona erdi" göster.
+                    ? EmptyState(
+                        icon: Icons.visibility_off_rounded,
+                        message: l10n.sharedEnded,
+                        subtitle: l10n.sharedEndedBody,
+                      )
+                    : Center(
+                        child: Semantics(
+                            liveRegion: true, child: Text(l10n.loadingError))),
                 data: (shared) {
                   if (shared == null || shared.deleted) {
                     return EmptyState(

@@ -117,17 +117,20 @@ void main() {
       return const TeaGlassLogo(size: 56);
     })));
     await tester.pumpAndSettle();
-    expect(trDate, '18 Ara 2026 20:30');
+    expect(trDate, '18 Ara Cum 2026 20:30');
     final image = tester.widget<Image>(find.byType(Image));
-    expect(
-        (image.image as AssetImage).assetName, 'assets/images/cetele_logo.png');
+    // cacheWidth ResizeImage sarar; içindeki asset denetlenir.
+    final provider = image.image;
+    final asset =
+        provider is ResizeImage ? provider.imageProvider : provider;
+    expect((asset as AssetImage).assetName, 'assets/images/cetele_logo.png');
 
     await tester.pumpWidget(wrap(Builder(builder: (context) {
       enDate = formatActiveGameDate(context, date);
       return const SizedBox.shrink();
     }), locale: const Locale('en')));
     await tester.pumpAndSettle();
-    expect(enDate, 'Dec 18, 2026, 8:30 PM');
+    expect(enDate, 'Fri, Dec 18 2026 8:30 PM');
   });
 
   testWidgets('sonuc butonlari 390dp TR tasmaz, rovans gorunur',

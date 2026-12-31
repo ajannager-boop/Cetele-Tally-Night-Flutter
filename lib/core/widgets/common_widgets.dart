@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../theme/app_theme.dart';
-import '../theme/brand_background.dart';
 import 'brand_widgets.dart';
 
 class BrandCard extends StatelessWidget {
@@ -67,11 +66,13 @@ class PlayerAvatar extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.34),
         border: Border.all(color: Colors.white.withValues(alpha: .20)),
       ),
-      child: Text(label,
-          style: TextStyle(
-              color: BrandColors.cream,
-              fontWeight: FontWeight.w700,
-              fontSize: 16)),
+      child: ExcludeSemantics(
+        child: Text(label,
+            style: TextStyle(
+                color: BrandColors.cream,
+                fontWeight: FontWeight.w700,
+                fontSize: (radius * 2 / 3).clamp(10, 28))),
+      ),
     );
   }
 }
@@ -178,27 +179,39 @@ class IntStepper extends StatelessWidget {
   /// kalın değer; sınırda soluklaşmaz (değer clamp'lenir).
   @override
   Widget build(BuildContext context) {
-    Widget button(String glyph, int next) => InkWell(
-          onTap: () => onChanged(next.clamp(min, max)),
-          borderRadius: BorderRadius.circular(24),
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Center(
-                child:
-                    Text(glyph, style: Theme.of(context).textTheme.titleLarge)),
+    final l10n = AppLocalizations.of(context)!;
+    Widget button(String glyph, int next, String label) => Semantics(
+          button: true,
+          label: label,
+          child: ExcludeSemantics(
+            child: InkWell(
+              onTap: () => onChanged(next.clamp(min, max)),
+              borderRadius: BorderRadius.circular(24),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                    child: Text(glyph,
+                        style: Theme.of(context).textTheme.titleLarge)),
+              ),
+            ),
           ),
         );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        button('−', value - 1),
+        button('−', value - 1, l10n.stepperDecrease),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text('$value',
-              style: const TextStyle(fontWeight: FontWeight.bold)),
+          child: Semantics(
+            label: '$value',
+            child: ExcludeSemantics(
+              child: Text('$value',
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ),
         ),
-        button('+', value + 1),
+        button('+', value + 1, l10n.stepperIncrease),
       ],
     );
   }
@@ -210,18 +223,23 @@ class BrandLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final description = AppLocalizations.of(context)!.loadingContentDescription;
-    return Semantics(
-      label: description,
-      child: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const CircularProgressIndicator(color: BrandColors.gold),
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(description,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    return MergeSemantics(
+      child: Semantics(
+        label: description,
+        liveRegion: true,
+        child: ExcludeSemantics(
+          child: Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const CircularProgressIndicator(color: BrandColors.gold),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(description,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              ),
+            ]),
           ),
-        ]),
+        ),
       ),
     );
   }
@@ -290,34 +308,38 @@ class BrandChip extends StatelessWidget {
           colors.errorContainer
         ),
     };
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: enabled,
-      label: label,
-      child: Opacity(
-        opacity: enabled ? 1 : .45,
-        child: Material(
-          color: background,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50),
-            side: BorderSide(color: border),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onSelected,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                child: Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: foreground,
-                        fontWeight:
-                            selected ? FontWeight.bold : FontWeight.normal,
-                      ),
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        enabled: enabled,
+        label: label,
+        child: ExcludeSemantics(
+          child: Opacity(
+            opacity: enabled ? 1 : .45,
+            child: Material(
+              color: background,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(50),
+                side: BorderSide(color: border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onSelected,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 14),
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: foreground,
+                            fontWeight:
+                                selected ? FontWeight.bold : FontWeight.normal,
+                          ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -401,22 +423,4 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
-}
-
-class AppPage extends StatelessWidget {
-  const AppPage(
-      {super.key,
-      required this.title,
-      required this.child,
-      this.floatingActionButton});
-  final String title;
-  final Widget child;
-  final Widget? floatingActionButton;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: BrandAppBar(title: title),
-        floatingActionButton: floatingActionButton,
-        body: BrandBackground(child: SafeArea(top: false, minimum: const EdgeInsets.only(top: 64), child: child)),
-      );
 }

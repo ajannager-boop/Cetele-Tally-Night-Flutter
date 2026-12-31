@@ -56,8 +56,14 @@ class _CustomPanelState extends State<CustomPanel> {
     }
   }
 
+  /// Kaydet tüm oyuncuları kapsar: dokunulmamış oyuncu 0 ile yazılır,
+  /// el kısmi skorlu kalmaz.
+  Map<int, int> _allScores() =>
+      {for (final p in widget.players) p.id: _scores[p.id] ?? 0};
+
   Map<String, String> _buildMeta() => {
-        'scores': _scores.entries.map((e) => '${e.key}:${e.value}').join(','),
+        'scores':
+            _allScores().entries.map((e) => '${e.key}:${e.value}').join(','),
       };
 
   @override
@@ -89,7 +95,7 @@ class _CustomPanelState extends State<CustomPanel> {
           width: double.infinity,
           child: FilledButton.icon(
             icon: const Icon(Icons.check_rounded),
-            onPressed: () => widget.onSave(_scores, _buildMeta()),
+            onPressed: () => widget.onSave(_allScores(), _buildMeta()),
             label: Text(l.genericSaveHand),
           ),
         ),

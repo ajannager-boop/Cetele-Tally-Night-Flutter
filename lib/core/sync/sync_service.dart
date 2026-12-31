@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/account/account_service.dart';
 import '../backup/backup_manager.dart';
+import '../db/app_database.dart';
+import 'package:drift/drift.dart' show Value;
 import '../db/providers.dart';
 import '../settings/settings.dart';
 import 'sync_engine.dart';
@@ -69,9 +71,26 @@ String preReplaceBackupKey(String uid) => 'sync_pre_replace_backup_$uid';
 /// yerel dolu/bulut boş → yükle; yerel boş/bulut dolu → indir; ikisi dolu
 /// → kullanıcı seçimi beklenir, sessiz üstüne yazma yok.
 bool _syncRunning = false;
+bool _syncBlocked = false;
+
+/// Hesap silme sürerken senkron başlamaz; süren senkronun bitmesi
+/// beklenir ki silinen ağaca yazı gitmesin.
+Future<void> withSyncBlocked(Future<void> Function() action) async {
+  _syncBlocked = true;
+  try {
+    while (_syncRunning) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    await action();
+  } finally {
+    _syncBlocked = false;
+  }
+}
+
+bool get syncBlocked => _syncBlocked;
 
 Future<void> runSync(WidgetRef ref, String uid) async {
-  if (_syncRunning) return;
+  if (_syncRunning || _syncBlocked) return;
   _syncRunning = true;
   try {
     await _runSync(ref, uid);
@@ -92,7 +111,7 @@ Future<void> _runSync(WidgetRef ref, String uid) async {
       if (assessment.situation == FirstSyncSituation.bothFull) {
         notifier.set(SyncState(
           SyncStatus.needsChoice,
-          pending: await engine.pendingCount(),
+          pending: await engine.pendingCount(ownerUid: uid),
           lastSyncedAt: last,
           assessment: assessment,
         ));
@@ -107,14 +126,14 @@ Future<void> _runSync(WidgetRef ref, String uid) async {
     await prefs.setInt(_lastKey(uid), now);
     notifier.set(SyncState(
       SyncStatus.synced,
-      pending: await engine.pendingCount(),
+      pending: await engine.pendingCount(ownerUid: uid),
       lastSyncedAt: now,
     ));
   } catch (e) {
     debugPrint('Çetele senkron hatası: $e');
     notifier.set(SyncState(
       SyncStatus.error,
-      pending: await engine.pendingCount(),
+      pending: await engine.pendingCount(ownerUid: uid),
       errorCode: '$e',
       lastSyncedAt: last,
     ));
@@ -124,6 +143,17 @@ Future<void> _runSync(WidgetRef ref, String uid) async {
 /// Kullanıcının ilk giriş seçimini uygular (§3.5). Hiçbir yol sessiz
 /// veri kaybı yapmaz: indirmede önce otomatik yedek saklanır.
 Future<void> resolveFirstSync(
+    WidgetRef ref, String uid, FirstSyncChoice choice) async {
+  if (_syncRunning || _syncBlocked) return;
+  _syncRunning = true;
+  try {
+    await _resolveFirstSync(ref, uid, choice);
+  } finally {
+    _syncRunning = false;
+  }
+}
+
+Future<void> _resolveFirstSync(
     WidgetRef ref, String uid, FirstSyncChoice choice) async {
   final notifier = ref.read(syncStateProvider.notifier);
   final engine = ref.read(syncEngineProvider);
@@ -147,14 +177,14 @@ Future<void> resolveFirstSync(
     await prefs.setInt(_lastKey(uid), now);
     notifier.set(SyncState(
       SyncStatus.synced,
-      pending: await engine.pendingCount(),
+      pending: await engine.pendingCount(ownerUid: uid),
       lastSyncedAt: now,
     ));
   } catch (e) {
     debugPrint('Çetele ilk senkron hatası: $e');
     notifier.set(SyncState(
       SyncStatus.error,
-      pending: await engine.pendingCount(),
+      pending: await engine.pendingCount(ownerUid: uid),
       errorCode: '$e',
       lastSyncedAt: last,
     ));
@@ -170,4 +200,41 @@ class FirestoreCloudDataDeleter implements CloudDataDeleter {
 
   @override
   Future<void> deleteCloudData(String uid) => _gateway.deleteUserTree(uid);
+}
+
+/// Hesap silme sonrası yerel temizlik: bu hesabın kuyruğu ve sahipsiz
+/// eski kayıtlar, senkron/paylaşım prefs işaretleri, kendisine bağlı
+/// oyuncu bağlantısı ve sahip olduğu paylaşım bayrakları temizlenir.
+/// Başkasına bağlı oyuncular ve yerel oyunlar kalır.
+Future<void> cleanupAfterAccountDeletion({
+  required AppDatabase db,
+  required SharedPreferences prefs,
+  required String uid,
+}) async {
+  await db.transaction(() async {
+    await (db.delete(db.syncOutbox)..where((o) => o.ownerUid.equals(uid))).go();
+    await (db.delete(db.syncOutbox)..where((o) => o.ownerUid.isNull())).go();
+    await (db.update(db.players)..where((pl) => pl.linkedUid.equals(uid)))
+        .write(const PlayersCompanion(
+      linkedUid: Value(null),
+      linkedUsername: Value(null),
+      linkedCode: Value(null),
+    ));
+    await (db.update(db.gameSessions)
+          ..where((g) => g.sharedOwnerUid.equals(uid)))
+        .write(const GameSessionsCompanion(
+      sharingEnabled: Value(false),
+      sharedOwnerUid: Value(null),
+    ));
+  });
+  for (final key in prefs.getKeys().toList()) {
+    if (key == _resolvedKey(uid) ||
+        key == _lastKey(uid) ||
+        key == preReplaceBackupKey(uid) ||
+        key.startsWith('shared_mirror_sent_') ||
+        key.startsWith('shared_round_ids_') ||
+        key.startsWith('shared_summary_')) {
+      await prefs.remove(key);
+    }
+  }
 }

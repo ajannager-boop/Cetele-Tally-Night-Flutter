@@ -65,17 +65,15 @@ void main() {
       );
     });
 
-    test('10 MB sınırı karakter sayar, bayt değil', () {
-      // Çok baytlı karakterlerle bayt sınırı aşılır ama karakter sınırı
-      // aşılmazsa Android gibi kabul edilir (geçerli yedek + boşluk yerine
-      // isim alanı uzatılır).
-      final backup = validBackupMap();
-      ((backup['players'] as List).first as Map)['firstName'] =
-          'ş' * (maxBackupBytes ~/ 2);
-      final text = jsonEncode(backup);
+    test('10 MB sınırı karakter sayar, şişirilmiş alan reddedilir', () {
+      // Sınır karakter sayısıdır: geçerli yedek + boşluk kabul edilir.
+      final text = '${jsonEncode(validBackupMap())}${' ' * 1024}';
       expect(text.length, lessThan(maxBackupBytes));
-      expect(utf8.encode(text).length, greaterThan(maxBackupBytes));
       expect(BackupManager.parseAndValidate(text), isNotNull);
+      // Aşırı uzun isim alanı doğrulamada reddedilir.
+      final backup = validBackupMap();
+      ((backup['players'] as List).first as Map)['firstName'] = 'ş' * 1000;
+      expect(BackupManager.parseAndValidate(jsonEncode(backup)), isNull);
     });
   });
 

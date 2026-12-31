@@ -543,7 +543,10 @@ class _KutPanelState extends State<KutPanel> {
             );
           }),
         if (_error != null) ...[
-          Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+          Semantics(
+              liveRegion: true,
+              child: Text(_error!,
+                  style: TextStyle(color: theme.colorScheme.error))),
           const SizedBox(height: 8),
         ],
         FilledButton.icon(
@@ -637,7 +640,10 @@ class _KutPanelState extends State<KutPanel> {
         ]),
         if (_error != null) ...[
           const SizedBox(height: 8),
-          Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+          Semantics(
+              liveRegion: true,
+              child: Text(_error!,
+                  style: TextStyle(color: theme.colorScheme.error))),
         ],
         const SizedBox(height: 12),
         FilledButton.icon(

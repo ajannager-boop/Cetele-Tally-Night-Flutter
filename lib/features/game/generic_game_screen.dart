@@ -404,7 +404,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final ids = snap.playersSeatOrder.map((p) => p.id).toList();
     final totals = snap.totalsByPlayerId;
     final expected = GameDefinitions.expectedRounds(type, config);
-    final targetReached = GameDefinitions.targetReached(type, config, totals);
+    final targetReached =
+        GameDefinitions.targetReached(type, config, totals, seatPlayerIds: ids);
     final tiedAtTarget =
         GameDefinitions.isTiedAtTarget(type, config, ids, totals);
     if (expected > 0 && snap.scoredRoundCount >= expected) return true;
@@ -733,8 +734,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
               children: [
                 for (final pen in quick) ...[
                   BrandChip(
-                    label:
-                        '${pen.label} (${pen.points})',
+                    label: '${pen.label} (${pen.points})',
                     selected: false,
                     kind: BrandChipKind.player,
                     onSelected: () => setState(() =>
@@ -1147,7 +1147,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           onBack: () => _confirmExit(l10n),
         ),
         body: BrandBackground(
-          child: SafeArea(top: false, minimum: const EdgeInsets.only(top: 64), child: _buildBody(snap, l10n)),
+          child: SafeArea(
+              top: false,
+              minimum: const EdgeInsets.only(top: 64),
+              child: _buildBody(snap, l10n)),
         ),
       ),
     );
@@ -1156,7 +1159,11 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   Widget _stateScaffold(AppLocalizations l, Widget body) => Scaffold(
         extendBodyBehindAppBar: true,
         appBar: BrandAppBar(title: l.homeTitle, backTooltip: l.commonBack),
-        body: BrandBackground(child: SafeArea(top: false, minimum: const EdgeInsets.only(top: 64), child: body)),
+        body: BrandBackground(
+            child: SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(top: 64),
+                child: body)),
       );
 
   Widget _loadingBody(AppLocalizations l) =>

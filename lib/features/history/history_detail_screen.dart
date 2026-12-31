@@ -260,10 +260,10 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
             ),
             if (round.scoresByPlayerId.isNotEmpty)
               TextButton.icon(
-              onPressed: () => _editRound(snap, round),
-              icon: const Icon(Icons.edit_rounded, size: 16),
-              label: Text(l10n.historyEditTitle),
-            ),
+                onPressed: () => _editRound(snap, round),
+                icon: const Icon(Icons.edit_rounded, size: 16),
+                label: Text(l10n.historyEditTitle),
+              ),
           ]),
           if (kingMade)
             Padding(
@@ -272,17 +272,17 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                   Text(l10n.kingMadeResult, style: theme.textTheme.bodySmall),
             ),
           for (final player in players)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(children: [
-                  Expanded(child: Text(player.fullName)),
-                  Text(
-                    _roundScoreLine(round.scoresByPlayerId[player.id] ?? 0,
-                        penaltyByPlayer[player.id] ?? 0, l10n),
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                ]),
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [
+                Expanded(child: Text(player.fullName)),
+                Text(
+                  _roundScoreLine(round.scoresByPlayerId[player.id] ?? 0,
+                      penaltyByPlayer[player.id] ?? 0, l10n),
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                ),
+              ]),
+            ),
         ],
       ),
     );
@@ -487,14 +487,25 @@ class _CumulativeChart extends StatelessWidget {
         ),
     ];
 
+    final l10n = AppLocalizations.of(context)!;
+    final summary = [
+      l10n.chartSummary,
+      for (final s in series)
+        '${s.label}: ${s.values.isEmpty ? 0 : s.values.last}',
+    ].join(', ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 180,
-          child: CustomPaint(
-            painter: _ChartPainter(series),
-            size: const Size(double.infinity, 180),
+        Semantics(
+          label: summary,
+          child: ExcludeSemantics(
+            child: SizedBox(
+              height: 180,
+              child: CustomPaint(
+                painter: _ChartPainter(series),
+                size: const Size(double.infinity, 180),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -579,5 +590,17 @@ class _ChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ChartPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _ChartPainter oldDelegate) {
+    if (series.length != oldDelegate.series.length) return true;
+    for (var i = 0; i < series.length; i++) {
+      final a = series[i];
+      final b = oldDelegate.series[i];
+      if (a.label != b.label || a.color != b.color) return true;
+      if (a.values.length != b.values.length) return true;
+      for (var j = 0; j < a.values.length; j++) {
+        if (a.values[j] != b.values[j]) return true;
+      }
+    }
+    return false;
+  }
 }

@@ -122,8 +122,11 @@ class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
     if (!mounted) return;
     final millisLeft =
         _endAtMillis.value - DateTime.now().millisecondsSinceEpoch;
+    final next = _ceilSeconds(millisLeft);
+    // Saniye değişmediyse yeniden çizim yok.
+    if (next == _remainingSeconds.value && millisLeft > 0) return;
     setState(() {
-      _remainingSeconds.value = _ceilSeconds(millisLeft);
+      _remainingSeconds.value = next;
       if (millisLeft <= 0) {
         _timer?.cancel();
         _timerRunning.value = false;

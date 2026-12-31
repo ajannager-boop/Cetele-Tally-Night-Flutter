@@ -74,9 +74,9 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (ref.read(accountUserProvider).value == null) return;
-      ref
-          .read(playerRepositoryProvider)
-          .refreshLinkedUsernames(ref.read(profileServiceProvider).loadProfile);
+      ref.read(playerRepositoryProvider).refreshLinkedUsernames(
+          ref.read(profileServiceProvider).loadProfile,
+          resolveByCode: ref.read(profileServiceProvider).resolveCode);
     });
     _seatOrder.addAll(widget.initialSeatOrder);
     _firstSpeakerId = _seatOrder.firstOrNull;
@@ -403,27 +403,35 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   Widget _selectRow(PlayerRecord player) {
     final checked = _seatOrder.contains(player.id);
     final theme = Theme.of(context);
-    return Material(
-      color: checked
-          ? theme.colorScheme.primaryContainer
-          : theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => _toggle(player, !checked),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            PlayerAvatar(label: player.initials, colorIndex: player.colorIndex),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Text(player.fullName,
-                    style: theme.textTheme.bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w500))),
-            Checkbox(
-                value: checked,
-                onChanged: (value) => _toggle(player, value ?? false)),
-          ]),
+    return Semantics(
+      button: true,
+      selected: checked,
+      label: player.fullName,
+      child: ExcludeSemantics(
+        child: Material(
+          color: checked
+              ? theme.colorScheme.primaryContainer
+              : theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _toggle(player, !checked),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                PlayerAvatar(
+                    label: player.initials, colorIndex: player.colorIndex),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: Text(player.fullName,
+                        style: theme.textTheme.bodyLarge
+                            ?.copyWith(fontWeight: FontWeight.w500))),
+                Checkbox(
+                    value: checked,
+                    onChanged: (value) => _toggle(player, value ?? false)),
+              ]),
+            ),
+          ),
         ),
       ),
     );

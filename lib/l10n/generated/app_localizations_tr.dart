@@ -3620,4 +3620,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileUsernameSame => 'Bu zaten mevcut kullanıcı adın.';
+
+  @override
+  String get stepperDecrease => 'Azalt';
+
+  @override
+  String get stepperIncrease => 'Artır';
+
+  @override
+  String get chartSummary => 'Puan grafiği';
 }

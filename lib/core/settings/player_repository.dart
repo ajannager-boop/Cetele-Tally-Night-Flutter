@@ -51,17 +51,30 @@ class PlayerRepository {
       ));
       return linked.id;
     }
-    final parts = profile.displayLabel.replaceFirst('@', '').split(' ');
+    final parts = profile.displayLabel
+        .replaceFirst('@', '')
+        .split(' ')
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) parts.add(profile.username);
     final first = parts.first;
     final last = parts.skip(1).join(' ');
     final id = await addPlayer(first, last);
     final row = await _dao.getById(id);
     if (row != null) {
-      await _dao.updatePlayer(row.copyWith(
-        linkedUid: Value(profile.uid),
-        linkedUsername: Value(profile.username),
-        linkedCode: Value(profile.code),
-      ));
+      try {
+        await _dao.updatePlayer(row.copyWith(
+          linkedUid: Value(profile.uid),
+          linkedUsername: Value(profile.username),
+          linkedCode: Value(profile.code),
+        ));
+      } catch (_) {
+        // Eşzamanlı ekleme benzersiz indekse takıldı: mevcut kaydı dön.
+        final now = await _dao.getAllOnce();
+        final winner = now.where((p) => p.linkedUid == profile.uid).firstOrNull;
+        if (winner != null) return winner.id;
+        rethrow;
+      }
     }
     return id;
   }
@@ -71,7 +84,9 @@ class PlayerRepository {
   /// (başkasının kaydı uzaktan yazılamaz, kurallar engeller).
   /// Değişen kayıt sayısı döner.
   Future<int> refreshLinkedUsernames(
-      Future<UserProfile?> Function(String uid) loadProfile) async {
+    Future<UserProfile?> Function(String uid) loadProfile, {
+    Future<UserProfile> Function(String code)? resolveByCode,
+  }) async {
     final all = await _dao.getAllOnce();
     var changed = 0;
     for (final row in all) {
@@ -81,7 +96,15 @@ class PlayerRepository {
       try {
         profile = await loadProfile(uid);
       } catch (_) {
-        continue; // çevrimdışı: eski ad kalır, sonraki açılışta tazelenir
+        profile = null;
+      }
+      if (profile == null && resolveByCode != null && row.linkedCode != null) {
+        // searchable=false profil kapalıysa kart koddan tazelenir.
+        try {
+          profile = await resolveByCode(row.linkedCode!);
+        } catch (_) {
+          continue; // çevrimdışı: eski ad kalır
+        }
       }
       if (profile == null) continue;
       if (profile.username != row.linkedUsername ||

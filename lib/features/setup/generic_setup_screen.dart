@@ -42,9 +42,9 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (ref.read(accountUserProvider).value == null) return;
-      ref
-          .read(playerRepositoryProvider)
-          .refreshLinkedUsernames(ref.read(profileServiceProvider).loadProfile);
+      ref.read(playerRepositoryProvider).refreshLinkedUsernames(
+          ref.read(profileServiceProvider).loadProfile,
+          resolveByCode: ref.read(profileServiceProvider).resolveCode);
     });
   }
 
@@ -518,48 +518,59 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     final order = _selected.indexOf(player.id);
     final checked = order >= 0;
     final theme = Theme.of(context);
-    return Material(
-      color: checked
-          ? theme.colorScheme.primaryContainer
-          : theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: ValueKey('setup-player-${player.id}'),
-        onTap: () => _toggle(player, !checked),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            PlayerAvatar(label: player.initials, colorIndex: player.colorIndex),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(player.fullName,
-                  style: theme.textTheme.bodyLarge
-                      ?.copyWith(fontWeight: FontWeight.w500)),
-            ),
-            if (checked)
-              Semantics(
-                container: true,
-                label: AppLocalizations.of(context)!.selectionOrder(order + 1),
-                child: Container(
-                  width: 26,
-                  height: 26,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: theme.colorScheme.primary,
-                  ),
-                  child: Text('${order + 1}',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.colorScheme.onPrimary,
-                          fontWeight: FontWeight.bold)),
+    return Semantics(
+      button: true,
+      selected: checked,
+      label: checked
+          ? '${player.fullName}, ${AppLocalizations.of(context)!.selectionOrder(order + 1)}'
+          : player.fullName,
+      child: ExcludeSemantics(
+        child: Material(
+          color: checked
+              ? theme.colorScheme.primaryContainer
+              : theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: ValueKey('setup-player-${player.id}'),
+            onTap: () => _toggle(player, !checked),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(children: [
+                PlayerAvatar(
+                    label: player.initials, colorIndex: player.colorIndex),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(player.fullName,
+                      style: theme.textTheme.bodyLarge
+                          ?.copyWith(fontWeight: FontWeight.w500)),
                 ),
-              ),
-            Checkbox(
-              value: checked,
-              onChanged: (value) => _toggle(player, value ?? false),
+                if (checked)
+                  Semantics(
+                    container: true,
+                    label:
+                        AppLocalizations.of(context)!.selectionOrder(order + 1),
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.colorScheme.primary,
+                      ),
+                      child: Text('${order + 1}',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                              color: theme.colorScheme.onPrimary,
+                              fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                Checkbox(
+                  value: checked,
+                  onChanged: (value) => _toggle(player, value ?? false),
+                ),
+              ]),
             ),
-          ]),
+          ),
         ),
       ),
     );
@@ -665,10 +676,15 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         _intChips(l10n.okey101PenaltyPointsTitle, 'penaltyPoints',
             const [50, 101, 202]),
         if (_config['mode'] != 'teams')
-          _chips(l10n.okey101LossLast1, 'lossRule', [
-            ('last1', l10n.okey101LossLast1),
-            ('last2', l10n.okey101LossLast2),
-          ]),
+          // 2 oyuncuda last2 kilitli (herkes kaybederdi).
+          _chips(
+              l10n.okey101LossLast1,
+              'lossRule',
+              [
+                ('last1', l10n.okey101LossLast1),
+                ('last2', l10n.okey101LossLast2),
+              ],
+              disabledValues: _selected.length <= 2 ? {'last2'} : const {}),
       ];
 
   List<Widget> _classicOptions(AppLocalizations l10n) => [
@@ -938,6 +954,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     String key,
     List<(String, String)> options, {
     String? currentOverride,
+    Set<String> disabledValues = const {},
   }) {
     final current = currentOverride ?? _config[key] ?? options.first.$1;
     return Padding(
@@ -959,8 +976,10 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                 BrandChip(
                   key: ValueKey('setup-option-$key-$value'),
                   label: text,
-                  selected: current == value,
-                  onSelected: () => _set(key, value),
+                  selected: current == value && !disabledValues.contains(value),
+                  onSelected: disabledValues.contains(value)
+                      ? null
+                      : () => _set(key, value),
                 ),
             ],
           ),

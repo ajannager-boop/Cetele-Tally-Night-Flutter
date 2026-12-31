@@ -35,9 +35,9 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     // Karşı taraf kullanıcı adını değiştirdiyse bağlı kayıt tazelenir.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (ref.read(accountUserProvider).value == null) return;
-      ref
-          .read(playerRepositoryProvider)
-          .refreshLinkedUsernames(ref.read(profileServiceProvider).loadProfile);
+      ref.read(playerRepositoryProvider).refreshLinkedUsernames(
+          ref.read(profileServiceProvider).loadProfile,
+          resolveByCode: ref.read(profileServiceProvider).resolveCode);
     });
   }
 
@@ -68,7 +68,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
               minimum: const EdgeInsets.only(top: 64),
               child: Center(
                   child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 840),
+                      constraints: const BoxConstraints(maxWidth: 1080),
                       child: players.when(
                         loading: () => const BrandLoading(),
                         error: (error, stack) =>
@@ -224,10 +224,15 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                             padding: const EdgeInsets.fromLTRB(
                                                 16, 0, 16, 80),
                                             gridDelegate:
-                                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                                SliverGridDelegateWithFixedCrossAxisCount(
                                               crossAxisCount: 2,
                                               crossAxisSpacing: 8,
-                                              mainAxisExtent: 84,
+                                              mainAxisExtent: 84 *
+                                                  (MediaQuery.textScalerOf(
+                                                                  context)
+                                                              .scale(14) /
+                                                          14)
+                                                      .clamp(1.0, 1.8),
                                             ),
                                             itemCount: items.length,
                                             itemBuilder: (context, index) =>

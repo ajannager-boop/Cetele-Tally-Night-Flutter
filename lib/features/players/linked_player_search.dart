@@ -30,6 +30,7 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
   bool _searched = false;
   String? _error;
   int _searchToken = 0;
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -77,6 +78,16 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
   }
 
   Future<void> _confirmAndLink(UserProfile profile) async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await _confirmAndLinkInner(profile);
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> _confirmAndLinkInner(UserProfile profile) async {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.read(playerRepositoryProvider);
     final existing = await repo.loadActiveOnce();
@@ -111,6 +122,7 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
   }
 
   Future<void> _resolveCode() async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
     setState(() => _error = null);
     try {
@@ -211,8 +223,10 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child:
-                Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+            child: Semantics(
+                liveRegion: true,
+                child: Text(_error!,
+                    style: TextStyle(color: theme.colorScheme.error))),
           ),
       ],
     );

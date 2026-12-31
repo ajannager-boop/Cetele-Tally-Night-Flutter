@@ -55,17 +55,14 @@ class TavlaEngine {
 
   static int pointsFor(String type, int cube,
       [TavlaPoints points = const TavlaPoints()]) {
-    if (!types.contains(type)) {
-      throw ArgumentError.value(type, 'type', 'Unknown Tavla game type');
-    }
-    if (!cubeValues.contains(cube)) {
-      throw ArgumentError.value(cube, 'cube', 'Invalid doubling cube');
-    }
+    // Bozuk meta/config paneli çökertmez: bilinmeyen tip normal,
+    // geçersiz küp 1 sayılır.
+    final safeCube = cubeValues.contains(cube) ? cube : 1;
     final base = switch (type) {
       typeMars => points.mars,
       typeKatmerli => points.katmerli,
       _ => points.normal
     };
-    return base.clamp(0, 20).toInt() * cube;
+    return base.clamp(0, 20).toInt() * safeCube;
   }
 }

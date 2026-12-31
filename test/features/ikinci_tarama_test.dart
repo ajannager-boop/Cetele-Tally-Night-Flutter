@@ -36,14 +36,19 @@ void main() {
         home: Builder(
           builder: (context) {
             final l = AppLocalizations.of(context)!;
-            return AppPage(
-              title: 'Başlık',
-              child: Column(children: [
-                Text(
-                  gameTitleOf(l, GameType.custom, const {'name': '   '}),
-                  key: const ValueKey('first-content'),
-                ),
-              ]),
+            return Scaffold(
+              extendBodyBehindAppBar: true,
+              appBar: const BrandAppBar(title: 'Başlık'),
+              body: SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(top: 64),
+                child: Column(children: [
+                  Text(
+                    gameTitleOf(l, GameType.custom, const {'name': '   '}),
+                    key: const ValueKey('first-content'),
+                  ),
+                ]),
+              ),
             );
           },
         ),

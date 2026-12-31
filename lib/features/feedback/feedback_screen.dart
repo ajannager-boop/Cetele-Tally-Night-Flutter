@@ -184,7 +184,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
+              constraints: const BoxConstraints(maxWidth: 840),
               child: _status == _FeedbackStatus.success
                   ? _successView(l10n)
                   : _formView(l10n),

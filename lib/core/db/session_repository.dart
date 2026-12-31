@@ -51,9 +51,15 @@ class SessionSnapshot {
 
   int get scoredRoundCount => scoredRounds.length;
 
-  Map<int, int> get totalsByPlayerId {
+  /// Yalnız skorlu ellerin toplamı: paylaşım aynası kısmi elin
+  /// skorunu sızdırmaz, aynalanan ellerle tutarlıdır.
+  Map<int, int> get scoredTotalsByPlayerId => _totals(scoredRounds);
+
+  Map<int, int> get totalsByPlayerId => _totals(rounds);
+
+  Map<int, int> _totals(List<SessionRoundSnapshot> source) {
     final totals = {for (final player in playersSeatOrder) player.id: 0};
-    for (final round in rounds) {
+    for (final round in source) {
       for (final entry in round.scoresByPlayerId.entries) {
         totals[entry.key] = (totals[entry.key] ?? 0) + entry.value;
       }

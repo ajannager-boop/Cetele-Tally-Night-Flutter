@@ -44,12 +44,13 @@ class UserProfile {
           ? '@$username'
           : displayName!.trim();
 
+  /// Null alan yazılmaz: kural tip kilidi null'ı reddederdi.
   Map<String, dynamic> toCardJson() => {
         'uid': uid,
         'username': username,
         'code': code,
-        'displayName': displayName,
-        'photoUrl': photoUrl,
+        if (displayName != null) 'displayName': displayName,
+        if (photoUrl != null) 'photoUrl': photoUrl,
         'searchable': searchable,
         'taggable': taggable,
       };
@@ -58,7 +59,8 @@ class UserProfile {
         uid: d['uid'] is String ? d['uid'] as String : '',
         username: d['username'] is String ? d['username'] as String : '',
         code: d['code'] is String ? d['code'] as String : '',
-        displayName: d['displayName'] is String ? d['displayName'] as String : null,
+        displayName:
+            d['displayName'] is String ? d['displayName'] as String : null,
         photoUrl: d['photoUrl'] is String ? d['photoUrl'] as String : null,
         searchable: d['searchable'] is bool ? d['searchable'] as bool : true,
         taggable: d['taggable'] is bool ? d['taggable'] as bool : true,
@@ -210,10 +212,12 @@ class FirestoreProfileService implements ProfileService {
       final batch = _db.batch();
       batch.set(
           _db.collection('usernames').doc(normalized), profile.toCardJson());
-      batch.set(_db.collection('codes').doc(code), {'uid': user.uid});
+      // Kart codes belgesinde de yaşar: searchable=false profil
+      // kapalıyken kodla ekleme buradan çözülür.
+      batch.set(_db.collection('codes').doc(code), profile.toCardJson());
       batch.set(_db.collection('users').doc(user.uid), {
-        'displayName': user.displayName,
-        'photoUrl': user.photoUrl,
+        if (user.displayName != null) 'displayName': user.displayName,
+        if (user.photoUrl != null) 'photoUrl': user.photoUrl,
         'username': normalized,
         'code': code,
         'searchable': searchable,
@@ -260,6 +264,8 @@ class FirestoreProfileService implements ProfileService {
       'username': normalized,
       'updatedAt': now,
     });
+    batch.set(_db.collection('codes').doc(profile.code), updated.toCardJson(),
+        SetOptions(merge: true));
     try {
       await batch.commit();
     } on FirebaseException catch (e) {
@@ -289,6 +295,11 @@ class FirestoreProfileService implements ProfileService {
     final tags =
         await _db.collection('tags').where('ownerUid', isEqualTo: uid).get();
     for (final doc in tags.docs) {
+      // Bozuk belge yayılımı kilitlemez, atlanır.
+      if (doc.data()['ownerUsername'] is! String &&
+          doc.data()['ownerUsername'] != null) {
+        continue;
+      }
       if (doc.data()['ownerUsername'] == newProfile.username) continue;
       writes.add((b) => b.update(doc.reference, {
             'ownerUsername': newProfile.username,
@@ -301,6 +312,9 @@ class FirestoreProfileService implements ProfileService {
         .get();
     for (final doc in shared.docs) {
       final data = doc.data();
+      if (data['participants'] != null && data['participants'] is! List) {
+        continue; // bozuk ayna atlanır
+      }
       List<Map<String, dynamic>> remap(Object? raw, {required bool byUid}) {
         if (raw is! List) return const [];
         // Bozuk girdi katılımcı kaybettirmesin: map olmayan varsa
@@ -315,7 +329,11 @@ class FirestoreProfileService implements ProfileService {
                     (entry['uid'] == null &&
                         entry['username'] == oldProfile.username))
                   'username': newProfile.username,
-              },
+              }
+            else
+              // Bozuk girdi katılımcı kaybettirmesin: olduğu gibi kalır
+              // (Map'e çevrilemezse üstte belge atlanır).
+              <String, dynamic>{'name': '$entry'},
         ];
       }
 
@@ -365,6 +383,10 @@ class FirestoreProfileService implements ProfileService {
     });
     batch.update(_db.collection('usernames').doc(profile.username),
         {'searchable': searchable});
+    batch.set(
+        _db.collection('codes').doc(profile.code),
+        profile.copyWith(searchable: searchable).toCardJson(),
+        SetOptions(merge: true));
     await batch.commit();
   }
 
@@ -377,6 +399,10 @@ class FirestoreProfileService implements ProfileService {
     });
     batch.update(_db.collection('usernames').doc(profile.username),
         {'taggable': taggable});
+    batch.set(
+        _db.collection('codes').doc(profile.code),
+        profile.copyWith(taggable: taggable).toCardJson(),
+        SetOptions(merge: true));
     await batch.commit();
   }
 
@@ -405,11 +431,23 @@ class FirestoreProfileService implements ProfileService {
       throw const ProfileException(ProfileError.codeNotFound);
     }
     final snap = await _db.collection('codes').doc(normalized).get();
-    final uid = snap.data()?['uid'] as String?;
-    if (uid == null) {
+    final data = snap.data();
+    final uid = data?['uid'] is String ? data!['uid'] as String : null;
+    if (uid == null || data == null) {
       throw const ProfileException(ProfileError.codeNotFound);
     }
-    final profile = await loadProfile(uid);
+    // Kart codes belgesindeyse profil belgesine hiç gidilmez
+    // (searchable=false kapısı kodla eklemeyi bozmaz).
+    if (data['username'] is String && (data['username'] as String).isNotEmpty) {
+      return UserProfile.fromCardJson({...data, 'code': normalized});
+    }
+    // Eski codes belgesi yalnız uid taşır: profil açıksa oradan.
+    UserProfile? profile;
+    try {
+      profile = await loadProfile(uid);
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+    }
     if (profile == null) {
       throw const ProfileException(ProfileError.codeNotFound);
     }

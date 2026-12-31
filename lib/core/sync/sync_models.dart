@@ -55,14 +55,37 @@ class SyncRecord {
         'schemaVersion': 1,
       };
 
-  factory SyncRecord.fromJson(Map<String, Object?> json) => SyncRecord(
-        syncId: json['syncId']! as String,
-        entityType: json['entityType']! as String,
-        data: Map<String, Object?>.from(json['data']! as Map),
-        updatedAt: (json['updatedAt']! as num).toInt(),
-        deviceId: json['deviceId'] as String? ?? '',
-        deleted: json['deleted'] as bool? ?? false,
-      );
+  factory SyncRecord.fromJson(Map<String, Object?> json) {
+    final syncId = json['syncId'];
+    final entityType = json['entityType'];
+    final data = json['data'];
+    final updatedAt = json['updatedAt'];
+    if (syncId is! String ||
+        syncId.isEmpty ||
+        syncId.length > 64 ||
+        entityType is! String ||
+        entityType.isEmpty ||
+        entityType.length > 32 ||
+        data is! Map ||
+        updatedAt is! num ||
+        !updatedAt.isFinite) {
+      throw const FormatException('Bozuk senkron kaydı');
+    }
+    // Saat kayması: gelecekten gelen damga LWW'yi sonsuza kilitlemesin;
+    // en fazla 5 dk ileriye izin verilir (sunucu saati kararı ayrı).
+    final ceiling = DateTime.now().millisecondsSinceEpoch + 5 * 60 * 1000;
+    return SyncRecord(
+      syncId: syncId,
+      entityType: entityType,
+      data: Map<String, Object?>.from(data),
+      updatedAt: updatedAt.toInt().clamp(0, ceiling),
+      deviceId: json['deviceId'] is String
+          ? (json['deviceId'] as String)
+              .substring(0, (json['deviceId'] as String).length.clamp(0, 64))
+          : '',
+      deleted: json['deleted'] is bool ? json['deleted'] as bool : false,
+    );
+  }
 
   String encode() => jsonEncode(toJson());
 

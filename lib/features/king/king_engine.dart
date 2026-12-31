@@ -132,7 +132,7 @@ class KingEngine {
       section.key == koz.key && counts.values.any((v) => v >= threshold);
 
   static int selectorSeatForHand(int handIndexZeroBased, int playerCount) =>
-      playerCount <= 0 ? 0 : handIndexZeroBased % playerCount;
+      playerCount <= 0 ? 0 : handIndexZeroBased.clamp(0, 10000) % playerCount;
   static Map<int, (int, int)> choiceRightsRemaining(
       List<(int, String)> played, int playerCount) {
     if (playerCount <= 0) return const {};

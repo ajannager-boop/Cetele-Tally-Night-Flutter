@@ -233,7 +233,7 @@ class _PistiPanelState extends State<PistiPanel> {
           Text(
             _isTeams
                 ? l.teamLabel(side + 1)
-                : _playersForSide(side).first.fullName,
+                : _playersForSide(side).firstOrNull?.fullName ?? '',
             style: theme.textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),

@@ -1827,5 +1827,8 @@
   "profileChangeUsername": "Change username",
   "profileChangeUsernameBody": "Your new name is also updated in games you own and tags. Your old name becomes available to others.",
   "profileChangeUsernameDone": "Your username was updated.",
-  "profileUsernameSame": "This is already your username."
+  "profileUsernameSame": "This is already your username.",
+  "stepperDecrease": "Decrease",
+  "stepperIncrease": "Increase",
+  "chartSummary": "Score chart"
 }
