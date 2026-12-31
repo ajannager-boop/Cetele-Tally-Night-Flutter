@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -149,6 +150,10 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                               .start,
                                                       children: [
                                                         Text(player.fullName,
+                                                            maxLines: 1,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
                                                             style: Theme.of(
                                                                     context)
                                                                 .textTheme
@@ -357,6 +362,9 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
               TextField(
                   restorationId: 'player-first-name',
                   controller: _first,
+                  autofocus: widget.player == null,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [LengthLimitingTextInputFormatter(40)],
                   textCapitalization: TextCapitalization.words,
                   onChanged: (_) => setState(() => _error = null),
                   decoration: InputDecoration(
@@ -364,6 +372,11 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
               TextField(
                   restorationId: 'player-last-name',
                   controller: _last,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) {
+                    if (!_busy) _save();
+                  },
+                  inputFormatters: [LengthLimitingTextInputFormatter(40)],
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: l10n.fieldLastName)),
               if (widget.player == null) ...[

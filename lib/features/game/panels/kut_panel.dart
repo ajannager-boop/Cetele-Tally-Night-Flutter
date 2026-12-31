@@ -173,6 +173,8 @@ class _KutRoundResultScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(p.fullName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.bodyLarge),
                                   Text(breakdown,
                                       style: theme.textTheme.bodySmall),

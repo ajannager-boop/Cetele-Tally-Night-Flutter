@@ -424,6 +424,8 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                     child: Text(player.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge
                             ?.copyWith(fontWeight: FontWeight.w500))),
                 Checkbox(

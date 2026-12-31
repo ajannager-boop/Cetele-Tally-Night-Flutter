@@ -332,6 +332,7 @@
   },
   "playersSearchHint": "Oyuncu ara",
   "shareColumnPlayer": "OYUNCU",
+  "shareColumnTeam": "TAKIM",
   "shareColumnScore": "PUAN",
   "shareWinnerFormat": "Kazanan: {arg1}",
   "@shareWinnerFormat": {

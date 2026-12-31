@@ -40,6 +40,51 @@ class ScoreShareCard extends StatelessWidget {
     final winners = GameDefinitions.winners(type, config, ids, totals);
     final ranking = GameDefinitions.ranking(type, config, ids, totals);
     final displayed = GameDefinitions.displayedTotals(type, config, totals);
+    // Takım oyununda kart bireysel değil takım sıralaması gösterir;
+    // eşli taraf skoru iki oyuncuda da yazılı olduğundan bireysel
+    // sıralama yanıltıcıydı.
+    final teams = GameDefinitions.isTeams(type, config) && ids.length == 4;
+    final offset = GameDefinitions.startOffset(type, config);
+    final teamScores = teams
+        ? GameDefinitions.teamScores(type, config, ids, totals).map((k, v) =>
+            MapEntry(
+                k,
+                v +
+                    (type == GameType.okeyClassic &&
+                            config['teamScoring'] == 'team'
+                        ? offset
+                        : 0)))
+        : const <int, int>{};
+    final teamOrder = [0, 1]..sort((a, b) {
+        final va = teamScores[a] ?? 0;
+        final vb = teamScores[b] ?? 0;
+        return GameDefinitions.winnerHighest(type, config)
+            ? vb.compareTo(va)
+            : va.compareTo(vb);
+      });
+    String teamName(int team) => '${l10n.teamLabel(team + 1)} · ${[
+          for (var i = 0; i < players.length; i++)
+            if (GameDefinitions.teamOf(i) == team) players[i].fullName,
+        ].join(' & ')}';
+    final rows = <({String name, int score, bool winner})>[
+      if (teams)
+        for (final team in teamOrder)
+          (
+            name: teamName(team),
+            score: teamScores[team] ?? 0,
+            winner: [
+              for (var i = 0; i < players.length; i++)
+                if (GameDefinitions.teamOf(i) == team) players[i].id,
+            ].any(winners.contains),
+          )
+      else
+        for (final id in ranking)
+          (
+            name: players.firstWhere((p) => p.id == id).fullName,
+            score: displayed[id] ?? 0,
+            winner: winners.contains(id),
+          ),
+    ];
     final winnerNames = players
         .where((p) => winners.contains(p.id))
         .map((p) => p.fullName)
@@ -53,7 +98,7 @@ class ScoreShareCard extends StatelessWidget {
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
       child: Container(
         width: width,
-        height: heightFor(ranking.length),
+        height: heightFor(rows.length),
         color: BrandColors.night,
         child: Stack(children: [
           const Positioned(
@@ -112,7 +157,10 @@ class ScoreShareCard extends StatelessWidget {
                   const Spacer(),
                   Row(children: [
                     Expanded(
-                        child: Text(l10n.shareColumnPlayer,
+                        child: Text(
+                            teams
+                                ? l10n.shareColumnTeam
+                                : l10n.shareColumnPlayer,
                             style: const TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.bold,
@@ -127,7 +175,7 @@ class ScoreShareCard extends StatelessWidget {
                   Divider(
                       height: 1,
                       color: BrandColors.gold.withValues(alpha: .43)),
-                  for (final (index, id) in ranking.indexed)
+                  for (final (index, row) in rows.indexed)
                     SizedBox(
                       height: 60,
                       child: Row(children: [
@@ -141,30 +189,27 @@ class ScoreShareCard extends StatelessWidget {
                         ),
                         Expanded(
                           child: Text(
-                            winners.contains(id)
-                                ? '🏆 ${players.firstWhere((p) => p.id == id).fullName}'
-                                : players
-                                    .firstWhere((p) => p.id == id)
-                                    .fullName,
+                            row.winner ? '🏆 ${row.name}' : row.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                                 fontSize: 23,
-                                fontWeight: winners.contains(id)
+                                fontWeight: row.winner
                                     ? FontWeight.bold
                                     : FontWeight.normal,
-                                color: winners.contains(id)
+                                color: row.winner
                                     ? BrandColors.gold
                                     : BrandColors.cream),
                           ),
                         ),
-                        Text('${displayed[id] ?? 0}',
+                        const SizedBox(width: 12),
+                        Text('${row.score}',
                             style: TextStyle(
                                 fontSize: 23,
-                                fontWeight: winners.contains(id)
+                                fontWeight: row.winner
                                     ? FontWeight.bold
                                     : FontWeight.normal,
-                                color: winners.contains(id)
+                                color: row.winner
                                     ? BrandColors.gold
                                     : BrandColors.cream)),
                       ]),

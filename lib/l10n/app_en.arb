@@ -331,6 +331,7 @@
   },
   "playersSearchHint": "Search players",
   "shareColumnPlayer": "PLAYER",
+  "shareColumnTeam": "TEAM",
   "shareColumnScore": "SCORE",
   "shareWinnerFormat": "Winner: {arg1}",
   "@shareWinnerFormat": {

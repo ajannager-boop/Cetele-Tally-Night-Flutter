@@ -697,8 +697,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(p.fullName,
-                  style: const TextStyle(fontWeight: FontWeight.w500),
-                  overflow: TextOverflow.ellipsis),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w500)),
             ),
             const SizedBox(width: 8),
             SizedBox(
@@ -878,6 +879,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
               Row(
                 children: [
                   Text(player.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w500)),
                   const SizedBox(width: 8),
                   Expanded(

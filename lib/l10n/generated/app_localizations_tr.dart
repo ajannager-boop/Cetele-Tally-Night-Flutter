@@ -768,6 +768,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shareColumnPlayer => 'OYUNCU';
 
   @override
+  String get shareColumnTeam => 'TAKIM';
+
+  @override
   String get shareColumnScore => 'PUAN';
 
   @override

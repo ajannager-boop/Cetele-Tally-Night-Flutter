@@ -306,7 +306,8 @@ class _KingPanelState extends State<KingPanel> {
         // Sabit modda bölüm adı başlıkta (Android); panelde tekrar yok.
         if (section.key == KingEngine.koz.key) ...[
           const SizedBox(height: 8),
-          Text(l.kingTrumpTitle, style: Theme.of(context)
+          Text(l.kingTrumpTitle,
+              style: Theme.of(context)
                   .textTheme
                   .titleSmall
                   ?.copyWith(fontWeight: FontWeight.w600)),
@@ -336,6 +337,8 @@ class _KingPanelState extends State<KingPanel> {
                   const SizedBox(width: 8),
                   Expanded(
                       child: Text(p.fullName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontWeight: FontWeight.w500))),
                   const SizedBox(width: 8),
                   IntStepper(
@@ -370,7 +373,8 @@ class _KingPanelState extends State<KingPanel> {
           ],
         ],
         if (section.kind == KingKind.selectTwo) ...[
-          Text(l.kingSoniki12, style: Theme.of(context)
+          Text(l.kingSoniki12,
+              style: Theme.of(context)
                   .textTheme
                   .titleSmall
                   ?.copyWith(fontWeight: FontWeight.w600)),
@@ -378,7 +382,8 @@ class _KingPanelState extends State<KingPanel> {
           _playerChips(
               _sonIkiTwelfthId, (id) => setState(() => _sonIkiTwelfthId = id)),
           const SizedBox(height: 12),
-          Text(l.kingSoniki13, style: Theme.of(context)
+          Text(l.kingSoniki13,
+              style: Theme.of(context)
                   .textTheme
                   .titleSmall
                   ?.copyWith(fontWeight: FontWeight.w600)),

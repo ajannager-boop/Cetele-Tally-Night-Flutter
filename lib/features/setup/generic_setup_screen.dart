@@ -542,6 +542,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(player.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyLarge
                           ?.copyWith(fontWeight: FontWeight.w500)),
                 ),

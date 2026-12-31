@@ -160,6 +160,8 @@ class ResultContent extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                   child: Text(player.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w600))),
               if (isWinner)
@@ -203,10 +205,37 @@ class ResultContent extends StatelessWidget {
         .where((p) => winners.contains(p.id))
         .map((p) => p.fullName)
         .join(', ');
-    final ordered = GameDefinitions.ranking(type, config, ids, totals)
-        .map((id) =>
-            '${players.firstWhere((p) => p.id == id).fullName}: ${GameDefinitions.displayedTotals(type, config, totals)[id] ?? 0}')
-        .join('\n');
+    final teams = GameDefinitions.isTeams(type, config) && ids.length == 4;
+    final String ordered;
+    if (teams) {
+      final offset = GameDefinitions.startOffset(type, config);
+      final scores = GameDefinitions.teamScores(type, config, ids, totals).map(
+          (k, v) => MapEntry(
+              k,
+              v +
+                  (type == GameType.okeyClassic &&
+                          config['teamScoring'] == 'team'
+                      ? offset
+                      : 0)));
+      final order = [0, 1]..sort((a, b) {
+          final va = scores[a] ?? 0;
+          final vb = scores[b] ?? 0;
+          return GameDefinitions.winnerHighest(type, config)
+              ? vb.compareTo(va)
+              : va.compareTo(vb);
+        });
+      ordered = order
+          .map((team) => '${l10n.teamLabel(team + 1)} (${[
+                for (var i = 0; i < players.length; i++)
+                  if (GameDefinitions.teamOf(i) == team) players[i].fullName,
+              ].join(' & ')}): ${scores[team] ?? 0}')
+          .join('\n');
+    } else {
+      ordered = GameDefinitions.ranking(type, config, ids, totals)
+          .map((id) =>
+              '${players.firstWhere((p) => p.id == id).fullName}: ${GameDefinitions.displayedTotals(type, config, totals)[id] ?? 0}')
+          .join('\n');
+    }
     if (isTie) return '${l10n.tieResult}\n$ordered';
     return '$names\n$ordered';
   }

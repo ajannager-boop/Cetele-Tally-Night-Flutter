@@ -324,7 +324,9 @@ class _BatakPanelState extends State<BatakPanel> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(child: Text(p.fullName)),
+                    Expanded(
+                        child: Text(p.fullName,
+                            maxLines: 1, overflow: TextOverflow.ellipsis)),
                     Text('${preview[p.id] ?? 0}',
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                   ],
@@ -358,6 +360,8 @@ class _BatakPanelState extends State<BatakPanel> {
             const SizedBox(width: 8),
             Expanded(
                 child: Text(p.fullName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w500))),
             const SizedBox(width: 8),
             IntStepper(value: value, min: min, max: max, onChanged: onChanged),

@@ -197,7 +197,9 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(child: Text(p.fullName)),
+                    Expanded(
+                        child: Text(p.fullName,
+                            maxLines: 1, overflow: TextOverflow.ellipsis)),
                     Text('${preview[p.id] ?? 0}',
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                   ],

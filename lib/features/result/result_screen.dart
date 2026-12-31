@@ -290,6 +290,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                         child: Text(player.fullName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodyLarge
                                 ?.copyWith(fontWeight: FontWeight.w500))),
                     Text('${snap.totalsByPlayerId[player.id] ?? 0}',

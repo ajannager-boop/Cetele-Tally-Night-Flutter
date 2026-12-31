@@ -1469,6 +1469,12 @@ abstract class AppLocalizations {
   /// **'PLAYER'**
   String get shareColumnPlayer;
 
+  /// No description provided for @shareColumnTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'TEAM'**
+  String get shareColumnTeam;
+
   /// No description provided for @shareColumnScore.
   ///
   /// In en, this message translates to:

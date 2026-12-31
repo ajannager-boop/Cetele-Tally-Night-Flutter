@@ -13,6 +13,8 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../result/result_content.dart';
+import '../result/share_card.dart';
 import 'history_providers.dart';
 
 class HistoryDetailScreen extends ConsumerStatefulWidget {
@@ -83,7 +85,16 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                   ),
                 ),
                 data: (snap) => snap == null
-                    ? Center(child: Text(l10n.historyNoRounds))
+                    ? Center(
+                        child:
+                            Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text(l10n.gameNotFound),
+                        const SizedBox(height: 16),
+                        TextButton(
+                            onPressed: () => Navigator.of(context)
+                                .popUntil((route) => route.isFirst),
+                            child: Text(l10n.goHome)),
+                      ]))
                     : _body(snap, auditAsync, l10n),
               ),
             ),
@@ -157,7 +168,9 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                       radius: 16,
                     ),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(player.fullName)),
+                    Expanded(
+                        child: Text(player.fullName,
+                            maxLines: 1, overflow: TextOverflow.ellipsis)),
                     Text('${totals[player.id] ?? 0}',
                         style: const TextStyle(fontWeight: FontWeight.bold)),
                   ]),
@@ -165,6 +178,30 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
               ],
             ),
           ),
+          if (type != null && players.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: () async {
+                final content = ResultContent(
+                  type: type,
+                  config: snap.config,
+                  players: players,
+                  totals: snap.totalsByPlayerId,
+                );
+                await showScoreShareDialog(
+                  context,
+                  type: type,
+                  config: snap.config,
+                  players: players,
+                  totals: snap.totalsByPlayerId,
+                  fallbackText: content.shareText(l10n),
+                  dateText: material.formatMediumDate(moment),
+                );
+              },
+              icon: const Icon(Icons.share_rounded),
+              label: Text(l10n.shareScoreTitle),
+            ),
+          ],
           if (scored.length >= 2) ...[
             const SizedBox(height: 12),
             BrandCard(
@@ -275,7 +312,9 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Row(children: [
-                Expanded(child: Text(player.fullName)),
+                Expanded(
+                    child: Text(player.fullName,
+                        maxLines: 1, overflow: TextOverflow.ellipsis)),
                 Text(
                   _roundScoreLine(round.scoresByPlayerId[player.id] ?? 0,
                       penaltyByPlayer[player.id] ?? 0, l10n),
@@ -404,6 +443,16 @@ class _RoundEditDialogState extends ConsumerState<_RoundEditDialog> {
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: TextField(
                     controller: _controllers[player.id],
+                    autofocus: player == widget.snapshot.playersSeatOrder.first,
+                    textInputAction:
+                        player == widget.snapshot.playersSeatOrder.last
+                            ? TextInputAction.done
+                            : TextInputAction.next,
+                    onSubmitted: (_) {
+                      if (player == widget.snapshot.playersSeatOrder.last) {
+                        if (valid && !_busy) _save();
+                      }
+                    },
                     keyboardType:
                         const TextInputType.numberWithOptions(signed: true),
                     decoration: InputDecoration(labelText: player.fullName),
@@ -525,7 +574,11 @@ class _CumulativeChart extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 6),
-                  Text(s.label, style: theme.textTheme.bodySmall),
+                  Expanded(
+                      child: Text(s.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall)),
                 ]),
               ),
           ],

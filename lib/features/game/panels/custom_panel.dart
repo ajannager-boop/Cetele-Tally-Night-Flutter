@@ -78,7 +78,9 @@ class _CustomPanelState extends State<CustomPanel> {
                 children: [
                   PlayerAvatar(label: p.initials, colorIndex: p.colorIndex),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(p.fullName)),
+                  Expanded(
+                      child: Text(p.fullName,
+                          maxLines: 1, overflow: TextOverflow.ellipsis)),
                   const SizedBox(width: 10),
                   IntStepper(
                     value: _scores[p.id] ?? 0,

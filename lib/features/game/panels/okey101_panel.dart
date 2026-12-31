@@ -267,6 +267,8 @@ class _Okey101PanelState extends State<Okey101Panel> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(p.fullName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w500)),
               ),
               Text('${preview[p.id] ?? 0}',

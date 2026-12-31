@@ -112,6 +112,8 @@ class _StatisticsBody extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(stat.player.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w600)),
                   ),

@@ -767,6 +767,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareColumnPlayer => 'PLAYER';
 
   @override
+  String get shareColumnTeam => 'TEAM';
+
+  @override
   String get shareColumnScore => 'SCORE';
 
   @override
