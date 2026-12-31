@@ -16,6 +16,7 @@ import '../../core/settings/settings.dart';
 import '../../core/sync/sync_engine.dart';
 import '../../core/sync/sync_models.dart';
 import '../../core/sync/sync_service.dart';
+import '../../core/text_normalize.dart';
 import '../account/account_service.dart';
 import '../account/profile_service.dart';
 import 'sharing_models.dart';
@@ -400,11 +401,12 @@ class SharingService {
     }
     return {
       'ownerUid': user.uid,
-      'ownerName': ownerName,
-      'ownerPhotoUrl': user.photoUrl,
-      'ownerUsername': ownerUsername,
+      // Kural sınırları: uzun ad/fotoğraf aynayı düşürmesin (12. tur).
+      'ownerName': clampText(ownerName, 80),
+      'ownerPhotoUrl': clampPhotoUrl(user.photoUrl),
+      'ownerUsername': clampText(ownerUsername, 20),
       'gameType': session.gameType,
-      'gameName': snap.config['name'],
+      'gameName': clampText(snap.config['name'], 80),
       'status': session.status,
       'participants': [for (final p in participants) p.toJson()],
       'participantUids': [
@@ -553,11 +555,12 @@ class SharingService {
         deleted: true,
         data: {
           'ownerUid': ownerUid,
-          'ownerName': summary['ownerName'],
+          'ownerName': clampText(summary['ownerName'] as String?, 80),
           'ownerPhotoUrl': null,
-          'ownerUsername': summary['ownerUsername'],
+          'ownerUsername': clampText(summary['ownerUsername'] as String?, 20),
           'gameType': snap?.session.gameType ?? summary['gameType'] ?? '',
-          'gameName': snap?.config['name'] ?? summary['gameName'],
+          'gameName': clampText(
+              snap?.config['name'] ?? summary['gameName'] as String?, 80),
           'status': snap?.session.status ?? 'ACTIVE',
           // Geri almada skorlar aynadan silinir; izleyici yalnız
           // "paylaşım sona erdi" görür (§5.3).
@@ -637,7 +640,13 @@ class SharingService {
 
   Future<void> respondToTag(GameTag tag, TagStatus status) async {
     if (!tag.status.canTransitionTo(status)) return;
-    await _gateway.updateTagStatus(tag.id, status, _nowMs());
+    // Kural updatedAt >= etiketin damgası ister; sahip cihazı saati
+    // ileriyse kabul/red permission-denied olurdu (12. tur). Etiket
+    // damgası oluşturulurken sunucu+5dk sınırından geçtiği için
+    // max() üst sınırı da aşmaz.
+    final now = _nowMs();
+    await _gateway.updateTagStatus(
+        tag.id, status, now > tag.updatedAt ? now : tag.updatedAt);
   }
 
   Future<void> setBlocked({

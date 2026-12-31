@@ -190,7 +190,9 @@ service cloud.firestore {
               'schemaVersion'];
     }
 
-    // Ayna şema kilidi: katılımcı üst sınırı 12, tip/boyut doğrulaması.
+    // Ayna şema kilidi: katılımcı üst sınırı 32 (istemci özel oyunda
+    // 20 oyuncuya izin verir, yedek importunda oturum üyesi daha da
+    // çok olabilir; eski 12 sınırı aynayı reddediyordu — 12. tur).
     function validSharedDoc() {
       let d = request.resource.data;
       return d.keys().hasOnly(sharedFields())
@@ -201,9 +203,9 @@ service cloud.firestore {
         && optString(d, 'gameName', 80)
         && d.gameType is string && d.gameType.size() <= 32
         && d.status in ['ACTIVE', 'FINISHED']
-        && d.participants is list && d.participants.size() <= 12
-        && d.participantUids is list && d.participantUids.size() <= 12
-        && d.roundCount is number && d.roundCount >= 0 && d.roundCount <= 10000
+        && d.participants is list && d.participants.size() <= 32
+        && d.participantUids is list && d.participantUids.size() <= 32
+        && d.roundCount is number && d.roundCount >= 0 && d.roundCount <= 100000
         && d.createdAt is number && d.createdAt >= 0
         && d.updatedAt is number && d.updatedAt >= 0
         && d.updatedAt <= request.time.toMillis() + 300000
@@ -263,9 +265,11 @@ service cloud.firestore {
             && d.ownerUid == request.auth.uid
             && d.sessionId == id
             && d.roundIndex is number && d.roundIndex >= 0
-            && d.roundIndex <= 10000
-            && d.scores is list && d.scores.size() <= 12
-            && d.penalties is list && d.penalties.size() <= 24
+            && d.roundIndex <= 100000
+            && d.scores is list && d.scores.size() <= 32
+            // Ceza ekleme istemcide sınırsız; eski 24 sınırı uzun
+            // elde ayna kuyruğunu zehirliyordu (12. tur).
+            && d.penalties is list && d.penalties.size() <= 1000
             && optNumber(d, 'createdAt')
             && d.updatedAt is number && d.updatedAt >= 0
             && d.deleted is bool
@@ -274,15 +278,21 @@ service cloud.firestore {
             && optString(d, 'sessionSyncId', 64)
             && optString(d, 'deviceId', 64);
         }
-        // Okuma: sahip veya kabul etmiş etiketlenen; geri alınmış
-        // (deleted) aynanın elleri kimseye açılmaz. Elin sahibi ayna
-        // sahibiyle aynı olmalı (sahte el sızamaz).
+        // Okuma: sahip her durumda (geri alınmış aynanın elleri hesap
+        // silmede listelenip silinmeli; eski kural sahibe de kapatıp
+        // hesap silmeyi permission-denied ile düşürüyordu — 12. tur),
+        // kabul etmiş etiketlenen yalnız silinmemiş aynada. Elin
+        // sahibi ayna sahibiyle aynı olmalı (sahte el sızamaz).
+        // Üst belge silinmişse (yarım kalmış hesap silme) yetim eli
+        // yalnız sahibi görebilir.
         allow get, list: if signedIn()
-          && parentDoc().deleted == false
-          && resource.data.ownerUid == parentDoc().ownerUid
-          && (parentDoc().ownerUid == request.auth.uid
-              || (request.auth.uid in parentDoc().participantUids
-                  && hasAcceptedTag(id, resource.data.ownerUid)));
+          && (exists(/databases/$(database)/documents/sharedSessions/$(id))
+              ? (resource.data.ownerUid == parentDoc().ownerUid
+                 && (parentDoc().ownerUid == request.auth.uid
+                     || (parentDoc().deleted == false
+                         && request.auth.uid in parentDoc().participantUids
+                         && hasAcceptedTag(id, resource.data.ownerUid))))
+              : resource.data.ownerUid == request.auth.uid);
         // Yazma yalnız sahip. Ayna ile aynı batch'te ilk el yazılırken
         // üst belge henüz görünmez; var olan aynada sahip eşleşmesi şart.
         allow create, update: if signedIn() && validSharedRound()

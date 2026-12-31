@@ -39,7 +39,10 @@ String shortSyncErrorCode(Object e) {
 /// Cihaz kimliği: ilk kullanımda üretilir, kalıcıdır (§3.3 deviceId).
 String deviceIdFor(SharedPreferences prefs) {
   final existing = prefs.getString(_deviceIdKey);
-  if (existing != null && existing.isNotEmpty) return existing;
+  // Kural deviceId <= 64; bozuk/uzun kayıt bütün senkronu reddettirir.
+  if (existing != null && existing.isNotEmpty && existing.length <= 64) {
+    return existing;
+  }
   final id = newSyncId();
   prefs.setString(_deviceIdKey, id);
   return id;

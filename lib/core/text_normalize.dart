@@ -27,3 +27,20 @@ String searchFold(String value) {
 
 bool turkishContains(String haystack, String needle) =>
     searchFold(haystack).contains(searchFold(needle));
+
+/// Firestore kuralındaki metin boyutu sınırına uydurur (12. tur çapraz
+/// kontrol): kural `size()` kod noktası sayar, Dart `length` UTF-16
+/// birimi; kırpma rune bazlı yapılır ki vekil çift bölünmesin. Sınırı
+/// aşan görünen ad/oyun adı bütün belgeyi permission-denied ile
+/// düşürmesin diye yazma sınırında uygulanır.
+String? clampText(String? value, int maxRunes) {
+  if (value == null) return null;
+  final runes = value.runes;
+  if (runes.length <= maxRunes) return value;
+  return String.fromCharCodes(runes.take(maxRunes));
+}
+
+/// Fotoğraf URL'si kural sınırını aşıyorsa kırpmak adresi bozar;
+/// alan hiç yazılmaz.
+String? clampPhotoUrl(String? value) =>
+    (value == null || value.length > 2048) ? null : value;

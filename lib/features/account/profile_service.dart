@@ -49,8 +49,13 @@ class UserProfile {
         'uid': uid,
         'username': username,
         'code': code,
-        if (displayName != null) 'displayName': displayName,
-        if (photoUrl != null) 'photoUrl': photoUrl,
+        // Kural sınırları: displayName <= 80, photoUrl <= 2048.
+        // Google görünen adı uzun hesapta profil kurulumu tümüyle
+        // reddedilmesin (12. tur).
+        if (clampText(displayName, 80) != null)
+          'displayName': clampText(displayName, 80),
+        if (clampPhotoUrl(photoUrl) != null)
+          'photoUrl': clampPhotoUrl(photoUrl),
         'searchable': searchable,
         'taggable': taggable,
       };
@@ -216,8 +221,10 @@ class FirestoreProfileService implements ProfileService {
       // kapalıyken kodla ekleme buradan çözülür.
       batch.set(_db.collection('codes').doc(code), profile.toCardJson());
       batch.set(_db.collection('users').doc(user.uid), {
-        if (user.displayName != null) 'displayName': user.displayName,
-        if (user.photoUrl != null) 'photoUrl': user.photoUrl,
+        if (clampText(user.displayName, 80) != null)
+          'displayName': clampText(user.displayName, 80),
+        if (clampPhotoUrl(user.photoUrl) != null)
+          'photoUrl': clampPhotoUrl(user.photoUrl),
         'username': normalized,
         'code': code,
         'searchable': searchable,
@@ -301,9 +308,14 @@ class FirestoreProfileService implements ProfileService {
         continue;
       }
       if (doc.data()['ownerUsername'] == newProfile.username) continue;
+      // Kural updatedAt >= mevcut ister; etiket başka cihazın ileri
+      // saatiyle yazıldıysa now geride kalıp batch'i düşürür (12. tur).
+      final existing = doc.data()['updatedAt'];
+      final stamp =
+          existing is num && existing.toInt() > now ? existing.toInt() : now;
       writes.add((b) => b.update(doc.reference, {
             'ownerUsername': newProfile.username,
-            'updatedAt': now,
+            'updatedAt': stamp,
           }));
     }
     final shared = await _db
@@ -351,6 +363,10 @@ class FirestoreProfileService implements ProfileService {
           !mentionsOld(ranking)) {
         continue;
       }
+      final existingShared = data['updatedAt'];
+      final sharedStamp = existingShared is num && existingShared.toInt() > now
+          ? existingShared.toInt()
+          : now;
       writes.add((b) => b.update(doc.reference, {
             'ownerUsername': newProfile.username,
             if (participants is List)
@@ -361,7 +377,7 @@ class FirestoreProfileService implements ProfileService {
                 ...board.cast<String, dynamic>(),
                 'ranking': remap(board['ranking'], byUid: true),
               },
-            'updatedAt': now,
+            'updatedAt': sharedStamp,
           }));
     }
     // Firestore batch üst sınırı 500; parçalar hâlinde yaz.
@@ -381,8 +397,12 @@ class FirestoreProfileService implements ProfileService {
       'searchable': searchable,
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     });
-    batch.update(_db.collection('usernames').doc(profile.username),
-        {'searchable': searchable});
+    // Kart tam yazılır (merge): belge eksikse update not-found ile
+    // bütün batch'i düşürürdü; codes ile aynı desen (12. tur).
+    batch.set(
+        _db.collection('usernames').doc(profile.username),
+        profile.copyWith(searchable: searchable).toCardJson(),
+        SetOptions(merge: true));
     batch.set(
         _db.collection('codes').doc(profile.code),
         profile.copyWith(searchable: searchable).toCardJson(),
@@ -397,8 +417,10 @@ class FirestoreProfileService implements ProfileService {
       'taggable': taggable,
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     });
-    batch.update(_db.collection('usernames').doc(profile.username),
-        {'taggable': taggable});
+    batch.set(
+        _db.collection('usernames').doc(profile.username),
+        profile.copyWith(taggable: taggable).toCardJson(),
+        SetOptions(merge: true));
     batch.set(
         _db.collection('codes').doc(profile.code),
         profile.copyWith(taggable: taggable).toCardJson(),

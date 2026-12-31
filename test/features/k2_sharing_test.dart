@@ -564,8 +564,8 @@ void main() {
 
     test('5: şema dışı alan / aşırı boyut reddi + kötüye kullanım', () {
       expect(rules, contains('d.keys().hasOnly(sharedFields())'));
-      expect(rules, contains('d.participants.size() <= 12'));
-      expect(rules, contains('d.scores.size() <= 12'));
+      expect(rules, contains('d.participants.size() <= 32'));
+      expect(rules, contains('d.scores.size() <= 32'));
       // Engel iki yönde + etiketlenmeyi kapatma + deterministik kimlik.
       expect(
           rules, contains("blocks/\$(d.taggedUid + '_' + request.auth.uid)"));

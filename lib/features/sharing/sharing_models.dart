@@ -5,6 +5,8 @@
 /// yoktur, `sharedSessions` aynası kabulle açılır (kurallar denetler).
 library;
 
+import '../../core/text_normalize.dart';
+
 /// Firestore'a null alan yazılmaz (kural tip kilidi); okurken bozuk
 /// tipli alan varsayılana düşer, belge akışı kilitlemez.
 Map<String, Object?> omitNulls(Map<String, Object?> map) => {
@@ -95,10 +97,13 @@ class GameTag {
         'ownerUid': ownerUid,
         'taggedUid': taggedUid,
         'gameType': gameType,
-        'gameName': gameName,
-        'ownerName': ownerName,
-        'ownerPhotoUrl': ownerPhotoUrl,
-        'ownerUsername': ownerUsername,
+        // Kural sınırları (gameName/ownerName <= 80, ownerUsername
+        // <= 20, fotoğraf <= 2048): uzun özel oyun/Google adı etiketi
+        // permission-denied ile düşürmesin (12. tur).
+        'gameName': clampText(gameName, 80),
+        'ownerName': clampText(ownerName, 80),
+        'ownerPhotoUrl': clampPhotoUrl(ownerPhotoUrl),
+        'ownerUsername': clampText(ownerUsername, 20),
         'status': status.wire,
         'createdAt': createdAt,
         'updatedAt': updatedAt,
@@ -376,8 +381,10 @@ class BlockRecord {
   Map<String, Object?> toJson() => omitNulls({
         'blockerUid': blockerUid,
         'blockedUid': blockedUid,
-        'blockedName': blockedName,
-        'blockedUsername': blockedUsername,
+        // Oyuncu tam adı yedekte 80+80 olabilir; kural blockedName
+        // <= 80, blockedUsername <= 20 (12. tur).
+        'blockedName': clampText(blockedName, 80),
+        'blockedUsername': clampText(blockedUsername, 20),
         'createdAt': createdAt,
         'schemaVersion': 1,
       });

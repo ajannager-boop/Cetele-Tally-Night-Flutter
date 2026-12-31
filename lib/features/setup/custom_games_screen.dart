@@ -334,6 +334,9 @@ class _CreateCustomGameScreenState
                     key: const ValueKey('custom-name'),
                     restorationId: 'custom-name',
                     controller: _name,
+                    // Yedek doğrulaması + paylaşım kuralı gameName <= 80;
+                    // sınırsız ad kendi yedeğini bile import ettirmezdi.
+                    inputFormatters: [LengthLimitingTextInputFormatter(80)],
                     onChanged: (_) => setState(() => _error = null),
                     decoration: InputDecoration(
                       labelText: l10n.customGameNameHint,
@@ -511,6 +514,8 @@ class _CreateCustomGameScreenState
                   child: TextField(
                     key: ValueKey('$keyPrefix-label-$index'),
                     controller: rows[index].label,
+                    // Ceza etiketi yedek sınırıyla aynı: <= 120.
+                    inputFormatters: [LengthLimitingTextInputFormatter(120)],
                     decoration:
                         InputDecoration(labelText: l10n.customGameNameHint),
                   ),
