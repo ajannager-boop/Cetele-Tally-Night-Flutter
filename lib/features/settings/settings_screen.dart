@@ -94,7 +94,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       final document = await compute(BackupManager.parseAndValidate, text);
       if (!mounted) return;
       if (document == null) {
-        setState(() => _backupMessage = l10n.backupError);
+        setState(() => _backupMessage = l10n.backupInvalid);
         return;
       }
       final preview = document.preview;

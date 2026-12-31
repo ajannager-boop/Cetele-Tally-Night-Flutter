@@ -1099,6 +1099,7 @@
       }
     }
   },
+  "backupInvalid": "Bu dosya geçerli bir Çetele yedeği değil ya da daha yeni bir sürümle oluşturulmuş. Verileriniz değişmedi.",
   "backupError": "İşlem başarısız oldu.",
   "historyEditTitle": "Eli Düzenle",
   "historyAuditTitle": "Değişiklik Geçmişi",

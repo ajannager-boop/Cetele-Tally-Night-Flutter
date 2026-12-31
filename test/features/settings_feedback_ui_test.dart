@@ -271,7 +271,11 @@ void main() {
     await tester.tap(find.text('Import'));
     await settle(tester);
 
-    expect(find.text('The operation failed.'), findsOneWidget);
+    expect(
+      find.text('This file is not a valid Çetele backup, or it was '
+          'created by a newer version. Your data was not changed.'),
+      findsOneWidget,
+    );
     expect(find.text('Backup restored.'), findsNothing);
     expect(await BackupManager.exportJson(db), before);
   });

@@ -1098,6 +1098,7 @@
       }
     }
   },
+  "backupInvalid": "This file is not a valid Çetele backup, or it was created by a newer version. Your data was not changed.",
   "backupError": "The operation failed.",
   "historyEditTitle": "Edit Hand",
   "historyAuditTitle": "Change History",

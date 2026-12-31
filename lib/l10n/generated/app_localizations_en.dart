@@ -2209,6 +2209,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get backupInvalid =>
+      'This file is not a valid Çetele backup, or it was created by a newer version. Your data was not changed.';
+
+  @override
   String get backupError => 'The operation failed.';
 
   @override

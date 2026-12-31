@@ -6,6 +6,10 @@ import '../db/app_database.dart';
 
 const maxBackupBytes = 10 * 1024 * 1024;
 const _backupVersion = 1;
+
+/// Zaman damgası üst sınırı (2100-01-01 UTC, ms). Daha büyüğü gerçek bir
+/// kayıt olamaz; tarih ekranlarında `DateTime` aralığını aşıp çökertir.
+const _maxTimestampMs = 4102444800000;
 const _tableNames = [
   'players',
   'sessions',
@@ -84,7 +88,10 @@ abstract final class BackupManager {
     return const JsonEncoder.withIndent('  ').convert(document.toJson());
   }
 
-  static BackupDocument? parseAndValidate(String text) {
+  static BackupDocument? parseAndValidate(String rawText) {
+    // Windows düzenleyicileri dosyanın başına BOM koyabilir; jsonDecode
+    // bunu kabul etmez, geçerli yedek reddedilmesin.
+    final text = rawText.startsWith('\uFEFF') ? rawText.substring(1) : rawText;
     // Android paritesi: sınır bayt değil karakter (UTF-16 code unit) sayısı.
     if (text.length > maxBackupBytes || _exceedsMaxDepth(text)) {
       return null;
@@ -149,33 +156,42 @@ abstract final class BackupManager {
         await db.delete(db.customGames).go();
         await db.delete(db.players).go();
 
-        for (final row in backup.tables['players']!) {
-          await db.into(db.players).insert(_playerCompanion(row));
-        }
-        for (final row in backup.tables['sessions']!) {
-          await db.into(db.gameSessions).insert(_sessionCompanion(row));
-        }
-        for (final row in backup.tables['sessionPlayers']!) {
-          await db.into(db.sessionPlayers).insert(_sessionPlayerCompanion(row));
-        }
-        for (final row in backup.tables['rounds']!) {
-          await db.into(db.rounds).insert(_roundCompanion(row));
-        }
-        for (final row in backup.tables['scores']!) {
-          await db.into(db.scoreEntries).insert(_scoreCompanion(row));
-        }
-        for (final row in backup.tables['penalties']!) {
-          await db.into(db.penaltyEntries).insert(_penaltyCompanion(row));
-        }
-        for (final row in backup.tables['customSeries']!) {
-          await db.into(db.customSeries).insert(_customSeriesCompanion(row));
-        }
-        for (final row in backup.tables['customGames']!) {
-          await db.into(db.customGames).insert(_customGameCompanion(row));
-        }
-        for (final row in backup.tables['auditLogs']!) {
-          await db.into(db.auditLogs).insert(_auditCompanion(row));
-        }
+        // Toplu yazım: büyük yedekte satır satır await import'u
+        // dakikalarca kilitler; batch tek geçişte yazar.
+        await db.batch((batch) {
+          batch.insertAll(db.players, [
+            for (final row in backup.tables['players']!) _playerCompanion(row),
+          ]);
+          batch.insertAll(db.gameSessions, [
+            for (final row in backup.tables['sessions']!)
+              _sessionCompanion(row),
+          ]);
+          batch.insertAll(db.sessionPlayers, [
+            for (final row in backup.tables['sessionPlayers']!)
+              _sessionPlayerCompanion(row),
+          ]);
+          batch.insertAll(db.rounds, [
+            for (final row in backup.tables['rounds']!) _roundCompanion(row),
+          ]);
+          batch.insertAll(db.scoreEntries, [
+            for (final row in backup.tables['scores']!) _scoreCompanion(row),
+          ]);
+          batch.insertAll(db.penaltyEntries, [
+            for (final row in backup.tables['penalties']!)
+              _penaltyCompanion(row),
+          ]);
+          batch.insertAll(db.customSeries, [
+            for (final row in backup.tables['customSeries']!)
+              _customSeriesCompanion(row),
+          ]);
+          batch.insertAll(db.customGames, [
+            for (final row in backup.tables['customGames']!)
+              _customGameCompanion(row),
+          ]);
+          batch.insertAll(db.auditLogs, [
+            for (final row in backup.tables['auditLogs']!) _auditCompanion(row),
+          ]);
+        });
       });
       return true;
     } on Exception {
@@ -201,9 +217,17 @@ abstract final class BackupManager {
         row['colorIndex'] = _optionalInt32(input, 'colorIndex', 0);
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
         row['archived'] = _optionalBool(input, 'archived', false);
-        row['linkedUid'] = nullableString('linkedUid');
-        row['linkedUsername'] = nullableString('linkedUsername');
-        row['linkedCode'] = nullableString('linkedCode');
+        // Boş kimlik "bağlı değil" demektir: '' saklanırsa oyuncu bağlı
+        // sanılır ve iki boş kimlik tekillik indeksine takılıp import'u
+        // önizleme sonrası düşürür. Kimlik yoksa ad/kod da temizlenir.
+        final linkedUid = _emptyToNull(nullableString('linkedUid'));
+        row['linkedUid'] = linkedUid;
+        row['linkedUsername'] = linkedUid == null
+            ? null
+            : _emptyToNull(nullableString('linkedUsername'));
+        row['linkedCode'] = linkedUid == null
+            ? null
+            : _emptyToNull(nullableString('linkedCode'));
       case 'sessions':
         row['id'] = integer('id');
         row['gameType'] = string('gameType');
@@ -212,7 +236,7 @@ abstract final class BackupManager {
         row['createdAt'] = _optionalInt(input, 'createdAt', 0);
         row['finishedAt'] = nullableInteger('finishedAt');
         row['sharingEnabled'] = _optionalBool(input, 'sharingEnabled', false);
-        row['sharedOwnerUid'] = nullableString('sharedOwnerUid');
+        row['sharedOwnerUid'] = _emptyToNull(nullableString('sharedOwnerUid'));
       case 'sessionPlayers':
         row['id'] = integer('id');
         row['sessionId'] = integer('sessionId');
@@ -282,6 +306,17 @@ abstract final class BackupManager {
         final id = _requiredInt(row, 'id');
         if (id <= 0 || !seen.add(id)) {
           return false;
+        }
+      }
+    }
+    // Tüm zaman damgaları makul aralıkta olmalı (negatifler aşağıda
+    // tablo bazında da denetlenir); aşırı büyük değer tarih
+    // ekranlarını çökertir.
+    for (final name in _tableNames) {
+      for (final row in backup.tables[name]!) {
+        for (final key in const ['createdAt', 'updatedAt', 'finishedAt']) {
+          final value = row[key];
+          if (value is int && value > _maxTimestampMs) return false;
         }
       }
     }
@@ -534,9 +569,7 @@ abstract final class BackupManager {
 
   static int? _optionalNullableInt(Map<String, dynamic> row, String key) {
     if (!row.containsKey(key) || row[key] == null) return null;
-    final value = row[key];
-    if (value is! int) throw FormatException('Expected integer: $key');
-    return value;
+    return _requiredIntDynamic(row, key);
   }
 
   static String? _optionalNullableString(Map<String, dynamic> row, String key) {
@@ -548,6 +581,9 @@ abstract final class BackupManager {
 
   static int? _nullableInt(Object? value) =>
       value == null ? null : value as int;
+
+  static String? _emptyToNull(String? value) =>
+      (value == null || value.trim().isEmpty) ? null : value;
 
   static Map<String, Object?> _playerJson(Player row) => {
         'id': row.id,

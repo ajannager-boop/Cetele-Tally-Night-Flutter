@@ -4061,6 +4061,12 @@ abstract class AppLocalizations {
   /// **'Backup contains {arg1, plural, one{{arg1} player} other{{arg1} players}}, {arg2, plural, one{{arg2} game} other{{arg2} games}} ({arg3} in progress), and {arg4, plural, one{{arg4} round record} other{{arg4} round records}}.'**
   String backupImportSummary(int arg1, int arg2, int arg3, int arg4);
 
+  /// No description provided for @backupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a valid Çetele backup, or it was created by a newer version. Your data was not changed.'**
+  String get backupInvalid;
+
   /// No description provided for @backupError.
   ///
   /// In en, this message translates to:

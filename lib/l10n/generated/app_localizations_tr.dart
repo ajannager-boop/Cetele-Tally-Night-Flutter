@@ -2200,6 +2200,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get backupInvalid =>
+      'Bu dosya geçerli bir Çetele yedeği değil ya da daha yeni bir sürümle oluşturulmuş. Verileriniz değişmedi.';
+
+  @override
   String get backupError => 'İşlem başarısız oldu.';
 
   @override

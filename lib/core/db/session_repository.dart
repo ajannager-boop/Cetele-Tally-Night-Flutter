@@ -580,16 +580,25 @@ class SessionRepository {
     if (sessions.isEmpty) return const [];
     final ids = [for (final s in sessions) s.id];
 
-    final memberRows = await (_db.select(_db.sessionPlayers).join([
-      innerJoin(
-          _db.players, _db.players.id.equalsExp(_db.sessionPlayers.playerId)),
-    ])
-          ..where(_db.sessionPlayers.sessionId.isIn(ids))
-          ..orderBy([
-            OrderingTerm.asc(_db.sessionPlayers.sessionId),
-            OrderingTerm.asc(_db.sessionPlayers.seatOrder),
-          ]))
-        .get();
+    // Eski Android SQLite'ında değişken sınırı 999; 1000+ bitmiş oyunda
+    // tek IN (...) sorgusu geçmiş/istatistiği düşürür. Parça parça sor.
+    final idChunks = <List<int>>[
+      for (var i = 0; i < ids.length; i += 400)
+        ids.sublist(i, i + 400 > ids.length ? ids.length : i + 400),
+    ];
+    final memberRows = <TypedResult>[];
+    for (final chunk in idChunks) {
+      memberRows.addAll(await (_db.select(_db.sessionPlayers).join([
+        innerJoin(
+            _db.players, _db.players.id.equalsExp(_db.sessionPlayers.playerId)),
+      ])
+            ..where(_db.sessionPlayers.sessionId.isIn(chunk))
+            ..orderBy([
+              OrderingTerm.asc(_db.sessionPlayers.sessionId),
+              OrderingTerm.asc(_db.sessionPlayers.seatOrder),
+            ]))
+          .get());
+    }
     final playersBySession = <int, List<PlayerRecord>>{};
     for (final row in memberRows) {
       final member = row.readTable(_db.sessionPlayers);
@@ -610,37 +619,39 @@ class SessionRepository {
       final total =
           (penalties ? _db.penaltyEntries.points : _db.scoreEntries.points)
               .sum();
-      final JoinedSelectStatement<HasResultSet, dynamic> query;
-      if (penalties) {
-        query = _db.selectOnly(_db.penaltyEntries).join([
-          innerJoin(
-              _db.rounds, _db.rounds.id.equalsExp(_db.penaltyEntries.roundId)),
-          innerJoin(
-              _db.sessionPlayers,
-              _db.sessionPlayers.id
-                  .equalsExp(_db.penaltyEntries.sessionPlayerId)),
-        ]);
-      } else {
-        query = _db.selectOnly(_db.scoreEntries).join([
-          innerJoin(
-              _db.rounds, _db.rounds.id.equalsExp(_db.scoreEntries.roundId)),
-          innerJoin(
-              _db.sessionPlayers,
-              _db.sessionPlayers.id
-                  .equalsExp(_db.scoreEntries.sessionPlayerId)),
-        ]);
-      }
-      final rows = await (query
-            ..addColumns(
-                [_db.rounds.sessionId, _db.sessionPlayers.playerId, total])
-            ..where(_db.rounds.sessionId.isIn(ids))
-            ..groupBy([_db.rounds.sessionId, _db.sessionPlayers.playerId]))
-          .get();
       final result = <int, Map<int, int>>{};
-      for (final row in rows) {
-        final sessionId = row.read(_db.rounds.sessionId)!;
-        final playerId = row.read(_db.sessionPlayers.playerId)!;
-        (result[sessionId] ??= {})[playerId] = row.read(total) ?? 0;
+      for (final chunk in idChunks) {
+        final JoinedSelectStatement<HasResultSet, dynamic> query;
+        if (penalties) {
+          query = _db.selectOnly(_db.penaltyEntries).join([
+            innerJoin(_db.rounds,
+                _db.rounds.id.equalsExp(_db.penaltyEntries.roundId)),
+            innerJoin(
+                _db.sessionPlayers,
+                _db.sessionPlayers.id
+                    .equalsExp(_db.penaltyEntries.sessionPlayerId)),
+          ]);
+        } else {
+          query = _db.selectOnly(_db.scoreEntries).join([
+            innerJoin(
+                _db.rounds, _db.rounds.id.equalsExp(_db.scoreEntries.roundId)),
+            innerJoin(
+                _db.sessionPlayers,
+                _db.sessionPlayers.id
+                    .equalsExp(_db.scoreEntries.sessionPlayerId)),
+          ]);
+        }
+        final rows = await (query
+              ..addColumns(
+                  [_db.rounds.sessionId, _db.sessionPlayers.playerId, total])
+              ..where(_db.rounds.sessionId.isIn(chunk))
+              ..groupBy([_db.rounds.sessionId, _db.sessionPlayers.playerId]))
+            .get();
+        for (final row in rows) {
+          final sessionId = row.read(_db.rounds.sessionId)!;
+          final playerId = row.read(_db.sessionPlayers.playerId)!;
+          (result[sessionId] ??= {})[playerId] = row.read(total) ?? 0;
+        }
       }
       return result;
     }
@@ -649,15 +660,18 @@ class SessionRepository {
     final penaltySums = await sums(penalties: true);
 
     final roundCountExpr = _db.rounds.id.count();
-    final roundRows = await (_db.selectOnly(_db.rounds)
-          ..addColumns([_db.rounds.sessionId, roundCountExpr])
-          ..where(_db.rounds.sessionId.isIn(ids))
-          ..groupBy([_db.rounds.sessionId]))
-        .get();
-    final roundCounts = {
-      for (final row in roundRows)
-        row.read(_db.rounds.sessionId)!: row.read(roundCountExpr) ?? 0,
-    };
+    final roundCounts = <int, int>{};
+    for (final chunk in idChunks) {
+      final roundRows = await (_db.selectOnly(_db.rounds)
+            ..addColumns([_db.rounds.sessionId, roundCountExpr])
+            ..where(_db.rounds.sessionId.isIn(chunk))
+            ..groupBy([_db.rounds.sessionId]))
+          .get();
+      for (final row in roundRows) {
+        roundCounts[row.read(_db.rounds.sessionId)!] =
+            row.read(roundCountExpr) ?? 0;
+      }
+    }
 
     return [
       for (final session in sessions)
