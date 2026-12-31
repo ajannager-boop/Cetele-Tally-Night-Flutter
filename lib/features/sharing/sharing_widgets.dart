@@ -229,8 +229,9 @@ class TagsEntryCard extends ConsumerWidget {
   }
 }
 
-/// Ana ekran "Katıldığım oyunlar" (§5.2): kabul edilmiş etiketler,
-/// aktifler canlı toplamlarla, bitmişler final tablosuyla.
+/// Ana ekran "Katıldığım oyunlar" (§5.2): yalnız aktif kabul edilmiş
+/// etiketler canlı toplamlarla görünür. Bitenler Etiketler ekranında
+/// final tablosuyla kalır, ana ekranı doldurmaz.
 class JoinedGamesSection extends ConsumerWidget {
   const JoinedGamesSection({super.key});
 
@@ -238,7 +239,7 @@ class JoinedGamesSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(accountUserProvider).value;
     if (user == null) return const SizedBox.shrink();
-    final joined = ref.watch(joinedTagsProvider);
+    final joined = ref.watch(activeJoinedTagsProvider);
     if (joined.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);

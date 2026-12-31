@@ -3501,6 +3501,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tagsAcceptedSection => 'Kabul ettiklerin';
 
   @override
+  String get tagsFinishedSection => 'Biten oyunlar';
+
+  @override
   String get tagsPastSection => 'Geçmiş';
 
   @override

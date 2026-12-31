@@ -257,6 +257,14 @@ class SharedSessionView {
 
   bool get isFinished => status == 'FINISHED';
 
+  /// Ana ekrandaki "Katıldığım oyunlar" yalnız devam eden oyunları
+  /// gösterir; durumu henüz bilinmeyen/bitmiş/geri alınmış oyunlar
+  /// orada yer almaz.
+  bool get isActiveJoinedGame => !deleted && !isFinished;
+
+  /// Biten oyun Etiketler ekranında final tablosuyla süresiz kalır.
+  bool get isFinishedJoinedGame => !deleted && isFinished;
+
   factory SharedSessionView.fromJson(String id, Map<String, Object?> json) {
     final board = json['finalScoreboard'];
     return SharedSessionView(

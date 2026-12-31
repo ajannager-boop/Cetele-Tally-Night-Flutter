@@ -43,8 +43,11 @@ class TagsScreen extends ConsumerWidget {
                   }
                   final pending =
                       tags.where((t) => t.status == TagStatus.pending);
-                  final accepted =
-                      tags.where((t) => t.status == TagStatus.accepted);
+                  final finished = ref.watch(finishedJoinedTagsProvider);
+                  final finishedIds = finished.map((t) => t.id).toSet();
+                  final accepted = tags.where((t) =>
+                      t.status == TagStatus.accepted &&
+                      !finishedIds.contains(t.id));
                   final past = tags.where((t) =>
                       t.status == TagStatus.rejected ||
                       t.status == TagStatus.removed);
@@ -71,6 +74,7 @@ class TagsScreen extends ConsumerWidget {
                     children: [
                       section(l10n.tagsPendingSection, pending),
                       section(l10n.tagsAcceptedSection, accepted),
+                      section(l10n.tagsFinishedSection, finished),
                       section(l10n.tagsPastSection, past),
                     ],
                   );
@@ -98,6 +102,14 @@ class _TagCard extends ConsumerWidget {
     final title = sharedGameTitle(l10n, tag.gameType, tag.gameName);
     final date = formatActiveGameDate(
         context, DateTime.fromMillisecondsSinceEpoch(tag.createdAt));
+    final shared = tag.status == TagStatus.accepted
+        ? ref.watch(sharedSessionProvider(tag.sessionId)).value
+        : null;
+    final statusLabel = shared?.isFinishedJoinedGame == true
+        ? '${l10n.sharedFinished} · ${l10n.sharedFinalTable}'
+        : shared?.deleted == true
+            ? l10n.sharedEnded
+            : tagStatusLabel(l10n, tag.status);
 
     Future<void> respond(TagStatus status) async {
       await ref.read(sharingServiceProvider).respondToTag(tag, status);
@@ -187,7 +199,7 @@ class _TagCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                tagStatusLabel(l10n, tag.status),
+                statusLabel,
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),

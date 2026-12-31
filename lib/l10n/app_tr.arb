@@ -1748,6 +1748,7 @@
   "tagsEmpty": "Henüz etiket yok. Bir oyunda etiketlenirsen burada görünür.",
   "tagsPendingSection": "Bekleyen etiketler",
   "tagsAcceptedSection": "Kabul ettiklerin",
+  "tagsFinishedSection": "Biten oyunlar",
   "tagsPastSection": "Geçmiş",
   "tagInvitedYou": "{name} seni bir oyuna etiketledi",
   "@tagInvitedYou": {

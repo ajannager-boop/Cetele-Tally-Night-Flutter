@@ -1758,6 +1758,7 @@
   "tagsEmpty": "No tags yet. When someone tags you in a game it shows up here.",
   "tagsPendingSection": "Pending tags",
   "tagsAcceptedSection": "Accepted",
+  "tagsFinishedSection": "Finished games",
   "tagsPastSection": "Past",
   "tagInvitedYou": "{name} tagged you in a game",
   "@tagInvitedYou": {

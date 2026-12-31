@@ -48,6 +48,7 @@ class _FakeSharingGateway implements SharingGateway {
   final blocks = <String>{};
   final taggableByUid = <String, bool>{};
   SharedSessionView? sharedView;
+  final sharedViews = <String, SharedSessionView?>{};
   List<SharedRoundView> sharedRounds = const [];
   final _changes = StreamController<void>.broadcast();
 
@@ -116,8 +117,11 @@ class _FakeSharingGateway implements SharingGateway {
 
   @override
   Stream<SharedSessionView?> watchSharedSession(String sessionId) async* {
-    yield sharedView;
-    yield* _changes.stream.map((_) => sharedView);
+    SharedSessionView? current() => sharedViews.containsKey(sessionId)
+        ? sharedViews[sessionId]
+        : sharedView;
+    yield current();
+    yield* _changes.stream.map((_) => current());
   }
 
   @override
@@ -633,6 +637,84 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(gateway.tags[tag.id]!.status, TagStatus.accepted);
+    });
+
+    testWidgets(
+        'biten katıldığım oyun ana ekranda yok, Etiketler final bölümünde',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      GameTag acceptedTag(String sessionId, String gameType, int createdAt) =>
+          GameTag(
+            id: '${sessionId}_friend',
+            sessionId: sessionId,
+            ownerUid: 'owner',
+            taggedUid: 'friend',
+            gameType: gameType,
+            ownerName: 'Sahip Kişi',
+            status: TagStatus.accepted,
+            createdAt: createdAt,
+            updatedAt: createdAt,
+          );
+      SharedSessionView shared(
+              String sessionId, String gameType, String status) =>
+          SharedSessionView(
+            id: sessionId,
+            ownerUid: 'owner',
+            ownerName: 'Sahip Kişi',
+            gameType: gameType,
+            status: status,
+            participants: const [
+              SharedParticipant(
+                  name: 'Sahip', colorIndex: 0, seatOrder: 0, total: 10),
+              SharedParticipant(
+                  name: 'Arkadaş', colorIndex: 1, seatOrder: 1, total: 5),
+            ],
+            roundCount: 1,
+            createdAt: 1,
+            updatedAt: 2,
+            finishedAt: status == 'FINISHED' ? 2 : null,
+            finalScoreboard: status == 'FINISHED'
+                ? const [
+                    FinalScoreEntry(
+                        name: 'Sahip', total: 10, rank: 1, winner: true),
+                    FinalScoreEntry(name: 'Arkadaş', total: 5, rank: 2),
+                  ]
+                : null,
+          );
+
+      final active = acceptedTag('active-session', 'PISTI', 2);
+      final finished = acceptedTag('finished-session', 'TAVLA', 1);
+      gateway.tags[active.id] = active;
+      gateway.tags[finished.id] = finished;
+      gateway.sharedViews[active.sessionId] =
+          shared(active.sessionId, active.gameType, 'ACTIVE');
+      gateway.sharedViews[finished.sessionId] =
+          shared(finished.sessionId, finished.gameType, 'FINISHED');
+
+      await pump(
+        tester,
+        const Scaffold(
+          body: SingleChildScrollView(child: JoinedGamesSection()),
+        ),
+      );
+      expect(find.text('Katıldığım oyunlar'), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('joined-active-session')), findsOneWidget);
+      expect(
+          find.byKey(const ValueKey('joined-finished-session')), findsNothing);
+      expect(find.textContaining('Bitti'), findsNothing);
+
+      await pump(tester, const TagsScreen());
+      expect(find.text('Kabul ettiklerin'), findsOneWidget);
+      expect(find.text('Biten oyunlar'), findsOneWidget);
+      expect(find.byKey(ValueKey('tag-${active.id}')), findsOneWidget);
+      expect(find.byKey(ValueKey('tag-${finished.id}')), findsOneWidget);
+      expect(find.text('Bitti · Final skor tablosu'), findsOneWidget);
+      expect(find.text('Kabul etti · canlı izliyor'), findsOneWidget);
     });
 
     testWidgets('kurulum kartı: bağlı oyuncuda varsayılan açık, yoksa gizli',

@@ -686,6 +686,35 @@ final sharedSessionProvider =
   return ref.watch(sharingGatewayProvider).watchSharedSession(sessionId);
 });
 
+/// Ana ekran için yalnız aktif katıldığım oyunlar. Paylaşılan oyun
+/// durumu yüklenene kadar kart gösterilmez; böylece bitmiş oyunlar
+/// ana ekranda bir anlığına da görünmez.
+final activeJoinedTagsProvider = Provider<List<GameTag>>((ref) {
+  return [
+    for (final tag in ref.watch(joinedTagsProvider))
+      if (ref
+              .watch(sharedSessionProvider(tag.sessionId))
+              .value
+              ?.isActiveJoinedGame ==
+          true)
+        tag,
+  ];
+});
+
+/// Etiketler ekranında ayrı bölümde, final tablosuyla saklanan
+/// bitmiş katıldığım oyunlar.
+final finishedJoinedTagsProvider = Provider<List<GameTag>>((ref) {
+  return [
+    for (final tag in ref.watch(joinedTagsProvider))
+      if (ref
+              .watch(sharedSessionProvider(tag.sessionId))
+              .value
+              ?.isFinishedJoinedGame ==
+          true)
+        tag,
+  ];
+});
+
 final sharedRoundsProvider =
     StreamProvider.family<List<SharedRoundView>, String>((ref, sessionId) {
   return ref.watch(sharingGatewayProvider).watchSharedRounds(sessionId);

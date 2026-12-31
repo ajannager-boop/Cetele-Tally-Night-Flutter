@@ -3509,6 +3509,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagsAcceptedSection => 'Accepted';
 
   @override
+  String get tagsFinishedSection => 'Finished games';
+
+  @override
   String get tagsPastSection => 'Past';
 
   @override

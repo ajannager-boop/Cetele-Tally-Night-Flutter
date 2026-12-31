@@ -6411,6 +6411,12 @@ abstract class AppLocalizations {
   /// **'Accepted'**
   String get tagsAcceptedSection;
 
+  /// No description provided for @tagsFinishedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished games'**
+  String get tagsFinishedSection;
+
   /// No description provided for @tagsPastSection.
   ///
   /// In en, this message translates to:
