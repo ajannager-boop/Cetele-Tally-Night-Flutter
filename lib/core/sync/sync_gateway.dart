@@ -57,10 +57,27 @@ class FirestoreSyncGateway implements SyncGateway {
 
   @override
   Future<void> push(String uid, List<SyncRecord> records) async {
-    // Firestore batch sınırı 500; 400'lük parçalarla yaz.
-    for (var i = 0; i < records.length; i += 400) {
+    // Sıra önemli: ayna önce commit edilir ki el/etiket kuralları üst
+    // belgeyi görebilsin (aynı batch içinde get() eski durumu görür).
+    int phase(SyncRecord r) => switch (r.entityType) {
+          SyncEntity.sharedSession => 1,
+          SyncEntity.sharedRound => 2,
+          SyncEntity.tag => 3,
+          _ => 0,
+        };
+    final ordered = [...records]
+      ..sort((a, b) => phase(a).compareTo(phase(b)));
+    // Firestore batch sınırı 500; faz içinde 400'lük parçalarla yaz.
+    for (var i = 0; i < ordered.length;) {
+      final currentPhase = phase(ordered[i]);
+      final chunk = <SyncRecord>[];
+      while (i < ordered.length &&
+          phase(ordered[i]) == currentPhase &&
+          chunk.length < 400) {
+        chunk.add(ordered[i++]);
+      }
       final batch = _db.batch();
-      for (final record in records.skip(i).take(400)) {
+      for (final record in chunk) {
         batch.set(_doc(uid, record), _payload(record));
       }
       await batch.commit();
@@ -105,17 +122,19 @@ class FirestoreSyncGateway implements SyncGateway {
       }
       await session.reference.delete();
     }
-    // Paylaşım üyelikleri (§2.2): sahip olunan aynalar tombstone olur
-    // (izleyicide "paylaşım sona erdi"), etiketler ve engeller silinir.
+    // Paylaşım üyelikleri (§2.2): sahip olunan aynalar elleriyle
+    // birlikte gerçekten silinir (kişisel veri kalmaz), etiketler ve
+    // kendi engelleri silinir.
     final shared = await _db
         .collection('sharedSessions')
         .where('ownerUid', isEqualTo: uid)
         .get();
     for (final doc in shared.docs) {
-      await doc.reference.update({
-        'deleted': true,
-        'updatedAt': DateTime.now().millisecondsSinceEpoch,
-      });
+      final rounds = await doc.reference.collection('rounds').get();
+      for (final round in rounds.docs) {
+        await round.reference.delete();
+      }
+      await doc.reference.delete();
     }
     for (final field in ['ownerUid', 'taggedUid']) {
       final tags =
@@ -124,22 +143,23 @@ class FirestoreSyncGateway implements SyncGateway {
         await doc.reference.delete();
       }
     }
-    for (final field in ['blockerUid', 'blockedUid']) {
+    for (final field in ['blockerUid']) {
       final blocks =
           await _db.collection('blocks').where(field, isEqualTo: uid).get();
       for (final doc in blocks.docs) {
         await doc.reference.delete();
       }
     }
-    // Profil kartı belgeleri (§4): kullanıcı adı + kod serbest kalır.
-    final profile = await user.get();
-    final username = profile.data()?['username'] as String?;
-    final code = profile.data()?['code'] as String?;
-    if (username != null) {
-      await _db.collection('usernames').doc(username).delete();
-    }
-    if (code != null) {
-      await _db.collection('codes').doc(code).delete();
+    // Profil kartı belgeleri (§4): uid'ye ait tüm kullanıcı adı/kod
+    // belgeleri silinir (orphan kalıntı aramada yaşamasın).
+    for (final collection in ['usernames', 'codes']) {
+      final snap = await _db
+          .collection(collection)
+          .where('uid', isEqualTo: uid)
+          .get();
+      for (final doc in snap.docs) {
+        await doc.reference.delete();
+      }
     }
     await user.delete();
   }

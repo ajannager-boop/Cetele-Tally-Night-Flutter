@@ -26,8 +26,11 @@ class CeteleApp extends ConsumerWidget {
       final uid = next.value?.uid;
       if (uid != null && previous?.value?.uid != uid) {
         runSync(ref, uid).then((_) {
-          // Duraklatılmış paylaşım girişle kaldığı yerden sürer (§5.4).
-          ref.read(sharingServiceProvider).refreshAllSharing();
+          // Yalnız çözülmüş/başarılı senkron sonrası paylaşım tazelenir;
+          // needsChoice/hata durumunda yerel oyunlar paylaşılmaz.
+          if (ref.read(syncStateProvider).status == SyncStatus.synced) {
+            ref.read(sharingServiceProvider).refreshAllSharing();
+          }
         });
       }
     });

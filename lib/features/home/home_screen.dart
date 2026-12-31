@@ -28,8 +28,8 @@ import '../setup/generic_setup_screen.dart';
 import '../statistics/statistics_screen.dart';
 import '../tools/tools_screen.dart';
 
-final activeGamesProvider = FutureProvider<List<ActiveSessionSummary>>(
-  (ref) => ref.watch(sessionRepositoryProvider).loadActiveSummaries(limit: 10),
+final activeGamesProvider = StreamProvider<List<ActiveSessionSummary>>(
+  (ref) => ref.watch(sessionRepositoryProvider).watchActiveSummaries(limit: 10),
 );
 
 final playerCountProvider = StreamProvider<int>(

@@ -71,7 +71,7 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
   var totalRounds = 0;
 
   for (final entry in entries) {
-    totalRounds += entry.snapshot.scoredRoundCount;
+    totalRounds += entry.snapshot.rounds.length;
     final ids = [for (final p in entry.snapshot.playersSeatOrder) p.id];
     final winners = entry.winnerIds;
 
@@ -135,14 +135,15 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
               ),
         ],
       ),
-  ]..sort((a, b) {
+  ];
+  final playerOrder = {for (var i = 0; i < players.length; i++) players[i].player.id: i};
+  players.sort((a, b) {
       final byWins = b.wins.compareTo(a.wins);
       if (byWins != 0) return byWins;
       final byPlayed = b.played.compareTo(a.played);
       if (byPlayed != 0) return byPlayed;
-      return a.player.fullName
-          .toLowerCase()
-          .compareTo(b.player.fullName.toLowerCase());
+      return (playerOrder[a.player.id] ?? 0)
+          .compareTo(playerOrder[b.player.id] ?? 0);
     });
 
   final types = <TypeStat>[];
@@ -163,6 +164,8 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
       worst: worst,
     ));
   }
+
+  types.sort((a, b) => b.games.compareTo(a.games));
 
   return StatisticsSummary(
     totalGames: entries.length,

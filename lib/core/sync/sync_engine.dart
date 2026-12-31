@@ -55,7 +55,61 @@ class SyncEngine {
 
   /// Yerel verinin tamamını senkron kayıtlarına çevirir; eski kayıtlara
   /// ilk senkronda UUID atanır (§3.2).
+  String _hashOf(Map<String, Object?> data) {
+    // Kararlı içerik özeti (FNV-1a); yerel düzenleme tespiti için.
+    final text = jsonEncode(data);
+    var hash = 0x811c9dc5;
+    for (final unit in text.codeUnits) {
+      hash ^= unit;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    return hash.toRadixString(16);
+  }
+
   Future<List<SyncRecord>> snapshotLocal() async {
+    final records = await _snapshotLocalRaw();
+    final map = await _mapBySyncId();
+    final now = _now();
+    final liveIds = records.map((r) => r.syncId).toSet();
+    final result = <SyncRecord>[];
+    for (final record in records) {
+      final known = map[record.syncId];
+      final hash = _hashOf(record.data);
+      final changed = known?.contentHash != null && known!.contentHash != hash;
+      result.add(record.copyWith(
+        updatedAt: changed
+            ? now
+            : (known != null && known.updatedAt > record.updatedAt
+                ? known.updatedAt
+                : record.updatedAt),
+      ));
+    }
+    // Silmeler: eşlemesi olup yerelde kalmayan kayıt tombstone olur
+    // (el hariç: üst oturum kimliği eşlemede tutulmaz).
+    for (final entry in map.values) {
+      if (entry.deleted || entry.localId == 0) continue;
+      if (liveIds.contains(entry.syncId)) continue;
+      if (!const {
+        SyncEntity.player,
+        SyncEntity.customGame,
+        SyncEntity.customSeries,
+        SyncEntity.session,
+      }.contains(entry.entityType)) {
+        continue;
+      }
+      result.add(SyncRecord(
+        syncId: entry.syncId,
+        entityType: entry.entityType,
+        data: const {},
+        updatedAt: now,
+        deviceId: deviceId,
+        deleted: true,
+      ));
+    }
+    return result;
+  }
+
+  Future<List<SyncRecord>> _snapshotLocalRaw() async {
     final records = <SyncRecord>[];
     final players = await _db.select(_db.players).get();
     final playerSync = <int, String>{};
@@ -189,7 +243,14 @@ class SyncEngine {
   }
 
   /// Kayıtları outbox'a yazar (§3.6); gönderim [flushOutbox] ile olur.
-  Future<void> enqueue(List<SyncRecord> records) async {
+  Future<void> enqueue(List<SyncRecord> records, {String? ownerUid}) async {
+    // Aynı kaydın bekleyen kopyası yenisiyle değişir (kuyruk şişmez).
+    for (final r in records) {
+      await (_db.delete(_db.syncOutbox)
+            ..where((o) =>
+                o.syncId.equals(r.syncId) & o.entityType.equals(r.entityType)))
+          .go();
+    }
     await _db.batch((batch) {
       for (final r in records) {
         batch.insert(
@@ -199,6 +260,7 @@ class SyncEngine {
             entityType: r.entityType,
             payloadJson: r.encode(),
             createdAt: _now(),
+            ownerUid: Value(ownerUid),
           ),
         );
       }
@@ -214,10 +276,35 @@ class SyncEngine {
 
   /// Kuyruğu sırayla gönderir; hata olursa kayıtlar kuyrukta kalır,
   /// deneme sayısı artar (üstel geri çekilme çağıran tarafta, §3.6).
+  Future<void> _markPushed(List<SyncRecord> records) async {
+    for (final r in records) {
+      if (const {
+        SyncEntity.sharedSession,
+        SyncEntity.sharedRound,
+        SyncEntity.tag,
+      }.contains(r.entityType)) {
+        continue;
+      }
+      final existing = await (_db.select(_db.syncMap)
+            ..where((m) => m.syncId.equals(r.syncId)))
+          .getSingleOrNull();
+      if (existing == null) continue;
+      await (_db.update(_db.syncMap)..where((m) => m.syncId.equals(r.syncId)))
+          .write(SyncMapCompanion(
+        updatedAt: Value(r.updatedAt),
+        deleted: Value(r.deleted),
+        contentHash: Value(r.deleted ? null : _hashOf(r.data)),
+      ));
+    }
+  }
+
   Future<int> flushOutbox(String uid) async {
-    final rows = await (_db.select(_db.syncOutbox)
+    final allRows = await (_db.select(_db.syncOutbox)
           ..orderBy([(o) => OrderingTerm(expression: o.id)]))
         .get();
+    // Başka hesabın kuyruğu bu uid altında gönderilmez.
+    final rows =
+        allRows.where((o) => o.ownerUid == null || o.ownerUid == uid).toList();
     if (rows.isEmpty) return 0;
     final records = rows.map((r) => SyncRecord.decode(r.payloadJson)).toList();
     try {
@@ -244,6 +331,7 @@ class SyncEngine {
       for (var i = 0; i < rows.length; i++) {
         try {
           await _gateway.push(uid, [records[i]]);
+          await _markPushed([records[i]]);
           sent++;
           await (_db.delete(_db.syncOutbox)
                 ..where((o) => o.id.equals(rows[i].id)))
@@ -266,6 +354,7 @@ class SyncEngine {
       if (lastError != null) throw lastError;
       return sent;
     }
+    await _markPushed(records);
     await (_db.delete(_db.syncOutbox)
           ..where((o) => o.id.isIn(rows.map((r) => r.id).toList())))
         .go();
@@ -299,8 +388,13 @@ class SyncEngine {
               localUpdatedAt: local.updatedAt, incoming: record)) {
         continue;
       }
-      await _applyOne(record, local?.localId);
-      applied++;
+      try {
+        await _applyOne(record, local?.localId);
+        applied++;
+      } catch (_) {
+        // Bozuk kayıt karantinaya: senkronun tamamı kilitlenmez.
+        continue;
+      }
     }
     return applied;
   }
@@ -312,6 +406,7 @@ class SyncEngine {
           localId: localId,
           updatedAt: Value(r.updatedAt),
           deleted: Value(r.deleted),
+          contentHash: Value(r.deleted ? null : _hashOf(r.data)),
         ));
   }
 
@@ -411,9 +506,9 @@ class SyncEngine {
                 ..where((s) => s.id.equals(localId)))
               .write(companion);
         }
-        // Katılımcılar yalnız yeni oturumda kurulur; mevcut oturumda
-        // koltuklar korunur (el kayıtları UUID ile birleşir, §3.4).
-        if (localId == null) {
+        // Katılımcılar kurulur; mevcut oturumda eksik koltuk eklenir
+        // (var olan koltuk/skor silinmez).
+        {
           final map = await _mapBySyncId();
           for (final raw in (d['participants'] as List? ?? const [])) {
             final seat = Map<String, Object?>.from(raw as Map);
@@ -444,8 +539,62 @@ class SyncEngine {
           return;
         }
         if (localId != null) {
+          // El düzeltmesi uygulanır: meta/not + skor/cezalar yenilenir.
+          await (_db.update(_db.rounds)..where((x) => x.id.equals(localId)))
+              .write(RoundsCompanion(
+            metaJson: Value(d['metaJson'] as String? ?? '{}'),
+            note: Value(d['note'] as String?),
+          ));
+          await (_db.delete(_db.scoreEntries)
+                ..where((e) => e.roundId.equals(localId)))
+              .go();
+          await (_db.delete(_db.penaltyEntries)
+                ..where((e) => e.roundId.equals(localId)))
+              .go();
+          final seats = await (_db.select(_db.sessionPlayers)
+                ..where((sp) => sp.sessionId.equals(sessionLocal)))
+              .get();
+          int? seatOfEdit(Object? playerSyncId) {
+            final playerLocal = map[playerSyncId]?.localId;
+            return seats
+                .where((seat) => seat.playerId == playerLocal)
+                .firstOrNull
+                ?.id;
+          }
+
+          for (final raw in (d['scores'] as List? ?? const [])) {
+            final e = Map<String, Object?>.from(raw as Map);
+            final seatId = seatOfEdit(e['playerSyncId']);
+            if (seatId == null) continue;
+            await _db.into(_db.scoreEntries).insert(
+                  ScoreEntriesCompanion.insert(
+                    roundId: localId,
+                    sessionPlayerId: seatId,
+                    points: (e['points'] as num).toInt(),
+                    breakdownJson: Value(e['breakdownJson'] as String? ?? '{}'),
+                    createdAt: (e['createdAt'] as num?)?.toInt() ?? r.updatedAt,
+                    updatedAt: (e['updatedAt'] as num?)?.toInt() ?? r.updatedAt,
+                  ),
+                  mode: InsertMode.insertOrIgnore,
+                );
+          }
+          for (final raw in (d['penalties'] as List? ?? const [])) {
+            final e = Map<String, Object?>.from(raw as Map);
+            final seatId = seatOfEdit(e['playerSyncId']);
+            if (seatId == null) continue;
+            await _db.into(_db.penaltyEntries).insert(
+                  PenaltyEntriesCompanion.insert(
+                    roundId: localId,
+                    sessionPlayerId: seatId,
+                    typeKey: e['typeKey']! as String,
+                    label: e['label']! as String,
+                    points: (e['points'] as num).toInt(),
+                    createdAt: (e['createdAt'] as num?)?.toInt() ?? r.updatedAt,
+                  ),
+                );
+          }
           await _remember(r, localId);
-          return; // Mevcut el korunur; düzeltmeler yeni updatedAt ile H3'te.
+          return;
         }
         final roundId = await _db.into(_db.rounds).insert(
               RoundsCompanion.insert(
@@ -577,9 +726,11 @@ class SyncEngine {
   /// Tam senkron: yerel anlık görüntüyü kuyruğa al, gönder, bulutu çekip
   /// uygula. Hata fırlatır; kuyruk korunur.
   Future<({int pushed, int pulled})> syncNow(String uid) async {
-    await enqueue(await snapshotLocal());
-    final pushed = await flushOutbox(uid);
+    // Önce çek-uygula (uzak düzenleme yerel eski kopyayla ezilmez),
+    // sonra yerel görüntüyü gönder.
     final pulled = await pullAndApply(uid);
+    await enqueue(await snapshotLocal(), ownerUid: uid);
+    final pushed = await flushOutbox(uid);
     return (pushed: pushed, pulled: pulled);
   }
 }

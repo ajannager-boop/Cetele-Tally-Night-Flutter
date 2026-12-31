@@ -55,13 +55,13 @@ class UserProfile {
       };
 
   static UserProfile fromCardJson(Map<String, dynamic> d) => UserProfile(
-        uid: d['uid'] as String? ?? '',
-        username: d['username'] as String? ?? '',
-        code: d['code'] as String? ?? '',
-        displayName: d['displayName'] as String?,
-        photoUrl: d['photoUrl'] as String?,
-        searchable: d['searchable'] as bool? ?? true,
-        taggable: d['taggable'] as bool? ?? true,
+        uid: d['uid'] is String ? d['uid'] as String : '',
+        username: d['username'] is String ? d['username'] as String : '',
+        code: d['code'] is String ? d['code'] as String : '',
+        displayName: d['displayName'] is String ? d['displayName'] as String : null,
+        photoUrl: d['photoUrl'] is String ? d['photoUrl'] as String : null,
+        searchable: d['searchable'] is bool ? d['searchable'] as bool : true,
+        taggable: d['taggable'] is bool ? d['taggable'] as bool : true,
       );
 }
 
@@ -303,6 +303,9 @@ class FirestoreProfileService implements ProfileService {
       final data = doc.data();
       List<Map<String, dynamic>> remap(Object? raw, {required bool byUid}) {
         if (raw is! List) return const [];
+        // Bozuk girdi katılımcı kaybettirmesin: map olmayan varsa
+        // listeyi olduğu gibi bırakmak çağıranın işi; burada yalnız
+        // map girdiler işlenir.
         return [
           for (final entry in raw)
             if (entry is Map)
@@ -317,9 +320,23 @@ class FirestoreProfileService implements ProfileService {
       }
 
       final board = data['finalScoreboard'];
+      final participants = data['participants'];
+      final ranking = board is Map ? board['ranking'] : null;
+      bool mentionsOld(Object? raw) =>
+          raw is List &&
+          raw.any((e) =>
+              e is Map &&
+              (e['uid'] == uid ||
+                  (e['uid'] == null && e['username'] == oldProfile.username)));
+      if (data['ownerUsername'] == newProfile.username &&
+          !mentionsOld(participants) &&
+          !mentionsOld(ranking)) {
+        continue;
+      }
       writes.add((b) => b.update(doc.reference, {
             'ownerUsername': newProfile.username,
-            'participants': remap(data['participants'], byUid: true),
+            if (participants is List)
+              'participants': remap(participants, byUid: true),
             // finalScoreboard bir Map: {finishedAt, ranking:[...]}
             if (board is Map)
               'finalScoreboard': {
@@ -373,7 +390,7 @@ class FirestoreProfileService implements ProfileService {
         .where('username', isGreaterThanOrEqualTo: q)
         .where('username', isLessThan: '$q\uf8ff')
         .where('searchable', isEqualTo: true)
-        .limit(10)
+        .limit(11)
         .get();
     return snap.docs
         .map((d) => UserProfile.fromCardJson(d.data()))

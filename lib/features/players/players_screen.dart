@@ -65,6 +65,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       body: BrandBackground(
           child: SafeArea(
               top: false,
+              minimum: const EdgeInsets.only(top: 64),
               child: Center(
                   child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 840),

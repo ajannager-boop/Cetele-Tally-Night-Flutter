@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/app_database.dart';
@@ -41,6 +42,7 @@ class CustomGamesScreen extends ConsumerWidget {
       body: BrandBackground(
         child: SafeArea(
           top: false,
+          minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -73,7 +75,7 @@ class CustomGamesScreen extends ConsumerWidget {
                     );
                   }
                   return ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 80, 16, 16),
+                    padding: const EdgeInsets.all(16),
                     itemCount: games.length,
                     itemBuilder: (context, index) {
                       final game = games[index];
@@ -288,7 +290,7 @@ class _CreateCustomGameScreenState
         'penalties': _encodePresets(_penalties),
       };
       await ref.read(customDefinitionRepositoryProvider).addGame(
-            name: name,
+            name: sanitizedName,
             configJson: MetaCodec.encode(config),
           );
       if (mounted) Navigator.of(context).pop();
@@ -321,11 +323,12 @@ class _CreateCustomGameScreenState
       body: BrandBackground(
         child: SafeArea(
           top: false,
+          minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 80, 16, 16),
+                padding: const EdgeInsets.all(16),
                 children: [
                   TextField(
                     key: const ValueKey('custom-name'),
@@ -385,6 +388,10 @@ class _CreateCustomGameScreenState
                       restorationId: 'custom-end-value',
                       controller: _endValue,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(7),
+                      ],
                       decoration: InputDecoration(
                         labelText: _endMode == 'hands'
                             ? l10n.genericEndHands
@@ -400,6 +407,9 @@ class _CreateCustomGameScreenState
                     keyboardType: const TextInputType.numberWithOptions(
                       signed: true,
                     ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^-?\d{0,7}')),
+                    ],
                     decoration: InputDecoration(
                       labelText: l10n.customGameStartPoints,
                     ),
@@ -513,6 +523,9 @@ class _CreateCustomGameScreenState
                     keyboardType: const TextInputType.numberWithOptions(
                       signed: true,
                     ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'^-?\d{0,7}')),
+                    ],
                     decoration: InputDecoration(
                         labelText: l10n.customGameQuickValueHint),
                   ),

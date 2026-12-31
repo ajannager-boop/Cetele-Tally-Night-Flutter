@@ -124,6 +124,7 @@ class _KutRoundResultScreen extends StatelessWidget {
         body: BrandBackground(
           child: SafeArea(
             top: false,
+            minimum: const EdgeInsets.only(top: 64),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 840),
@@ -612,18 +613,7 @@ class _KutPanelState extends State<KutPanel> {
         ],
         const SizedBox(height: 12),
         for (final p in widget.players) _playerRow(p, speakerId),
-        if (widget.currentPenalties.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final chip in widget.currentPenalties)
-              BrandChip(
-                label: chip,
-                selected: false,
-                kind: BrandChipKind.penalty,
-                onSelected: null,
-              ),
-          ]),
-        ],
+        // Cezalar alttaki ortak bölümde silmeli listelenir (çift yok).
         const SizedBox(height: 12),
         Row(children: [
           Expanded(
@@ -687,7 +677,10 @@ class _KutPanelState extends State<KutPanel> {
                 if (c.text.trim() != '0') _bitirdiIds.remove(p.id);
               }),
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(7),
+              ],
               decoration: InputDecoration(
                   labelText: widget.l.kutScoreValue(p.fullName),
                   hintText: widget.l.kutScoreEntry),

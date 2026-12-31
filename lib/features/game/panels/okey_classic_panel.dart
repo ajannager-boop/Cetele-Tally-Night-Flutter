@@ -141,7 +141,10 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.okeyFinisherTitle,
-            style: Theme.of(context).textTheme.titleSmall),
+            style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         _playerChips(
           noneLabel: l.okeyNoFinisher,
@@ -151,7 +154,10 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
         if (_finisherId != null) ...[
           const SizedBox(height: 12),
           Text(l.okey101FinishTypeTitle,
-              style: Theme.of(context).textTheme.titleSmall),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -169,10 +175,13 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
         if (_indicatorEnabled) ...[
           const SizedBox(height: 12),
           Text(l.okeyIndicatorSelect,
-              style: Theme.of(context).textTheme.titleSmall),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           _playerChips(
-            noneLabel: l.panelNoIndicator,
+            noneLabel: l.genericNone,
             selected: _indicatorId,
             onSelect: (id) => setState(() => _indicatorId = id),
           ),

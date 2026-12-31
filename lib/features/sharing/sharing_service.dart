@@ -313,7 +313,7 @@ class SharingService {
       ));
     }
 
-    await _engine.enqueue(records);
+    await _engine.enqueue(records, ownerUid: user.uid);
     await _prefs.setBool(_mirrorSentKey(syncId), true);
     await _prefs.setStringList(_roundIdsKey(syncId), currentRoundIds.toList());
     await _prefs.setString(
@@ -495,7 +495,7 @@ class SharingService {
               deviceId: _engine.deviceId,
               data: tag.toJson(),
             ),
-          ]);
+          ], ownerUid: user.uid);
           await _flush(user.uid);
         }
       } catch (e) {
@@ -548,7 +548,7 @@ class SharingService {
           'schemaVersion': 1,
         },
       ),
-    ]);
+    ], ownerUid: ownerUid);
     await _prefs.setBool(_mirrorSentKey(syncId), false);
   }
 

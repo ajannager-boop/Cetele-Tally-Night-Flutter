@@ -135,7 +135,10 @@ class _TavlaPanelState extends State<TavlaPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l.tavlaWinnerTitle, style: Theme.of(context).textTheme.titleSmall),
+        Text(l.tavlaWinnerTitle, style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -151,7 +154,10 @@ class _TavlaPanelState extends State<TavlaPanel> {
           ],
         ),
         const SizedBox(height: 12),
-        Text(l.tavlaTypeTitle, style: Theme.of(context).textTheme.titleSmall),
+        Text(l.tavlaTypeTitle, style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -177,7 +183,10 @@ class _TavlaPanelState extends State<TavlaPanel> {
               _type == TavlaEngine.typeDrop
                   ? l.tavlaDropCubeTitle
                   : l.tavlaCubeTitle,
-              style: Theme.of(context).textTheme.titleSmall),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

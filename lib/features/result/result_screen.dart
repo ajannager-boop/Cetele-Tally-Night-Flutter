@@ -194,7 +194,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               ),
         body: BrandBackground(
           child: SafeArea(
-            top: !isKutFinal,
+            top: false,
+            minimum: EdgeInsets.only(top: isKutFinal ? 0 : 64),
             child: snapshotAsync.when(
               loading: () => const BrandLoading(),
               error: (e, s) => Center(
@@ -365,15 +366,15 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                 ),
               ],
             ),
-            if (snap.scoredRoundCount > 0) ...[
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                    onPressed: () => _undoLastHand(snap, type),
-                    child: Text(l10n.commonUndo)),
-              ),
-            ],
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                  onPressed: snap.scoredRoundCount > 0
+                      ? () => _undoLastHand(snap, type)
+                      : null,
+                  child: Text(l10n.commonUndo)),
+            ),
           ]),
         ],
       ),

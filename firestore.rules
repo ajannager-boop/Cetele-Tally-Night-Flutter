@@ -42,12 +42,20 @@ service cloud.firestore {
         || (signedIn()
             && (resource == null
                 || resource.data.keys().hasOnly(profileFields())));
-      allow list: if isOwner(uid)
-        || (signedIn()
-            && resource.data.keys().hasOnly(profileFields()));
+      // Liste yok: arama usernames üzerinden; searchable=false ve
+      // CT kodları toplu çekilemez.
+      allow list: if false;
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasOnly(profileFields())
-        && !('email' in request.resource.data);
+        && !('email' in request.resource.data)
+        && request.resource.data.get('displayName', '') is string
+        && request.resource.data.get('displayName', '').size() <= 80
+        && request.resource.data.get('username', '') is string
+        && request.resource.data.get('username', '').size() <= 20
+        && request.resource.data.get('code', '') is string
+        && request.resource.data.get('code', '').size() <= 16
+        && request.resource.data.get('searchable', true) is bool
+        && request.resource.data.get('taggable', true) is bool;
       allow delete: if isOwner(uid);
 
       // Senkron ağacı: yalnız sahibi.
@@ -89,7 +97,8 @@ service cloud.firestore {
       allow get: if signedIn()
         && (resource == null || resource.data.searchable == true
             || resource.data.uid == request.auth.uid);
-      allow list: if signedIn() && resource.data.searchable == true;
+      allow list: if signedIn() && (resource.data.searchable == true
+            || resource.data.uid == request.auth.uid);
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'username', 'code',
@@ -101,16 +110,25 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'username', 'code',
                                                  'displayName', 'photoUrl',
-                                                 'searchable', 'taggable']);
+                                                 'searchable', 'taggable'])
+        && request.resource.data.username == username
+        && request.resource.data.code is string
+        && request.resource.data.code.size() <= 16
+        && request.resource.data.get('displayName', '') is string
+        && request.resource.data.get('displayName', '').size() <= 80
+        && request.resource.data.get('searchable', true) is bool
+        && request.resource.data.get('taggable', true) is bool;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // CT kodu çözümleme (§4.1): tek belge okunur, listeleme yok.
     match /codes/{code} {
       allow get: if signedIn();
-      allow list: if false;
+      allow list: if signedIn()
+        && resource.data.uid == request.auth.uid;
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
+        && code.matches('CT-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}')
         && request.resource.data.keys().hasOnly(['uid']);
       allow update: if false;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
@@ -131,6 +149,12 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(sharedFields())
         && d.ownerUid == request.auth.uid
+        && d.get('ownerName', '') is string
+        && d.get('ownerName', '').size() <= 80
+        && d.get('ownerUsername', '') is string
+        && d.get('ownerUsername', '').size() <= 20
+        && d.get('gameName', '') is string
+        && d.get('gameName', '').size() <= 80
         && d.gameType is string && d.gameType.size() <= 32
         && d.status in ['ACTIVE', 'FINISHED']
         && d.participants is list && d.participants.size() <= 12
@@ -144,9 +168,12 @@ service cloud.firestore {
 
     // Kabul edilmiş etiket, aynayı salt-okunur açar. Etiket kimliği
     // deterministiktir: {sessionSyncId}_{taggedUid}.
-    function hasAcceptedTag(sessionId) {
+    function hasAcceptedTag(sessionId, ownerUid) {
       let tagPath = /databases/$(database)/documents/tags/$(sessionId + '_' + request.auth.uid);
-      return exists(tagPath) && get(tagPath).data.status == 'accepted';
+      return exists(tagPath)
+        && get(tagPath).data.status == 'accepted'
+        && get(tagPath).data.ownerUid == ownerUid
+        && get(tagPath).data.taggedUid == request.auth.uid;
     }
 
     // Paylaşılan oyun aynası: yalnız sahip yazar (skor girişi tek
@@ -155,7 +182,7 @@ service cloud.firestore {
     match /sharedSessions/{id} {
       allow get: if signedIn()
         && (resource.data.ownerUid == request.auth.uid
-            || hasAcceptedTag(id));
+            || hasAcceptedTag(id, resource.data.ownerUid));
       // Liste yalnız sahibin kendi aynaları (hesap silme taraması).
       allow list: if signedIn()
         && resource.data.ownerUid == request.auth.uid;
@@ -192,12 +219,14 @@ service cloud.firestore {
           && parentDoc().deleted == false
           && resource.data.ownerUid == parentDoc().ownerUid
           && (parentDoc().ownerUid == request.auth.uid
-              || hasAcceptedTag(id));
+              || hasAcceptedTag(id, resource.data.ownerUid));
         // Yazma yalnız sahip. Ayna ile aynı batch'te ilk el yazılırken
         // üst belge henüz görünmez; var olan aynada sahip eşleşmesi şart.
         allow create, update: if signedIn() && validSharedRound()
-          && (!exists(/databases/$(database)/documents/sharedSessions/$(id))
-              || parentDoc().ownerUid == request.auth.uid);
+          && exists(/databases/$(database)/documents/sharedSessions/$(id))
+          && parentDoc().ownerUid == request.auth.uid
+          && (parentDoc().deleted == false
+              || request.resource.data.deleted == true);
         allow delete: if signedIn()
           && resource.data.ownerUid == request.auth.uid;
       }
@@ -219,6 +248,16 @@ service cloud.firestore {
           && tagId == d.sessionId + '_' + d.taggedUid
           && d.sessionId is string && d.sessionId.size() <= 64
           && d.gameType is string && d.gameType.size() <= 32
+          && d.get('ownerName', '') is string
+          && d.get('ownerName', '').size() <= 80
+          && d.get('ownerUsername', '') is string
+          && d.get('ownerUsername', '').size() <= 20
+          && d.get('gameName', '') is string
+          && d.get('gameName', '').size() <= 80
+          && exists(/databases/$(database)/documents/sharedSessions/$(d.sessionId))
+          && get(/databases/$(database)/documents/sharedSessions/$(d.sessionId)).data.ownerUid == request.auth.uid
+          && get(/databases/$(database)/documents/sharedSessions/$(d.sessionId)).data.deleted == false
+          && d.taggedUid in get(/databases/$(database)/documents/sharedSessions/$(d.sessionId)).data.participantUids
           && d.status == 'pending'
           && d.createdAt is number
           && d.updatedAt is number
@@ -281,9 +320,9 @@ service cloud.firestore {
                                                  'blockedName',
                                                  'blockedUsername',
                                                  'createdAt', 'schemaVersion']);
+      // Engeli yalnız engelleyen kaldırır.
       allow delete: if signedIn()
-        && (resource.data.blockerUid == request.auth.uid
-            || resource.data.blockedUid == request.auth.uid);
+        && resource.data.blockerUid == request.auth.uid;
     }
   }
 }

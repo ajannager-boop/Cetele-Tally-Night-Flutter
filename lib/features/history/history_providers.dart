@@ -31,16 +31,23 @@ class FinishedSessionEntry {
 }
 
 final finishedSessionsProvider =
-    FutureProvider<List<FinishedSessionEntry>>((ref) async {
+    StreamProvider<List<FinishedSessionEntry>>((ref) async* {
   final repo = ref.watch(sessionRepositoryProvider);
-  final sessions = await repo.loadFinishedSessions();
-  final entries = <FinishedSessionEntry>[];
-  for (final session in sessions) {
-    final snapshot = await repo.loadSnapshot(session.id);
-    if (snapshot == null) continue;
-    entries.add(FinishedSessionEntry(session: session, snapshot: snapshot));
+  Future<List<FinishedSessionEntry>> load() async {
+    final sessions = await repo.loadFinishedSessions();
+    final entries = <FinishedSessionEntry>[];
+    for (final session in sessions) {
+      final snapshot = await repo.loadSnapshot(session.id);
+      if (snapshot == null) continue;
+      entries.add(FinishedSessionEntry(session: session, snapshot: snapshot));
+    }
+    return entries;
   }
-  return entries;
+
+  yield await load();
+  await for (final _ in repo.watchSessionDataChanges()) {
+    yield await load();
+  }
 });
 
 final historyAuditLogsProvider =

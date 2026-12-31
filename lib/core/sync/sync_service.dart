@@ -68,7 +68,19 @@ String preReplaceBackupKey(String uid) => 'sync_pre_replace_backup_$uid';
 /// Girişli kullanıcı için senkronu çalıştırır. İlk girişte §3.5 üç durum:
 /// yerel dolu/bulut boş → yükle; yerel boş/bulut dolu → indir; ikisi dolu
 /// → kullanıcı seçimi beklenir, sessiz üstüne yazma yok.
+bool _syncRunning = false;
+
 Future<void> runSync(WidgetRef ref, String uid) async {
+  if (_syncRunning) return;
+  _syncRunning = true;
+  try {
+    await _runSync(ref, uid);
+  } finally {
+    _syncRunning = false;
+  }
+}
+
+Future<void> _runSync(WidgetRef ref, String uid) async {
   final notifier = ref.read(syncStateProvider.notifier);
   final engine = ref.read(syncEngineProvider);
   final prefs = ref.read(sharedPreferencesProvider);

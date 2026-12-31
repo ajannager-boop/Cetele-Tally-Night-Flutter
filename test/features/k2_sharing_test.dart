@@ -522,11 +522,12 @@ void main() {
     test('2: codes listelenemez, tek belge okunur, üstüne yazılamaz', () {
       expect(rules, contains('match /codes/{code}'));
       expect(rules, contains('allow list: if false;'));
+      expect(rules, contains('resource.data.uid == request.auth.uid'));
       expect(rules, contains('allow update: if false;'));
     });
 
     test('3: katılımcı olmayan ayna okuyamaz, izleyici yazamaz', () {
-      expect(rules, contains('hasAcceptedTag(id)'));
+      expect(rules, contains('hasAcceptedTag(id, resource.data.ownerUid)'));
       expect(rules,
           contains("get(tagPath).data.status == 'accepted'"));
       // Yazma yalnız sahip: create/update ownerUid eşleşmesi ister.

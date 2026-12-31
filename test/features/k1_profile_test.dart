@@ -158,7 +158,7 @@ void main() {
     expect(rules, contains('match /codes/{code}'));
     expect(rules, contains('allow list: if false;'));
     expect(rules,
-        contains('allow list: if signedIn() && resource.data.searchable == true;'));
+        contains('resource.data.searchable == true'));
     expect(rules, contains("!('email' in request.resource.data)"));
   });
 

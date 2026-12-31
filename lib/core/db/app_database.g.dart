@@ -3324,9 +3324,15 @@ class $SyncMapTable extends SyncMap with TableInfo<$SyncMapTable, SyncMapData> {
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("deleted" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _contentHashMeta =
+      const VerificationMeta('contentHash');
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+      'content_hash', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns =>
-      [syncId, entityType, localId, updatedAt, deleted];
+      [syncId, entityType, localId, updatedAt, deleted, contentHash];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3365,6 +3371,12 @@ class $SyncMapTable extends SyncMap with TableInfo<$SyncMapTable, SyncMapData> {
       context.handle(_deletedMeta,
           deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta));
     }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+          _contentHashMeta,
+          contentHash.isAcceptableOrUnknown(
+              data['content_hash']!, _contentHashMeta));
+    }
     return context;
   }
 
@@ -3384,6 +3396,8 @@ class $SyncMapTable extends SyncMap with TableInfo<$SyncMapTable, SyncMapData> {
           .read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
       deleted: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}deleted'])!,
+      contentHash: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}content_hash']),
     );
   }
 
@@ -3399,12 +3413,14 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
   final int localId;
   final int updatedAt;
   final bool deleted;
+  final String? contentHash;
   const SyncMapData(
       {required this.syncId,
       required this.entityType,
       required this.localId,
       required this.updatedAt,
-      required this.deleted});
+      required this.deleted,
+      this.contentHash});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3413,6 +3429,9 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
     map['local_id'] = Variable<int>(localId);
     map['updated_at'] = Variable<int>(updatedAt);
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || contentHash != null) {
+      map['content_hash'] = Variable<String>(contentHash);
+    }
     return map;
   }
 
@@ -3423,6 +3442,9 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
       localId: Value(localId),
       updatedAt: Value(updatedAt),
       deleted: Value(deleted),
+      contentHash: contentHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contentHash),
     );
   }
 
@@ -3435,6 +3457,7 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
       localId: serializer.fromJson<int>(json['localId']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      contentHash: serializer.fromJson<String?>(json['contentHash']),
     );
   }
   @override
@@ -3446,6 +3469,7 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
       'localId': serializer.toJson<int>(localId),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'deleted': serializer.toJson<bool>(deleted),
+      'contentHash': serializer.toJson<String?>(contentHash),
     };
   }
 
@@ -3454,13 +3478,15 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
           String? entityType,
           int? localId,
           int? updatedAt,
-          bool? deleted}) =>
+          bool? deleted,
+          Value<String?> contentHash = const Value.absent()}) =>
       SyncMapData(
         syncId: syncId ?? this.syncId,
         entityType: entityType ?? this.entityType,
         localId: localId ?? this.localId,
         updatedAt: updatedAt ?? this.updatedAt,
         deleted: deleted ?? this.deleted,
+        contentHash: contentHash.present ? contentHash.value : this.contentHash,
       );
   SyncMapData copyWithCompanion(SyncMapCompanion data) {
     return SyncMapData(
@@ -3470,6 +3496,8 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
       localId: data.localId.present ? data.localId.value : this.localId,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      contentHash:
+          data.contentHash.present ? data.contentHash.value : this.contentHash,
     );
   }
 
@@ -3480,14 +3508,15 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
           ..write('entityType: $entityType, ')
           ..write('localId: $localId, ')
           ..write('updatedAt: $updatedAt, ')
-          ..write('deleted: $deleted')
+          ..write('deleted: $deleted, ')
+          ..write('contentHash: $contentHash')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(syncId, entityType, localId, updatedAt, deleted);
+      Object.hash(syncId, entityType, localId, updatedAt, deleted, contentHash);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3496,7 +3525,8 @@ class SyncMapData extends DataClass implements Insertable<SyncMapData> {
           other.entityType == this.entityType &&
           other.localId == this.localId &&
           other.updatedAt == this.updatedAt &&
-          other.deleted == this.deleted);
+          other.deleted == this.deleted &&
+          other.contentHash == this.contentHash);
 }
 
 class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
@@ -3505,6 +3535,7 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
   final Value<int> localId;
   final Value<int> updatedAt;
   final Value<bool> deleted;
+  final Value<String?> contentHash;
   final Value<int> rowid;
   const SyncMapCompanion({
     this.syncId = const Value.absent(),
@@ -3512,6 +3543,7 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
     this.localId = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.contentHash = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncMapCompanion.insert({
@@ -3520,6 +3552,7 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
     required int localId,
     this.updatedAt = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.contentHash = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : syncId = Value(syncId),
         entityType = Value(entityType),
@@ -3530,6 +3563,7 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
     Expression<int>? localId,
     Expression<int>? updatedAt,
     Expression<bool>? deleted,
+    Expression<String>? contentHash,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3538,6 +3572,7 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
       if (localId != null) 'local_id': localId,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deleted != null) 'deleted': deleted,
+      if (contentHash != null) 'content_hash': contentHash,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3548,6 +3583,7 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
       Value<int>? localId,
       Value<int>? updatedAt,
       Value<bool>? deleted,
+      Value<String?>? contentHash,
       Value<int>? rowid}) {
     return SyncMapCompanion(
       syncId: syncId ?? this.syncId,
@@ -3555,6 +3591,7 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
       localId: localId ?? this.localId,
       updatedAt: updatedAt ?? this.updatedAt,
       deleted: deleted ?? this.deleted,
+      contentHash: contentHash ?? this.contentHash,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3577,6 +3614,9 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3591,6 +3631,7 @@ class SyncMapCompanion extends UpdateCompanion<SyncMapData> {
           ..write('localId: $localId, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deleted: $deleted, ')
+          ..write('contentHash: $contentHash, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3643,9 +3684,15 @@ class $SyncOutboxTable extends SyncOutbox
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _ownerUidMeta =
+      const VerificationMeta('ownerUid');
+  @override
+  late final GeneratedColumn<String> ownerUid = GeneratedColumn<String>(
+      'owner_uid', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns =>
-      [id, syncId, entityType, payloadJson, createdAt, attempts];
+      [id, syncId, entityType, payloadJson, createdAt, attempts, ownerUid];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3691,6 +3738,10 @@ class $SyncOutboxTable extends SyncOutbox
       context.handle(_attemptsMeta,
           attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta));
     }
+    if (data.containsKey('owner_uid')) {
+      context.handle(_ownerUidMeta,
+          ownerUid.isAcceptableOrUnknown(data['owner_uid']!, _ownerUidMeta));
+    }
     return context;
   }
 
@@ -3712,6 +3763,8 @@ class $SyncOutboxTable extends SyncOutbox
           .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       attempts: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
+      ownerUid: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}owner_uid']),
     );
   }
 
@@ -3728,13 +3781,15 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
   final String payloadJson;
   final int createdAt;
   final int attempts;
+  final String? ownerUid;
   const SyncOutboxData(
       {required this.id,
       required this.syncId,
       required this.entityType,
       required this.payloadJson,
       required this.createdAt,
-      required this.attempts});
+      required this.attempts,
+      this.ownerUid});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3744,6 +3799,9 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
     map['payload_json'] = Variable<String>(payloadJson);
     map['created_at'] = Variable<int>(createdAt);
     map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || ownerUid != null) {
+      map['owner_uid'] = Variable<String>(ownerUid);
+    }
     return map;
   }
 
@@ -3755,6 +3813,9 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
       payloadJson: Value(payloadJson),
       createdAt: Value(createdAt),
       attempts: Value(attempts),
+      ownerUid: ownerUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ownerUid),
     );
   }
 
@@ -3768,6 +3829,7 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
       payloadJson: serializer.fromJson<String>(json['payloadJson']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       attempts: serializer.fromJson<int>(json['attempts']),
+      ownerUid: serializer.fromJson<String?>(json['ownerUid']),
     );
   }
   @override
@@ -3780,6 +3842,7 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
       'payloadJson': serializer.toJson<String>(payloadJson),
       'createdAt': serializer.toJson<int>(createdAt),
       'attempts': serializer.toJson<int>(attempts),
+      'ownerUid': serializer.toJson<String?>(ownerUid),
     };
   }
 
@@ -3789,7 +3852,8 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
           String? entityType,
           String? payloadJson,
           int? createdAt,
-          int? attempts}) =>
+          int? attempts,
+          Value<String?> ownerUid = const Value.absent()}) =>
       SyncOutboxData(
         id: id ?? this.id,
         syncId: syncId ?? this.syncId,
@@ -3797,6 +3861,7 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
         payloadJson: payloadJson ?? this.payloadJson,
         createdAt: createdAt ?? this.createdAt,
         attempts: attempts ?? this.attempts,
+        ownerUid: ownerUid.present ? ownerUid.value : this.ownerUid,
       );
   SyncOutboxData copyWithCompanion(SyncOutboxCompanion data) {
     return SyncOutboxData(
@@ -3808,6 +3873,7 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
           data.payloadJson.present ? data.payloadJson.value : this.payloadJson,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      ownerUid: data.ownerUid.present ? data.ownerUid.value : this.ownerUid,
     );
   }
 
@@ -3819,14 +3885,15 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
           ..write('entityType: $entityType, ')
           ..write('payloadJson: $payloadJson, ')
           ..write('createdAt: $createdAt, ')
-          ..write('attempts: $attempts')
+          ..write('attempts: $attempts, ')
+          ..write('ownerUid: $ownerUid')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, syncId, entityType, payloadJson, createdAt, attempts);
+  int get hashCode => Object.hash(
+      id, syncId, entityType, payloadJson, createdAt, attempts, ownerUid);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3836,7 +3903,8 @@ class SyncOutboxData extends DataClass implements Insertable<SyncOutboxData> {
           other.entityType == this.entityType &&
           other.payloadJson == this.payloadJson &&
           other.createdAt == this.createdAt &&
-          other.attempts == this.attempts);
+          other.attempts == this.attempts &&
+          other.ownerUid == this.ownerUid);
 }
 
 class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
@@ -3846,6 +3914,7 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
   final Value<String> payloadJson;
   final Value<int> createdAt;
   final Value<int> attempts;
+  final Value<String?> ownerUid;
   const SyncOutboxCompanion({
     this.id = const Value.absent(),
     this.syncId = const Value.absent(),
@@ -3853,6 +3922,7 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
     this.payloadJson = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.attempts = const Value.absent(),
+    this.ownerUid = const Value.absent(),
   });
   SyncOutboxCompanion.insert({
     this.id = const Value.absent(),
@@ -3861,6 +3931,7 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
     required String payloadJson,
     required int createdAt,
     this.attempts = const Value.absent(),
+    this.ownerUid = const Value.absent(),
   })  : syncId = Value(syncId),
         entityType = Value(entityType),
         payloadJson = Value(payloadJson),
@@ -3872,6 +3943,7 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
     Expression<String>? payloadJson,
     Expression<int>? createdAt,
     Expression<int>? attempts,
+    Expression<String>? ownerUid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3880,6 +3952,7 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
       if (payloadJson != null) 'payload_json': payloadJson,
       if (createdAt != null) 'created_at': createdAt,
       if (attempts != null) 'attempts': attempts,
+      if (ownerUid != null) 'owner_uid': ownerUid,
     });
   }
 
@@ -3889,7 +3962,8 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
       Value<String>? entityType,
       Value<String>? payloadJson,
       Value<int>? createdAt,
-      Value<int>? attempts}) {
+      Value<int>? attempts,
+      Value<String?>? ownerUid}) {
     return SyncOutboxCompanion(
       id: id ?? this.id,
       syncId: syncId ?? this.syncId,
@@ -3897,6 +3971,7 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
       payloadJson: payloadJson ?? this.payloadJson,
       createdAt: createdAt ?? this.createdAt,
       attempts: attempts ?? this.attempts,
+      ownerUid: ownerUid ?? this.ownerUid,
     );
   }
 
@@ -3921,6 +3996,9 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
     if (attempts.present) {
       map['attempts'] = Variable<int>(attempts.value);
     }
+    if (ownerUid.present) {
+      map['owner_uid'] = Variable<String>(ownerUid.value);
+    }
     return map;
   }
 
@@ -3932,7 +4010,8 @@ class SyncOutboxCompanion extends UpdateCompanion<SyncOutboxData> {
           ..write('entityType: $entityType, ')
           ..write('payloadJson: $payloadJson, ')
           ..write('createdAt: $createdAt, ')
-          ..write('attempts: $attempts')
+          ..write('attempts: $attempts, ')
+          ..write('ownerUid: $ownerUid')
           ..write(')'))
         .toString();
   }
@@ -7110,6 +7189,7 @@ typedef $$SyncMapTableCreateCompanionBuilder = SyncMapCompanion Function({
   required int localId,
   Value<int> updatedAt,
   Value<bool> deleted,
+  Value<String?> contentHash,
   Value<int> rowid,
 });
 typedef $$SyncMapTableUpdateCompanionBuilder = SyncMapCompanion Function({
@@ -7118,6 +7198,7 @@ typedef $$SyncMapTableUpdateCompanionBuilder = SyncMapCompanion Function({
   Value<int> localId,
   Value<int> updatedAt,
   Value<bool> deleted,
+  Value<String?> contentHash,
   Value<int> rowid,
 });
 
@@ -7144,6 +7225,9 @@ class $$SyncMapTableFilterComposer
 
   ColumnFilters<bool> get deleted => $composableBuilder(
       column: $table.deleted, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contentHash => $composableBuilder(
+      column: $table.contentHash, builder: (column) => ColumnFilters(column));
 }
 
 class $$SyncMapTableOrderingComposer
@@ -7169,6 +7253,9 @@ class $$SyncMapTableOrderingComposer
 
   ColumnOrderings<bool> get deleted => $composableBuilder(
       column: $table.deleted, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contentHash => $composableBuilder(
+      column: $table.contentHash, builder: (column) => ColumnOrderings(column));
 }
 
 class $$SyncMapTableAnnotationComposer
@@ -7194,6 +7281,9 @@ class $$SyncMapTableAnnotationComposer
 
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash => $composableBuilder(
+      column: $table.contentHash, builder: (column) => column);
 }
 
 class $$SyncMapTableTableManager extends RootTableManager<
@@ -7224,6 +7314,7 @@ class $$SyncMapTableTableManager extends RootTableManager<
             Value<int> localId = const Value.absent(),
             Value<int> updatedAt = const Value.absent(),
             Value<bool> deleted = const Value.absent(),
+            Value<String?> contentHash = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SyncMapCompanion(
@@ -7232,6 +7323,7 @@ class $$SyncMapTableTableManager extends RootTableManager<
             localId: localId,
             updatedAt: updatedAt,
             deleted: deleted,
+            contentHash: contentHash,
             rowid: rowid,
           ),
           createCompanionCallback: ({
@@ -7240,6 +7332,7 @@ class $$SyncMapTableTableManager extends RootTableManager<
             required int localId,
             Value<int> updatedAt = const Value.absent(),
             Value<bool> deleted = const Value.absent(),
+            Value<String?> contentHash = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               SyncMapCompanion.insert(
@@ -7248,6 +7341,7 @@ class $$SyncMapTableTableManager extends RootTableManager<
             localId: localId,
             updatedAt: updatedAt,
             deleted: deleted,
+            contentHash: contentHash,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -7280,6 +7374,7 @@ typedef $$SyncOutboxTableCreateCompanionBuilder = SyncOutboxCompanion Function({
   required String payloadJson,
   required int createdAt,
   Value<int> attempts,
+  Value<String?> ownerUid,
 });
 typedef $$SyncOutboxTableUpdateCompanionBuilder = SyncOutboxCompanion Function({
   Value<int> id,
@@ -7288,6 +7383,7 @@ typedef $$SyncOutboxTableUpdateCompanionBuilder = SyncOutboxCompanion Function({
   Value<String> payloadJson,
   Value<int> createdAt,
   Value<int> attempts,
+  Value<String?> ownerUid,
 });
 
 class $$SyncOutboxTableFilterComposer
@@ -7316,6 +7412,9 @@ class $$SyncOutboxTableFilterComposer
 
   ColumnFilters<int> get attempts => $composableBuilder(
       column: $table.attempts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ownerUid => $composableBuilder(
+      column: $table.ownerUid, builder: (column) => ColumnFilters(column));
 }
 
 class $$SyncOutboxTableOrderingComposer
@@ -7344,6 +7443,9 @@ class $$SyncOutboxTableOrderingComposer
 
   ColumnOrderings<int> get attempts => $composableBuilder(
       column: $table.attempts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ownerUid => $composableBuilder(
+      column: $table.ownerUid, builder: (column) => ColumnOrderings(column));
 }
 
 class $$SyncOutboxTableAnnotationComposer
@@ -7372,6 +7474,9 @@ class $$SyncOutboxTableAnnotationComposer
 
   GeneratedColumn<int> get attempts =>
       $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerUid =>
+      $composableBuilder(column: $table.ownerUid, builder: (column) => column);
 }
 
 class $$SyncOutboxTableTableManager extends RootTableManager<
@@ -7406,6 +7511,7 @@ class $$SyncOutboxTableTableManager extends RootTableManager<
             Value<String> payloadJson = const Value.absent(),
             Value<int> createdAt = const Value.absent(),
             Value<int> attempts = const Value.absent(),
+            Value<String?> ownerUid = const Value.absent(),
           }) =>
               SyncOutboxCompanion(
             id: id,
@@ -7414,6 +7520,7 @@ class $$SyncOutboxTableTableManager extends RootTableManager<
             payloadJson: payloadJson,
             createdAt: createdAt,
             attempts: attempts,
+            ownerUid: ownerUid,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -7422,6 +7529,7 @@ class $$SyncOutboxTableTableManager extends RootTableManager<
             required String payloadJson,
             required int createdAt,
             Value<int> attempts = const Value.absent(),
+            Value<String?> ownerUid = const Value.absent(),
           }) =>
               SyncOutboxCompanion.insert(
             id: id,
@@ -7430,6 +7538,7 @@ class $$SyncOutboxTableTableManager extends RootTableManager<
             payloadJson: payloadJson,
             createdAt: createdAt,
             attempts: attempts,
+            ownerUid: ownerUid,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (

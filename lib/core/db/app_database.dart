@@ -129,6 +129,7 @@ class SyncMap extends Table {
   IntColumn get localId => integer()();
   IntColumn get updatedAt => integer().withDefault(const Constant(0))();
   BoolColumn get deleted => boolean().withDefault(const Constant(false))();
+  TextColumn get contentHash => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {syncId};
@@ -142,6 +143,7 @@ class SyncOutbox extends Table {
   TextColumn get payloadJson => text()();
   IntColumn get createdAt => integer()();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
+  TextColumn get ownerUid => text().nullable()();
 }
 
 @DriftDatabase(tables: [
@@ -176,7 +178,7 @@ class AppDatabase extends _$AppDatabase {
   PlayerDao get playerDao => PlayerDao(this);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -193,6 +195,10 @@ class AppDatabase extends _$AppDatabase {
             await migrator.addColumn(players, players.linkedUid);
             await migrator.addColumn(players, players.linkedUsername);
             await migrator.addColumn(players, players.linkedCode);
+          }
+          if (from >= 6 && from < 9) {
+            await migrator.addColumn(syncMap, syncMap.contentHash);
+            await migrator.addColumn(syncOutbox, syncOutbox.ownerUid);
           }
           if (from < 8) {
             // Eski fixture/kısmi DB'lerde tablo olmayabilir; gerçek

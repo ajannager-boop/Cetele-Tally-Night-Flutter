@@ -33,6 +33,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       body: BrandBackground(
         child: SafeArea(
           top: false,
+          minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -137,7 +138,7 @@ class _HistoryCard extends StatelessWidget {
     final moment = DateTime.fromMillisecondsSinceEpoch(finishedAt);
     final material = MaterialLocalizations.of(context);
     final date =
-        '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment), alwaysUse24HourFormat: true)}';
+        '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment))}';
     final names = entry.snapshot.playersSeatOrder
         .map((player) => player.fullName)
         .join(', ');

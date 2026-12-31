@@ -188,7 +188,10 @@ class _Okey101PanelState extends State<Okey101Panel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l.okeyFinisherTitle,
-            style: Theme.of(context).textTheme.titleSmall),
+            style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -212,7 +215,10 @@ class _Okey101PanelState extends State<Okey101Panel> {
         if (_finisherId != null) ...[
           const SizedBox(height: 12),
           Text(l.okey101FinishTypeTitle,
-              style: Theme.of(context).textTheme.titleSmall),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -229,7 +235,6 @@ class _Okey101PanelState extends State<Okey101Panel> {
         ],
         const SizedBox(height: 12),
         for (final p in widget.players) _playerRow(p, preview),
-        const Divider(),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(

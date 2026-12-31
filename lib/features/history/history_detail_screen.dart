@@ -63,6 +63,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
       body: BrandBackground(
         child: SafeArea(
           top: false,
+          minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -103,10 +104,10 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     final moment = DateTime.fromMillisecondsSinceEpoch(finishedAt);
     final material = MaterialLocalizations.of(context);
     final date =
-        '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment), alwaysUse24HourFormat: true)}';
+        '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment))}';
     String auditDate(int millis) {
       final m = DateTime.fromMillisecondsSinceEpoch(millis);
-      return '${material.formatMediumDate(m)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(m), alwaysUse24HourFormat: true)}';
+      return '${material.formatMediumDate(m)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(m))}';
     }
 
     final scored = snap.scoredRounds;
@@ -227,7 +228,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     for (final player in players) {
       if (player.id == playerId) return player.fullName;
     }
-    return '?';
+    return '#$playerId';
   }
 
   Widget _roundCard(SessionSnapshot snap, SessionRoundSnapshot round,
@@ -257,7 +258,8 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            TextButton.icon(
+            if (round.scoresByPlayerId.isNotEmpty)
+              TextButton.icon(
               onPressed: () => _editRound(snap, round),
               icon: const Icon(Icons.edit_rounded, size: 16),
               label: Text(l10n.historyEditTitle),
@@ -270,9 +272,6 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
                   Text(l10n.kingMadeResult, style: theme.textTheme.bodySmall),
             ),
           for (final player in players)
-            if ((round.scoresByPlayerId[player.id] ?? 0) != 0 ||
-                (penaltyByPlayer[player.id] ?? 0) != 0 ||
-                round.scoresByPlayerId.containsKey(player.id))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(children: [

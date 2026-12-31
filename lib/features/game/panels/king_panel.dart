@@ -302,12 +302,14 @@ class _KingPanelState extends State<KingPanel> {
             ),
           ),
           const SizedBox(height: 12),
-        ] else
-          Text(_sectionLabel(section.key),
-              style: Theme.of(context).textTheme.titleSmall),
+        ],
+        // Sabit modda bölüm adı başlıkta (Android); panelde tekrar yok.
         if (section.key == KingEngine.koz.key) ...[
           const SizedBox(height: 8),
-          Text(l.kingTrumpTitle, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.kingTrumpTitle, style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -353,7 +355,10 @@ class _KingPanelState extends State<KingPanel> {
         ],
         if (section.kind == KingKind.selectOne) ...[
           Text(l.kingRifkiSelect,
-              style: Theme.of(context).textTheme.titleSmall),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           _playerChips(
               _rifkiSelectedId, (id) => setState(() => _rifkiSelectedId = id)),
@@ -365,12 +370,18 @@ class _KingPanelState extends State<KingPanel> {
           ],
         ],
         if (section.kind == KingKind.selectTwo) ...[
-          Text(l.kingSoniki12, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.kingSoniki12, style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           _playerChips(
               _sonIkiTwelfthId, (id) => setState(() => _sonIkiTwelfthId = id)),
           const SizedBox(height: 12),
-          Text(l.kingSoniki13, style: Theme.of(context).textTheme.titleSmall),
+          Text(l.kingSoniki13, style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           _playerChips(_sonIkiThirteenthId,
               (id) => setState(() => _sonIkiThirteenthId = id)),

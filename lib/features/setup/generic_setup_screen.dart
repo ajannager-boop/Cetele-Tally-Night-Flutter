@@ -69,6 +69,8 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       int.tryParse(_config[key] ?? '') ?? fallback;
 
   void _set(String key, String value) {
+    // Android: Tavla "Özel" hazır ayarı tıklanamaz (yalnız gösterge).
+    if (key == 'tavlaPreset' && value == 'custom') return;
     setState(() {
       _config = {..._config, key: value};
       _normalizeAfterChange(key);
@@ -361,6 +363,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         body: BrandBackground(
           child: SafeArea(
             top: false,
+            minimum: const EdgeInsets.only(top: 64),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 840),
@@ -382,7 +385,11 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            _bottomInfo(l10n, selectedCount),
+                            _bottomInfo(l10n, selectedCount,
+                                startValid: startValid),
+                            key: _step == 1 && !startValid
+                                ? const ValueKey('setup-incompatible-mode')
+                                : null,
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium
@@ -442,7 +449,9 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     );
   }
 
-  String _bottomInfo(AppLocalizations l10n, int count) {
+  String _bottomInfo(AppLocalizations l10n, int count,
+      {bool startValid = true}) {
+    if (_step == 1 && !startValid) return l10n.setupIncompatibleMode;
     if (_step == 1) {
       final minP = GameDefinitions.minPlayers(widget.type, _config);
       final maxP = GameDefinitions.maxPlayers(widget.type, _config);
@@ -558,7 +567,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
 
   Widget _optionsStep(AppLocalizations l10n, bool startValid) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       children: [
         Text(
           l10n.genericSetupTitle,
@@ -570,7 +579,9 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         const SizedBox(height: 12),
         const SizedBox(height: 16),
         ..._gameOptions(l10n),
-        if (!_isCustomDefinition && _pointSettings(l10n).isNotEmpty) ...[
+        if (!_isCustomDefinition &&
+            widget.type != GameType.batak &&
+            _pointSettings(l10n).isNotEmpty) ...[
           const SizedBox(height: 16),
           _PointsSettingsSection(
             title: l10n.pointsSettingsTitle,
@@ -592,14 +603,6 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
           sharing: _sharing,
           onChanged: (value) => setState(() => _sharing = value),
         ),
-        if (!startValid) ...[
-          const SizedBox(height: 12),
-          Text(
-            l10n.setupIncompatibleMode,
-            key: const ValueKey('setup-incompatible-mode'),
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        ],
       ],
     );
   }
@@ -749,6 +752,13 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
             ('off', l10n.kutOff),
             ('on', l10n.kutOn),
           ]),
+      ],
+      if (_pointSettings(l10n).isNotEmpty) ...[
+        _PointsSettingsSection(
+          title: l10n.pointsSettingsTitle,
+          children: _pointSettings(l10n),
+        ),
+        const SizedBox(height: 16),
       ],
       ..._endOptions(l10n,
           targetValues: _batakTargetValues(),
@@ -935,7 +945,11 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: Theme.of(context).textTheme.titleSmall),
+          Text(label,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

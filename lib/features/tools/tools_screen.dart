@@ -176,6 +176,7 @@ class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
       body: BrandBackground(
         child: SafeArea(
           top: false,
+          minimum: const EdgeInsets.only(top: 64),
           child: AdaptiveContent(
             maxWidth: Adaptive.gridMaxWidth,
             child: ListView(

@@ -505,6 +505,26 @@ class SessionRepository {
     return result;
   }
 
+  Stream<List<ActiveSessionSummary>> watchActiveSummaries(
+      {int limit = 10}) async* {
+    yield await loadActiveSummaries(limit: limit);
+    await for (final _ in _db.tableUpdates(TableUpdateQuery.onAllTables(
+        [_db.gameSessions, _db.sessionPlayers, _db.rounds, _db.players]))) {
+      yield await loadActiveSummaries(limit: limit);
+    }
+  }
+
+  Stream<void> watchSessionDataChanges() => _db
+      .tableUpdates(TableUpdateQuery.onAllTables([
+        _db.gameSessions,
+        _db.sessionPlayers,
+        _db.rounds,
+        _db.scoreEntries,
+        _db.penaltyEntries,
+        _db.players,
+      ]))
+      .map((_) {});
+
   Future<List<GameSession>> loadFinishedSessions() =>
       (_db.select(_db.gameSessions)
             ..where((row) => row.status.equals('FINISHED'))

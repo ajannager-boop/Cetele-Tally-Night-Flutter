@@ -584,13 +584,13 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       };
 
   String _kingSectionLabel(AppLocalizations l, String key) => switch (key) {
-        'el' => l.sectionEl,
-        'kupa' => l.sectionKupa,
-        'erkek' => l.sectionErkek,
-        'kiz' => l.sectionKiz,
-        'rifki' => l.sectionRifki,
-        'soniki' => l.sectionSonIki,
-        _ => l.sectionKoz,
+        'el' => l.kingSectionEl,
+        'kupa' => l.kingSectionKupa,
+        'erkek' => l.kingSectionErkek,
+        'kiz' => l.kingSectionKiz,
+        'rifki' => l.kingSectionRifki,
+        'soniki' => l.kingSectionSoniki,
+        _ => l.kingSectionKoz,
       };
 
   /// El başlığı (Android HandHeader): King seçimli modda seçen + oyuncu
@@ -710,7 +710,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                 ],
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 decoration: InputDecoration(
-                  labelText: l.manualScore,
+                  labelText: l.genericScoreHint,
                   isDense: true,
                 ),
                 validator: (v) {
@@ -734,7 +734,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                 for (final pen in quick) ...[
                   BrandChip(
                     label:
-                        '${pen.label} (${pen.points > 0 ? '+' : ''}${pen.points})',
+                        '${pen.label} (${pen.points})',
                     selected: false,
                     kind: BrandChipKind.player,
                     onSelected: () => setState(() =>
@@ -1147,7 +1147,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           onBack: () => _confirmExit(l10n),
         ),
         body: BrandBackground(
-          child: SafeArea(top: false, child: _buildBody(snap, l10n)),
+          child: SafeArea(top: false, minimum: const EdgeInsets.only(top: 64), child: _buildBody(snap, l10n)),
         ),
       ),
     );
@@ -1156,7 +1156,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   Widget _stateScaffold(AppLocalizations l, Widget body) => Scaffold(
         extendBodyBehindAppBar: true,
         appBar: BrandAppBar(title: l.homeTitle, backTooltip: l.commonBack),
-        body: BrandBackground(child: SafeArea(top: false, child: body)),
+        body: BrandBackground(child: SafeArea(top: false, minimum: const EdgeInsets.only(top: 64), child: body)),
       );
 
   Widget _loadingBody(AppLocalizations l) =>

@@ -417,6 +417,6 @@ class AppPage extends StatelessWidget {
         extendBodyBehindAppBar: true,
         appBar: BrandAppBar(title: title),
         floatingActionButton: floatingActionButton,
-        body: BrandBackground(child: SafeArea(top: false, child: child)),
+        body: BrandBackground(child: SafeArea(top: false, minimum: const EdgeInsets.only(top: 64), child: child)),
       );
 }

@@ -28,6 +28,7 @@ class StatisticsScreen extends ConsumerWidget {
       body: BrandBackground(
         child: SafeArea(
           top: false,
+          minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
@@ -121,7 +122,9 @@ class _StatisticsBody extends StatelessWidget {
                   Text(
                     l10n.statsByGameFormat(
                         gameNameOf(l10n, line.type),
-                        line.average.toStringAsFixed(1),
+                        (Localizations.localeOf(context).languageCode == 'tr'
+                            ? line.average.toStringAsFixed(1).replaceAll('.', ',')
+                            : line.average.toStringAsFixed(1)),
                         line.best,
                         line.worst,
                         line.games),
