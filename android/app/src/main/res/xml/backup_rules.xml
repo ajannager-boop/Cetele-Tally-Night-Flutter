@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 ve öncesi Auto Backup: yalnız oyun verisi + ayarlar.
+     Hesap oturum belirteçleri include listesinde olmadığı için yedeklenmez. -->
+<full-backup-content>
+    <include domain="file" path="cetele.sqlite" />
+    <include domain="sharedpref" path="FlutterSharedPreferences.xml" />
+</full-backup-content>

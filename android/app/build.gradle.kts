@@ -32,7 +32,7 @@ android {
         applicationId = "com.nagerlabs.cetele"
         minSdk = 24
         targetSdk = 37
-        // Sürüm pubspec.yaml'daki version alanından gelir (1.0.2+N).
+        // Sürüm pubspec.yaml'daki version alanından gelir (örn. 1.1.0+4).
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
