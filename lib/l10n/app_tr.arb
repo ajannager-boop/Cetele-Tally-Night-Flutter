@@ -171,7 +171,7 @@
   "kutFinishNow": "Şimdi bitir",
   "kutNextRound": "Sonraki Oyun",
   "kutEditScores": "Skoru Düzenle",
-  "kutInvalidScores": "Tüm alanlar geçerli değil.",
+  "kutInvalidScores": "Bazı alanlar geçerli değil.",
   "kutNoTasks": "Kullanılabilir görev yok.",
   "kutSeriesName1": "Masa Standardı",
   "kutSeriesName2": "Hızlı 5",
@@ -1159,7 +1159,7 @@
   "feedbackSentSub": "Geri bildiriminiz için teşekkürler.",
   "feedbackSendViaEmail": "E-posta ile gönder",
   "feedbackRetry": "Tekrar dene",
-  "feedbackPrivacyNote": "Gizlilik: Gönder'e dokunduğunuzda adınız (yazdıysanız), mesajınız ve cihaz bilgisi (uygulama sürümü, Android sürümü, cihaz modeli, dil) bize iletilir. Oyun verileriniz cihazınızda kalır, gönderilmez.",
+  "feedbackPrivacyNote": "Gizlilik: Gönder'e dokunduğunuzda adınız (yazdıysanız), mesajınız ve cihaz bilgisi (uygulama sürümü, platform sürümü, cihaz modeli, dil) bize iletilir. Oyun verileriniz cihazınızda kalır, gönderilmez.",
   "commonUndo": "Geri Al",
   "genericUndoSavedHand": "Son Eli Geri Al",
   "undoConfirmMessage": "Son kaydedilen el silinecek. Emin misiniz?",
@@ -1554,7 +1554,7 @@
       }
     }
   },
-  "statsByGameFormat": "{arg1}: ort. {arg2} · en iyi {arg3} · en kötü {arg4} ({arg5} maç)",
+  "statsByGameFormat": "{arg1}: ort. {arg2} · en iyi {arg3} · en kötü {arg4} ({arg5} oyun)",
   "@statsByGameFormat": {
     "placeholders": {
       "arg1": {

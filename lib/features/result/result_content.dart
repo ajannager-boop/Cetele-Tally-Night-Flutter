@@ -31,17 +31,18 @@ class ResultContent extends StatelessWidget {
     final ids = players.map((player) => player.id).toList();
     final winners = GameDefinitions.winners(type, config, ids, totals);
     final teams = GameDefinitions.isTeams(type, config) && ids.length == 4;
-    final tied = winners.isEmpty ||
-        (teams ? winners.length == ids.length : winners.length > 1);
+    final tied = GameDefinitions.isTie(type, config, ids, totals);
     final offset = GameDefinitions.startOffset(type, config);
     final displayed = GameDefinitions.displayedTotals(type, config, totals);
     final teamTotals = teams
-        ? GameDefinitions.teamTotals(ids, totals).map((k, v) => MapEntry(
-            k,
-            v +
-                (type == GameType.okeyClassic && config['teamScoring'] == 'team'
-                    ? offset
-                    : 0)))
+        ? GameDefinitions.teamScores(type, config, ids, totals).map((k, v) =>
+            MapEntry(
+                k,
+                v +
+                    (type == GameType.okeyClassic &&
+                            config['teamScoring'] == 'team'
+                        ? offset
+                        : 0)))
         : const <int, int>{};
     final kingMade = type == GameType.king &&
         config.containsKey(GameDefinitions.keyKingMadeWinner);
@@ -197,7 +198,7 @@ class ResultContent extends StatelessWidget {
   String shareText(AppLocalizations l10n) {
     final ids = players.map((player) => player.id).toList();
     final winners = GameDefinitions.winners(type, config, ids, totals);
-    final isTie = winners.length != 1;
+    final isTie = GameDefinitions.isTie(type, config, ids, totals);
     final names = players
         .where((p) => winners.contains(p.id))
         .map((p) => p.fullName)

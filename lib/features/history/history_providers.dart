@@ -31,17 +31,18 @@ class FinishedSessionEntry {
 }
 
 final finishedSessionsProvider =
-    StreamProvider<List<FinishedSessionEntry>>((ref) async* {
+    StreamProvider.autoDispose<List<FinishedSessionEntry>>((ref) async* {
   final repo = ref.watch(sessionRepositoryProvider);
   Future<List<FinishedSessionEntry>> load() async {
     final sessions = await repo.loadFinishedSessions();
-    final entries = <FinishedSessionEntry>[];
-    for (final session in sessions) {
-      final snapshot = await repo.loadSnapshot(session.id);
-      if (snapshot == null) continue;
-      entries.add(FinishedSessionEntry(session: session, snapshot: snapshot));
-    }
-    return entries;
+    // Paralel snapshot: sıralı N+1 yerine toplu bekleme.
+    final snapshots = await Future.wait(
+        sessions.map((session) => repo.loadSnapshot(session.id)));
+    return [
+      for (var i = 0; i < sessions.length; i++)
+        if (snapshots[i] != null)
+          FinishedSessionEntry(session: sessions[i], snapshot: snapshots[i]!),
+    ];
   }
 
   yield await load();
@@ -51,6 +52,6 @@ final finishedSessionsProvider =
 });
 
 final historyAuditLogsProvider =
-    FutureProvider.family<List<AuditLog>, int>((ref, sessionId) {
+    FutureProvider.autoDispose.family<List<AuditLog>, int>((ref, sessionId) {
   return ref.watch(sessionRepositoryProvider).auditLogsForSession(sessionId);
 });

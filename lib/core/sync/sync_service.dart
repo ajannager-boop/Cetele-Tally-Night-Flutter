@@ -191,6 +191,21 @@ Future<void> _resolveFirstSync(
   }
 }
 
+/// Yedek import sonrası senkron kimliği sıfırlanır: import syncMap'i
+/// sildiğinden eski kayıtlar yeni kimlik alır; resolved bayrağı kalırsa
+/// sessiz merge her şeyi çiftler. Bayrak kalkınca ilk senkron seçimi
+/// (birleştir/indir/yükle) yeniden sorulur.
+Future<void> resetSyncIdentityAfterImport(SharedPreferences prefs) async {
+  for (final key in prefs.getKeys().toList()) {
+    if (key.startsWith('sync_first_resolved_') ||
+        key.startsWith('shared_mirror_sent_') ||
+        key.startsWith('shared_round_ids_') ||
+        key.startsWith('shared_summary_')) {
+      await prefs.remove(key);
+    }
+  }
+}
+
 /// Hesap silmede bulut ağacını gerçekten siler (§2.2 adım 2).
 class FirestoreCloudDataDeleter implements CloudDataDeleter {
   FirestoreCloudDataDeleter([SyncGateway? gateway])

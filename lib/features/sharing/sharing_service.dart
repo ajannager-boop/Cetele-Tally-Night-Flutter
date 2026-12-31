@@ -256,11 +256,12 @@ class SharingService {
 
     final syncId = await _engine.ensureSyncId(SyncEntity.session, sessionId);
     if (!session.sharingEnabled) {
-      if (_prefs.getBool(_mirrorSentKey(syncId)) ?? false) {
-        await _enqueueTombstone(syncId, user.uid, snap: snap);
-        if (await _flush(user.uid)) {
-          await _prefs.setBool(_mirrorSentKey(syncId), false);
-        }
+      // İşaret bu cihaza özgüdür; oyun başka cihazda paylaşıldıysa
+      // işaret yoktur ama ayna canlıdır. Tombstone koşulsuz gönderilir
+      // (ayna yoksa zararsız, idempotent).
+      await _enqueueTombstone(syncId, user.uid, snap: snap);
+      if (await _flush(user.uid)) {
+        await _prefs.setBool(_mirrorSentKey(syncId), false);
       }
       return;
     }
@@ -584,10 +585,27 @@ class SharingService {
     if (user == null || user.uid != ownerUid) return;
     final syncId = await sessionSyncId(sessionId);
     if (syncId == null) return;
-    if (!(_prefs.getBool(_mirrorSentKey(syncId)) ?? false)) return;
+    // Koşulsuz: ayna başka cihazdan gönderilmiş olabilir.
     await _enqueueTombstone(syncId, ownerUid);
     if (await _flush(ownerUid)) {
       await _prefs.setBool(_mirrorSentKey(syncId), false);
+    }
+  }
+
+  /// Yedek import öncesi: paylaşılan tüm oyunların aynasını geri al
+  /// (import senkron kimliğini koparır, eski ayna yetim kalmasın).
+  Future<void> withdrawAllSharing() async {
+    final sessions = await (_db.select(_db.gameSessions)
+          ..where((s) => s.sharingEnabled.equals(true)))
+        .get();
+    for (final session in sessions) {
+      final owner = session.sharedOwnerUid;
+      if (owner == null) continue;
+      try {
+        await withdrawDeleted(session.id, owner);
+      } catch (e) {
+        debugPrint('Çetele ayna geri alma hatası: $e');
+      }
     }
   }
 

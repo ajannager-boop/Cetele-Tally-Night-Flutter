@@ -9,7 +9,8 @@ import '../../l10n/generated/app_localizations.dart';
 import '../history/history_providers.dart';
 import 'statistics_calculator.dart';
 
-final statisticsProvider = FutureProvider<StatisticsSummary>((ref) async {
+final statisticsProvider =
+    FutureProvider.autoDispose<StatisticsSummary>((ref) async {
   final entries = await ref.watch(finishedSessionsProvider.future);
   return computeStatistics(entries);
 });
@@ -158,13 +159,20 @@ class _StatRow extends StatelessWidget {
     final theme = Theme.of(context);
     final gold = theme.brightness == Brightness.dark
         ? BrandColors.gold
-        : const Color(0xFF8F6B14);
+        : const Color(0xFF75560E);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-        Text(value, style: TextStyle(fontWeight: FontWeight.bold, color: gold)),
+        Flexible(
+          child: Text(label,
+              style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(value,
+              textAlign: TextAlign.end,
+              style: TextStyle(fontWeight: FontWeight.bold, color: gold)),
+        ),
       ],
     );
   }

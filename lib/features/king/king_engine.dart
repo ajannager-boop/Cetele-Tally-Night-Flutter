@@ -118,14 +118,17 @@ class KingEngine {
       counts.values.fold(0, (a, b) => a + b) == section.expectedTotal;
   static Map<int, int> scoresForRifki(int selectedPlayerId, List<int> ids,
           [int unitPoints = -320]) =>
-      {for (final id in ids) id: id == selectedPlayerId ? unitPoints : 0};
+      {
+        for (final id in ids)
+          id: id == selectedPlayerId ? unitPoints.clamp(-2000, 0).toInt() : 0
+      };
   static Map<int, int> scoresForSonIki(
           int twelfthId, int thirteenthId, List<int> ids,
           [int unitPoints = -180]) =>
       {
         for (final id in ids)
-          id: (id == twelfthId ? unitPoints : 0) +
-              (id == thirteenthId ? unitPoints : 0)
+          id: (id == twelfthId ? unitPoints.clamp(-1000, 0).toInt() : 0) +
+              (id == thirteenthId ? unitPoints.clamp(-1000, 0).toInt() : 0)
       };
   static bool kingMadeReached(
           KingSection section, Map<int, int> counts, int threshold) =>
@@ -157,27 +160,76 @@ class KingEngine {
   static List<KingSection> choiceAvailableSections(
       int selectorSeat, List<(int, String)> played, int handIndexZeroBased,
       {bool firstFourOnly = true}) {
+    // Yasal seçimler: kendi ceza hakkı (3) ve koz hakkı (2), aynı ceza
+    // tekrarı yok, her ceza en çok 2 kez. Ayrıca seçim, kalan ellerin
+    // kurallara uygun tamamlanabilmesini bozmamalı (yoksa ileride
+    // kilitlenme/fallback kaçınılmaz olur).
+    final legal =
+        _legalSections(selectorSeat, played, handIndexZeroBased, firstFourOnly);
+    final feasible = legal
+        .where((section) => _canComplete(
+            [...played, (selectorSeat, section.key)],
+            handIndexZeroBased + 1,
+            firstFourOnly))
+        .toList();
+    if (feasible.isNotEmpty) return feasible;
+    if (legal.isNotEmpty) return legal;
+    // Yalnız tutarsız eski oturum: en az oynanmış cezaya düş.
     final ownPenalties = played
         .where((p) => p.$1 == selectorSeat && p.$2 != koz.key)
         .map((p) => p.$2)
         .toSet();
     final counts = penaltyPlayCounts(played);
-    final availablePenalties = penaltySections
-        .where((s) =>
-            !ownPenalties.contains(s.key) &&
-            (counts[s.key] ?? 0) < maxPenaltyPlays)
-        .toList();
-    final kozLeft =
-        played.where((p) => p.$1 == selectorSeat && p.$2 == koz.key).length < 2;
-    final kozAllowed = kozLeft && (!firstFourOnly || handIndexZeroBased >= 4);
-    final available = [...availablePenalties, if (kozAllowed) koz];
-    if (available.isNotEmpty) return available;
-    if (kozLeft) return [koz];
     final fallback = penaltySections
         .where((s) => !ownPenalties.contains(s.key))
         .toList()
       ..sort((a, b) => (counts[a.key] ?? 0).compareTo(counts[b.key] ?? 0));
     return fallback.isEmpty ? penaltySections : fallback;
+  }
+
+  static List<KingSection> _legalSections(int selectorSeat,
+      List<(int, String)> played, int handIndexZeroBased, bool firstFourOnly) {
+    final ownPenalties = played
+        .where((p) => p.$1 == selectorSeat && p.$2 != koz.key)
+        .map((p) => p.$2)
+        .toSet();
+    final counts = penaltyPlayCounts(played);
+    final penalties = ownPenalties.length >= 3
+        ? const <KingSection>[]
+        : penaltySections
+            .where((s) =>
+                !ownPenalties.contains(s.key) &&
+                (counts[s.key] ?? 0) < maxPenaltyPlays)
+            .toList();
+    final kozLeft =
+        played.where((p) => p.$1 == selectorSeat && p.$2 == koz.key).length < 2;
+    final kozAllowed = kozLeft && (!firstFourOnly || handIndexZeroBased >= 4);
+    return [...penalties, if (kozAllowed) koz];
+  }
+
+  /// Kalan eller (20'ye kadar) haklar aşılmadan tamamlanabiliyor mu?
+  /// Seçici koltuk her el bir ilerler (King 4 oyuncu).
+  static bool _canComplete(
+      List<(int, String)> played, int nextHand, bool firstFourOnly) {
+    if (nextHand >= 20) return true;
+    final memo = <String, bool>{};
+    bool dfs(List<(int, String)> state, int hand) {
+      if (hand >= 20) return true;
+      final key = '$hand|${state.map((p) => '${p.$1}:${p.$2}').join(',')}';
+      final cached = memo[key];
+      if (cached != null) return cached;
+      final seat = hand % 4;
+      var ok = false;
+      for (final section in _legalSections(seat, state, hand, firstFourOnly)) {
+        if (dfs([...state, (seat, section.key)], hand + 1)) {
+          ok = true;
+          break;
+        }
+      }
+      return memo[key] = ok;
+    }
+
+    return dfs(played, nextHand);
   }
 
   static KingStatus statusFor(int total, String? rule) => total >= 0

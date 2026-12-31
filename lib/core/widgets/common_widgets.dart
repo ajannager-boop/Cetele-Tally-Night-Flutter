@@ -67,11 +67,15 @@ class PlayerAvatar extends StatelessWidget {
         border: Border.all(color: Colors.white.withValues(alpha: .20)),
       ),
       child: ExcludeSemantics(
-        child: Text(label,
-            style: TextStyle(
-                color: BrandColors.cream,
-                fontWeight: FontWeight.w700,
-                fontSize: (radius * 2 / 3).clamp(10, 28))),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label,
+              maxLines: 1,
+              style: TextStyle(
+                  color: BrandColors.cream,
+                  fontWeight: FontWeight.w700,
+                  fontSize: (radius * 2 / 3).clamp(10, 28))),
+        ),
       ),
     );
   }

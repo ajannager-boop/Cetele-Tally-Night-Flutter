@@ -343,7 +343,18 @@ abstract final class BackupManager {
         members.length > 120000 ||
         rounds.length > 200000 ||
         scores.length > 1000000 ||
-        penalties.length > 1000000) {
+        penalties.length > 1000000 ||
+        audit.length > 1000000 ||
+        series.length > 10000 ||
+        games.length > 10000) {
+      return false;
+    }
+    // Durum/bitiş tutarlılığı.
+    if (sessions.any((row) =>
+        (_requiredString(row, 'status') == 'FINISHED' &&
+            row['finishedAt'] == null) ||
+        (_requiredString(row, 'status') == 'ACTIVE' &&
+            row['finishedAt'] != null))) {
       return false;
     }
     if (series.any((row) =>
@@ -510,9 +521,7 @@ abstract final class BackupManager {
 
   static int _optionalInt(Map<String, dynamic> row, String key, int fallback) {
     if (!row.containsKey(key) || row[key] == null) return fallback;
-    final value = row[key];
-    if (value is! int) throw FormatException('Expected integer: $key');
-    return value;
+    return _requiredIntDynamic(row, key);
   }
 
   static bool _optionalBool(

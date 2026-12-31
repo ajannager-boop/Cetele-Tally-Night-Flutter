@@ -638,7 +638,7 @@ abstract class AppLocalizations {
   /// No description provided for @sectionEl.
   ///
   /// In en, this message translates to:
-  /// **'El'**
+  /// **'Tricks'**
   String get sectionEl;
 
   /// No description provided for @sectionKupa.
@@ -4833,7 +4833,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackPrivacyNote.
   ///
   /// In en, this message translates to:
-  /// **'Privacy: When you tap Send, your name (if provided), your message and device info (app version, Android version, device model, language) are sent to us. Your game data stays on your device and is not sent.'**
+  /// **'Privacy: When you tap Send, your name (if provided), your message and device info (app version, platform version, device model, language) are sent to us. Your game data stays on your device and is not sent.'**
   String get feedbackPrivacyNote;
 
   /// No description provided for @commonUndo.

@@ -937,7 +937,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     final high = GameDefinitions.winnerHighest(type, config);
     final units = <(String, int)>[
       if (GameDefinitions.isTeams(type, config) && players.length == 4)
-        for (final entry in GameDefinitions.teamTotals(
+        for (final entry in GameDefinitions.teamScores(type, config,
                 players.map((p) => p.id).toList(), snap.totalsByPlayerId)
             .entries)
           (l.teamLabel(entry.key + 1), entry.value)
@@ -973,7 +973,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         GameDefinitions.displayedTotals(type, config, snap.totalsByPlayerId);
     final teams = GameDefinitions.isTeams(type, config) && players.length == 4;
     final teamTotals = teams
-        ? GameDefinitions.teamTotals(
+        ? GameDefinitions.teamScores(type, config,
                 players.map((p) => p.id).toList(), snap.totalsByPlayerId)
             .map((team, value) => MapEntry(
                 team,

@@ -20,6 +20,7 @@ import '../account/account_screen.dart';
 import '../account/account_service.dart';
 import '../feedback/feedback_screen.dart';
 import '../history/history_providers.dart';
+import '../sharing/sharing_service.dart';
 import '../statistics/statistics_screen.dart';
 
 final appVersionProvider = FutureProvider<String?>((ref) async {
@@ -127,10 +128,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       );
       if (confirmed != true || !mounted) return;
+      // Import senkron kimliğini koparır: önce aynaları geri al,
+      // sonra ilk-senkron seçimini yeniden sorulacak duruma getir.
+      await ref.read(sharingServiceProvider).withdrawAllSharing();
+      if (!mounted) return;
       final ok = await BackupManager.importDocument(
           ref.read(appDatabaseProvider), document);
       if (!mounted) return;
       if (ok) {
+        await resetSyncIdentityAfterImport(ref.read(sharedPreferencesProvider));
         ref.invalidate(finishedSessionsProvider);
         ref.invalidate(statisticsProvider);
         setState(() => _backupMessage = l10n.backupImportDone);

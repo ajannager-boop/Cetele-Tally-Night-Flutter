@@ -554,7 +554,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kutEditScores => 'Skoru Düzenle';
 
   @override
-  String get kutInvalidScores => 'Tüm alanlar geçerli değil.';
+  String get kutInvalidScores => 'Bazı alanlar geçerli değil.';
 
   @override
   String get kutNoTasks => 'Kullanılabilir görev yok.';
@@ -2575,7 +2575,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get feedbackPrivacyNote =>
-      'Gizlilik: Gönder\'e dokunduğunuzda adınız (yazdıysanız), mesajınız ve cihaz bilgisi (uygulama sürümü, Android sürümü, cihaz modeli, dil) bize iletilir. Oyun verileriniz cihazınızda kalır, gönderilmez.';
+      'Gizlilik: Gönder\'e dokunduğunuzda adınız (yazdıysanız), mesajınız ve cihaz bilgisi (uygulama sürümü, platform sürümü, cihaz modeli, dil) bize iletilir. Oyun verileriniz cihazınızda kalır, gönderilmez.';
 
   @override
   String get commonUndo => 'Geri Al';
@@ -3085,7 +3085,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String statsByGameFormat(
       String arg1, String arg2, int arg3, int arg4, int arg5) {
-    return '$arg1: ort. $arg2 · en iyi $arg3 · en kötü $arg4 ($arg5 maç)';
+    return '$arg1: ort. $arg2 · en iyi $arg3 · en kötü $arg4 ($arg5 oyun)';
   }
 
   @override

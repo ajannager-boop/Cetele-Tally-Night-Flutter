@@ -567,9 +567,10 @@ class _KutPanelState extends State<KutPanel> {
         .map((p) => p.fullName)
         .firstOrNull;
     final bonusEnabled = widget.config['speakerBonus'] == 'true';
-    final bonusPoints =
-        int.tryParse(widget.config['speakerBonusPoints'] ?? '') ?? 50;
-    final islerPoints = int.tryParse(widget.config['islerPenalty'] ?? '') ?? 25;
+    final bonusPoints = KutEngine.resolveSpeakerBonusPoints(
+        int.tryParse(widget.config['speakerBonusPoints'] ?? ''));
+    final islerPoints = KutEngine.resolveIslerPenaltyPoints(
+        int.tryParse(widget.config['islerPenalty'] ?? ''));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

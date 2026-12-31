@@ -113,16 +113,22 @@ void main() {
       );
       expect(winners, {1});
     });
-    test('Batak eşli hedef takım toplamıyla', () {
+    test('Batak eşli hedef taraf skoruyla (iki kat saymaz)', () {
       const config = {'mode': 'esli', 'endMode': 'target', 'endValue': '100'};
-      // Tek oyuncu 90, takımı 110: hedef takımca aşıldı.
+      // Eşler taraf skorunun tamamını yazar: 90+20=110 iki kat sayım,
+      // hedef 100'e ulaşılmadı.
       expect(
         GameDefinitions.targetReached(
-            GameType.batak, config, const {1: 90, 2: 10, 3: 20, 4: 10},
+            GameType.batak, config, const {1: 90, 2: 10, 3: 90, 4: 10},
+            seatPlayerIds: const [1, 2, 3, 4]),
+        isFalse,
+      );
+      expect(
+        GameDefinitions.targetReached(
+            GameType.batak, config, const {1: 100, 2: 10, 3: 100, 4: 10},
             seatPlayerIds: const [1, 2, 3, 4]),
         isTrue,
       );
-      // Tek oyuncu 90 ama takımı 95: aşılmadı.
       expect(
         GameDefinitions.targetReached(
             GameType.batak, config, const {1: 90, 2: 60, 3: 5, 4: 10},
@@ -394,7 +400,7 @@ void main() {
   });
 
   test('ayna toplamı yalnız skorlu ellerden', () {
-    const snap = SessionSnapshot(
+    final snap = SessionSnapshot(
       session: GameSession(
         id: 1,
         gameType: 'KUT',

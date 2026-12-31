@@ -67,13 +67,24 @@ class SyncEngine {
   /// ilk senkronda UUID atanır (§3.2).
   String _hashOf(Map<String, Object?> data) {
     // Kararlı içerik özeti (FNV-1a); yerel düzenleme tespiti için.
-    final text = jsonEncode(data);
+    // Anahtar sırası kanonik: Firestore map sırası kurulum sırasından
+    // farklı olabilir, sıra farkı "değişti" sanılmamalı.
+    final text = jsonEncode(_canonical(data));
     var hash = 0x811c9dc5;
     for (final unit in text.codeUnits) {
       hash ^= unit;
       hash = (hash * 0x01000193) & 0xffffffff;
     }
     return hash.toRadixString(16);
+  }
+
+  static Object? _canonical(Object? value) {
+    if (value is Map) {
+      final keys = value.keys.map((k) => '$k').toList()..sort();
+      return {for (final k in keys) k: _canonical(value[k])};
+    }
+    if (value is List) return [for (final v in value) _canonical(v)];
+    return value;
   }
 
   Future<List<SyncRecord>> snapshotLocal() async {

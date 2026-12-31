@@ -21,7 +21,7 @@ class SessionRoundSnapshot {
 }
 
 class SessionSnapshot {
-  const SessionSnapshot({
+  SessionSnapshot({
     required this.session,
     required this.config,
     required this.playersSeatOrder,
@@ -37,25 +37,30 @@ class SessionSnapshot {
 
   // King Tek Başına "ignored" elinde skor yazılmaz; tur kingMade
   // meta'sıyla skorlu sayılır (Android ile aynı).
-  List<SessionRoundSnapshot> get scoredRounds => rounds.where((round) {
-        if (round.meta['kingMade'] == '1') return true;
-        if (round.scoresByPlayerId.isEmpty) return false;
-        // Kısmi skorlu Küt turu tamamlanmış el sayılmaz: tüm oyuncuların
-        // skoru yazılmadan tur açık kalır.
-        if (session.gameType == 'KUT' &&
-            round.scoresByPlayerId.length < playersSeatOrder.length) {
-          return false;
-        }
-        return true;
-      }).toList();
+  late final List<SessionRoundSnapshot> scoredRounds = rounds.where((round) {
+    if (round.meta['kingMade'] == '1') return true;
+    if (round.scoresByPlayerId.isEmpty) return false;
+    // Kısmi skorlu Küt turu tamamlanmış el sayılmaz: tüm oyuncuların
+    // skoru yazılmadan tur açık kalır.
+    if (session.gameType == 'KUT' &&
+        round.scoresByPlayerId.length < playersSeatOrder.length) {
+      return false;
+    }
+    return true;
+  }).toList();
 
   int get scoredRoundCount => scoredRounds.length;
 
   /// Yalnız skorlu ellerin toplamı: paylaşım aynası kısmi elin
   /// skorunu sızdırmaz, aynalanan ellerle tutarlıdır.
-  Map<int, int> get scoredTotalsByPlayerId => _totals(scoredRounds);
+  late final Map<int, int> scoredTotalsByPlayerId = _totals(scoredRounds);
 
-  Map<int, int> get totalsByPlayerId => _totals(rounds);
+  late final Map<int, int> totalsByPlayerId = _totals(rounds);
+
+  late final Map<int, int> _playerIdBySessionPlayerId = {
+    for (final entry in sessionPlayerIdByPlayerId.entries)
+      entry.value: entry.key,
+  };
 
   Map<int, int> _totals(List<SessionRoundSnapshot> source) {
     final totals = {for (final player in playersSeatOrder) player.id: 0};
@@ -64,10 +69,7 @@ class SessionSnapshot {
         totals[entry.key] = (totals[entry.key] ?? 0) + entry.value;
       }
       for (final penalty in round.penalties) {
-        final playerId = sessionPlayerIdByPlayerId.entries
-            .where((entry) => entry.value == penalty.sessionPlayerId)
-            .map((entry) => entry.key)
-            .firstOrNull;
+        final playerId = _playerIdBySessionPlayerId[penalty.sessionPlayerId];
         if (playerId != null) {
           totals[playerId] = (totals[playerId] ?? 0) + penalty.points;
         }
@@ -410,7 +412,12 @@ class SessionRepository {
           ..where((row) => row.sessionId.equals(sessionId))
           ..orderBy([(row) => OrderingTerm.asc(row.seatOrder)]))
         .get();
-    final allPlayers = await _db.select(_db.players).get();
+    final memberPlayerIds = members.map((m) => m.playerId).toList();
+    final allPlayers = memberPlayerIds.isEmpty
+        ? const <Player>[]
+        : await (_db.select(_db.players)
+              ..where((row) => row.id.isIn(memberPlayerIds)))
+            .get();
     final playersById = {for (final player in allPlayers) player.id: player};
     final players = <PlayerRecord>[];
     final mapping = <int, int>{};
@@ -446,23 +453,26 @@ class SessionRepository {
           ..where(_db.rounds.sessionId.equals(sessionId)))
         .get();
 
+    final playerIdByMember = {
+      for (final entry in mapping.entries) entry.value: entry.key,
+    };
+    final scoresByRound = <int, Map<int, int>>{};
+    for (final result in scoreEntries) {
+      final score = result.readTable(_db.scoreEntries);
+      final playerId = playerIdByMember[score.sessionPlayerId];
+      if (playerId != null) {
+        (scoresByRound[score.roundId] ??= {})[playerId] = score.points;
+      }
+    }
+    final penaltiesByRound = <int, List<PenaltyEntry>>{};
+    for (final result in penaltyEntries) {
+      final penalty = result.readTable(_db.penaltyEntries);
+      (penaltiesByRound[penalty.roundId] ??= []).add(penalty);
+    }
     final roundSnapshots = <SessionRoundSnapshot>[];
     for (final round in rounds) {
-      final scores = <int, int>{};
-      for (final result in scoreEntries) {
-        final score = result.readTable(_db.scoreEntries);
-        if (score.roundId == round.id) {
-          final playerId = mapping.entries
-              .where((entry) => entry.value == score.sessionPlayerId)
-              .map((entry) => entry.key)
-              .firstOrNull;
-          if (playerId != null) scores[playerId] = score.points;
-        }
-      }
-      final penalties = penaltyEntries
-          .map((result) => result.readTable(_db.penaltyEntries))
-          .where((penalty) => penalty.roundId == round.id)
-          .toList();
+      final scores = scoresByRound[round.id] ?? const <int, int>{};
+      final penalties = penaltiesByRound[round.id] ?? const <PenaltyEntry>[];
       roundSnapshots.add(SessionRoundSnapshot(
         id: round.id,
         roundIndex: round.roundIndex,

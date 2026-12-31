@@ -255,12 +255,11 @@ abstract final class GameDefinitions {
     final target = targetPoints(type, config);
     if (target <= 0 || totals.isEmpty) return false;
     // Android: hedef kontrolü görünen toplamlara bakar (başlangıç
-    // ofseti dahil), ham toplamlara değil. Eşli oyunda hedef takım
-    // toplamıyla ölçülür, tek oyuncuyla değil.
+    // ofseti dahil), ham toplamlara değil. Eşli Pişti/Batak'ta iki eş de
+    // taraf skorunun tamamını yazdığından takım toplamı iki kat sayar;
+    // hedef bireysel toplamla (taraf skoruyla) ölçülür.
     final displayed = displayedTotals(type, config, totals);
-    final values = isTeams(type, config) && seatPlayerIds.length == 4
-        ? teamTotals(seatPlayerIds, displayed).values
-        : displayed.values;
+    final values = displayed.values;
     final highest = values.reduce((a, b) => a > b ? a : b);
     return winnerHighest(type, config) ? highest >= target : highest > target;
   }
@@ -274,8 +273,10 @@ abstract final class GameDefinitions {
     final target = targetPoints(type, config);
     if (target <= 0 || seatPlayerIds.isEmpty) return false;
     final displayed = displayedTotals(type, config, totals);
+    // Hedefte beraberlik de bireysel birimde: eşli oyunda iki takımın
+    // taraf skorları eşitse (eş toplamları zaten eşit) beraberliktir.
     final values = isTeams(type, config) && seatPlayerIds.length == 4
-        ? teamTotals(seatPlayerIds, displayed).values.toList()
+        ? teamScores(type, config, seatPlayerIds, displayed).values.toList()
         : seatPlayerIds.map((id) => displayed[id] ?? 0).toList();
     if (values.isEmpty) return false;
     if (winnerHighest(type, config)) {
@@ -294,7 +295,8 @@ abstract final class GameDefinitions {
   /// (legacy behaviour, §4.4/§4.8).
   static int startOffset(GameType? type, Map<String, String> config) =>
       switch (type) {
-        GameType.custom => _readInt(config['start'], 0),
+        GameType.custom =>
+          _readInt(config['start'], 0).clamp(-1000000, 1000000),
         GameType.okeyClassic when config['endMode'] == 'race' =>
           _readInt(config['startPoints'], 0).clamp(0, 1000000),
         _ => 0,
@@ -459,6 +461,41 @@ abstract final class GameDefinitions {
             .where((entry) => teamOf(entry.$1) == 1)
             .fold(0, (sum, entry) => sum + (totals[entry.$2] ?? 0)),
       };
+
+  /// Gösterim/lider için takım skoru, hedef birimiyle aynı ölçekte.
+  /// Pişti eşlide ve Batak eşlide (takım savunma hesabında) iki eş de
+  /// taraf skorunun tamamını yazar: takım skoru eş toplamıdır, toplamı
+  /// değil. 101 eşlide ve Klasik takım hesabında toplam doğrudur.
+  static Map<int, int> teamScores(GameType type, Map<String, String> config,
+      List<int> seatPlayerIds, Map<int, int> totals) {
+    if (seatPlayerIds.length != 4) return teamTotals(seatPlayerIds, totals);
+    final sideScore = type == GameType.pisti ||
+        (type == GameType.batak && config['teamDefenderScoring'] == 'team');
+    if (!sideScore) return teamTotals(seatPlayerIds, totals);
+    return {
+      0: totals[seatPlayerIds[0]] ?? 0,
+      1: totals[seatPlayerIds[1]] ?? 0,
+    };
+  }
+
+  /// Sonuç beraberliği: 101 tekli oyunda kazanan kümesi kaybeden
+  /// dışındakilerdir; çok kazanan beraberlik değildir. Beraberlik,
+  /// kazanan kümesi boşsa veya en iyi değer paylaşılıyorsa vardır.
+  static bool isTie(GameType type, Map<String, String> config,
+      List<int> seatPlayerIds, Map<int, int> totals) {
+    if (seatPlayerIds.isEmpty) return false;
+    final winnerSet = winners(type, config, seatPlayerIds, totals);
+    if (winnerSet.isEmpty) return true;
+    if (isTeams(type, config) && seatPlayerIds.length == 4) {
+      return winnerSet.length == seatPlayerIds.length;
+    }
+    if (type == GameType.okey101) {
+      // Kaybeden sınırında eşitlik winners'ı boşaltır (yukarıda);
+      // dolu küme normal bitiştir.
+      return false;
+    }
+    return winnerSet.length > 1;
+  }
 
   static int _readInt(String? value, int fallback) =>
       int.tryParse(value ?? '') ?? fallback;

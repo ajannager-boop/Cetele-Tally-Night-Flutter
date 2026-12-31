@@ -292,7 +292,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copiedClipboard => 'Copied to clipboard';
 
   @override
-  String get sectionEl => 'El';
+  String get sectionEl => 'Tricks';
 
   @override
   String get sectionKupa => 'Cups';
@@ -2581,7 +2581,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedbackPrivacyNote =>
-      'Privacy: When you tap Send, your name (if provided), your message and device info (app version, Android version, device model, language) are sent to us. Your game data stays on your device and is not sent.';
+      'Privacy: When you tap Send, your name (if provided), your message and device info (app version, platform version, device model, language) are sent to us. Your game data stays on your device and is not sent.';
 
   @override
   String get commonUndo => 'Undo';

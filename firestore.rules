@@ -214,10 +214,13 @@ service cloud.firestore {
     // deterministiktir: {sessionSyncId}_{taggedUid}.
     function hasAcceptedTag(sessionId, ownerUid) {
       let tagPath = /databases/$(database)/documents/tags/$(sessionId + '_' + request.auth.uid);
+      // Blok mevcut erişimi de keser (iki yönde de).
       return exists(tagPath)
         && get(tagPath).data.status == 'accepted'
         && get(tagPath).data.ownerUid == ownerUid
-        && get(tagPath).data.taggedUid == request.auth.uid;
+        && get(tagPath).data.taggedUid == request.auth.uid
+        && !exists(/databases/$(database)/documents/blocks/$(ownerUid + '_' + request.auth.uid))
+        && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + ownerUid));
     }
 
     // Paylaşılan oyun aynası: yalnız sahip yazar (skor girişi tek
@@ -352,6 +355,9 @@ service cloud.firestore {
               && request.resource.data.status in ['accepted', 'rejected'])
             || (resource.data.status == 'accepted'
               && request.resource.data.status == 'removed'))
+        && (request.resource.data.status != 'accepted'
+            || (!exists(/databases/$(database)/documents/blocks/$(resource.data.ownerUid + '_' + request.auth.uid))
+                && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + resource.data.ownerUid))))
         && request.resource.data.updatedAt is number
         && request.resource.data.updatedAt >= resource.data.updatedAt;
       allow delete: if signedIn()
