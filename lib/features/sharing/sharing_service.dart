@@ -264,12 +264,21 @@ class SharingService {
 
     final syncId = await _engine.ensureSyncId(SyncEntity.session, sessionId);
     if (!session.sharingEnabled) {
-      // İşaret bu cihaza özgüdür; oyun başka cihazda paylaşıldıysa
-      // işaret yoktur ama ayna canlıdır. Tombstone koşulsuz gönderilir
-      // (ayna yoksa zararsız, idempotent).
+      // Tombstone yalnız daha önce paylaşılmış oyuna gider: sahip
+      // kilidi, gönderim işareti veya özet varsa ayna canlı olabilir
+      // (başka cihazda paylaşılmış oyun dahil; paylaşım durumu
+      // oturum kaydıyla senkronlanır). Hiç paylaşılmamış özel oyun
+      // her skor değişikliğinde sharedSessions belgesi yaratmaz ve
+      // geciken tombstone canlı aynayı ezme yarışı doğurmaz.
+      final wasShared = session.sharedOwnerUid != null ||
+          _prefs.getBool(_mirrorSentKey(syncId)) == true ||
+          _prefs.getBool(_mirrorDirtyKey(syncId)) == true ||
+          _prefs.getString(_summaryKey(syncId)) != null;
+      if (!wasShared) return;
       var flushed = false;
       for (var attempt = 0; attempt < 2 && !flushed; attempt++) {
-        await _enqueueTombstone(syncId, user.uid, snap: snap);
+        await _enqueueTombstone(syncId, user.uid,
+            snap: snap, sessionId: sessionId);
         flushed = await _flush(user.uid);
       }
       if (flushed) {
@@ -297,6 +306,12 @@ class SharingService {
     final ownerName =
         validOwnerHandle(profile?.displayLabel, profile?.username);
     final records = <SyncRecord>[];
+    // Oturum kaydı ayna ile aynı flush'ta taze damgayla gider:
+    // sharingEnabled bulutta hemen güncellenir, başka cihazın bayat
+    // sharingEnabled=false kaydı aynayı tombstone'a çeviremez.
+    final sessionRecord =
+        await _engine.sessionRecordFor(sessionId, updatedAt: _nowMs());
+    if (sessionRecord != null) records.add(sessionRecord);
     records.add(SyncRecord(
       syncId: syncId,
       entityType: SyncEntity.sharedSession,
@@ -364,6 +379,7 @@ class SharingService {
       await _prefs.setString(
         _summaryKey(syncId),
         jsonEncode({
+          'sessionId': sessionId,
           'gameType': session.gameType,
           'gameName': snap.config['name'],
           'ownerUid': user.uid,
@@ -566,6 +582,7 @@ class SharingService {
     String syncId,
     String ownerUid, {
     SessionSnapshot? snap,
+    int? sessionId,
   }) async {
     Map<String, Object?> summary = const {};
     final raw = _prefs.getString(_summaryKey(syncId));
@@ -613,6 +630,16 @@ class SharingService {
         },
       ),
     ], ownerUid: ownerUid);
+    // Geri alma oturum kaydına da taze damgayla işlenir: başka
+    // cihaz bayat sharingEnabled=true kaydıyla aynayı diriltemez.
+    if (sessionId != null) {
+      final sessionRecord =
+          await _engine.sessionRecordFor(sessionId, updatedAt: now);
+      if (sessionRecord != null &&
+          sessionRecord.data['sharingEnabled'] != true) {
+        await _engine.enqueue([sessionRecord], ownerUid: ownerUid);
+      }
+    }
     // mirrorSent işareti çağıran tarafta flush başarısıyla temizlenir.
   }
 
@@ -666,11 +693,24 @@ class SharingService {
     }
   }
 
-  /// Giriş sonrası paylaşımı açık tüm oyunları tazeler (duraklatılmış
-  /// paylaşım kaldığı yerden sürer, §5.4). [onlyDirty] ile yalnız
-  /// gönderimi doğrulanmamış aynalar (final/tombstone dahil)
-  /// yeniden denenir; uygulama öne gelince çağrılır.
-  Future<void> refreshAllSharing({bool onlyDirty = false}) async {
+  DateTime? _lastFullRefreshAt;
+
+  /// Giriş/öne gelme sonrası paylaşımı açık tüm oyunları tazeler:
+  /// ayna eksik/tombstone/bayat olsa bile (kirli işareti olmasa da)
+  /// sahip uygulamayı açınca yeniden canlı yazılır, kabul etmiş
+  /// izleyici "Sharing ended" görmez. [onlyDirty] ile yalnız
+  /// gönderimi doğrulanmamış aynalar yeniden denenir. Tam tazeleme
+  /// öne gelme spam'ine karşı kısılır; girişte [force] ile aşılır.
+  Future<void> refreshAllSharing(
+      {bool onlyDirty = false, bool force = false}) async {
+    if (!onlyDirty && !force) {
+      final last = _lastFullRefreshAt;
+      if (last != null &&
+          _now().difference(last) < const Duration(minutes: 5)) {
+        return refreshAllSharing(onlyDirty: true);
+      }
+    }
+    if (!onlyDirty) _lastFullRefreshAt = _now();
     final sessions = onlyDirty
         ? await _db.select(_db.gameSessions).get()
         : await (_db.select(_db.gameSessions)
@@ -710,6 +750,18 @@ class SharingService {
             ? const <String, Object?>{}
             : Map<String, Object?>.from(jsonDecode(raw) as Map);
         if (summary['ownerUid'] != user.uid) continue;
+        // Özet canlı bir oturuma aitse (syncMap kaybolmuş olabilir)
+        // tombstone yazma: oturumu tazeleyip aynayı iyileştir.
+        final summarySessionId = summary['sessionId'];
+        if (summarySessionId is num) {
+          final local = await (_db.select(_db.gameSessions)
+                ..where((s) => s.id.equals(summarySessionId.toInt())))
+              .getSingleOrNull();
+          if (local != null && local.sharingEnabled) {
+            await refreshSession(local.id);
+            continue;
+          }
+        }
         await _enqueueTombstone(syncId, user.uid);
         if (await _flush(user.uid)) {
           await _prefs.setBool(_mirrorSentKey(syncId), false);
@@ -771,6 +823,26 @@ class SharingService {
     }
     if (syncId == null) return;
     yield* _gateway.watchTagsForSession(syncId, user.uid);
+  }
+}
+
+/// Senkron sonrası paylaşım tazeleme kararı (giriş + öne gelme):
+/// başarılı senkronda tam tazeleme eski/bozuk aynaları iyileştirir
+/// (sahip uygulamayı açınca ayna yeniden yazılır); needsChoice'da
+/// yabancı yerel veri paylaşılmaz; hata/idle durumunda yalnız
+/// gönderimi doğrulanmamış aynalar yeniden denenir.
+Future<void> refreshSharingAfterSync(
+  SharingService service,
+  SyncStatus status, {
+  bool force = false,
+}) async {
+  switch (status) {
+    case SyncStatus.synced:
+      await service.refreshAllSharing(force: force);
+    case SyncStatus.needsChoice:
+      return;
+    case SyncStatus.idle || SyncStatus.syncing || SyncStatus.error:
+      await service.refreshAllSharing(onlyDirty: true);
   }
 }
 

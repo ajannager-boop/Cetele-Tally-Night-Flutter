@@ -1358,6 +1358,8 @@
   "sharedFinished": "Finished",
   "sharedEnded": "Sharing ended",
   "sharedEndedBody": "The game owner withdrew sharing; scores are no longer visible.",
+  "sharedWaiting": "Waiting for the game",
+  "sharedWaitingBody": "The shared game has not arrived yet. It will appear here once the owner opens the app; you can also try again.",
   "sharedReadOnly": "Read-only · only the owner enters scores",
   "sharedLastUpdate": "Last updated: {date}",
   "@sharedLastUpdate": {

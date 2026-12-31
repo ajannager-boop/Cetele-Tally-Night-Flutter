@@ -36,6 +36,58 @@ class SyncEngine {
     return row?.syncId;
   }
 
+  /// Tek oturumun senkron kaydı (snapshot ile birebir aynı biçim).
+  /// Paylaşım tazelenirken ayna ile birlikte kuyruğa girer:
+  /// sharingEnabled/sharedOwnerUid buluta hemen ve taze damgayla
+  /// gider; başka cihazın bayat sharingEnabled=false kaydı
+  /// son-yazan-kazanırda aynayı tombstone'a çeviremez.
+  Future<SyncRecord?> sessionRecordFor(int sessionId,
+      {required int updatedAt}) async {
+    final session = await (_db.select(_db.gameSessions)
+          ..where((s) => s.id.equals(sessionId)))
+        .getSingleOrNull();
+    if (session == null) return null;
+    final sessionSyncId =
+        await _syncIdFor(SyncEntity.session, session.id, session.createdAt);
+    final seats = await (_db.select(_db.sessionPlayers)
+          ..where((sp) => sp.sessionId.equals(session.id))
+          ..orderBy([(sp) => OrderingTerm(expression: sp.seatOrder)]))
+        .get();
+    final playerSync = <int, String>{};
+    for (final seat in seats) {
+      final player = await (_db.select(_db.players)
+            ..where((p) => p.id.equals(seat.playerId)))
+          .getSingleOrNull();
+      if (player != null) {
+        playerSync[player.id] =
+            await _syncIdFor(SyncEntity.player, player.id, player.createdAt);
+      }
+    }
+    return SyncRecord(
+      syncId: sessionSyncId,
+      entityType: SyncEntity.session,
+      updatedAt: updatedAt,
+      deviceId: deviceId,
+      data: {
+        'gameType': session.gameType,
+        'configJson': session.configJson,
+        'status': session.status,
+        'createdAt': session.createdAt,
+        'finishedAt': session.finishedAt,
+        'sharingEnabled': session.sharingEnabled,
+        'sharedOwnerUid': session.sharedOwnerUid,
+        'participants': [
+          for (final seat in seats)
+            {
+              'playerSyncId': playerSync[seat.playerId],
+              'seatOrder': seat.seatOrder,
+              'teamIndex': seat.teamIndex,
+            },
+        ],
+      },
+    );
+  }
+
   Future<String> _syncIdFor(
       String entityType, int localId, int updatedAt) async {
     final existing = await (_db.select(_db.syncMap)
@@ -352,7 +404,20 @@ class SyncEngine {
   /// aynayı kirli işaretleyerek yeniden dener.
   int lastDroppedMirrorCount = 0;
 
-  Future<int> flushOutbox(String uid) async {
+  /// Flush serileştirme zinciri: senkron flushı ile paylaşım
+  /// flushı aynı kuyruğu eşzamanlı gönderirse geciken eski kayıt
+  /// (örn. geri alma tombstoneu) yeni canlı aynadan sonra yazılıp
+  /// aynayı öldürebiliyordu. Kuyruğa son giren kayıt, flushlar
+  /// sırayla çalıştığında her zaman son yazılan olur.
+  Future<void> _flushChain = Future<void>.value();
+
+  Future<int> flushOutbox(String uid) {
+    final run = _flushChain.then((_) => _flushOutbox(uid));
+    _flushChain = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  Future<int> _flushOutbox(String uid) async {
     final allRows = await (_db.select(_db.syncOutbox)
           ..orderBy([(o) => OrderingTerm(expression: o.id)]))
         .get();

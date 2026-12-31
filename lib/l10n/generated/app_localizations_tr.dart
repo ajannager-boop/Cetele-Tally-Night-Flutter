@@ -2677,6 +2677,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oyun sahibi paylaşımı geri aldı; skorlar artık görünmüyor.';
 
   @override
+  String get sharedWaiting => 'Oyun bekleniyor';
+
+  @override
+  String get sharedWaitingBody =>
+      'Paylaşılan oyun henüz ulaşmadı. Sahibi uygulamayı açınca burada görünür; yeniden de deneyebilirsin.';
+
+  @override
   String get sharedReadOnly => 'Salt okunur · skoru oyun sahibi girer';
 
   @override

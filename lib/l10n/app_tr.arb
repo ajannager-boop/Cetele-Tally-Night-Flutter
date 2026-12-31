@@ -1358,6 +1358,8 @@
   "sharedFinished": "Bitti",
   "sharedEnded": "Paylaşım sona erdi",
   "sharedEndedBody": "Oyun sahibi paylaşımı geri aldı; skorlar artık görünmüyor.",
+  "sharedWaiting": "Oyun bekleniyor",
+  "sharedWaitingBody": "Paylaşılan oyun henüz ulaşmadı. Sahibi uygulamayı açınca burada görünür; yeniden de deneyebilirsin.",
   "sharedReadOnly": "Salt okunur · skoru oyun sahibi girer",
   "sharedLastUpdate": "Son güncelleme: {date}",
   "@sharedLastUpdate": {

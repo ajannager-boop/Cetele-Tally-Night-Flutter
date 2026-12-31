@@ -224,18 +224,19 @@ service cloud.firestore {
     // kişide); kabul etmiş etiketlenen salt okur. İzleyici yazması
     // (skor/el/toplam/durum) kuralca reddedilir (§6.3-3).
     match /sharedSessions/{id} {
-      // Kabul etmiş etiketlenen yalnız silinmemiş ve katılımcısı
-      // olduğu aynayı okur; geri alınmış ayna kimseye açılmaz.
+      // Kabul edilmiş etiket tek yetkidir: etiket oluşturulurken
+      // katılımcı şartı zaten denetlenir; aynadaki participantUids
+      // sonradan kaysa (bağ kopması/eski istemci) kabul etmiş
+      // izleyici permission-denied ile "Sharing ended" görmez.
+      // Geri alınmış ayna (deleted=true, skorlar silinmiş) kabul
+      // etmiş izleyiciye okunur ki ekran gerçek geri almayı belge
+      // yok/izin yok durumundan ayırabilsin; eller kapalı kalır.
       // Var olmayan ayna yoklaması bilgi sızdırmaz (etiket/kullanıcı
-      // deseniyle aynı): resource null iken hata vermek izleyici
-      // dinleyicisini permission-denied'a düşürüyordu, belge yoksa
-      // istemci "paylaşım sona erdi" gösterir.
+      // deseniyle aynı): belge yoksa istemci "bekleniyor" gösterir.
       allow get: if signedIn()
         && (resource == null
             || resource.data.ownerUid == request.auth.uid
-            || (resource.data.deleted == false
-                && request.auth.uid in resource.data.participantUids
-                && hasAcceptedTag(id, resource.data.ownerUid)));
+            || hasAcceptedTag(id, resource.data.ownerUid));
       // Liste yalnız sahibin kendi aynaları (hesap silme taraması).
       allow list: if signedIn()
         && resource.data.ownerUid == request.auth.uid;
@@ -285,7 +286,6 @@ service cloud.firestore {
               ? (resource.data.ownerUid == parentDoc().ownerUid
                  && (parentDoc().ownerUid == request.auth.uid
                      || (parentDoc().deleted == false
-                         && request.auth.uid in parentDoc().participantUids
                          && hasAcceptedTag(id, resource.data.ownerUid))))
               : resource.data.ownerUid == request.auth.uid));
         // Liste ayrı: sorguda resource.data koşulu kanıtlanamadığı için
@@ -298,7 +298,6 @@ service cloud.firestore {
               || (exists(/databases/$(database)/documents/sharedSessions/$(id))
                   && (parentDoc().ownerUid == request.auth.uid
                       || (parentDoc().deleted == false
-                          && request.auth.uid in parentDoc().participantUids
                           && hasAcceptedTag(id, parentDoc().ownerUid)))));
         // Yazma yalnız sahip. Ayna ile aynı batch'te ilk el yazılırken
         // üst belge henüz görünmez; var olan aynada sahip eşleşmesi şart.

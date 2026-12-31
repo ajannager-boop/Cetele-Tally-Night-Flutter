@@ -4868,6 +4868,18 @@ abstract class AppLocalizations {
   /// **'The game owner withdrew sharing; scores are no longer visible.'**
   String get sharedEndedBody;
 
+  /// No description provided for @sharedWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the game'**
+  String get sharedWaiting;
+
+  /// No description provided for @sharedWaitingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The shared game has not arrived yet. It will appear here once the owner opens the app; you can also try again.'**
+  String get sharedWaitingBody;
+
   /// No description provided for @sharedReadOnly.
   ///
   /// In en, this message translates to:

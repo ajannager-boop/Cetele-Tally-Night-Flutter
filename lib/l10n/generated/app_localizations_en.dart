@@ -2685,6 +2685,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The game owner withdrew sharing; scores are no longer visible.';
 
   @override
+  String get sharedWaiting => 'Waiting for the game';
+
+  @override
+  String get sharedWaitingBody =>
+      'The shared game has not arrived yet. It will appear here once the owner opens the app; you can also try again.';
+
+  @override
   String get sharedReadOnly => 'Read-only · only the owner enters scores';
 
   @override

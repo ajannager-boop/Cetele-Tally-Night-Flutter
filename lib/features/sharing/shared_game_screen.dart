@@ -39,39 +39,60 @@ class SharedGameScreen extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 840),
               child: sharedAsync.when(
                 loading: () => const BrandLoading(),
-                error: (error, stack) => '$error'.contains('permission-denied')
-                    // Geri alınmış ayna kuralca kapalı: "sona erdi" göster.
-                    ? EmptyState(
-                        icon: Icons.visibility_off_rounded,
-                        message: l10n.sharedEnded,
-                        subtitle: l10n.sharedEndedBody,
-                      )
-                    // Zaman aşımı/ağ hatası: sonsuz loading yerine
-                    // hata + yeniden deneme (dinleyici tazelenir).
-                    : Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Semantics(
-                                liveRegion: true,
-                                child: Text(l10n.loadingError)),
-                            const SizedBox(height: 12),
-                            FilledButton.icon(
-                              key: const ValueKey('shared-retry'),
-                              onPressed: () {
-                                ref.invalidate(
-                                    sharedSessionProvider(tag.sessionId));
-                                ref.invalidate(
-                                    sharedRoundsProvider(tag.sessionId));
-                              },
-                              icon: const Icon(Icons.refresh_rounded),
-                              label: Text(l10n.commonRetry),
-                            ),
-                          ],
-                        ),
+                // İzin/zaman aşımı/ağ hatası geri alma değildir:
+                // gerçek tombstone kuralca kabul edene okunur ve
+                // data dalında "sona erdi" gösterir. Hata durumunda
+                // yanlış "sahip geri aldı" deme, yeniden deneme sun.
+                error: (error, stack) => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Semantics(
+                          liveRegion: true, child: Text(l10n.loadingError)),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        key: const ValueKey('shared-retry'),
+                        onPressed: () {
+                          ref.invalidate(sharedSessionProvider(tag.sessionId));
+                          ref.invalidate(sharedRoundsProvider(tag.sessionId));
+                        },
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text(l10n.commonRetry),
                       ),
+                    ],
+                  ),
+                ),
                 data: (shared) {
-                  if (shared == null || shared.deleted) {
+                  if (shared == null) {
+                    // Ayna belgesi henüz yok (sahip uygulamayı açınca
+                    // yeniden yazılır): geri alma sayma, bekliyor göster.
+                    return SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          EmptyState(
+                            key: const ValueKey('shared-waiting'),
+                            icon: Icons.hourglass_empty_rounded,
+                            message: l10n.sharedWaiting,
+                            subtitle: l10n.sharedWaitingBody,
+                          ),
+                          FilledButton.icon(
+                            key: const ValueKey('shared-retry'),
+                            onPressed: () {
+                              ref.invalidate(
+                                  sharedSessionProvider(tag.sessionId));
+                              ref.invalidate(
+                                  sharedRoundsProvider(tag.sessionId));
+                            },
+                            icon: const Icon(Icons.refresh_rounded),
+                            label: Text(l10n.commonRetry),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                    );
+                  }
+                  if (shared.deleted) {
                     return EmptyState(
                       icon: Icons.visibility_off_rounded,
                       message: l10n.sharedEnded,

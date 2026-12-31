@@ -53,19 +53,22 @@ void main() {
       expect(rules, contains('function optString'));
       expect(rules, contains("optString(d, 'gameName', 80)"));
       expect(rules, contains("optString(d, 'ownerUsername', 20)"));
-      expect(rules,
-          isNot(contains('displayName')));
+      expect(rules, isNot(contains('displayName')));
     });
     test('searchable=false profil kapalı, kod kartı açık', () {
       expect(rules, contains("resource.data.get('searchable', true) == true"));
       expect(rules, contains('validCodeCard()'));
     });
-    test('kabul etiketi silinmemiş + katılımcı aynayı açar', () {
-      expect(rules, contains('resource.data.deleted == false'));
-      expect(
-          rules, contains('request.auth.uid in resource.data.participantUids'));
-      expect(
-          rules, contains('request.auth.uid in parentDoc().participantUids'));
+    test('kabul edilmiş etiket aynayı açar, eller silinmemiş aynada', () {
+      // Kabul edilmiş etiket tek yetkidir (katılımcı şartı etiket
+      // oluşturulurken denetlenir); participantUids kayması kabul
+      // etmiş izleyiciyi kilitlemez. Eller yalnız silinmemiş aynada.
+      expect(rules, contains('hasAcceptedTag(id, resource.data.ownerUid)'));
+      expect(rules, contains('parentDoc().deleted == false'));
+      expect(rules,
+          isNot(contains('request.auth.uid in resource.data.participantUids')));
+      expect(rules,
+          isNot(contains('request.auth.uid in parentDoc().participantUids')));
     });
   });
 

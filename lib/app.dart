@@ -45,13 +45,14 @@ class _CeteleAppState extends ConsumerState<CeteleApp>
       final uid = ref.read(accountUserProvider).value?.uid;
       if (uid != null) {
         runSync(ref, uid).then((_) {
-          // Gönderimi doğrulanmamış aynalar (bitiş finali dahil)
-          // yeniden denenir; senkron hatasında bile daha önce
-          // paylaşılmış oyunun aynası iyileşir, needsChoice'da
-          // yerel veri yabancı hesaba yazılmaz.
-          if (ref.read(syncStateProvider).status != SyncStatus.needsChoice) {
-            ref.read(sharingServiceProvider).refreshAllSharing(onlyDirty: true);
-          }
+          // Başarılı senkronda tam tazeleme: eksik/tombstone ayna
+          // sahip öne gelince yeniden yazılır (kabul etmiş izleyici
+          // "Sharing ended" görmez); needsChoice'da yabancı yerel
+          // veri paylaşılmaz, hatada yalnız kirli aynalar denenir.
+          refreshSharingAfterSync(
+            ref.read(sharingServiceProvider),
+            ref.read(syncStateProvider).status,
+          );
         });
       }
     }
@@ -74,16 +75,15 @@ class _CeteleAppState extends ConsumerState<CeteleApp>
       final uid = next.value?.uid;
       if (uid != null && previous?.value?.uid != uid) {
         runSync(ref, uid).then((_) {
-          // Yalnız çözülmüş/başarılı senkron sonrası paylaşım tazelenir;
-          // needsChoice durumunda yerel oyunlar paylaşılmaz. Senkron
-          // hatasında bile daha önce paylaşılmış, gönderimi
-          // doğrulanmamış aynalar (final dahil) yeniden denenir.
-          final status = ref.read(syncStateProvider).status;
-          if (status == SyncStatus.synced) {
-            ref.read(sharingServiceProvider).refreshAllSharing();
-          } else if (status != SyncStatus.needsChoice) {
-            ref.read(sharingServiceProvider).refreshAllSharing(onlyDirty: true);
-          }
+          // Yalnız çözülmüş/başarılı senkron sonrası tam tazeleme
+          // (eski/bozuk aynalar girişte iyileşir); needsChoice
+          // durumunda yerel oyunlar paylaşılmaz. Senkron hatasında
+          // bile gönderimi doğrulanmamış aynalar yeniden denenir.
+          refreshSharingAfterSync(
+            ref.read(sharingServiceProvider),
+            ref.read(syncStateProvider).status,
+            force: true,
+          );
         });
       }
     });
