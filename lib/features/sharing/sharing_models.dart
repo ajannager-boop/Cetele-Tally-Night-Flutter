@@ -17,6 +17,39 @@ Map<String, Object?> omitNulls(Map<String, Object?> map) => {
 String? _str(Object? v) => v is String ? v : null;
 int _int(Object? v, [int fallback = 0]) =>
     v is num && v.isFinite ? v.toInt().clamp(-100000000, 100000000) : fallback;
+
+/// Zaman damgası (epoch ms). Skor toplamları için olan [_int] sınırı
+/// (10^8) damgayı 2 Ocak 1970'e kırpıyordu; damga ayrı çözülür:
+/// saniye cinsinden gelen değer ms'ye çevrilir, ISO metni ve
+/// Firestore Timestamp haritası da kabul edilir, üst sınır 2100.
+int? _timestampOrNull(Object? v) {
+  double? raw;
+  var seconds = false;
+  if (v is num && v.isFinite) {
+    raw = v.toDouble();
+  } else if (v is String) {
+    raw = num.tryParse(v.trim())?.toDouble();
+    if (raw == null) {
+      final parsed = DateTime.tryParse(v.trim());
+      if (parsed != null) raw = parsed.millisecondsSinceEpoch.toDouble();
+    }
+  } else if (v is Map) {
+    final sec = v['_seconds'] ?? v['seconds'];
+    if (sec is num && sec.isFinite) {
+      raw = sec.toDouble();
+      seconds = true;
+    }
+  }
+  if (raw == null) return null;
+  // 10^11 altı pozitif değer ms olsaydı 1973 öncesi olurdu; bu
+  // uygulamanın damgaları saniye cinsinden yazılmış demektir.
+  var ms = seconds || (raw > 0 && raw < 100000000000) ? raw * 1000 : raw;
+  if (ms < 0) ms = 0;
+  return ms.toInt().clamp(0, 4102444800000);
+}
+
+int _timestamp(Object? v, [int fallback = 0]) =>
+    _timestampOrNull(v) ?? fallback;
 bool _bool(Object? v, [bool fallback = false]) => v is bool ? v : fallback;
 List<Map<String, Object?>> _mapList(Object? v) => [
       if (v is List)
@@ -92,6 +125,12 @@ class GameTag {
   /// Özel oyun adı; standart oyunlarda null (UI oyun tipinden yerelleştirir).
   final String? gameName;
 
+  /// Etiketler listesinde görünür mü? Reddedilen/kaldırılan etiket
+  /// listeden düşer; belge silinmez ki aynı oyunda tekrar etiketleme
+  /// terminal kuralı (§5.3) ve sahip tarafı durum görünümü korunsun.
+  bool get isVisibleInTagList =>
+      status == TagStatus.pending || status == TagStatus.accepted;
+
   Map<String, Object?> toJson() => omitNulls({
         'sessionId': sessionId,
         'ownerUid': ownerUid,
@@ -121,8 +160,8 @@ class GameTag {
         ownerPhotoUrl: _str(json['ownerPhotoUrl']),
         ownerUsername: _str(json['ownerUsername']),
         status: TagStatus.fromWire(json['status']),
-        createdAt: _int(json['createdAt']),
-        updatedAt: _int(json['updatedAt']),
+        createdAt: _timestamp(json['createdAt']),
+        updatedAt: _timestamp(json['updatedAt']),
       );
 
   GameTag copyWith({TagStatus? status, int? updatedAt}) => GameTag(
@@ -314,9 +353,9 @@ class SharedSessionView {
           SharedParticipant.fromJson(raw),
       ],
       roundCount: _int(json['roundCount']),
-      createdAt: _int(json['createdAt']),
-      updatedAt: _int(json['updatedAt']),
-      finishedAt: json['finishedAt'] is num ? _int(json['finishedAt']) : null,
+      createdAt: _timestamp(json['createdAt']),
+      updatedAt: _timestamp(json['updatedAt']),
+      finishedAt: _timestampOrNull(json['finishedAt']),
       deleted: _bool(json['deleted']),
       finalScoreboard: board is Map
           ? [
@@ -359,7 +398,7 @@ class SharedRoundView {
               points: _int(raw['points']),
             ),
         ],
-        createdAt: _int(json['createdAt']),
+        createdAt: _timestamp(json['createdAt']),
       );
 }
 
@@ -394,7 +433,7 @@ class BlockRecord {
         blockedUid: _str(json['blockedUid']) ?? '',
         blockedName: _str(json['blockedName']),
         blockedUsername: _str(json['blockedUsername']),
-        createdAt: _int(json['createdAt']),
+        createdAt: _timestamp(json['createdAt']),
       );
 }
 

@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/db/providers.dart';
 import '../../core/model/game_type.dart';
+import '../../core/model/player.dart';
+import '../../core/settings/player_repository.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
@@ -9,6 +12,8 @@ import '../../core/widgets/brand_widgets.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/account_service.dart';
+import '../account/profile_service.dart';
 import 'history_detail_screen.dart';
 import 'history_providers.dart';
 
@@ -21,6 +26,22 @@ class HistoryScreen extends ConsumerStatefulWidget {
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   GameType? _filter;
+
+  @override
+  void initState() {
+    super.initState();
+    // Kendi oyuncusu hesabına bağlanır, bağlı adlar tazelenir;
+    // kartlar ayrıca görüntüleme anında canlı adı çözer.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final uid = ref.read(accountUserProvider).value?.uid;
+      if (uid == null) return;
+      refreshIdentityPlayers(
+        repo: ref.read(playerRepositoryProvider),
+        profiles: ref.read(profileServiceProvider),
+        uid: uid,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -125,13 +146,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 }
 
-class _HistoryCard extends StatelessWidget {
+class _HistoryCard extends ConsumerWidget {
   const _HistoryCard({required this.entry});
 
   final FinishedSessionEntry entry;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final finishedAt = entry.session.finishedAt ?? entry.session.createdAt;
@@ -139,9 +160,12 @@ class _HistoryCard extends StatelessWidget {
     final material = MaterialLocalizations.of(context);
     final date =
         '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment))}';
-    final names = entry.playersSeatOrder
-        .map((player) => player.fullName)
-        .join(', ');
+    String displayName(PlayerRecord player) => resolveDisplayName(
+          snapshotName: player.fullName,
+          snapshotUsername: player.linkedUsername,
+          liveUsername: liveUsernameOf(ref, player.linkedUid),
+        );
+    final names = entry.playersSeatOrder.map(displayName).join(', ');
     final winners = entry.playersSeatOrder
         .where((player) => entry.winnerIds.contains(player.id))
         .toList();
@@ -198,9 +222,8 @@ class _HistoryCard extends StatelessWidget {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          l10n.historyWinnersFormat(winners
-                              .map((player) => player.fullName)
-                              .join(', ')),
+                          l10n.historyWinnersFormat(
+                              winners.map(displayName).join(', ')),
                           style: theme.textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: goldText,

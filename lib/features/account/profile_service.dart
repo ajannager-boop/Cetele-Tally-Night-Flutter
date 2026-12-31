@@ -485,3 +485,82 @@ final userProfileProvider =
     FutureProvider.autoDispose.family<UserProfile?, String>((ref, uid) {
   return ref.watch(profileServiceProvider).loadProfile(uid);
 });
+
+/// Görüntüleme anında güncel kullanıcı adı (users/{uid} canlı profili).
+/// Etiket/ayna/final tablosu/geçmiş kayıtları oluşturuldukları andaki
+/// adı taşır; karşı taraf adını değiştirince snapshot eski kalır,
+/// ekranlar bu çözümle tazeler. Profil kapalıysa (searchable=false)
+/// veya çevrimdışıysa null döner, snapshot gösterilmeye devam eder.
+final liveUsernameProvider =
+    FutureProvider.autoDispose.family<String?, String>((ref, uid) async {
+  if (uid.isEmpty) return null;
+  try {
+    final profile = await ref.watch(profileServiceProvider).loadProfile(uid);
+    final username = profile?.username.trim();
+    return (username == null || username.isEmpty) ? null : username;
+  } catch (_) {
+    return null;
+  }
+});
+
+/// [liveUsernameProvider] kısayolu; uid yoksa sorgu bile yapılmaz.
+String? liveUsernameOf(WidgetRef ref, String? uid) =>
+    (uid == null || uid.isEmpty)
+        ? null
+        : ref.watch(liveUsernameProvider(uid)).value;
+
+/// Snapshot görünen adı, eski kullanıcı adından türetilmişse canlı
+/// adla değiştirir; gerçek görünen ad (örn. "Ercan Ilman") korunur.
+String resolveDisplayName({
+  required String snapshotName,
+  String? snapshotUsername,
+  String? liveUsername,
+}) {
+  final name = snapshotName.trim();
+  final live = liveUsername?.trim();
+  if (live == null || live.isEmpty) return name;
+  if (name.isEmpty) return live;
+  final old = snapshotUsername?.trim();
+  if (old != null && old.isNotEmpty && (name == old || name == '@$old')) {
+    return name.startsWith('@') ? '@$live' : live;
+  }
+  return name;
+}
+
+/// Sahip etiketi: gerçek ad + güncel @kullanıcıadı; ad yalnız eski
+/// @kullanıcıadıysa günceli gösterilir.
+String resolveOwnerLabel({
+  String? ownerName,
+  String? ownerUsername,
+  String? liveUsername,
+}) {
+  final live = liveUsername?.trim();
+  final handle =
+      (live != null && live.isNotEmpty) ? live : ownerUsername?.trim();
+  final name = ownerName?.trim() ?? '';
+  if (name.isEmpty) return handle == null || handle.isEmpty ? '' : '@$handle';
+  if (name.startsWith('@')) {
+    return '@${handle == null || handle.isEmpty ? name.substring(1) : handle}';
+  }
+  return handle == null || handle.isEmpty ? name : '$name (@$handle)';
+}
+
+/// Katılımcı/final satırı etiketi: "Ad · @güncelad"; ad eski
+/// kullanıcı adının kendisiyse yalnız güncel @ad kalır (tekrar yok).
+String resolveParticipantLabel({
+  required String snapshotName,
+  String? snapshotUsername,
+  String? liveUsername,
+}) {
+  final live = liveUsername?.trim();
+  final handle =
+      (live != null && live.isNotEmpty) ? live : snapshotUsername?.trim();
+  final name = resolveDisplayName(
+    snapshotName: snapshotName,
+    snapshotUsername: snapshotUsername,
+    liveUsername: liveUsername,
+  );
+  if (handle == null || handle.isEmpty) return name;
+  if (name.isEmpty || name == handle || name == '@$handle') return '@$handle';
+  return '$name · @$handle';
+}

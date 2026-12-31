@@ -4688,6 +4688,12 @@ abstract class AppLocalizations {
   /// **'This account is already in your player list.'**
   String get playerAlreadyLinked;
 
+  /// No description provided for @playerYouBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get playerYouBadge;
+
   /// No description provided for @sharingSetupTitle.
   ///
   /// In en, this message translates to:
@@ -4795,12 +4801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finished games'**
   String get tagsFinishedSection;
-
-  /// No description provided for @tagsPastSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Past'**
-  String get tagsPastSection;
 
   /// No description provided for @tagInvitedYou.
   ///

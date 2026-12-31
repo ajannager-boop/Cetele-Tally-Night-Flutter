@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/profile_service.dart';
 import '../home/home_screen.dart' show formatActiveGameDate;
 import 'sharing_models.dart';
 import 'sharing_service.dart';
@@ -57,6 +58,42 @@ class SharedGameScreen extends ConsumerWidget {
                     );
                   }
                   final rounds = roundsAsync.value ?? const [];
+                  // Ayna/final snapshot adları eski olabilir; sahip ve
+                  // katılımcı kullanıcı adları canlı profilden çözülür.
+                  final ownerLabel = resolveOwnerLabel(
+                    ownerName: shared.ownerName,
+                    ownerUsername: shared.ownerUsername,
+                    liveUsername: liveUsernameOf(ref, shared.ownerUid),
+                  );
+                  String participantLabel(SharedParticipant p) =>
+                      resolveParticipantLabel(
+                        snapshotName: p.name,
+                        snapshotUsername: p.username,
+                        liveUsername: liveUsernameOf(ref, p.uid),
+                      );
+                  String finalLabel(FinalScoreEntry e) =>
+                      resolveParticipantLabel(
+                        snapshotName: e.name,
+                        snapshotUsername: e.username,
+                        liveUsername: liveUsernameOf(ref, e.uid),
+                      );
+                  // El satırları yalnız snapshot adı taşır; adı eski
+                  // kullanıcı adı olan katılımcının eli de tazelenir.
+                  final roundNameFix = <String, String>{
+                    for (final p in shared.participants)
+                      if (resolveDisplayName(
+                            snapshotName: p.name,
+                            snapshotUsername: p.username,
+                            liveUsername: liveUsernameOf(ref, p.uid),
+                          ) !=
+                          p.name)
+                        p.name: resolveDisplayName(
+                          snapshotName: p.name,
+                          snapshotUsername: p.username,
+                          liveUsername: liveUsernameOf(ref, p.uid),
+                        ),
+                  };
+                  String roundName(String name) => roundNameFix[name] ?? name;
                   return ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
@@ -84,8 +121,8 @@ class SharedGameScreen extends ConsumerWidget {
                       const SizedBox(height: 6),
                       Text(
                         [
-                          if (shared.ownerName != null)
-                            l10n.sharedOwnerLabel(shared.ownerName!),
+                          if (ownerLabel.isNotEmpty)
+                            l10n.sharedOwnerLabel(ownerLabel),
                           l10n.sharedLastUpdate(formatActiveGameDate(
                             context,
                             DateTime.fromMillisecondsSinceEpoch(
@@ -122,7 +159,7 @@ class SharedGameScreen extends ConsumerWidget {
                                         child: Icon(Icons.emoji_events_rounded,
                                             size: 18, color: BrandColors.gold),
                                       ),
-                                    Expanded(child: Text(entry.name)),
+                                    Expanded(child: Text(finalLabel(entry))),
                                     Text('${entry.total}',
                                         style: theme.textTheme.titleSmall),
                                   ]),
@@ -151,9 +188,7 @@ class SharedGameScreen extends ConsumerWidget {
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
-                                    child: Text(participant.username == null
-                                        ? participant.name
-                                        : '${participant.name} · @${participant.username}'),
+                                    child: Text(participantLabel(participant)),
                                   ),
                                   Text('${participant.total}',
                                       style: theme.textTheme.titleSmall),
@@ -177,13 +212,14 @@ class SharedGameScreen extends ConsumerWidget {
                                     style: theme.textTheme.titleSmall),
                                 const SizedBox(height: 4),
                                 Text(round.scores
-                                    .map((s) => '${s.name} ${s.points}')
+                                    .map((s) =>
+                                        '${roundName(s.name)} ${s.points}')
                                     .join(' · ')),
                                 if (round.penalties.isNotEmpty)
                                   Text(
                                     round.penalties
                                         .map((p) =>
-                                            '${p.name} ${p.label} ${p.points}')
+                                            '${roundName(p.name)} ${p.label} ${p.points}')
                                         .join(' · '),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                         color:

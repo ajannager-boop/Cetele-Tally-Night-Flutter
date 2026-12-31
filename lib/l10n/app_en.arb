@@ -1328,6 +1328,7 @@
   "playerLinkConfirmTitle": "Add this person as a player?",
   "playerUnlinkAction": "Remove account link",
   "playerAlreadyLinked": "This account is already in your player list.",
+  "playerYouBadge": "You",
   "sharingSetupTitle": "Share scores with linked players",
   "sharingSetupBody": "Linked players get tagged; those who accept watch the scores live, read-only, on their own device. Only you enter scores.",
   "sharingSetupGuest": "Sharing needs Google sign-in; in a guest game scores stay only on this device.",
@@ -1346,7 +1347,6 @@
   "tagsPendingSection": "Pending tags",
   "tagsAcceptedSection": "Accepted",
   "tagsFinishedSection": "Finished games",
-  "tagsPastSection": "Past",
   "tagInvitedYou": "{name} tagged you in a game",
   "@tagInvitedYou": {
     "placeholders": {

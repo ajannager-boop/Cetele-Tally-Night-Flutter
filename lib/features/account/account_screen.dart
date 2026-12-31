@@ -682,11 +682,16 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
       _error = null;
     });
     try {
-      await ref.read(profileServiceProvider).claimProfile(
+      final claimed = await ref.read(profileServiceProvider).claimProfile(
             user: widget.user,
             username: name,
             searchable: _searchable,
           );
+      // Kendi oyuncusu hesabına otomatik bağlanır (ekranı bekletmez).
+      unawaited(ref
+          .read(playerRepositoryProvider)
+          .ensureSelfPlayer(claimed)
+          .catchError((_) => 0));
       ref.invalidate(userProfileProvider(widget.user.uid));
     } on ProfileException catch (e) {
       if (!mounted) return;
@@ -804,8 +809,14 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                           error = null;
                         });
                         try {
-                          await ref.read(profileServiceProvider).changeUsername(
-                              profile: profile, newUsername: name);
+                          final updated = await ref
+                              .read(profileServiceProvider)
+                              .changeUsername(
+                                  profile: profile, newUsername: name);
+                          unawaited(ref
+                              .read(playerRepositoryProvider)
+                              .ensureSelfPlayer(updated)
+                              .catchError((_) => 0));
                           if (dialogContext.mounted) {
                             Navigator.pop(dialogContext, true);
                           }

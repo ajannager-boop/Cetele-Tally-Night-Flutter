@@ -742,7 +742,9 @@ void main() {
               PlayerRecord(
                   id: 1,
                   firstName: 'Arkadaş',
-                  linkedUid: 'friend',
+                  // Test kullanıcısı 'friend'; bağlı oyuncu başkası olmalı
+                  // (kendi bağlı oyuncusu paylaşım kartını açmaz).
+                  linkedUid: 'baskasi',
                   linkedUsername: 'arkadas'),
             ],
             sharing: true,

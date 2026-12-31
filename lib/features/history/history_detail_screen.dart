@@ -9,10 +9,13 @@ import '../../core/db/session_repository.dart';
 import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
+import '../../core/settings/player_repository.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/account_service.dart';
+import '../account/profile_service.dart';
 import '../result/result_content.dart';
 import '../result/share_card.dart';
 import 'history_providers.dart';
@@ -28,6 +31,20 @@ class HistoryDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final uid = ref.read(accountUserProvider).value?.uid;
+      if (uid == null) return;
+      refreshIdentityPlayers(
+        repo: ref.read(playerRepositoryProvider),
+        profiles: ref.read(profileServiceProvider),
+        uid: uid,
+      );
+    });
+  }
+
   int? _playerIdForMember(SessionSnapshot snap, int memberId) {
     for (final entry in snap.sessionPlayerIdByPlayerId.entries) {
       if (entry.value == memberId) return entry.key;
@@ -108,7 +125,25 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
       AppLocalizations l10n) {
     final theme = Theme.of(context);
     final type = GameType.fromStorageKey(snap.session.gameType);
-    final players = snap.playersSeatOrder;
+    // Görüntüleme anında canlı kullanıcı adı: adı eski kullanıcı
+    // adından türemiş bağlı oyuncu güncel adıyla görünür (final
+    // tablo, eller, grafik ve paylaşım metni dahil).
+    final players = [
+      for (final player in snap.playersSeatOrder)
+        () {
+          final live = liveUsernameOf(ref, player.linkedUid);
+          if (live == null) return player;
+          final resolved = resolveDisplayName(
+            snapshotName: player.fullName,
+            snapshotUsername: player.linkedUsername,
+            liveUsername: live,
+          );
+          return resolved == player.fullName
+              ? player.copyWith(linkedUsername: live)
+              : player.copyWith(
+                  firstName: resolved, lastName: '', linkedUsername: live);
+        }(),
+    ];
     final totals = GameDefinitions.displayedTotals(
         type, snap.config, snap.totalsByPlayerId);
     final finishedAt = snap.session.finishedAt ?? snap.session.createdAt;

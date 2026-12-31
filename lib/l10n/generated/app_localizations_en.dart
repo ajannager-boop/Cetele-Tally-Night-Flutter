@@ -2586,6 +2586,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This account is already in your player list.';
 
   @override
+  String get playerYouBadge => 'You';
+
+  @override
   String get sharingSetupTitle => 'Share scores with linked players';
 
   @override
@@ -2644,9 +2647,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tagsFinishedSection => 'Finished games';
-
-  @override
-  String get tagsPastSection => 'Past';
 
   @override
   String tagInvitedYou(String name) {

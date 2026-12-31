@@ -35,10 +35,13 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     super.initState();
     // Karşı taraf kullanıcı adını değiştirdiyse bağlı kayıt tazelenir.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (ref.read(accountUserProvider).value == null) return;
-      ref.read(playerRepositoryProvider).refreshLinkedUsernames(
-          ref.read(profileServiceProvider).loadProfile,
-          resolveByCode: ref.read(profileServiceProvider).resolveCode);
+      final uid = ref.read(accountUserProvider).value?.uid;
+      if (uid == null) return;
+      refreshIdentityPlayers(
+        repo: ref.read(playerRepositoryProvider),
+        profiles: ref.read(profileServiceProvider),
+        uid: uid,
+      );
     });
   }
 

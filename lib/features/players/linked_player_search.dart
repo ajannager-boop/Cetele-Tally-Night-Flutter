@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/providers.dart';
+import '../../core/model/player.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../account/account_service.dart';
 import '../account/profile_service.dart';
@@ -56,9 +57,12 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
       final token = ++_searchToken;
       setState(() => _searching = true);
       try {
-        final results = await ref
-            .read(profileServiceProvider)
-            .searchByUsername(q, selfUid: selfUid);
+        final results = (await ref
+                .read(profileServiceProvider)
+                .searchByUsername(q, selfUid: selfUid))
+            // Servis de eler; kendi hesabı sonuçta asla görünmez.
+            .where((p) => p.uid != selfUid)
+            .toList();
         if (!mounted || token != _searchToken) return;
         setState(() {
           _results = results;
@@ -90,6 +94,16 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
   Future<void> _confirmAndLinkInner(UserProfile profile) async {
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.read(playerRepositoryProvider);
+    // Kendi kodunu/kullanıcı adını girerse ikinci kayıt açılmaz:
+    // kendi oyuncusu hesabına bağlı olarak seçilir, etiket gerekmez.
+    if (profile.uid == ref.read(accountUserProvider).value?.uid) {
+      final id = await repo.ensureSelfPlayer(profile);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.playerAlreadyLinked)));
+      widget.onLinked(id);
+      return;
+    }
     final existing = await repo.loadActiveOnce();
     if (!mounted) return;
     if (existing.any((p) => p.linkedUid == profile.uid)) {
@@ -229,6 +243,48 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
                     style: TextStyle(color: theme.colorScheme.error))),
           ),
       ],
+    );
+  }
+}
+
+/// Kurulum satırında bağlı oyuncu işareti: güncel @kullanıcıadı,
+/// sahibin kendi oyuncusunda ayrıca "Sen". Bağlantısız oyuncuda boş.
+class LinkedPlayerBadge extends ConsumerWidget {
+  const LinkedPlayerBadge({super.key, required this.player});
+
+  final PlayerRecord player;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!player.isLinked) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isSelf =
+        ref.watch(accountUserProvider).value?.uid == player.linkedUid;
+    final username =
+        liveUsernameOf(ref, player.linkedUid) ?? player.linkedUsername;
+    final label = [
+      if (isSelf) l10n.playerYouBadge,
+      if (username != null && username.isNotEmpty) '@$username',
+    ].join(' · ');
+    if (label.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      key: ValueKey('linked-badge-${player.id}'),
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.alternate_email_rounded,
+            size: 14, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ]),
     );
   }
 }

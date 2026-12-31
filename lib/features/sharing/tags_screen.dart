@@ -5,6 +5,7 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/profile_service.dart';
 import '../home/home_screen.dart' show formatActiveGameDate;
 import 'shared_game_screen.dart';
 import 'sharing_models.dart';
@@ -12,8 +13,9 @@ import 'sharing_service.dart';
 import 'sharing_widgets.dart';
 
 /// "Etiketler" listesi (§5.3): bekleyenler kabul/red, kabul edilenler
-/// oyuna gider, geçmiş salt bilgi. Kabul öncesi skor/katılımcı görünmez;
-/// kart yalnız oyun tipi, sahip ve tarih taşır.
+/// oyuna gider. Reddedilen/kaldırılan etiket listede kalmaz (belge
+/// terminal kuralı için durur, görünümden düşer). Kabul öncesi
+/// skor/katılımcı görünmez; kart yalnız oyun tipi, sahip ve tarih taşır.
 class TagsScreen extends ConsumerWidget {
   const TagsScreen({super.key});
 
@@ -35,7 +37,9 @@ class TagsScreen extends ConsumerWidget {
               child: tagsAsync.when(
                 loading: () => const BrandLoading(),
                 error: (error, stack) => Center(child: Text(l10n.loadingError)),
-                data: (tags) {
+                data: (allTags) {
+                  final tags =
+                      allTags.where((t) => t.isVisibleInTagList).toList();
                   if (tags.isEmpty) {
                     return EmptyState(
                       icon: Icons.alternate_email_rounded,
@@ -49,9 +53,6 @@ class TagsScreen extends ConsumerWidget {
                   final accepted = tags.where((t) =>
                       t.status == TagStatus.accepted &&
                       !finishedIds.contains(t.id));
-                  final past = tags.where((t) =>
-                      t.status == TagStatus.rejected ||
-                      t.status == TagStatus.removed);
                   Widget section(String title, Iterable<GameTag> items) =>
                       items.isEmpty
                           ? const SizedBox.shrink()
@@ -76,7 +77,6 @@ class TagsScreen extends ConsumerWidget {
                       section(l10n.tagsPendingSection, pending),
                       section(l10n.tagsAcceptedSection, accepted),
                       section(l10n.tagsFinishedSection, finished),
-                      section(l10n.tagsPastSection, past),
                     ],
                   );
                 },
@@ -107,8 +107,14 @@ class _TagCardState extends ConsumerState<_TagCard> {
     final tag = widget.tag;
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final ownerLabel = tag.ownerName ??
-        (tag.ownerUsername != null ? '@${tag.ownerUsername}' : '');
+    // Sahip kullanıcı adını değiştirdiyse snapshot eski kalır;
+    // görüntüleme anında canlı profilden tazelenir.
+    final liveOwnerUsername = liveUsernameOf(ref, tag.ownerUid);
+    final ownerLabel = resolveOwnerLabel(
+      ownerName: tag.ownerName,
+      ownerUsername: tag.ownerUsername,
+      liveUsername: liveOwnerUsername,
+    );
     final title = sharedGameTitle(l10n, tag.gameType, tag.gameName);
     final date = formatActiveGameDate(
         context, DateTime.fromMillisecondsSinceEpoch(tag.createdAt));
@@ -182,7 +188,7 @@ class _TagCardState extends ConsumerState<_TagCard> {
                     ref,
                     blockedUid: tag.ownerUid,
                     displayName: ownerLabel,
-                    username: tag.ownerUsername,
+                    username: liveOwnerUsername ?? tag.ownerUsername,
                   );
                 }
               },

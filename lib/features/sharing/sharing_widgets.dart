@@ -12,6 +12,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../account/account_service.dart';
+import '../account/profile_service.dart';
 import '../home/home_screen.dart' show formatActiveGameDate;
 import 'shared_game_screen.dart';
 import 'sharing_models.dart';
@@ -52,11 +53,15 @@ class SharingSetupCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final linked = selectedPlayers.where((p) => p.isLinked).toList();
+    final user = ref.watch(accountUserProvider).value;
+    // Kendi bağlı oyuncusu etiketlenmez; paylaşım yalnız başkası
+    // bağlıysa anlamlıdır, kart da yalnız o zaman görünür.
+    final linked = selectedPlayers
+        .where((p) => p.isLinked && p.linkedUid != user?.uid)
+        .toList();
     if (linked.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final user = ref.watch(accountUserProvider).value;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: BrandCard(
@@ -71,7 +76,7 @@ class SharingSetupCard extends ConsumerWidget {
             user == null
                 ? l10n.sharingSetupGuest
                 : '${l10n.sharingSetupBody}\n'
-                    '${linked.map((p) => '@${p.linkedUsername ?? p.fullName}').join(', ')}',
+                    '${linked.map((p) => '@${liveUsernameOf(ref, p.linkedUid) ?? p.linkedUsername ?? p.fullName}').join(', ')}',
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
@@ -92,14 +97,17 @@ class OwnerSharingCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final linked = snapshot.playersSeatOrder.where((p) => p.isLinked).toList();
+    final user = ref.watch(accountUserProvider).value;
+    // Kendi bağlı oyuncusu etiket durumu satırında yer almaz.
+    final linked = snapshot.playersSeatOrder
+        .where((p) => p.isLinked && p.linkedUid != user?.uid)
+        .toList();
     final session = snapshot.session;
     if (linked.isEmpty && !session.sharingEnabled) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final user = ref.watch(accountUserProvider).value;
     final tags = ref.watch(ownerTagsProvider(session.id)).value ?? const [];
     final tagByUid = {for (final t in tags) t.taggedUid: t};
 
@@ -162,7 +170,7 @@ class OwnerSharingCard extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${player.fullName} · @${player.linkedUsername ?? ''}',
+                        '${resolveDisplayName(snapshotName: player.fullName, snapshotUsername: player.linkedUsername, liveUsername: liveUsernameOf(ref, player.linkedUid))} · @${liveUsernameOf(ref, player.linkedUid) ?? player.linkedUsername ?? ''}',
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),
@@ -286,8 +294,10 @@ class _JoinedGameCard extends ConsumerWidget {
     } else if (shared.deleted) {
       subtitle = l10n.sharedEnded;
     } else {
-      final totals =
-          shared.participants.map((p) => '${p.name} ${p.total}').join(' · ');
+      final totals = shared.participants
+          .map((p) =>
+              '${resolveDisplayName(snapshotName: p.name, snapshotUsername: p.username, liveUsername: liveUsernameOf(ref, p.uid))} ${p.total}')
+          .join(' · ');
       subtitle =
           '${shared.isFinished ? l10n.sharedFinished : l10n.sharedLive} · $totals';
     }

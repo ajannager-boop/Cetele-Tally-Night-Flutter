@@ -7,6 +7,7 @@ import '../../core/db/app_database.dart';
 import '../../core/db/providers.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
+import '../../core/settings/player_repository.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -73,10 +74,13 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (ref.read(accountUserProvider).value == null) return;
-      ref.read(playerRepositoryProvider).refreshLinkedUsernames(
-          ref.read(profileServiceProvider).loadProfile,
-          resolveByCode: ref.read(profileServiceProvider).resolveCode);
+      final uid = ref.read(accountUserProvider).value?.uid;
+      if (uid == null) return;
+      refreshIdentityPlayers(
+        repo: ref.read(playerRepositoryProvider),
+        profiles: ref.read(profileServiceProvider),
+        uid: uid,
+      );
     });
     _seatOrder.addAll(widget.initialSeatOrder);
     _firstSpeakerId = _seatOrder.firstOrNull;
@@ -168,7 +172,10 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
               gameType: GameType.kut.storageKey,
               playersSeatOrder: players,
               config: config,
-              sharingEnabled: _sharing && players.any((p) => p.isLinked),
+              sharingEnabled: _sharing &&
+                  players.any((p) =>
+                      p.isLinked &&
+                      p.linkedUid != ref.read(accountUserProvider).value?.uid),
               sharedOwnerUid: ref.read(accountUserProvider).value?.uid,
             );
         if (!mounted) return;
@@ -458,11 +465,22 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                     label: player.initials, colorIndex: player.colorIndex),
                 const SizedBox(width: 12),
                 Expanded(
-                    child: Text(player.fullName,
+                    child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        resolveDisplayName(
+                          snapshotName: player.fullName,
+                          snapshotUsername: player.linkedUsername,
+                          liveUsername: liveUsernameOf(ref, player.linkedUid),
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodyLarge
-                            ?.copyWith(fontWeight: FontWeight.w500))),
+                            ?.copyWith(fontWeight: FontWeight.w500)),
+                    LinkedPlayerBadge(player: player),
+                  ],
+                )),
                 Checkbox(
                     value: checked,
                     onChanged: (value) => _toggle(player, value ?? false)),

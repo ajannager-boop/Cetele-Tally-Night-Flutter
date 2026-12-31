@@ -79,6 +79,47 @@ class PlayerRepository {
     return id;
   }
 
+  /// Sahibin kendi oyuncusunu hesabına otomatik bağlar: kendini
+  /// kayıtlı kullanıcı olarak ayrıca eklemesi/etiketlemesi gerekmez.
+  /// Zaten bağlı kayıt varsa tazelenir; yoksa görünen adıyla veya
+  /// kullanıcı adıyla birebir eşleşen tek bağlantısız oyuncu (kendi
+  /// elle açtığı kaydı) bağlanır, o da yoksa profilden oluşturulur.
+  /// Eşleşme birden çoksa tahmin yürütülmez, yeni bağlı kayıt açılır.
+  Future<int> ensureSelfPlayer(UserProfile profile) async {
+    final existing = await _dao.getAllOnce();
+    final linked =
+        existing.where((p) => p.linkedUid == profile.uid).firstOrNull;
+    if (linked != null) {
+      await _dao.updatePlayer(linked.copyWith(
+        archived: false,
+        linkedUsername: Value(profile.username),
+        linkedCode: Value(profile.code),
+      ));
+      return linked.id;
+    }
+    final displayKey = profile.displayName == null
+        ? ''
+        : normalizedNameKey(profile.displayName!, '');
+    final usernameKey = normalizedNameKey(profile.username, '');
+    final matches = existing.where((p) {
+      if (p.linkedUid != null) return false;
+      final key = normalizedNameKey(p.firstName, p.lastName);
+      return key.isNotEmpty &&
+          (key == displayKey || key == usernameKey || key == '@$usernameKey');
+    }).toList();
+    if (matches.length == 1) {
+      final row = matches.single;
+      await _dao.updatePlayer(row.copyWith(
+        archived: false,
+        linkedUid: Value(profile.uid),
+        linkedUsername: Value(profile.username),
+        linkedCode: Value(profile.code),
+      ));
+      return row.id;
+    }
+    return addLinkedPlayer(profile);
+  }
+
   /// Bağlı oyuncuların kullanıcı adını canlı profilden tazeler:
   /// karşı taraf adını değiştirince bu cihazdaki kayıt da güncellenir
   /// (başkasının kaydı uzaktan yazılamaz, kurallar engeller).
@@ -175,4 +216,27 @@ class PlayerRepository {
         linkedUsername: player.linkedUsername,
         linkedCode: player.linkedCode,
       );
+}
+
+/// Ekran açılışında kimlik tazeleme: önce sahibin kendi oyuncusu
+/// hesabına bağlanır (kurulumda bağlı işaretli görünür), sonra bağlı
+/// oyuncuların kullanıcı adları canlı profilden güncellenir.
+/// Hata yutulur; çevrimdışı/eski kayıtla ekran çalışmaya devam eder.
+Future<void> refreshIdentityPlayers({
+  required PlayerRepository repo,
+  required ProfileService profiles,
+  required String uid,
+}) async {
+  try {
+    final own = await profiles.loadProfile(uid);
+    if (own != null) await repo.ensureSelfPlayer(own);
+  } catch (_) {
+    // Profil yok/çevrimdışı: kendi oyuncusu sonraki açılışta bağlanır.
+  }
+  try {
+    await repo.refreshLinkedUsernames(profiles.loadProfile,
+        resolveByCode: profiles.resolveCode);
+  } catch (_) {
+    // Tazeleme best-effort; snapshot adlar gösterilmeye devam eder.
+  }
 }

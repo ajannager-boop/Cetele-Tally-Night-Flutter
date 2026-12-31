@@ -2578,6 +2578,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playerAlreadyLinked => 'Bu hesap zaten oyuncu listende.';
 
   @override
+  String get playerYouBadge => 'Sen';
+
+  @override
   String get sharingSetupTitle => 'Skorları bağlı oyuncularla paylaş';
 
   @override
@@ -2636,9 +2639,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tagsFinishedSection => 'Biten oyunlar';
-
-  @override
-  String get tagsPastSection => 'Geçmiş';
 
   @override
   String tagInvitedYou(String name) {

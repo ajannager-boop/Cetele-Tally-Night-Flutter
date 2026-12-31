@@ -23,6 +23,22 @@ class PlayerRecord {
 
   bool get isLinked => linkedUid != null;
 
+  PlayerRecord copyWith({
+    String? firstName,
+    String? lastName,
+    String? linkedUsername,
+  }) =>
+      PlayerRecord(
+        id: id,
+        firstName: firstName ?? this.firstName,
+        lastName: lastName ?? this.lastName,
+        colorIndex: colorIndex,
+        archived: archived,
+        linkedUid: linkedUid,
+        linkedUsername: linkedUsername ?? this.linkedUsername,
+        linkedCode: linkedCode,
+      );
+
   String get fullName =>
       [firstName, lastName].where((part) => part.trim().isNotEmpty).join(' ');
 

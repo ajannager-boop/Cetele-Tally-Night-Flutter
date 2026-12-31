@@ -1328,6 +1328,7 @@
   "playerLinkConfirmTitle": "Bu kişiyi oyuncu olarak ekle?",
   "playerUnlinkAction": "Hesap bağlantısını kaldır",
   "playerAlreadyLinked": "Bu hesap zaten oyuncu listende.",
+  "playerYouBadge": "Sen",
   "sharingSetupTitle": "Skorları bağlı oyuncularla paylaş",
   "sharingSetupBody": "Bağlı oyuncular etiketlenir; kabul edenler skorları kendi cihazından canlı ve salt okunur görür. Skoru yalnız siz girersiniz.",
   "sharingSetupGuest": "Paylaşım için Google ile giriş gerekli; hesapsız oyunda skorlar yalnız bu cihazda kalır.",
@@ -1346,7 +1347,6 @@
   "tagsPendingSection": "Bekleyen etiketler",
   "tagsAcceptedSection": "Kabul ettiklerin",
   "tagsFinishedSection": "Biten oyunlar",
-  "tagsPastSection": "Geçmiş",
   "tagInvitedYou": "{name} sizi bir oyuna etiketledi",
   "@tagInvitedYou": {
     "placeholders": {
