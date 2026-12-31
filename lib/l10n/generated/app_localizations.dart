@@ -113,24 +113,6 @@ abstract class AppLocalizations {
   /// **'Brewing tea…'**
   String get loadingMessage;
 
-  /// No description provided for @continueGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get continueGame;
-
-  /// No description provided for @otherActiveGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Other active games ({count})'**
-  String otherActiveGames(Object count);
-
-  /// No description provided for @gameRoundCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} rounds'**
-  String gameRoundCount(Object count);
-
   /// No description provided for @players.
   ///
   /// In en, this message translates to:
@@ -161,23 +143,11 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @playerListTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Players'**
-  String get playerListTitle;
-
   /// No description provided for @addPlayer.
   ///
   /// In en, this message translates to:
   /// **'Add player'**
   String get addPlayer;
-
-  /// No description provided for @editPlayer.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit player'**
-  String get editPlayer;
 
   /// No description provided for @firstName.
   ///
@@ -203,18 +173,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
-  /// No description provided for @archivePlayer.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove player'**
-  String get archivePlayer;
-
-  /// No description provided for @archivePlayerConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Do you want to archive this player?'**
-  String get archivePlayerConfirm;
-
   /// No description provided for @duplicatePlayer.
   ///
   /// In en, this message translates to:
@@ -227,23 +185,11 @@ abstract class AppLocalizations {
   /// **'First name is required.'**
   String get requiredName;
 
-  /// No description provided for @noPlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'There are no players yet.'**
-  String get noPlayers;
-
   /// No description provided for @profile.
   ///
   /// In en, this message translates to:
   /// **'Player profile'**
   String get profile;
-
-  /// No description provided for @completedGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed games'**
-  String get completedGames;
 
   /// No description provided for @wins.
   ///
@@ -257,12 +203,6 @@ abstract class AppLocalizations {
   /// **'Head to head'**
   String get headToHead;
 
-  /// No description provided for @noHeadToHead.
-  ///
-  /// In en, this message translates to:
-  /// **'No completed games together yet.'**
-  String get noHeadToHead;
-
   /// No description provided for @activeGameDate.
   ///
   /// In en, this message translates to:
@@ -275,23 +215,11 @@ abstract class AppLocalizations {
   /// **'Delete game'**
   String get deleteGame;
 
-  /// No description provided for @deleteGameConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Do you want to delete this active game?'**
-  String get deleteGameConfirm;
-
   /// No description provided for @loadingError.
   ///
   /// In en, this message translates to:
   /// **'Could not load content.'**
   String get loadingError;
-
-  /// No description provided for @retry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get retry;
 
   /// No description provided for @gameNameKut.
   ///
@@ -341,24 +269,6 @@ abstract class AppLocalizations {
   /// **'Custom game'**
   String get gameNameCustom;
 
-  /// No description provided for @setupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Game setup'**
-  String get setupTitle;
-
-  /// No description provided for @setupPlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose players'**
-  String get setupPlayers;
-
-  /// No description provided for @setupOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'Game options'**
-  String get setupOptions;
-
   /// No description provided for @next.
   ///
   /// In en, this message translates to:
@@ -383,35 +293,11 @@ abstract class AppLocalizations {
   /// **'Start game'**
   String get startGame;
 
-  /// No description provided for @invalidPlayerCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a valid number of players for this game.'**
-  String get invalidPlayerCount;
-
-  /// No description provided for @roundLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Round {count}'**
-  String roundLabel(Object count);
-
-  /// No description provided for @saveRound.
-  ///
-  /// In en, this message translates to:
-  /// **'Save round'**
-  String get saveRound;
-
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:
   /// **'Undo'**
   String get undo;
-
-  /// No description provided for @finishGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish game'**
-  String get finishGame;
 
   /// No description provided for @resultTitle.
   ///
@@ -425,12 +311,6 @@ abstract class AppLocalizations {
   /// **'Tie game'**
   String get tieResult;
 
-  /// No description provided for @winnerResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Winner'**
-  String get winnerResult;
-
   /// No description provided for @totals.
   ///
   /// In en, this message translates to:
@@ -442,24 +322,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share result'**
   String get shareResult;
-
-  /// No description provided for @copyResultText.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy result text'**
-  String get copyResultText;
-
-  /// No description provided for @copied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied'**
-  String get copied;
-
-  /// No description provided for @manualScore.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter score'**
-  String get manualScore;
 
   /// No description provided for @genericScoreHint.
   ///
@@ -479,12 +341,6 @@ abstract class AppLocalizations {
   /// **'This game ended early.'**
   String get earlyFinishNote;
 
-  /// No description provided for @scoreValue.
-  ///
-  /// In en, this message translates to:
-  /// **'Score for {name}'**
-  String scoreValue(Object name);
-
   /// No description provided for @modeChoice.
   ///
   /// In en, this message translates to:
@@ -496,12 +352,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fixed'**
   String get modeFixed;
-
-  /// No description provided for @modeSingle.
-  ///
-  /// In en, this message translates to:
-  /// **'Single'**
-  String get modeSingle;
 
   /// No description provided for @modeTeams.
   ///
@@ -527,59 +377,11 @@ abstract class AppLocalizations {
   /// **'Trump'**
   String get modeGommeli;
 
-  /// No description provided for @modeSelectable.
-  ///
-  /// In en, this message translates to:
-  /// **'Selectable'**
-  String get modeSelectable;
-
-  /// No description provided for @modeSequential.
-  ///
-  /// In en, this message translates to:
-  /// **'Sequential'**
-  String get modeSequential;
-
-  /// No description provided for @roundSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Round saved'**
-  String get roundSaved;
-
-  /// No description provided for @confirmFinish.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish this game?'**
-  String get confirmFinish;
-
-  /// No description provided for @confirmUndo.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo the last round?'**
-  String get confirmUndo;
-
-  /// No description provided for @confirmDeletePenalty.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this penalty?'**
-  String get confirmDeletePenalty;
-
   /// No description provided for @rematch.
   ///
   /// In en, this message translates to:
   /// **'Rematch'**
   String get rematch;
-
-  /// No description provided for @homeButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Home screen'**
-  String get homeButton;
-
-  /// No description provided for @returnToGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Return to game'**
-  String get returnToGame;
 
   /// No description provided for @penalty.
   ///
@@ -593,24 +395,6 @@ abstract class AppLocalizations {
   /// **'Penalties'**
   String get penalties;
 
-  /// No description provided for @leader.
-  ///
-  /// In en, this message translates to:
-  /// **'Leader'**
-  String get leader;
-
-  /// No description provided for @leadsBy.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} leads by {points}'**
-  String leadsBy(Object name, Object points);
-
-  /// No description provided for @noLeader.
-  ///
-  /// In en, this message translates to:
-  /// **'No leader'**
-  String get noLeader;
-
   /// No description provided for @gameNotFound.
   ///
   /// In en, this message translates to:
@@ -622,12 +406,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to home screen'**
   String get goHome;
-
-  /// No description provided for @shareFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not share result.'**
-  String get shareFailed;
 
   /// No description provided for @copiedClipboard.
   ///
@@ -677,12 +455,6 @@ abstract class AppLocalizations {
   /// **'Last two'**
   String get sectionSonIki;
 
-  /// No description provided for @currentSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Section: {name}'**
-  String currentSection(Object name);
-
   /// No description provided for @remainingPoints.
   ///
   /// In en, this message translates to:
@@ -700,12 +472,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a valid score.'**
   String get saveInvalid;
-
-  /// No description provided for @confirmFinishDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'The winner is decided from the current totals.'**
-  String get confirmFinishDesc;
 
   /// No description provided for @finish.
   ///
@@ -731,53 +497,11 @@ abstract class AppLocalizations {
   /// **'Bid'**
   String get bid;
 
-  /// No description provided for @trumpSuit.
-  ///
-  /// In en, this message translates to:
-  /// **'Trump suit'**
-  String get trumpSuit;
-
-  /// No description provided for @handCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Tricks'**
-  String get handCount;
-
   /// No description provided for @preview.
   ///
   /// In en, this message translates to:
   /// **'Preview'**
   String get preview;
-
-  /// No description provided for @rawHands.
-  ///
-  /// In en, this message translates to:
-  /// **'Tricks taken: {count}'**
-  String rawHands(Object count);
-
-  /// No description provided for @bidMade.
-  ///
-  /// In en, this message translates to:
-  /// **'made the bid'**
-  String get bidMade;
-
-  /// No description provided for @bidFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'failed the bid'**
-  String get bidFailed;
-
-  /// No description provided for @handsMustTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Tricks must total {total}.'**
-  String handsMustTotal(Object total);
-
-  /// No description provided for @sideLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Side {number}'**
-  String sideLabel(Object number);
 
   /// No description provided for @pistiCount.
   ///
@@ -796,12 +520,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Aces'**
   String get aceCount;
-
-  /// No description provided for @valeCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Jacks'**
-  String get valeCount;
 
   /// No description provided for @sinek2.
   ///
@@ -826,66 +544,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cards taken'**
   String get cardsTaken;
-
-  /// No description provided for @fixErrors.
-  ///
-  /// In en, this message translates to:
-  /// **'Fix the errors before saving.'**
-  String get fixErrors;
-
-  /// No description provided for @soz.
-  ///
-  /// In en, this message translates to:
-  /// **'Contract'**
-  String get soz;
-
-  /// No description provided for @validationErrors.
-  ///
-  /// In en, this message translates to:
-  /// **'Errors'**
-  String get validationErrors;
-
-  /// No description provided for @pointsPreview.
-  ///
-  /// In en, this message translates to:
-  /// **'Points: {points}'**
-  String pointsPreview(Object points);
-
-  /// No description provided for @selectorLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Selector'**
-  String get selectorLabel;
-
-  /// No description provided for @remainingRights.
-  ///
-  /// In en, this message translates to:
-  /// **'Rights left: {penalties} penalties, {trumps} trumps'**
-  String remainingRights(Object penalties, Object trumps);
-
-  /// No description provided for @saveAnyway.
-  ///
-  /// In en, this message translates to:
-  /// **'Save anyway'**
-  String get saveAnyway;
-
-  /// No description provided for @countsMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Totals do not match (expected {total}). Save anyway?'**
-  String countsMismatch(Object total);
-
-  /// No description provided for @rifkiRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the Rifki taker.'**
-  String get rifkiRequired;
-
-  /// No description provided for @sonIkiRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose both last-two takers.'**
-  String get sonIkiRequired;
 
   /// No description provided for @kingMadeRule.
   ///
@@ -935,41 +593,11 @@ abstract class AppLocalizations {
   /// **'Clubs'**
   String get suitClubs;
 
-  /// No description provided for @kutSeatOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'Seat order'**
-  String get kutSeatOrder;
-
-  /// No description provided for @kutFirstSpeaker.
-  ///
-  /// In en, this message translates to:
-  /// **'First speaker'**
-  String get kutFirstSpeaker;
-
-  /// No description provided for @kutReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready'**
-  String get kutReady;
-
   /// No description provided for @kutShuffle.
   ///
   /// In en, this message translates to:
   /// **'Shuffle'**
   String get kutShuffle;
-
-  /// No description provided for @kutSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Summary'**
-  String get kutSummary;
-
-  /// No description provided for @kutSeries.
-  ///
-  /// In en, this message translates to:
-  /// **'Series'**
-  String get kutSeries;
 
   /// No description provided for @kutCustomSeries.
   ///
@@ -977,131 +605,17 @@ abstract class AppLocalizations {
   /// **'Custom series'**
   String get kutCustomSeries;
 
-  /// No description provided for @kutCustomSeriesCreate.
-  ///
-  /// In en, this message translates to:
-  /// **'Create custom series'**
-  String get kutCustomSeriesCreate;
-
-  /// No description provided for @kutCustomSeriesName.
-  ///
-  /// In en, this message translates to:
-  /// **'Series name'**
-  String get kutCustomSeriesName;
-
-  /// No description provided for @kutCustomSeriesNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Series name is required.'**
-  String get kutCustomSeriesNameRequired;
-
-  /// No description provided for @kutCustomSeriesAtLeastOneTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Select at least one task.'**
-  String get kutCustomSeriesAtLeastOneTask;
-
-  /// No description provided for @kutIslerPenalty.
-  ///
-  /// In en, this message translates to:
-  /// **'İş penalty'**
-  String get kutIslerPenalty;
-
-  /// No description provided for @kutSpeakerBonus.
-  ///
-  /// In en, this message translates to:
-  /// **'Speaker bonus'**
-  String get kutSpeakerBonus;
-
   /// No description provided for @kutSpeakerBonusPoints.
   ///
   /// In en, this message translates to:
   /// **'Bonus points'**
   String get kutSpeakerBonusPoints;
 
-  /// No description provided for @kutWarningOutOfRange.
-  ///
-  /// In en, this message translates to:
-  /// **'3–5 players suggested.'**
-  String get kutWarningOutOfRange;
-
-  /// No description provided for @kutTask.
-  ///
-  /// In en, this message translates to:
-  /// **'Task'**
-  String get kutTask;
-
-  /// No description provided for @kutTaskHint.
-  ///
-  /// In en, this message translates to:
-  /// **'No task selected'**
-  String get kutTaskHint;
-
-  /// No description provided for @kutFinal.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish by hand'**
-  String get kutFinal;
-
-  /// No description provided for @kutFinalLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Final is locked until all tasks are done.'**
-  String get kutFinalLocked;
-
-  /// No description provided for @kutSpeakerLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Speaker'**
-  String get kutSpeakerLabel;
-
   /// No description provided for @kutScoreEntry.
   ///
   /// In en, this message translates to:
   /// **'Enter score'**
   String get kutScoreEntry;
-
-  /// No description provided for @kutFinishChip.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish'**
-  String get kutFinishChip;
-
-  /// No description provided for @kutRoundPenalty.
-  ///
-  /// In en, this message translates to:
-  /// **'Round penalty'**
-  String get kutRoundPenalty;
-
-  /// No description provided for @kutTotalLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get kutTotalLabel;
-
-  /// No description provided for @kutOutcomeFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'Finished'**
-  String get kutOutcomeFinished;
-
-  /// No description provided for @kutOutcomeOpened.
-  ///
-  /// In en, this message translates to:
-  /// **'Opened'**
-  String get kutOutcomeOpened;
-
-  /// No description provided for @kutOutcomeNotOpened.
-  ///
-  /// In en, this message translates to:
-  /// **'Not opened'**
-  String get kutOutcomeNotOpened;
-
-  /// No description provided for @kutOutcomeSelect.
-  ///
-  /// In en, this message translates to:
-  /// **'Speaker outcome'**
-  String get kutOutcomeSelect;
 
   /// No description provided for @kutFinishNow.
   ///
@@ -1121,90 +635,6 @@ abstract class AppLocalizations {
   /// **'Edit Scores'**
   String get kutEditScores;
 
-  /// No description provided for @kutInvalidScores.
-  ///
-  /// In en, this message translates to:
-  /// **'Some fields are invalid.'**
-  String get kutInvalidScores;
-
-  /// No description provided for @kutNoTasks.
-  ///
-  /// In en, this message translates to:
-  /// **'No available tasks.'**
-  String get kutNoTasks;
-
-  /// No description provided for @kutSeriesName1.
-  ///
-  /// In en, this message translates to:
-  /// **'Table Standard'**
-  String get kutSeriesName1;
-
-  /// No description provided for @kutSeriesName2.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick 5'**
-  String get kutSeriesName2;
-
-  /// No description provided for @kutSeriesName3.
-  ///
-  /// In en, this message translates to:
-  /// **'Coffee house'**
-  String get kutSeriesName3;
-
-  /// No description provided for @kutSeriesName4.
-  ///
-  /// In en, this message translates to:
-  /// **'Triples'**
-  String get kutSeriesName4;
-
-  /// No description provided for @kutSeriesName5.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced'**
-  String get kutSeriesName5;
-
-  /// No description provided for @kutSeriesName6.
-  ///
-  /// In en, this message translates to:
-  /// **'Marathon'**
-  String get kutSeriesName6;
-
-  /// No description provided for @kutSeriesDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Series: {name}'**
-  String kutSeriesDetail(Object name);
-
-  /// No description provided for @kutModeLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Mode'**
-  String get kutModeLabel;
-
-  /// No description provided for @kutIslerPenaltyPoints.
-  ///
-  /// In en, this message translates to:
-  /// **'İş penalty points'**
-  String get kutIslerPenaltyPoints;
-
-  /// No description provided for @kutBonusEnabled.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get kutBonusEnabled;
-
-  /// No description provided for @kutBonusDisabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get kutBonusDisabled;
-
-  /// No description provided for @kutCurrentSpeaker.
-  ///
-  /// In en, this message translates to:
-  /// **'Speaker: {name}'**
-  String kutCurrentSpeaker(Object name);
-
   /// No description provided for @kutTaskLabel.
   ///
   /// In en, this message translates to:
@@ -1222,18 +652,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Final round'**
   String get kutFinalRound;
-
-  /// No description provided for @kutLeaderStar.
-  ///
-  /// In en, this message translates to:
-  /// **'Leader'**
-  String get kutLeaderStar;
-
-  /// No description provided for @kutCurrentRound.
-  ///
-  /// In en, this message translates to:
-  /// **'Round {count}'**
-  String kutCurrentRound(Object count);
 
   /// No description provided for @kutIslerPenaltyChip.
   ///
@@ -1258,18 +676,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save round'**
   String get kutSaveRoundTask;
-
-  /// No description provided for @kutRoundResultTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Round result'**
-  String get kutRoundResultTitle;
-
-  /// No description provided for @kutRoundOfTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Round {round} / {total}'**
-  String kutRoundOfTotal(int round, int total);
 
   /// No description provided for @kutRoundPoints.
   ///
@@ -1307,72 +713,11 @@ abstract class AppLocalizations {
   /// **'Leave'**
   String get kutExit;
 
-  /// No description provided for @historyAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get historyAll;
-
-  /// No description provided for @historyEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No finished games yet.'**
-  String get historyEmpty;
-
   /// No description provided for @historyDetailTitle.
   ///
   /// In en, this message translates to:
   /// **'Game Details'**
   String get historyDetailTitle;
-
-  /// No description provided for @historyOffset.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting offset: {points}'**
-  String historyOffset(Object points);
-
-  /// No description provided for @historyCumulative.
-  ///
-  /// In en, this message translates to:
-  /// **'Cumulative'**
-  String get historyCumulative;
-
-  /// No description provided for @historyRounds.
-  ///
-  /// In en, this message translates to:
-  /// **'Rounds'**
-  String get historyRounds;
-
-  /// No description provided for @historyEditRound.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit round'**
-  String get historyEditRound;
-
-  /// No description provided for @historyEditHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit history'**
-  String get historyEditHistory;
-
-  /// No description provided for @historyNoEdits.
-  ///
-  /// In en, this message translates to:
-  /// **'No edits yet.'**
-  String get historyNoEdits;
-
-  /// No description provided for @historyAuditEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'Round {round} · {name}: {oldValue} → {newValue}'**
-  String historyAuditEntry(
-      Object name, Object newValue, Object oldValue, Object round);
-
-  /// No description provided for @historyKingBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'King zero balance: {total}'**
-  String historyKingBalance(Object total);
 
   /// No description provided for @historyRoundLine.
   ///
@@ -1404,42 +749,6 @@ abstract class AppLocalizations {
   /// **'Most Played'**
   String get statsMostPlayed;
 
-  /// No description provided for @statsPlayed.
-  ///
-  /// In en, this message translates to:
-  /// **'Played'**
-  String get statsPlayed;
-
-  /// No description provided for @statsBest.
-  ///
-  /// In en, this message translates to:
-  /// **'Best'**
-  String get statsBest;
-
-  /// No description provided for @statsWorst.
-  ///
-  /// In en, this message translates to:
-  /// **'Worst'**
-  String get statsWorst;
-
-  /// No description provided for @statsAverage.
-  ///
-  /// In en, this message translates to:
-  /// **'Average'**
-  String get statsAverage;
-
-  /// No description provided for @statsGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Games'**
-  String get statsGames;
-
-  /// No description provided for @toolsDice.
-  ///
-  /// In en, this message translates to:
-  /// **'Dice'**
-  String get toolsDice;
-
   /// No description provided for @toolsDiceCount.
   ///
   /// In en, this message translates to:
@@ -1451,96 +760,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Roll'**
   String get toolsRoll;
-
-  /// No description provided for @toolsDiceResult.
-  ///
-  /// In en, this message translates to:
-  /// **'Dice result: {values}'**
-  String toolsDiceResult(Object values);
-
-  /// No description provided for @toolsCoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Coin flip'**
-  String get toolsCoin;
-
-  /// No description provided for @toolsHeads.
-  ///
-  /// In en, this message translates to:
-  /// **'Heads'**
-  String get toolsHeads;
-
-  /// No description provided for @toolsTails.
-  ///
-  /// In en, this message translates to:
-  /// **'Tails'**
-  String get toolsTails;
-
-  /// No description provided for @toolsFlip.
-  ///
-  /// In en, this message translates to:
-  /// **'Flip'**
-  String get toolsFlip;
-
-  /// No description provided for @toolsTimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer'**
-  String get toolsTimer;
-
-  /// No description provided for @toolsMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} min'**
-  String toolsMinutes(Object count);
-
-  /// No description provided for @toolsStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get toolsStart;
-
-  /// No description provided for @toolsPause.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause'**
-  String get toolsPause;
-
-  /// No description provided for @toolsReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Reset'**
-  String get toolsReset;
-
-  /// No description provided for @toolsTimerDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Time\'s up!'**
-  String get toolsTimerDone;
-
-  /// No description provided for @toolsNamePicker.
-  ///
-  /// In en, this message translates to:
-  /// **'Name picker'**
-  String get toolsNamePicker;
-
-  /// No description provided for @toolsPick.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick'**
-  String get toolsPick;
-
-  /// No description provided for @toolsNamePickerEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a player first.'**
-  String get toolsNamePickerEmpty;
-
-  /// No description provided for @toolsPickedName.
-  ///
-  /// In en, this message translates to:
-  /// **'Picked: {name}'**
-  String toolsPickedName(Object name);
 
   /// No description provided for @guideTitle.
   ///
@@ -1650,18 +869,6 @@ abstract class AppLocalizations {
   /// **'Vibration'**
   String get settingsVibration;
 
-  /// No description provided for @settingsKeepScreenOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep screen on'**
-  String get settingsKeepScreenOn;
-
-  /// No description provided for @settingsBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup'**
-  String get settingsBackup;
-
   /// No description provided for @backupExport.
   ///
   /// In en, this message translates to:
@@ -1674,77 +881,11 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get backupImport;
 
-  /// No description provided for @backupExported.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup saved.'**
-  String get backupExported;
-
-  /// No description provided for @backupExportFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save the backup.'**
-  String get backupExportFailed;
-
-  /// No description provided for @backupImportFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not import the backup.'**
-  String get backupImportFailed;
-
-  /// No description provided for @backupImported.
-  ///
-  /// In en, this message translates to:
-  /// **'Backup restored.'**
-  String get backupImported;
-
-  /// No description provided for @backupInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'The backup file is invalid.'**
-  String get backupInvalid;
-
   /// No description provided for @backupTooLarge.
   ///
   /// In en, this message translates to:
   /// **'File is too large (max 10 MB).'**
   String get backupTooLarge;
-
-  /// No description provided for @backupPreviewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Import backup'**
-  String get backupPreviewTitle;
-
-  /// No description provided for @backupPreviewPlayers.
-  ///
-  /// In en, this message translates to:
-  /// **'Players: {count}'**
-  String backupPreviewPlayers(Object count);
-
-  /// No description provided for @backupPreviewGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Games: {count}'**
-  String backupPreviewGames(Object count);
-
-  /// No description provided for @backupPreviewActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Active games: {count}'**
-  String backupPreviewActive(Object count);
-
-  /// No description provided for @backupPreviewRounds.
-  ///
-  /// In en, this message translates to:
-  /// **'Rounds: {count}'**
-  String backupPreviewRounds(Object count);
-
-  /// No description provided for @backupOverwriteWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'All existing data will be replaced by this backup.'**
-  String get backupOverwriteWarning;
 
   /// No description provided for @backupImportConfirm.
   ///
@@ -1770,12 +911,6 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsAbout;
 
-  /// No description provided for @versionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version}'**
-  String versionLabel(Object version);
-
   /// No description provided for @privacyOpenFailed.
   ///
   /// In en, this message translates to:
@@ -1787,12 +922,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suggestions & Feedback'**
   String get feedbackTitle;
-
-  /// No description provided for @feedbackCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get feedbackCategory;
 
   /// No description provided for @feedbackCategorySuggestion.
   ///
@@ -1812,18 +941,6 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get feedbackCategoryOther;
 
-  /// No description provided for @feedbackName.
-  ///
-  /// In en, this message translates to:
-  /// **'Name (optional)'**
-  String get feedbackName;
-
-  /// No description provided for @feedbackMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Message'**
-  String get feedbackMessage;
-
   /// No description provided for @feedbackMessageRequired.
   ///
   /// In en, this message translates to:
@@ -1836,35 +953,11 @@ abstract class AppLocalizations {
   /// **'Send'**
   String get feedbackSend;
 
-  /// No description provided for @feedbackSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Thank you!'**
-  String get feedbackSuccess;
-
-  /// No description provided for @feedbackSuccessDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Your feedback has been sent.'**
-  String get feedbackSuccessDesc;
-
   /// No description provided for @feedbackError.
   ///
   /// In en, this message translates to:
   /// **'Could not send the message. Check your connection and try again.'**
   String get feedbackError;
-
-  /// No description provided for @feedbackSendEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Send by email'**
-  String get feedbackSendEmail;
-
-  /// No description provided for @feedbackEmailFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open the email app.'**
-  String get feedbackEmailFailed;
 
   /// No description provided for @feedbackSubject.
   ///
@@ -1872,41 +965,17 @@ abstract class AppLocalizations {
   /// **'Çetele feedback: {category}'**
   String feedbackSubject(Object category);
 
-  /// No description provided for @scoreSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Score settings'**
-  String get scoreSettings;
-
   /// No description provided for @setupIncompatibleMode.
   ///
   /// In en, this message translates to:
   /// **'The selected mode is incompatible with the player count. Change the mode or return to player selection.'**
   String get setupIncompatibleMode;
 
-  /// No description provided for @handsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Number of hands'**
-  String get handsCount;
-
   /// No description provided for @lossRule.
   ///
   /// In en, this message translates to:
   /// **'Loser rule'**
   String get lossRule;
-
-  /// No description provided for @lossLast1.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 1'**
-  String get lossLast1;
-
-  /// No description provided for @lossLast2.
-  ///
-  /// In en, this message translates to:
-  /// **'Last 2'**
-  String get lossLast2;
 
   /// No description provided for @penaltyPoints.
   ///
@@ -1920,71 +989,17 @@ abstract class AppLocalizations {
   /// **'Pairs not opened rule'**
   String get pairsNotOpenRule;
 
-  /// No description provided for @ruleFlat.
-  ///
-  /// In en, this message translates to:
-  /// **'Flat'**
-  String get ruleFlat;
-
-  /// No description provided for @ruleMultiplied.
-  ///
-  /// In en, this message translates to:
-  /// **'Multiplied'**
-  String get ruleMultiplied;
-
   /// No description provided for @deckOutRule.
   ///
   /// In en, this message translates to:
   /// **'Deck runs out'**
   String get deckOutRule;
 
-  /// No description provided for @deckFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Full penalty'**
-  String get deckFull;
-
-  /// No description provided for @deckHalf.
-  ///
-  /// In en, this message translates to:
-  /// **'Half penalty'**
-  String get deckHalf;
-
-  /// No description provided for @deckCancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel hand'**
-  String get deckCancel;
-
-  /// No description provided for @kafaRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Kafa'**
-  String get kafaRule;
-
-  /// No description provided for @optionOn.
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get optionOn;
-
-  /// No description provided for @optionOff.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get optionOff;
-
   /// No description provided for @eldenPartner.
   ///
   /// In en, this message translates to:
   /// **'Partner on hand finish'**
   String get eldenPartner;
-
-  /// No description provided for @partnerPenalty.
-  ///
-  /// In en, this message translates to:
-  /// **'Gets penalty'**
-  String get partnerPenalty;
 
   /// No description provided for @partnerZero.
   ///
@@ -2016,30 +1031,6 @@ abstract class AppLocalizations {
   /// **'Ending'**
   String get endMode;
 
-  /// No description provided for @endRace.
-  ///
-  /// In en, this message translates to:
-  /// **'Race'**
-  String get endRace;
-
-  /// No description provided for @endFixedHands.
-  ///
-  /// In en, this message translates to:
-  /// **'Fixed hands'**
-  String get endFixedHands;
-
-  /// No description provided for @endTarget.
-  ///
-  /// In en, this message translates to:
-  /// **'Target score'**
-  String get endTarget;
-
-  /// No description provided for @endFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get endFree;
-
   /// No description provided for @endValue.
   ///
   /// In en, this message translates to:
@@ -2057,12 +1048,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop profile'**
   String get dropProfile;
-
-  /// No description provided for @optionCustom.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom'**
-  String get optionCustom;
 
   /// No description provided for @dropBase.
   ///
@@ -2082,41 +1067,17 @@ abstract class AppLocalizations {
   /// **'Team scoring'**
   String get teamScoring;
 
-  /// No description provided for @teamTotalScoring.
-  ///
-  /// In en, this message translates to:
-  /// **'Team total'**
-  String get teamTotalScoring;
-
-  /// No description provided for @individualScoring.
-  ///
-  /// In en, this message translates to:
-  /// **'Individual'**
-  String get individualScoring;
-
   /// No description provided for @indicatorPoints.
   ///
   /// In en, this message translates to:
   /// **'Indicator points'**
   String get indicatorPoints;
 
-  /// No description provided for @scoringProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Scoring profile'**
-  String get scoringProfile;
-
   /// No description provided for @profileElKadar.
   ///
   /// In en, this message translates to:
   /// **'Per trick'**
   String get profileElKadar;
-
-  /// No description provided for @profileX10.
-  ///
-  /// In en, this message translates to:
-  /// **'x10'**
-  String get profileX10;
 
   /// No description provided for @zeroPenalty.
   ///
@@ -2190,29 +1151,11 @@ abstract class AppLocalizations {
   /// **'Bust threshold'**
   String get kingBatanRule;
 
-  /// No description provided for @batanMinus10.
-  ///
-  /// In en, this message translates to:
-  /// **'-10 and below'**
-  String get batanMinus10;
-
   /// No description provided for @batanBelowZero.
   ///
   /// In en, this message translates to:
   /// **'Below 0'**
   String get batanBelowZero;
-
-  /// No description provided for @kingThreshold.
-  ///
-  /// In en, this message translates to:
-  /// **'King making trick threshold'**
-  String get kingThreshold;
-
-  /// No description provided for @pointsSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'points'**
-  String get pointsSuffix;
 
   /// No description provided for @pistiPoints.
   ///
@@ -2316,30 +1259,6 @@ abstract class AppLocalizations {
   /// **'Custom games'**
   String get customGames;
 
-  /// No description provided for @createCustomGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Create custom game'**
-  String get createCustomGame;
-
-  /// No description provided for @customGameName.
-  ///
-  /// In en, this message translates to:
-  /// **'Game name'**
-  String get customGameName;
-
-  /// No description provided for @customNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Game name is required.'**
-  String get customNameRequired;
-
-  /// No description provided for @noCustomGames.
-  ///
-  /// In en, this message translates to:
-  /// **'No custom games yet.'**
-  String get noCustomGames;
-
   /// No description provided for @minPlayers.
   ///
   /// In en, this message translates to:
@@ -2352,35 +1271,11 @@ abstract class AppLocalizations {
   /// **'Maximum players'**
   String get maxPlayers;
 
-  /// No description provided for @winnerDirection.
-  ///
-  /// In en, this message translates to:
-  /// **'Winner'**
-  String get winnerDirection;
-
   /// No description provided for @winnerHigh.
   ///
   /// In en, this message translates to:
   /// **'Highest score'**
   String get winnerHigh;
-
-  /// No description provided for @winnerLow.
-  ///
-  /// In en, this message translates to:
-  /// **'Lowest score'**
-  String get winnerLow;
-
-  /// No description provided for @startingScore.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting score'**
-  String get startingScore;
-
-  /// No description provided for @quickButtons.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick buttons'**
-  String get quickButtons;
 
   /// No description provided for @penaltyPresets.
   ///
@@ -2394,42 +1289,6 @@ abstract class AppLocalizations {
   /// **'Label'**
   String get presetLabel;
 
-  /// No description provided for @presetPoints.
-  ///
-  /// In en, this message translates to:
-  /// **'Points'**
-  String get presetPoints;
-
-  /// No description provided for @addPreset.
-  ///
-  /// In en, this message translates to:
-  /// **'Add row'**
-  String get addPreset;
-
-  /// No description provided for @deleteCustomGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete custom game'**
-  String get deleteCustomGame;
-
-  /// No description provided for @deleteCustomGameConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this custom game definition? Started games are not affected.'**
-  String get deleteCustomGameConfirm;
-
-  /// No description provided for @playerRange.
-  ///
-  /// In en, this message translates to:
-  /// **'{min}–{max} players'**
-  String playerRange(int min, int max);
-
-  /// No description provided for @customSetupSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Definition options cannot be changed during setup.'**
-  String get customSetupSummary;
-
   /// No description provided for @selectionOrder.
   ///
   /// In en, this message translates to:
@@ -2441,12 +1300,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Totals'**
   String get totalsTitle;
-
-  /// No description provided for @inHandPenalties.
-  ///
-  /// In en, this message translates to:
-  /// **'In-Hand Penalties'**
-  String get inHandPenalties;
 
   /// No description provided for @delete.
   ///
@@ -2463,7 +1316,7 @@ abstract class AppLocalizations {
   /// No description provided for @penaltyDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'The {label} penalty ({points} points) will be deleted.'**
+  /// **'The {label} penalty ({points, plural, one{{points} point} other{{points} points}}) will be deleted.'**
   String penaltyDeleteConfirm(String label, int points);
 
   /// No description provided for @penaltyIslekTas.
@@ -2523,7 +1376,7 @@ abstract class AppLocalizations {
   /// No description provided for @kingUnitPoints.
   ///
   /// In en, this message translates to:
-  /// **'Unit: {points} points'**
+  /// **'Unit: {points, plural, one{{points} point} other{{points} points}}'**
   String kingUnitPoints(int points);
 
   /// No description provided for @kingCountsHint.
@@ -2646,12 +1499,6 @@ abstract class AppLocalizations {
   /// **'Loading Çetele'**
   String get loadingContentDescription;
 
-  /// No description provided for @homeNewGame.
-  ///
-  /// In en, this message translates to:
-  /// **'New Game'**
-  String get homeNewGame;
-
   /// No description provided for @homeContinueGame.
   ///
   /// In en, this message translates to:
@@ -2664,18 +1511,6 @@ abstract class AppLocalizations {
   /// **'Other games in progress ({arg1})'**
   String homeOtherActiveGames(int arg1);
 
-  /// No description provided for @homeExpandOtherGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Show other games'**
-  String get homeExpandOtherGames;
-
-  /// No description provided for @homeCollapseOtherGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide other games'**
-  String get homeCollapseOtherGames;
-
   /// No description provided for @homePlayers.
   ///
   /// In en, this message translates to:
@@ -2687,18 +1522,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Game History'**
   String get homeHistory;
-
-  /// No description provided for @homeStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics'**
-  String get homeStatistics;
-
-  /// No description provided for @homeSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get homeSettings;
 
   /// No description provided for @commonBack.
   ///
@@ -2838,35 +1661,11 @@ abstract class AppLocalizations {
   /// **'Choose the game you want to play'**
   String get gamesSubtitle;
 
-  /// No description provided for @gamesComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming Soon'**
-  String get gamesComingSoon;
-
-  /// No description provided for @gamesComingSoonMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'This game is coming very soon.'**
-  String get gamesComingSoonMsg;
-
-  /// No description provided for @gameKut.
-  ///
-  /// In en, this message translates to:
-  /// **'Amerikano (Küt)'**
-  String get gameKut;
-
   /// No description provided for @gameKutSub.
   ///
   /// In en, this message translates to:
   /// **'Score tracking with series and tasks'**
   String get gameKutSub;
-
-  /// No description provided for @gameKing.
-  ///
-  /// In en, this message translates to:
-  /// **'King'**
-  String get gameKing;
 
   /// No description provided for @gameKingSub.
   ///
@@ -2874,23 +1673,11 @@ abstract class AppLocalizations {
   /// **'Penalties and trumps · 20 hands'**
   String get gameKingSub;
 
-  /// No description provided for @game101.
-  ///
-  /// In en, this message translates to:
-  /// **'101 Okey'**
-  String get game101;
-
   /// No description provided for @game101Sub.
   ///
   /// In en, this message translates to:
   /// **'Single and teams · penalties and finishes'**
   String get game101Sub;
-
-  /// No description provided for @gameOkey.
-  ///
-  /// In en, this message translates to:
-  /// **'Classic Okey'**
-  String get gameOkey;
 
   /// No description provided for @gameOkeySub.
   ///
@@ -2898,23 +1685,11 @@ abstract class AppLocalizations {
   /// **'Fixed hands or race to zero'**
   String get gameOkeySub;
 
-  /// No description provided for @gameBatak.
-  ///
-  /// In en, this message translates to:
-  /// **'Batak'**
-  String get gameBatak;
-
   /// No description provided for @gameBatakSub.
   ///
   /// In en, this message translates to:
   /// **'Contract, teams and Trump Spades'**
   String get gameBatakSub;
-
-  /// No description provided for @gamePisti.
-  ///
-  /// In en, this message translates to:
-  /// **'Pişti'**
-  String get gamePisti;
 
   /// No description provided for @gamePistiSub.
   ///
@@ -2922,23 +1697,11 @@ abstract class AppLocalizations {
   /// **'Race to target with pisti and card points'**
   String get gamePistiSub;
 
-  /// No description provided for @gameTavla.
-  ///
-  /// In en, this message translates to:
-  /// **'Backgammon'**
-  String get gameTavla;
-
   /// No description provided for @gameTavlaSub.
   ///
   /// In en, this message translates to:
   /// **'Match tracking with gammon and cube'**
   String get gameTavlaSub;
-
-  /// No description provided for @gameCustom.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Game'**
-  String get gameCustom;
 
   /// No description provided for @gameCustomSub.
   ///
@@ -2976,12 +1739,6 @@ abstract class AppLocalizations {
   /// **'No statistics yet'**
   String get statisticsEmptyTitle;
 
-  /// No description provided for @statisticsEmptySub.
-  ///
-  /// In en, this message translates to:
-  /// **'Statistics will appear here as you play.'**
-  String get statisticsEmptySub;
-
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -3017,18 +1774,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {arg1}'**
   String settingsVersion(String arg1);
-
-  /// No description provided for @homeContinueTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Game in Progress'**
-  String get homeContinueTitle;
-
-  /// No description provided for @homeContinueSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue your unfinished Küt game'**
-  String get homeContinueSub;
 
   /// No description provided for @kutSeriesFormat.
   ///
@@ -3267,7 +2012,7 @@ abstract class AppLocalizations {
   /// No description provided for @kutPenaltyPointsFormat.
   ///
   /// In en, this message translates to:
-  /// **'{arg1} points'**
+  /// **'{arg1, plural, one{{arg1} point} other{{arg1} points}}'**
   String kutPenaltyPointsFormat(int arg1);
 
   /// No description provided for @kutPenaltyChipFormat.
@@ -3287,12 +2032,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{arg1} will pick a task'**
   String kutTaskSelectionSub(String arg1);
-
-  /// No description provided for @kutSpecialGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Special Games'**
-  String get kutSpecialGames;
 
   /// No description provided for @kutLockedFinal.
   ///
@@ -3336,12 +2075,6 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get kutTotalPoints;
 
-  /// No description provided for @kutFinishGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish Game'**
-  String get kutFinishGame;
-
   /// No description provided for @kutWinnerTitle.
   ///
   /// In en, this message translates to:
@@ -3371,12 +2104,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Game with Same Players'**
   String get kutRematch;
-
-  /// No description provided for @kutExitGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Exit'**
-  String get kutExitGame;
 
   /// No description provided for @kutTaskOneTripleSet.
   ///
@@ -3714,12 +2441,6 @@ abstract class AppLocalizations {
   /// **'Set name'**
   String get kutCustomNameHint;
 
-  /// No description provided for @kutCustomNameRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Set name is required'**
-  String get kutCustomNameRequired;
-
   /// No description provided for @kutCustomTasksHint.
   ///
   /// In en, this message translates to:
@@ -3741,14 +2462,8 @@ abstract class AppLocalizations {
   /// No description provided for @kutCustomSelectedCount.
   ///
   /// In en, this message translates to:
-  /// **'{arg1} tasks selected'**
+  /// **'{arg1, plural, one{{arg1} task selected} other{{arg1} tasks selected}}'**
   String kutCustomSelectedCount(int arg1);
-
-  /// No description provided for @kutCustomSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom series saved'**
-  String get kutCustomSaved;
 
   /// No description provided for @kutCustomDeleteTitle.
   ///
@@ -3779,24 +2494,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hand {arg1} / {arg2}'**
   String genericHandOfFormat(int arg1, int arg2);
-
-  /// No description provided for @genericNextHand.
-  ///
-  /// In en, this message translates to:
-  /// **'Next Hand'**
-  String get genericNextHand;
-
-  /// No description provided for @genericTeamA.
-  ///
-  /// In en, this message translates to:
-  /// **'Team 1'**
-  String get genericTeamA;
-
-  /// No description provided for @genericTeamB.
-  ///
-  /// In en, this message translates to:
-  /// **'Team 2'**
-  String get genericTeamB;
 
   /// No description provided for @genericModeSingle.
   ///
@@ -3894,12 +2591,6 @@ abstract class AppLocalizations {
   /// **'Trump'**
   String get kingSectionKoz;
 
-  /// No description provided for @kingTakerFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Caller: {arg1}'**
-  String kingTakerFormat(String arg1);
-
   /// No description provided for @kingCountsExpected.
   ///
   /// In en, this message translates to:
@@ -3923,18 +2614,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Took the 13th trick'**
   String get kingSoniki13;
-
-  /// No description provided for @kingUnitPointsFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Unit: {arg1} points'**
-  String kingUnitPointsFormat(int arg1);
-
-  /// No description provided for @kingRightsFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'{arg1} — trump rounds left: {arg2}/2'**
-  String kingRightsFormat(String arg1, int arg2);
 
   /// No description provided for @kingMadeBanner.
   ///
@@ -3971,24 +2650,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The two highest scorers lose'**
   String get okey101LossLast2;
-
-  /// No description provided for @okey101QuickFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'Finished (−101)'**
-  String get okey101QuickFinished;
-
-  /// No description provided for @okey101QuickCannotOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Did Not Open (202)'**
-  String get okey101QuickCannotOpen;
-
-  /// No description provided for @okey101QuickCannotDouble.
-  ///
-  /// In en, this message translates to:
-  /// **'Did Not Open Pairs (202)'**
-  String get okey101QuickCannotDouble;
 
   /// No description provided for @okey101FinishTypeTitle.
   ///
@@ -4157,12 +2818,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finish with joker'**
   String get okeyFinishOkey;
-
-  /// No description provided for @okeyRemainingPoints.
-  ///
-  /// In en, this message translates to:
-  /// **'Remaining: {arg1}'**
-  String okeyRemainingPoints(int arg1);
 
   /// No description provided for @batakModeAuction.
   ///
@@ -4338,12 +2993,6 @@ abstract class AppLocalizations {
   /// **'Doubling Cube'**
   String get tavlaCubeTitle;
 
-  /// No description provided for @tavlaCubeOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Cube enabled'**
-  String get tavlaCubeOn;
-
   /// No description provided for @tavlaKatmerliTitle.
   ///
   /// In en, this message translates to:
@@ -4440,12 +3089,6 @@ abstract class AppLocalizations {
   /// **'10 of diamonds points'**
   String get pistiKaro10PointsTitle;
 
-  /// No description provided for @pistiMostCardsPointsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Most cards points'**
-  String get pistiMostCardsPointsTitle;
-
   /// No description provided for @tavlaNormalPointsTitle.
   ///
   /// In en, this message translates to:
@@ -4458,22 +3101,10 @@ abstract class AppLocalizations {
   /// **'Gammon points'**
   String get tavlaMarsPointsTitle;
 
-  /// No description provided for @tavlaKatmerliPointsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Backgammon points'**
-  String get tavlaKatmerliPointsTitle;
-
-  /// No description provided for @tavlaKatmerliOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Backgammon enabled'**
-  String get tavlaKatmerliOn;
-
   /// No description provided for @tavlaPointsFormat.
   ///
   /// In en, this message translates to:
-  /// **'+{arg1} points'**
+  /// **'+{arg1, plural, one{{arg1} point} other{{arg1} points}}'**
   String tavlaPointsFormat(int arg1);
 
   /// No description provided for @customGamesTitle.
@@ -4572,12 +3203,6 @@ abstract class AppLocalizations {
   /// **'{arg1}–{arg2} players'**
   String customGamePlayersRangeFormat(int arg1, int arg2);
 
-  /// No description provided for @customGameBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom Game'**
-  String get customGameBadge;
-
   /// No description provided for @historyFilterAll.
   ///
   /// In en, this message translates to:
@@ -4607,18 +3232,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wins: {arg1}'**
   String statsWinsFormat(int arg1);
-
-  /// No description provided for @statsAvgFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Avg points: {arg1}'**
-  String statsAvgFormat(String arg1);
-
-  /// No description provided for @statsMinmaxFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Best: {arg1} · Worst: {arg2}'**
-  String statsMinmaxFormat(int arg1, int arg2);
 
   /// No description provided for @statsEmptySub.
   ///
@@ -4650,12 +3263,6 @@ abstract class AppLocalizations {
   /// **'Finish Game'**
   String get genericFinishNow;
 
-  /// No description provided for @genericTotalsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Totals'**
-  String get genericTotalsTitle;
-
   /// No description provided for @genericModeTitle.
   ///
   /// In en, this message translates to:
@@ -4680,41 +3287,11 @@ abstract class AppLocalizations {
   /// **'Home'**
   String get genericHomeButton;
 
-  /// No description provided for @genericGameNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No game in progress was found.'**
-  String get genericGameNotFound;
-
-  /// No description provided for @genericLoadError.
-  ///
-  /// In en, this message translates to:
-  /// **'The game could not be loaded. Try again.'**
-  String get genericLoadError;
-
-  /// No description provided for @genericRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'Retry'**
-  String get genericRetry;
-
-  /// No description provided for @genericResumeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Game in Progress'**
-  String get genericResumeTitle;
-
   /// No description provided for @genericPenaltyTitle.
   ///
   /// In en, this message translates to:
   /// **'In-Hand Penalties'**
   String get genericPenaltyTitle;
-
-  /// No description provided for @genericSelectWinnerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Winner'**
-  String get genericSelectWinnerTitle;
 
   /// No description provided for @genericHandSaved.
   ///
@@ -4782,12 +3359,6 @@ abstract class AppLocalizations {
   /// **'No email app found on this device'**
   String get feedbackNoMailApp;
 
-  /// No description provided for @homeActiveGames.
-  ///
-  /// In en, this message translates to:
-  /// **'Games in Progress'**
-  String get homeActiveGames;
-
   /// No description provided for @activeDeleteTitle.
   ///
   /// In en, this message translates to:
@@ -4853,18 +3424,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The last saved hand will be deleted. Are you sure?'**
   String get undoConfirmMessage;
-
-  /// No description provided for @genericLeaderGapFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Leader: {arg1} · Gap: {arg2}'**
-  String genericLeaderGapFormat(String arg1, String arg2);
-
-  /// No description provided for @genericDealerFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Dealer: {arg1}'**
-  String genericDealerFormat(String arg1);
 
   /// No description provided for @shareScoreTitle.
   ///
@@ -5033,12 +3592,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fixed (−{arg1})'**
   String batakZeroFixed(int arg1);
-
-  /// No description provided for @batakZeroBid.
-  ///
-  /// In en, this message translates to:
-  /// **'Bid Amount'**
-  String get batakZeroBid;
 
   /// No description provided for @batakKozSozTitle.
   ///
@@ -5493,7 +4046,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportSummary.
   ///
   /// In en, this message translates to:
-  /// **'Backup contains {arg1} players, {arg2} games ({arg3} in progress), and {arg4} round records.'**
+  /// **'Backup contains {arg1, plural, one{{arg1} player} other{{arg1} players}}, {arg2, plural, one{{arg2} game} other{{arg2} games}} ({arg3} in progress), and {arg4, plural, one{{arg4} round record} other{{arg4} round records}}.'**
   String backupImportSummary(int arg1, int arg2, int arg3, int arg4);
 
   /// No description provided for @backupError.
@@ -5557,84 +4110,6 @@ abstract class AppLocalizations {
   /// **'{arg1}: {arg2} — {arg3}: {arg4}'**
   String profileH2hFormat(String arg1, int arg2, String arg3, int arg4);
 
-  /// No description provided for @guideKutBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal:\nKüt, also known as Amerikano, is a rummy-style game in which every hand has a different opening contract. The aim is to complete that hand\'s contract, empty your hand before anyone else, and finish with the lowest total score after all hands. Every card left in your hand is a penalty point, so opening early and shedding expensive cards matters almost as much as going out.\nSetup and Deal:\nThe game is usually played by 3-5 players with two decks of cards plus jokers; tables use either 2 or 4 jokers. Each player is dealt 13 cards, one card is turned face up to start the discard pile, and the rest form the draw pile. The list of contracts is fixed in advance: for example one set of three, two runs of three, a set of four plus a run of four, or five to seven pairs, growing harder as the game goes on. In each hand the player whose turn it is to speak chooses one of the remaining contracts, and the speaking turn passes to the next player every hand. Some tables play with a bonus for the speaker: minus the bonus if they go out, plus the bonus if they never open. Whether a bonus applies, and how much it is, should be agreed before starting; in the app the speaker bonus is off by default and can be enabled in setup.\nGameplay:\nA küt is at least three cards of the same rank in different suits, such as three 7s. A seri is a run of at least three consecutive cards in the same suit, such as the 4-5-6 of hearts; an ace works in A-2-3 and Q-K-A but not in K-A-2. A çift is two identical cards from the two decks and only counts in pair contracts. A joker stands for any missing card. On your turn you draw one card from the deck or take the top card of the discard pile, play if you can, and end your turn by discarding one card. Nobody may open in the first round after the deal. Opening means laying down the contract\'s groups at exactly the required size, all at once; jokers may not be used in the opening groups, and no further cards may be added on the turn you open. From the next turn on, you may add cards to any group on the table, lay down new sets or runs, and take a joker from the table by replacing it with the real card it stands for. A player who has not opened may not add cards to the table. A player whose turn it is not may take a discarded card by also drawing a penalty card from the deck; this is usually allowed at most four times per hand. Discarding a card that could be added to a group on the table is a playable discard and costs 25 penalty points. A joker may not be discarded unless it is your last card.\nScoring:\nWhen a player discards their last card and goes out, the hand ends and that player scores 0. Everyone else scores the cards left in their hand: cards from 2 to 9 at face value, 10, Jack, Queen and King 10 each, Ace 11, and Joker 25. A player who never opened scores their whole hand. If the player who goes out discards a joker as their last card, everyone else\'s card points are doubled. Playable-discard penalties and any speaker bonus are added on top.\nEnd of the Game:\nEvery contract on the list is played once. The last hand is always Elden Bitiş, going out from the hand: without having opened before, a player discards one card and lays down all the rest at once as valid sets and runs. After the last hand the scores are totalled and the player with the lowest total wins. In case of a tie, first place is shared or the table plays one more hand.'**
-  String get guideKutBody;
-
-  /// No description provided for @guideKingBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal:\nKing is a card game for four players, each playing for themselves, over 20 deals. In some deals the aim is to avoid taking unwanted cards or tricks (the penalty games); in others it is to take as many tricks as possible (the trump games). The player with the highest total after twenty deals wins.\nSetup and Deal:\nA single 52-card deck is used, with no jokers. Cards rank Ace, King, Queen, Jack, 10, 9, …, 2. Each player is dealt 13 cards; dealing, choosing and play all move counter-clockwise. The most common form is dejenere: in each deal the player whose turn it is looks at their hand, chooses what will be played, and leads the first card. Over the game each player chooses 3 penalty games and 2 trump games, making 12 penalty and 8 trump deals, 20 in total. Each of the six penalty games may be played at most twice in the whole game. At many tables only penalty games may be chosen in the first four deals; this rule can be turned off in setup. The player holding the 2 of diamonds chooses the first deal.\nGameplay:\nA trick is one round of four cards, one from each player; a deal consists of 13 tricks. You must follow suit if you can. The highest card of the suit led wins the trick; in a trump game the highest trump wins it. The winner of a trick leads the next one. In a trump game the chooser names the trump suit; a player who cannot follow suit must play a trump if they hold one. Penalty games have no trump; a player who cannot follow suit must discard a penalty card if they hold one. In Kupa almaz (no hearts) and Rıfkı (no king of hearts), hearts may not be led until a heart has been played, unless a player holds only hearts. Once every penalty card has appeared, the deal ends early and the remaining cards are not played. If a player takes 10 or more tricks in a trump game, they have made King and the match ends at once; that deal\'s points do not count, the previous totals stand, and the King maker alone is counted as out.\nScoring:\nPenalty games score negative points and trump games positive points. In El almaz (no tricks) each trick taken is −50; in Kupa almaz each heart taken is −30; in Erkek almaz each King and Jack taken is −60; in Kız almaz each Queen taken is −100; in Rıfkı taking the King of hearts is −320; in Son iki each of the last two tricks is −180. In a trump game every trick taken is +50. With these values the six penalties played twice total −5200 and the eight trump deals total +5200, so the four players\' scores always add up to zero. Point values can be changed in the setup Points settings; the balance check follows the configured values.\nEnd of the Match:\nAfter twenty deals the match ends and the totals are compared. The player with the highest total wins; a tie shares first place. Players finishing on 0 or more are counted as out, and those on −10 or below as down; in between is neither (the threshold can also be set to below 0 in setup). Making King in a trump deal can end the match before the twenty deals are complete.'**
-  String get guideKingBody;
-
-  /// No description provided for @guideOkey101Body.
-  ///
-  /// In en, this message translates to:
-  /// **'Objective:\n101 Okey is played by four players, either individually or in partnerships with players sitting opposite each other. Scores are penalty points: everyone scores at the end of each hand, and the player or team with the lowest total at the end of the match wins. The aim is to open your tiles onto the table and be the first to finish your hand.\nSetup and Deal:\nThe game uses 106 tiles: two each of the numbers 1 to 13 in red, yellow, blue and black, plus two false jokers. The starting player receives 22 tiles and the others 21 each. One tile is turned face up in the middle; this is the indicator. The tile one number higher than the indicator in the same colour is the okey (if the indicator is a 13, the okey is the 1 of that colour), and it can stand for any tile. The false jokers are not wild; each counts as the okey tile itself. The remaining tiles form the face-down stock in the middle.\nGameplay:\nOn your turn you draw a tile from the stock or take the tile discarded by the player on your left, then discard one tile. A player who has not opened yet may take the discard only if they open their hand in that same turn. To open, you lay down in a single turn either runs and sets totalling at least 101 points (at least three consecutive tiles of one colour, or at least three tiles of the same number in different colours) or at least 5 pairs; the two cannot be mixed. After opening, you may add tiles to the melds on the table. A player who opened with pairs cannot open runs, and may add only a limited number of tiles to pairs and melds. An okey lying in a meld can be taken by replacing it with the tile it stands for. A player who has opened and laid off all their tiles finishes the hand by discarding their last tile. Opening and finishing in a single turn before anyone else has opened is called finishing straight out (elden).\nScoring:\nFor a normal finish, the finisher scores −101. Finishing by discarding the okey, finishing as a pairs opener, or finishing straight out doubles the score: the finisher scores −202. Finishing with pairs and the okey, or straight out with the okey, scores −404. An opened player writes the sum of the numbers left in hand, a pairs opener writes twice that sum, and these amounts are multiplied by the finish multiplier (×2 or ×4). A player who never opened writes 202 for a normal finish, and 404 or 808 for multiplied finishes. A player who went for pairs but never opened writes a flat 202 (some tables apply 404 times the multiplier). In a straight-out finish everyone except the finisher writes 404, or 808 if the okey was discarded. Each okey left in an opened player\'s hand is an extra +101 penalty. At a penalty table, discarding a playable tile, discarding the okey, taking back your melds, and having an okey you laid off taken by another player each cost +101. In partnership play the finisher\'s partner scores 0; whether the partner also pays in a straight-out finish depends on the table.\nEnd of Hand and Match:\nA hand ends when a player finishes or the stock runs out. If the stock runs out there is no finisher; opened players write their remaining tiles and players who never opened write 202. The match ends after the agreed number of hands (usually 5, 7 or 11); the player or team with the lowest total wins.'**
-  String get guideOkey101Body;
-
-  /// No description provided for @guideOkeyClassicBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Objective:\nClassic Okey (plain Okey) is played by four players, either individually or in partnerships. The aim is to arrange all the tiles in your hand into runs and sets, or into seven pairs, and to finish the hand first. Tiles are not opened onto the table and nothing is laid off; everyone arranges their tiles on their own rack.\nSetup and Deal:\nThe game uses 106 tiles: two each of the numbers 1 to 13 in red, yellow, blue and black, plus two false jokers. The starting player receives 15 tiles and the others 14 each, and the starting player opens the game by discarding one tile without drawing. One tile is turned face up in the middle; this is the indicator. The tile one number higher than the indicator in the same colour is the okey (if the indicator is a 13, the okey is the 1 of that colour), and it can stand for any tile. The false jokers are not wild; each counts as the okey tile itself. The remaining tiles form the face-down stock in the middle.\nGameplay:\nOn your turn you draw a tile from the stock or take the tile discarded by the player on your left, then discard one tile. The valid arrangements are: at least three consecutive tiles of the same colour (a run; 12-13-1 is valid, 13-1-2 is not) and three or four tiles of the same number in different colours (a set). If all 14 tiles in your hand fit into these arrangements, you finish the hand by discarding your 15th tile. The 14 tiles may also be arranged as seven pairs (two tiles of the same colour and number); pairs and melds cannot be mixed. A player holding the twin of the indicator may show it on their first turn.\nScoring:\nEveryone usually starts with 20 points and scores only go down; the player who finishes the hand loses nothing. In a normal finish the other players lose 2 points. Finishing by discarding the okey, or finishing with seven pairs, makes them lose 4 points, and doing both makes them lose 8. A player who shows the indicator loses nothing, while everyone else loses 1 point. In partnership play, the partner of the finisher or of the player who showed the indicator loses nothing; the loss is charged once to the opposing team (the indicator penalty is likewise 1 point per team). At a coloured-Okey table, if the indicator is red or black, all losses in that hand are doubled.\nEnd of Hand and Match:\nIf the stock runs out and nobody finishes the hand, the hand is drawn; no finishing points are scored, but the indicator point still counts. The match ends when a player\'s score falls to zero or below, and the player or team with the highest score wins. If a fixed number of hands is played, the match ends after that many hands and the highest score again wins.'**
-  String get guideOkeyClassicBody;
-
-  /// No description provided for @guideBatakBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Objective:\nBatak is a trick-taking game about keeping your contract, played with a 52-card deck. Cards rank from high to low: ace, king, queen, jack, 10, 9, 8, 7, 6, 5, 4, 3, 2. Auction, Teams and Trump Spades are played by four players, Gömmeli by three. The aim is to take at least as many tricks as you bid and to finish the match with the highest total.\nSetup and Deal:\nIn the four-player game everyone is dealt 13 cards. In Auction and Teams Batak, players in turn bid a number higher than the previous bid or pass; a player who passes cannot bid again in that deal. A single bid is at least 5, a Teams bid at least 8 on behalf of the team, and at most 13; if everyone passes, the first speaker must take 4 tricks in the single game, or 7 on behalf of the team in Teams. The winning bidder chooses the trump suit and leads the first trick. In Teams Batak, players sitting opposite each other are partners and the partners\' tricks are added together. In Trump Spades there is no auction, trump is always spades, and everyone states how many tricks, between 1 and 13, they will take. In Gömmeli everyone is dealt 16 cards and 4 cards stay face down in the middle as the buried pile; bids run from 5 to 16, the winning bidder takes the buried cards into their hand, buries 4 cards, and then chooses trump.\nGameplay:\nIf you hold a card of the suit led, you must play that suit; if you can beat the highest card on the table, you must play a higher card. If you have none of the suit led, you must play a trump; if a trump is already on the table and you hold a higher trump, you must overtrump. If you have neither the suit led nor a trump, you may play any card. Trump may not be led until it is broken, that is, until the first trump has been played to a trick; if you hold only trumps, you may lead trump. The trick is won by the highest trump played, or if there is none, by the highest card of the suit led, and the winner leads the next trick. A deal lasts 13 tricks, or 16 in Gömmeli.\nScoring:\nThe scoring profile is chosen before the game starts. In the tricks-as-is profile, a bidder who makes the contract scores the tricks taken, a bidder who fails scores minus the bid, and the others score the tricks they took. In the ten-times profile, a bidder who makes the contract scores 10 × bid plus 1 for each overtrick, a bidder who fails scores −10 × bid, and the others score 1 or 10 points per trick taken, depending on the table. Many tables also play the side bust: a non-bidder who takes no tricks, a player who takes fewer than 2 tricks in Gömmeli, or a team that takes no tricks in total in Teams, goes bust by the bid. In Teams, the team\'s score is written for both partners. In Trump Spades, a player who makes their contract scores 10 × contract plus 1 per overtrick, and a player who takes fewer scores −10 × contract; at many tables, taking 3 or more tricks over the contract also busts.\nEnd of Game and Match:\nA match usually lasts 11 deals; a short match is 7 deals, or a target score is agreed in advance. At the end, the player with the highest total wins, or in Teams the team with the highest score. If first place is tied, one more deal is played.'**
-  String get guideBatakBody;
-
-  /// No description provided for @guidePistiBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Objective:\nPişti is a card-collecting game played with a 52-card deck by two players, or by four players in partnerships sitting opposite each other. The aim is to collect the pile on the table to win the valuable cards and piştis, and to finish the match with the highest total. Only the rank of a card matters, not its suit.\nSetup and Deal:\nThe dealer places four cards in the middle, three face down and the top one face up. If the face-up card is a jack, it is put back into the deck and a new card is turned up instead. Then four cards are dealt to each player. When everyone\'s hand is empty, four more cards are dealt from the deck; no new card is placed on the table. A hand is completed in six deals in the single game and three deals in the partnership game. The dealer changes every hand.\nGameplay:\nThe player whose turn it is plays one card from their hand onto the pile. If the card played is the same rank as the top card of the pile, that player takes the whole pile. A jack takes the pile whatever the top card is; a jack played onto an empty table takes nothing and starts a new pile. A card that does not take the pile stays on top and the turn passes to the next player. The three face-down cards in the middle go to the side that first takes the pile. At the end of the hand, the cards left on the table go to the side that last took the pile. In the partnership game, the cards and piştis collected by the partners are counted together.\nScoring:\nTaking a single card on the table with a card of the same rank is a pişti and is worth 10 points. If the single card is a jack and it is taken with a jack, that is a jack pişti and gives 20 points. Taking a single card with a jack does not count as a pişti; only the cards are collected. At the end of the hand, each ace is worth 1, each jack 1, the two of clubs 2, and the ten of diamonds 3 points. The side that collected the most cards scores 3 points; if the cards are equal, 26-26 in the single game, nobody scores these points. So, apart from piştis, a total of 16 points is shared in every hand; piştis are added on top of this total.\nEnd of Game and Match:\nA match is usually played to 101 points; 51 or 151 points can also be chosen. At the end of a hand, the side that has reached the target and has the highest total wins the match. If both sides pass the target in the same hand, the higher total wins; if the totals are equal, one more hand is played.'**
-  String get guidePistiBody;
-
-  /// No description provided for @guideTavlaBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Objective:\nBackgammon is played by two players. Each player moves their 15 checkers around the board toward their home board, then bears them off the board. The first player to bear off all their checkers wins the game; in a match, the first player to reach the agreed point target wins the match.\nSetup:\nThe board has 24 points in four quarters of six; the raised strip in the middle is the bar. Each player numbers the points from their own side: points 1-6 form their home board. Place 2 checkers on your 24-point, 5 on your 13-point, 3 on your 8-point and 5 on your 6-point; your opponent sets up the mirror image, moving in the opposite direction. In international play each player rolls one die and the higher roller plays both numbers as the opening move; ties are re-rolled. In traditional Turkish tavla, the higher roller rolls both dice again for the first move.\nGameplay:\nOn your turn, roll two dice. Each die is a separate move; the numbers may be played with the same checker or two different checkers, but with one checker the intermediate point must also be open. A checker may land on an empty point, on your own checkers, or on a single opposing checker. A point with two or more opposing checkers is blocked. Doubles are played four times. Dice must be used if legally possible: play both if you can; if only one can be played, play it; if either can be played but not both, play the higher number. If neither can be played, your turn ends. Landing on a single opposing checker hits it and sends it to the bar. A player with a checker on the bar must re-enter it into the opponent\'s home board, on the point matching a die, before moving any other checker. Bearing off begins once all 15 checkers are in your home board. A die bears off a checker from the matching point; if that point is empty, make a legal move inside the home board, and if no checker sits on a higher point, bear off from your highest occupied point. If a checker is hit while bearing off, it must return home before you can bear off again.\nScoring:\nIf the loser has borne off at least one checker, a normal win scores 1 point. If the loser has borne off none, it is a gammon worth 2 points. If the loser has borne off none and still has a checker on the bar or in the winner\'s home board, it is a backgammon (katmerli mars) worth 3 points. The doubling cube shows the value of the game and starts at 1. Before rolling, the player to move may offer to double. If the opponent passes, they lose the game at the value before the double; if they take, play continues for twice the value and the cube passes to them. Only the cube owner may offer the next double; the cube can reach 2, 4, 8, 16, 32 and 64. Points scored equal the win type multiplied by the cube value. Traditional Turkish tavla has no cube, no backgammon and no Crawford rule; a game is worth at most 2 points. In the app, new games default to traditional; the modern format with the cube can be selected in setup.\nEnd of Game and Match:\nThe game ends when a player bears off their fifteenth checker or the opponent passes a double, and the winner scores the points. A match is usually played to an odd target such as 3, 5, 7 or 11 points; reaching or passing the target wins the match, and excess points do not carry over. Under the Crawford rule, when a player first reaches one point short of the target, the next single game is played without the cube; the cube then returns. If both players are one point short, the cube is dead, because the winner of the game also wins the match.'**
-  String get guideTavlaBody;
-
-  /// No description provided for @widgetDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Latest finished game summary'**
-  String get widgetDescription;
-
-  /// No description provided for @widgetNoGame.
-  ///
-  /// In en, this message translates to:
-  /// **'No finished games yet'**
-  String get widgetNoGame;
-
-  /// No description provided for @widgetWinnerFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Winner: {arg1}'**
-  String widgetWinnerFormat(String arg1);
-
-  /// No description provided for @widgetPreviewWinner.
-  ///
-  /// In en, this message translates to:
-  /// **'Winner: Ayşe'**
-  String get widgetPreviewWinner;
-
-  /// No description provided for @widgetPreviewTotals.
-  ///
-  /// In en, this message translates to:
-  /// **'Ayşe: 120\nMehmet: 85\nFatma: 60\nAli: 40'**
-  String get widgetPreviewTotals;
-
-  /// No description provided for @kingRightsChoiceFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'{arg1} — Penalty games left: {arg2}, Trump games left: {arg3}'**
-  String kingRightsChoiceFormat(String arg1, int arg2, int arg3);
-
   /// No description provided for @genericScoreChartTitle.
   ///
   /// In en, this message translates to:
@@ -5652,30 +4127,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each player sets their own contract; making it scores 10×contract + overtricks, failing scores −10×contract.'**
   String get batakKozSozNote;
-
-  /// No description provided for @penaltyDeleteConfirmFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'The {arg1} penalty ({arg2} points) will be deleted.'**
-  String penaltyDeleteConfirmFormat(String arg1, int arg2);
-
-  /// No description provided for @stepperIncreaseFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Increase {arg1}'**
-  String stepperIncreaseFormat(String arg1);
-
-  /// No description provided for @stepperDecreaseFormat.
-  ///
-  /// In en, this message translates to:
-  /// **'Decrease {arg1}'**
-  String stepperDecreaseFormat(String arg1);
-
-  /// No description provided for @stepperValueLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Value'**
-  String get stepperValueLabel;
 
   /// No description provided for @kingEarlyFinishNote.
   ///
@@ -5704,105 +4155,15 @@ abstract class AppLocalizations {
   /// No description provided for @statsByGameFormat.
   ///
   /// In en, this message translates to:
-  /// **'{arg1}: avg {arg2} · best {arg3} · worst {arg4} ({arg5} games)'**
+  /// **'{arg1}: avg {arg2} · best {arg3} · worst {arg4} ({arg5, plural, one{{arg5} game} other{{arg5} games}})'**
   String statsByGameFormat(
       String arg1, String arg2, int arg3, int arg4, int arg5);
-
-  /// No description provided for @playersCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{arg1, plural, one{{arg1} Player} other{{arg1} Players}}'**
-  String playersCount(int arg1);
 
   /// No description provided for @kutGamesCount.
   ///
   /// In en, this message translates to:
   /// **'{arg1, plural, one{{arg1} game} other{{arg1} games}}'**
   String kutGamesCount(int arg1);
-
-  /// No description provided for @panelRemainingTiles.
-  ///
-  /// In en, this message translates to:
-  /// **'Remaining tiles'**
-  String get panelRemainingTiles;
-
-  /// No description provided for @panelJokersLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'Jokers left'**
-  String get panelJokersLeft;
-
-  /// No description provided for @panelNoIndicator.
-  ///
-  /// In en, this message translates to:
-  /// **'No indicator'**
-  String get panelNoIndicator;
-
-  /// No description provided for @panelDeadCube.
-  ///
-  /// In en, this message translates to:
-  /// **'Dead cube'**
-  String get panelDeadCube;
-
-  /// No description provided for @panelCrawfordGame.
-  ///
-  /// In en, this message translates to:
-  /// **'Crawford game'**
-  String get panelCrawfordGame;
-
-  /// No description provided for @kutTaskCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} tasks'**
-  String kutTaskCount(int count);
-
-  /// No description provided for @pistiErrorCountOutOfRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Counts out of range.'**
-  String get pistiErrorCountOutOfRange;
-
-  /// No description provided for @pistiErrorCardsTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Cards taken must total 52.'**
-  String get pistiErrorCardsTotal;
-
-  /// No description provided for @pistiErrorAceJackTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Aces and jacks exceed 4 in total.'**
-  String get pistiErrorAceJackTotal;
-
-  /// No description provided for @pistiErrorSpecialCard.
-  ///
-  /// In en, this message translates to:
-  /// **'2 of clubs and 10 of diamonds must appear once each.'**
-  String get pistiErrorSpecialCard;
-
-  /// No description provided for @pistiErrorMostCardsDuplicate.
-  ///
-  /// In en, this message translates to:
-  /// **'Most cards cannot be awarded to both sides.'**
-  String get pistiErrorMostCardsDuplicate;
-
-  /// No description provided for @pistiErrorValePistiJacks.
-  ///
-  /// In en, this message translates to:
-  /// **'Vale pişti requires at least twice as many jacks.'**
-  String get pistiErrorValePistiJacks;
-
-  /// No description provided for @pistiErrorCardsTooFew.
-  ///
-  /// In en, this message translates to:
-  /// **'Cards taken too few for the claimed points.'**
-  String get pistiErrorCardsTooFew;
-
-  /// No description provided for @pistiErrorPointsTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Card points do not match the declared combination.'**
-  String get pistiErrorPointsTotal;
 
   /// No description provided for @kutSpeakerStar.
   ///
@@ -6129,12 +4490,6 @@ abstract class AppLocalizations {
   /// **'Your account records will be replaced with this device\'s. This cannot be undone.'**
   String get syncUploadConfirmBody;
 
-  /// No description provided for @syncWelcomeDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Your account records were downloaded to this device.'**
-  String get syncWelcomeDownloaded;
-
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:
@@ -6290,12 +4645,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add this person as a player?'**
   String get playerLinkConfirmTitle;
-
-  /// No description provided for @playerLinkedBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Linked account'**
-  String get playerLinkedBadge;
 
   /// No description provided for @playerUnlinkAction.
   ///
@@ -6464,12 +4813,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Games I joined'**
   String get joinedGamesTitle;
-
-  /// No description provided for @joinedGamesEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Tags you accept show up here with live scores.'**
-  String get joinedGamesEmpty;
 
   /// No description provided for @sharedLive.
   ///

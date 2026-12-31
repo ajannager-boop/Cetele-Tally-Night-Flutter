@@ -18,19 +18,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get loadingMessage => 'Çaylar demleniyor…';
 
   @override
-  String get continueGame => 'Devam et';
-
-  @override
-  String otherActiveGames(Object count) {
-    return 'Diğer aktif oyunlar ($count)';
-  }
-
-  @override
-  String gameRoundCount(Object count) {
-    return '$count el';
-  }
-
-  @override
   String get players => 'Oyuncular';
 
   @override
@@ -46,13 +33,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settings => 'Ayarlar';
 
   @override
-  String get playerListTitle => 'Oyuncular';
-
-  @override
   String get addPlayer => 'Oyuncu ekle';
-
-  @override
-  String get editPlayer => 'Oyuncuyu düzenle';
 
   @override
   String get firstName => 'Ad';
@@ -67,34 +48,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cancel => 'Vazgeç';
 
   @override
-  String get archivePlayer => 'Oyuncuyu kaldır';
-
-  @override
-  String get archivePlayerConfirm => 'Bu oyuncuyu arşivlemek istiyor musun?';
-
-  @override
   String get duplicatePlayer => 'Bu isimde bir oyuncu zaten var.';
 
   @override
   String get requiredName => 'Ad alanı boş bırakılamaz.';
 
   @override
-  String get noPlayers => 'Henüz oyuncu yok.';
-
-  @override
   String get profile => 'Oyuncu profili';
-
-  @override
-  String get completedGames => 'Bitmiş oyun';
 
   @override
   String get wins => 'Galibiyet';
 
   @override
   String get headToHead => 'Karşılaşmalar';
-
-  @override
-  String get noHeadToHead => 'Henüz birlikte bitmiş oyun yok.';
 
   @override
   String activeGameDate(Object count, Object date) {
@@ -105,13 +71,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deleteGame => 'Oyunu sil';
 
   @override
-  String get deleteGameConfirm => 'Bu aktif oyunu silmek istiyor musun?';
-
-  @override
   String get loadingError => 'İçerik yüklenemedi.';
-
-  @override
-  String get retry => 'Tekrar dene';
 
   @override
   String get gameNameKut => 'Küt';
@@ -138,15 +98,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gameNameCustom => 'Özel oyun';
 
   @override
-  String get setupTitle => 'Oyun kurulumu';
-
-  @override
-  String get setupPlayers => 'Oyuncuları seç';
-
-  @override
-  String get setupOptions => 'Oyun seçenekleri';
-
-  @override
   String get next => 'İleri';
 
   @override
@@ -159,21 +110,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get startGame => 'Oyunu başlat';
 
   @override
-  String get invalidPlayerCount => 'Bu oyun için geçerli oyuncu sayısını seç.';
-
-  @override
-  String roundLabel(Object count) {
-    return '$count. el';
-  }
-
-  @override
-  String get saveRound => 'Eli kaydet';
-
-  @override
   String get undo => 'Geri al';
-
-  @override
-  String get finishGame => 'Oyunu bitir';
 
   @override
   String get resultTitle => 'Oyun sonucu';
@@ -182,22 +119,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tieResult => 'Beraberlik';
 
   @override
-  String get winnerResult => 'Kazanan';
-
-  @override
   String get totals => 'Toplamlar';
 
   @override
   String get shareResult => 'Sonucu paylaş';
-
-  @override
-  String get copyResultText => 'Sonuç metnini kopyala';
-
-  @override
-  String get copied => 'Kopyalandı';
-
-  @override
-  String get manualScore => 'Skor gir';
 
   @override
   String get genericScoreHint => 'Puan';
@@ -209,18 +134,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get earlyFinishNote => 'Oyun erken bitirildi.';
 
   @override
-  String scoreValue(Object name) {
-    return '$name için skor';
-  }
-
-  @override
   String get modeChoice => 'Seçimli';
 
   @override
   String get modeFixed => 'Sabit';
-
-  @override
-  String get modeSingle => 'Tekli';
 
   @override
   String get modeTeams => 'Eşli';
@@ -235,32 +152,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get modeGommeli => 'Gömmeli';
 
   @override
-  String get modeSelectable => 'Seçilebilir';
-
-  @override
-  String get modeSequential => 'Sıralı';
-
-  @override
-  String get roundSaved => 'El kaydedildi';
-
-  @override
-  String get confirmFinish => 'Oyunu bitirmek istediğinize emin misiniz?';
-
-  @override
-  String get confirmUndo => 'Son eli geri almak istediğinize emin misiniz?';
-
-  @override
-  String get confirmDeletePenalty =>
-      'Bu cezayı silmek istediğinize emin misiniz?';
-
-  @override
   String get rematch => 'Rövanş';
-
-  @override
-  String get homeButton => 'Ana sayfa';
-
-  @override
-  String get returnToGame => 'Oyuna geri dön';
 
   @override
   String get penalty => 'Ceza';
@@ -269,24 +161,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get penalties => 'Ceza';
 
   @override
-  String get leader => 'Önde';
-
-  @override
-  String leadsBy(Object name, Object points) {
-    return '$name $points puan önde';
-  }
-
-  @override
-  String get noLeader => 'Lider yok';
-
-  @override
   String get gameNotFound => 'Oyun bulunamadı.';
 
   @override
   String get goHome => 'Ana sayfaya dön';
-
-  @override
-  String get shareFailed => 'Sonuç paylaşılamadı.';
 
   @override
   String get copiedClipboard => 'Panoya kopyalandı';
@@ -313,11 +191,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sectionSonIki => 'Son İki';
 
   @override
-  String currentSection(Object name) {
-    return 'Bölüm: $name';
-  }
-
-  @override
   String remainingPoints(Object points) {
     return 'Kalan: $points';
   }
@@ -329,9 +202,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get saveInvalid => 'Geçerli bir skor girin.';
-
-  @override
-  String get confirmFinishDesc => 'Kazanan mevcut toplamlardan belirlenir.';
 
   @override
   String get finish => 'Bitir';
@@ -346,34 +216,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get bid => 'İhale';
 
   @override
-  String get trumpSuit => 'Koz rengi';
-
-  @override
-  String get handCount => 'El';
-
-  @override
   String get preview => 'Önizleme';
-
-  @override
-  String rawHands(Object count) {
-    return 'Alınan el: $count';
-  }
-
-  @override
-  String get bidMade => 'ihaleyi yaptı';
-
-  @override
-  String get bidFailed => 'ihaleyi yapamadı';
-
-  @override
-  String handsMustTotal(Object total) {
-    return 'El toplamı $total olmalı.';
-  }
-
-  @override
-  String sideLabel(Object number) {
-    return 'Taraf $number';
-  }
 
   @override
   String get pistiCount => 'Pişti sayısı';
@@ -383,9 +226,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aceCount => 'As';
-
-  @override
-  String get valeCount => 'Vale';
 
   @override
   String get sinek2 => 'Sinek 2';
@@ -398,42 +238,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get cardsTaken => 'Kart sayısı';
-
-  @override
-  String get fixErrors => 'Kaydetmek için hataları düzeltin.';
-
-  @override
-  String get soz => 'Söz';
-
-  @override
-  String get validationErrors => 'Hatalar';
-
-  @override
-  String pointsPreview(Object points) {
-    return 'Puan: $points';
-  }
-
-  @override
-  String get selectorLabel => 'Seçen';
-
-  @override
-  String remainingRights(Object penalties, Object trumps) {
-    return 'Kalan hak: $penalties ceza, $trumps koz';
-  }
-
-  @override
-  String get saveAnyway => 'Yine de kaydet';
-
-  @override
-  String countsMismatch(Object total) {
-    return 'Toplam beklenen değeri tutmuyor ($total). Yine de kaydedilsin mi?';
-  }
-
-  @override
-  String get rifkiRequired => 'Rıfkıyı alanı seçin.';
-
-  @override
-  String get sonIkiRequired => 'Son İki alanlarını seçin.';
 
   @override
   String get kingMadeRule => 'King yapma kuralı';
@@ -461,88 +265,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get suitClubs => 'Sinek';
 
   @override
-  String get kutSeatOrder => 'Koltuk sırası';
-
-  @override
-  String get kutFirstSpeaker => 'İlk konuşan';
-
-  @override
-  String get kutReady => 'Hazır';
-
-  @override
   String get kutShuffle => 'Rastgele';
-
-  @override
-  String get kutSummary => 'Özet';
-
-  @override
-  String get kutSeries => 'Seri';
 
   @override
   String get kutCustomSeries => 'Özel seri';
 
   @override
-  String get kutCustomSeriesCreate => 'Özel seri oluştur';
-
-  @override
-  String get kutCustomSeriesName => 'Seri adı';
-
-  @override
-  String get kutCustomSeriesNameRequired => 'Seri adı zorunlu.';
-
-  @override
-  String get kutCustomSeriesAtLeastOneTask => 'En az bir görev seç.';
-
-  @override
-  String get kutIslerPenalty => 'İşler cezası';
-
-  @override
-  String get kutSpeakerBonus => 'Konuşan bonusu';
-
-  @override
   String get kutSpeakerBonusPoints => 'Bonus puanı';
 
   @override
-  String get kutWarningOutOfRange => '3–5 oyuncu önerilir.';
-
-  @override
-  String get kutTask => 'Görev';
-
-  @override
-  String get kutTaskHint => 'Görev seçilmedi';
-
-  @override
-  String get kutFinal => 'Elden Bitiş';
-
-  @override
-  String get kutFinalLocked => 'Final, tüm görevler bitmeden kilitli.';
-
-  @override
-  String get kutSpeakerLabel => 'Konuşan';
-
-  @override
   String get kutScoreEntry => 'Skor gir';
-
-  @override
-  String get kutFinishChip => 'Bitir';
-
-  @override
-  String get kutRoundPenalty => 'Tur cezası';
-
-  @override
-  String get kutTotalLabel => 'Toplam';
-
-  @override
-  String get kutOutcomeFinished => 'Bitirdi';
-
-  @override
-  String get kutOutcomeOpened => 'Açtı';
-
-  @override
-  String get kutOutcomeNotOpened => 'Açamadı';
-
-  @override
-  String get kutOutcomeSelect => 'Konuşan sonucu';
 
   @override
   String get kutFinishNow => 'Şimdi bitir';
@@ -554,52 +286,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kutEditScores => 'Skoru Düzenle';
 
   @override
-  String get kutInvalidScores => 'Bazı alanlar geçerli değil.';
-
-  @override
-  String get kutNoTasks => 'Kullanılabilir görev yok.';
-
-  @override
-  String get kutSeriesName1 => 'Masa Standardı';
-
-  @override
-  String get kutSeriesName2 => 'Hızlı 5';
-
-  @override
-  String get kutSeriesName3 => 'Kahvehane';
-
-  @override
-  String get kutSeriesName4 => 'Üçlüler';
-
-  @override
-  String get kutSeriesName5 => 'Gelişmiş';
-
-  @override
-  String get kutSeriesName6 => 'Marathon';
-
-  @override
-  String kutSeriesDetail(Object name) {
-    return 'Seri: $name';
-  }
-
-  @override
-  String get kutModeLabel => 'Mod';
-
-  @override
-  String get kutIslerPenaltyPoints => 'İşler cezası puanı';
-
-  @override
-  String get kutBonusEnabled => 'Açık';
-
-  @override
-  String get kutBonusDisabled => 'Kapalı';
-
-  @override
-  String kutCurrentSpeaker(Object name) {
-    return 'Konuşan: $name';
-  }
-
-  @override
   String kutTaskLabel(Object name) {
     return 'Görev: $name';
   }
@@ -609,14 +295,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kutFinalRound => 'Final eli';
-
-  @override
-  String get kutLeaderStar => 'Lider';
-
-  @override
-  String kutCurrentRound(Object count) {
-    return '$count. el';
-  }
 
   @override
   String kutIslerPenaltyChip(Object points) {
@@ -635,14 +313,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kutSaveRoundTask => 'Eli kaydet';
-
-  @override
-  String get kutRoundResultTitle => 'Tur Sonucu';
-
-  @override
-  String kutRoundOfTotal(int round, int total) {
-    return 'Oyun $round / $total';
-  }
 
   @override
   String get kutRoundPoints => 'Tur Puanı';
@@ -668,44 +338,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kutExit => 'Çık';
 
   @override
-  String get historyAll => 'Tümü';
-
-  @override
-  String get historyEmpty => 'Henüz bitmiş oyun yok.';
-
-  @override
   String get historyDetailTitle => 'Oyun Detayı';
-
-  @override
-  String historyOffset(Object points) {
-    return 'Başlangıç ofseti: $points';
-  }
-
-  @override
-  String get historyCumulative => 'Kümülatif';
-
-  @override
-  String get historyRounds => 'Eller';
-
-  @override
-  String get historyEditRound => 'Eli düzenle';
-
-  @override
-  String get historyEditHistory => 'Düzenleme geçmişi';
-
-  @override
-  String get historyNoEdits => 'Henüz düzenleme yok.';
-
-  @override
-  String historyAuditEntry(
-      Object name, Object newValue, Object oldValue, Object round) {
-    return 'El $round · $name: $oldValue → $newValue';
-  }
-
-  @override
-  String historyKingBalance(Object total) {
-    return 'King sıfır dengesi: $total';
-  }
 
   @override
   String historyRoundLine(Object penalty, Object score, Object total) {
@@ -725,79 +358,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get statsMostPlayed => 'En çok oynanan';
 
   @override
-  String get statsPlayed => 'Oynanan';
-
-  @override
-  String get statsBest => 'En iyi';
-
-  @override
-  String get statsWorst => 'En kötü';
-
-  @override
-  String get statsAverage => 'Ortalama';
-
-  @override
-  String get statsGames => 'Oyun';
-
-  @override
-  String get toolsDice => 'Zar';
-
-  @override
   String get toolsDiceCount => 'Zar sayısı';
 
   @override
   String get toolsRoll => 'At';
-
-  @override
-  String toolsDiceResult(Object values) {
-    return 'Zar sonucu: $values';
-  }
-
-  @override
-  String get toolsCoin => 'Yazı tura';
-
-  @override
-  String get toolsHeads => 'Yazı';
-
-  @override
-  String get toolsTails => 'Tura';
-
-  @override
-  String get toolsFlip => 'At';
-
-  @override
-  String get toolsTimer => 'Sayaç';
-
-  @override
-  String toolsMinutes(Object count) {
-    return '$count dk';
-  }
-
-  @override
-  String get toolsStart => 'Başlat';
-
-  @override
-  String get toolsPause => 'Duraklat';
-
-  @override
-  String get toolsReset => 'Sıfırla';
-
-  @override
-  String get toolsTimerDone => 'Süre doldu!';
-
-  @override
-  String get toolsNamePicker => 'İsim seçici';
-
-  @override
-  String get toolsPick => 'Seç';
-
-  @override
-  String get toolsNamePickerEmpty => 'Önce oyuncu ekle.';
-
-  @override
-  String toolsPickedName(Object name) {
-    return 'Seçilen: $name';
-  }
 
   @override
   String get guideTitle => 'Nasıl Oynanır';
@@ -861,61 +425,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsVibration => 'Titreşim';
 
   @override
-  String get settingsKeepScreenOn => 'Ekranı açık tut';
-
-  @override
-  String get settingsBackup => 'Yedek';
-
-  @override
   String get backupExport => 'Dışa Aktar';
 
   @override
   String get backupImport => 'İçe Aktar';
 
   @override
-  String get backupExported => 'Yedek kaydedildi.';
-
-  @override
-  String get backupExportFailed => 'Yedek kaydedilemedi.';
-
-  @override
-  String get backupImportFailed => 'Yedek içe aktarılamadı.';
-
-  @override
-  String get backupImported => 'Yedek geri yüklendi.';
-
-  @override
-  String get backupInvalid => 'Yedek dosyası geçersiz.';
-
-  @override
   String get backupTooLarge => 'Dosya çok büyük (en fazla 10 MB).';
-
-  @override
-  String get backupPreviewTitle => 'Yedeği içe aktar';
-
-  @override
-  String backupPreviewPlayers(Object count) {
-    return 'Oyuncu: $count';
-  }
-
-  @override
-  String backupPreviewGames(Object count) {
-    return 'Oyun: $count';
-  }
-
-  @override
-  String backupPreviewActive(Object count) {
-    return 'Aktif oyun: $count';
-  }
-
-  @override
-  String backupPreviewRounds(Object count) {
-    return 'El: $count';
-  }
-
-  @override
-  String get backupOverwriteWarning =>
-      'Mevcut verilerin tamamı bu yedekle değiştirilecek.';
 
   @override
   String get backupImportConfirm =>
@@ -931,18 +447,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsAbout => 'Hakkında';
 
   @override
-  String versionLabel(Object version) {
-    return 'Sürüm $version';
-  }
-
-  @override
   String get privacyOpenFailed => 'Bağlantı açılamadı.';
 
   @override
   String get feedbackTitle => 'Öneri ve Şikayetler';
-
-  @override
-  String get feedbackCategory => 'Kategori';
 
   @override
   String get feedbackCategorySuggestion => 'Öneri';
@@ -954,32 +462,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get feedbackCategoryOther => 'Diğer';
 
   @override
-  String get feedbackName => 'İsim (isteğe bağlı)';
-
-  @override
-  String get feedbackMessage => 'Mesaj';
-
-  @override
   String get feedbackMessageRequired => 'Mesaj yazın';
 
   @override
   String get feedbackSend => 'Gönder';
 
   @override
-  String get feedbackSuccess => 'Teşekkürler!';
-
-  @override
-  String get feedbackSuccessDesc => 'Geri bildirimin gönderildi.';
-
-  @override
   String get feedbackError =>
       'Mesaj gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.';
-
-  @override
-  String get feedbackSendEmail => 'E-postayla gönder';
-
-  @override
-  String get feedbackEmailFailed => 'E-posta uygulaması açılamadı.';
 
   @override
   String feedbackSubject(Object category) {
@@ -987,23 +477,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get scoreSettings => 'Puan ayarları';
-
-  @override
   String get setupIncompatibleMode =>
       'Seçilen mod, oyuncu sayısıyla uyumsuz. Modu değiştirin veya oyuncu seçimine dönün.';
 
   @override
-  String get handsCount => 'El sayısı';
-
-  @override
   String get lossRule => 'Kaybeden kuralı';
-
-  @override
-  String get lossLast1 => 'Son 1';
-
-  @override
-  String get lossLast2 => 'Son 2';
 
   @override
   String get penaltyPoints => 'Ceza puanı';
@@ -1012,37 +490,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pairsNotOpenRule => 'Çift açamama kuralı';
 
   @override
-  String get ruleFlat => 'Sabit';
-
-  @override
-  String get ruleMultiplied => 'Çarpanlı';
-
-  @override
   String get deckOutRule => 'Deste biterse';
 
   @override
-  String get deckFull => 'Tam ceza';
-
-  @override
-  String get deckHalf => 'Yarım ceza';
-
-  @override
-  String get deckCancel => 'El iptal';
-
-  @override
-  String get kafaRule => 'Kafa';
-
-  @override
-  String get optionOn => 'Açık';
-
-  @override
-  String get optionOff => 'Kapalı';
-
-  @override
   String get eldenPartner => 'Elden bitişte eş';
-
-  @override
-  String get partnerPenalty => 'Ceza yazar';
 
   @override
   String get partnerZero => '0 yazar';
@@ -1060,18 +511,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get endMode => 'Bitiş';
 
   @override
-  String get endRace => 'Yarış';
-
-  @override
-  String get endFixedHands => 'Sabit el';
-
-  @override
-  String get endTarget => 'Hedef puan';
-
-  @override
-  String get endFree => 'Serbest';
-
-  @override
   String get endValue => 'Bitiş değeri';
 
   @override
@@ -1079,9 +518,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dropProfile => 'Düşme profili';
-
-  @override
-  String get optionCustom => 'Özel';
 
   @override
   String get dropBase => 'Düşme bazı';
@@ -1093,22 +529,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get teamScoring => 'Eşli hesaplama';
 
   @override
-  String get teamTotalScoring => 'Takım toplamı';
-
-  @override
-  String get individualScoring => 'Bireysel';
-
-  @override
   String get indicatorPoints => 'Gösterge puanı';
 
   @override
-  String get scoringProfile => 'Puan profili';
-
-  @override
   String get profileElKadar => 'El kadar';
-
-  @override
-  String get profileX10 => 'x10';
 
   @override
   String get zeroPenalty => 'Yandan batma';
@@ -1147,16 +571,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kingBatanRule => 'Batan sınırı';
 
   @override
-  String get batanMinus10 => '-10 ve altı';
-
-  @override
   String get batanBelowZero => '0 altı';
-
-  @override
-  String get kingThreshold => 'King yapma el sınırı';
-
-  @override
-  String get pointsSuffix => 'puanı';
 
   @override
   String get pistiPoints => 'Pişti puanı';
@@ -1210,65 +625,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get customGames => 'Özel oyunlar';
 
   @override
-  String get createCustomGame => 'Özel oyun oluştur';
-
-  @override
-  String get customGameName => 'Oyun adı';
-
-  @override
-  String get customNameRequired => 'Oyun adı zorunlu.';
-
-  @override
-  String get noCustomGames => 'Henüz özel oyun yok.';
-
-  @override
   String get minPlayers => 'En az oyuncu';
 
   @override
   String get maxPlayers => 'En çok oyuncu';
 
   @override
-  String get winnerDirection => 'Kazanan';
-
-  @override
   String get winnerHigh => 'En yüksek puan';
-
-  @override
-  String get winnerLow => 'En düşük puan';
-
-  @override
-  String get startingScore => 'Başlangıç skoru';
-
-  @override
-  String get quickButtons => 'Hızlı tuşlar';
 
   @override
   String get penaltyPresets => 'Ceza presetleri';
 
   @override
   String get presetLabel => 'Etiket';
-
-  @override
-  String get presetPoints => 'Puan';
-
-  @override
-  String get addPreset => 'Satır ekle';
-
-  @override
-  String get deleteCustomGame => 'Özel oyunu sil';
-
-  @override
-  String get deleteCustomGameConfirm =>
-      'Bu özel oyun tanımı silinsin mi? Açılmış oyunlar etkilenmez.';
-
-  @override
-  String playerRange(int min, int max) {
-    return '$min–$max oyuncu';
-  }
-
-  @override
-  String get customSetupSummary =>
-      'Tanım seçenekleri kurulumda değiştirilemez.';
 
   @override
   String selectionOrder(int order) {
@@ -1279,9 +648,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get totalsTitle => 'Toplam Puanlar';
 
   @override
-  String get inHandPenalties => 'El İçi Cezalar';
-
-  @override
   String get delete => 'Sil';
 
   @override
@@ -1289,7 +655,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String penaltyDeleteConfirm(String label, int points) {
-    return '$label cezası ($points puan) silinecek.';
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points puan',
+      one: '$points puan',
+    );
+    return '$label cezası ($_temp0) silinecek.';
   }
 
   @override
@@ -1325,7 +697,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String kingUnitPoints(int points) {
-    return 'Birim: $points puan';
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points puan',
+      one: '$points puan',
+    );
+    return 'Birim: $_temp0';
   }
 
   @override
@@ -1350,7 +728,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeTagline => 'Skor defteri · Tally Night';
 
   @override
-  String get homeNewGameSub => 'Oyun seç ve başlat';
+  String get homeNewGameSub => 'Oyun seçin ve başlatın';
 
   @override
   String get homeHistorySub => 'Tamamlanan oyunlar';
@@ -1407,9 +785,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get loadingContentDescription => 'Çetele yükleniyor';
 
   @override
-  String get homeNewGame => 'Yeni Oyun';
-
-  @override
   String get homeContinueGame => 'Devam Et';
 
   @override
@@ -1418,22 +793,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get homeExpandOtherGames => 'Diğer oyunları göster';
-
-  @override
-  String get homeCollapseOtherGames => 'Diğer oyunları gizle';
-
-  @override
   String get homePlayers => 'Oyuncular';
 
   @override
   String get homeHistory => 'Oyun Geçmişi';
-
-  @override
-  String get homeStatistics => 'İstatistikler';
-
-  @override
-  String get homeSettings => 'Ayarlar';
 
   @override
   String get commonBack => 'Geri';
@@ -1508,58 +871,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gamesSubtitle => 'Oynamak istediğiniz oyunu seçin';
 
   @override
-  String get gamesComingSoon => 'Çok Yakında';
-
-  @override
-  String get gamesComingSoonMsg => 'Bu oyun çok yakında geliyor.';
-
-  @override
-  String get gameKut => 'Küt';
-
-  @override
   String get gameKutSub => 'Seriler ve görevler ile puan takibi';
-
-  @override
-  String get gameKing => 'King';
 
   @override
   String get gameKingSub => 'Cezalar ve kozlar · 20 oyun';
 
   @override
-  String get game101 => '101 Okey';
-
-  @override
   String get game101Sub => 'Tekli ve eşli · cezalar ve biter';
-
-  @override
-  String get gameOkey => 'Klasik Okey';
 
   @override
   String get gameOkeySub => 'Sabit el veya puandan düşme';
 
   @override
-  String get gameBatak => 'Batak';
-
-  @override
   String get gameBatakSub => 'İhaleli, eşli ve koz maça';
-
-  @override
-  String get gamePisti => 'Pişti';
 
   @override
   String get gamePistiSub => 'Pişti ve kart puanlarıyla hedefe';
 
   @override
-  String get gameTavla => 'Tavla';
-
-  @override
   String get gameTavlaSub => 'Mars ve katlama küpü ile maç takibi';
 
   @override
-  String get gameCustom => 'Özel Oyun';
-
-  @override
-  String get gameCustomSub => 'Kendi skor tablonu kur';
+  String get gameCustomSub => 'Kendi skor tablonuzu kurun';
 
   @override
   String get historyTitle => 'Oyun Geçmişi';
@@ -1575,10 +908,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get statisticsEmptyTitle => 'Henüz istatistik yok';
-
-  @override
-  String get statisticsEmptySub =>
-      'Oyunlar oynandıkça istatistikler burada oluşacak.';
 
   @override
   String get settingsTitle => 'Ayarlar';
@@ -1599,12 +928,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String settingsVersion(String arg1) {
     return 'Sürüm $arg1';
   }
-
-  @override
-  String get homeContinueTitle => 'Devam Eden Oyun';
-
-  @override
-  String get homeContinueSub => 'Yarım kalan Küt oyununa devam et';
 
   @override
   String kutSeriesFormat(int arg1) {
@@ -1737,7 +1060,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String kutPenaltyPointsFormat(int arg1) {
-    return '$arg1 puan';
+    String _temp0 = intl.Intl.pluralLogic(
+      arg1,
+      locale: localeName,
+      other: '$arg1 puan',
+      one: '$arg1 puan',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1752,9 +1081,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String kutTaskSelectionSub(String arg1) {
     return '$arg1 görev seçecek';
   }
-
-  @override
-  String get kutSpecialGames => 'Özel Oyunlar';
 
   @override
   String get kutLockedFinal => 'Her zaman son oyundur';
@@ -1779,9 +1105,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kutTotalPoints => 'Toplam';
 
   @override
-  String get kutFinishGame => 'Oyunu Bitir';
-
-  @override
   String get kutWinnerTitle => 'Kazanan';
 
   @override
@@ -1795,9 +1118,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kutRematch => 'Aynı Kadro ile Yeni Oyun';
-
-  @override
-  String get kutExitGame => 'Çıkış';
 
   @override
   String get kutTaskOneTripleSet => '1 Üçlü Küt';
@@ -1957,7 +1277,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kutCustomEmpty =>
-      'Henüz özel seri yok. Kendi görev setini oluşturup kaydedebilirsin.';
+      'Henüz özel seriniz yok. Kendi görev setinizi oluşturup kaydedebilirsiniz.';
 
   @override
   String get kutCustomCreateButton => 'Yeni Özel Seri';
@@ -1969,11 +1289,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kutCustomNameHint => 'Set adı';
 
   @override
-  String get kutCustomNameRequired => 'Set adı zorunludur';
-
-  @override
   String get kutCustomTasksHint =>
-      'Görevlere dokunarak sırayla ekle. Eklenen görevi listeden çıkarabilirsin.';
+      'Görevlere dokunarak sırayla ekleyin. Eklenen görevi listeden çıkarabilirsiniz.';
 
   @override
   String get kutCustomSelectedTasks => 'Seçilen Görevler';
@@ -1983,11 +1300,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String kutCustomSelectedCount(int arg1) {
-    return '$arg1 görev seçildi';
+    String _temp0 = intl.Intl.pluralLogic(
+      arg1,
+      locale: localeName,
+      other: '$arg1 görev seçildi',
+      one: '$arg1 görev seçildi',
+    );
+    return '$_temp0';
   }
-
-  @override
-  String get kutCustomSaved => 'Özel seri kaydedildi';
 
   @override
   String kutCustomDeleteTitle(String arg1) {
@@ -2009,15 +1329,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String genericHandOfFormat(int arg1, int arg2) {
     return 'El $arg1 / $arg2';
   }
-
-  @override
-  String get genericNextHand => 'Sonraki El';
-
-  @override
-  String get genericTeamA => 'Takım 1';
-
-  @override
-  String get genericTeamB => 'Takım 2';
 
   @override
   String get genericModeSingle => 'Tekli';
@@ -2074,11 +1385,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kingSectionKoz => 'Koz';
 
   @override
-  String kingTakerFormat(String arg1) {
-    return 'Konuşan: $arg1';
-  }
-
-  @override
   String kingCountsExpected(int arg1, int arg2) {
     return 'Toplam $arg1 olmalı (girilen: $arg2)';
   }
@@ -2091,16 +1397,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get kingSoniki13 => '13. eli alan';
-
-  @override
-  String kingUnitPointsFormat(int arg1) {
-    return 'Birim: $arg1 puan';
-  }
-
-  @override
-  String kingRightsFormat(String arg1, int arg2) {
-    return '$arg1 — kalan koz hakkı: $arg2/2';
-  }
 
   @override
   String get kingMadeBanner => 'King yaptı! Oyun sona erdi.';
@@ -2119,15 +1415,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get okey101LossLast2 => 'En yüksek puanlı son 2 kişi kaybeder';
-
-  @override
-  String get okey101QuickFinished => 'Biter (−101)';
-
-  @override
-  String get okey101QuickCannotOpen => 'Açamadı (202)';
-
-  @override
-  String get okey101QuickCannotDouble => 'Çift Açamadı (202)';
 
   @override
   String get okey101FinishTypeTitle => 'Bitiş Şekli';
@@ -2213,11 +1500,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get okeyFinishOkey => 'Okeyle bitiş';
-
-  @override
-  String okeyRemainingPoints(int arg1) {
-    return 'Kalan: $arg1';
-  }
 
   @override
   String get batakModeAuction => 'İhaleli (Tekli)';
@@ -2309,9 +1591,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get tavlaCubeTitle => 'Katlama küpü';
 
   @override
-  String get tavlaCubeOn => 'Küp açık';
-
-  @override
   String get tavlaKatmerliTitle => 'Katmerli mars';
 
   @override
@@ -2363,23 +1642,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pistiKaro10PointsTitle => 'Karo 10 puanı';
 
   @override
-  String get pistiMostCardsPointsTitle => 'En çok kart puanı';
-
-  @override
   String get tavlaNormalPointsTitle => 'Normal oyun puanı';
 
   @override
   String get tavlaMarsPointsTitle => 'Mars puanı';
 
   @override
-  String get tavlaKatmerliPointsTitle => 'Katmerli mars puanı';
-
-  @override
-  String get tavlaKatmerliOn => 'Katmerli mars açık';
-
-  @override
   String tavlaPointsFormat(int arg1) {
-    return '+$arg1 puan';
+    String _temp0 = intl.Intl.pluralLogic(
+      arg1,
+      locale: localeName,
+      other: '$arg1 puan',
+      one: '$arg1 puan',
+    );
+    return '+$_temp0';
   }
 
   @override
@@ -2396,7 +1672,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get customGameEmpty =>
-      'Henüz özel oyunun yok. Kendi skor tablonu kurup kaydedebilirsin.';
+      'Henüz özel oyununuz yok. Kendi skor tablonuzu kurup kaydedebilirsiniz.';
 
   @override
   String get customGameCreateButton => 'Yeni Özel Oyun';
@@ -2434,9 +1710,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get customGameBadge => 'Özel Oyun';
-
-  @override
   String get historyFilterAll => 'Tümü';
 
   @override
@@ -2456,16 +1729,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String statsAvgFormat(String arg1) {
-    return 'Ort. puan: $arg1';
-  }
-
-  @override
-  String statsMinmaxFormat(int arg1, int arg2) {
-    return 'En iyi: $arg1 · En kötü: $arg2';
-  }
-
-  @override
   String get statsEmptySub =>
       'Oyunlar bitirildikçe istatistikler burada görünecek.';
 
@@ -2482,9 +1745,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get genericFinishNow => 'Oyunu Bitir';
 
   @override
-  String get genericTotalsTitle => 'Toplam Puanlar';
-
-  @override
   String get genericModeTitle => 'Mod';
 
   @override
@@ -2497,22 +1757,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get genericHomeButton => 'Ana Sayfa';
 
   @override
-  String get genericGameNotFound => 'Devam eden oyun bulunamadı.';
-
-  @override
-  String get genericLoadError => 'Oyun yüklenemedi. Yeniden deneyin.';
-
-  @override
-  String get genericRetry => 'Yeniden Dene';
-
-  @override
-  String get genericResumeTitle => 'Devam Eden Oyun';
-
-  @override
   String get genericPenaltyTitle => 'El İçi Cezalar';
-
-  @override
-  String get genericSelectWinnerTitle => 'Kazananı Seç';
 
   @override
   String get genericHandSaved => 'El kaydedildi';
@@ -2550,9 +1795,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get feedbackNoMailApp => 'Cihazda e-posta uygulaması bulunamadı';
 
   @override
-  String get homeActiveGames => 'Devam Eden Oyunlar';
-
-  @override
   String get activeDeleteTitle => 'Oyun silinsin mi?';
 
   @override
@@ -2585,16 +1827,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get undoConfirmMessage => 'Son kaydedilen el silinecek. Emin misiniz?';
-
-  @override
-  String genericLeaderGapFormat(String arg1, String arg2) {
-    return 'Lider: $arg1 · Fark: $arg2';
-  }
-
-  @override
-  String genericDealerFormat(String arg1) {
-    return 'Dağıtan: $arg1';
-  }
 
   @override
   String get shareScoreTitle => 'Skoru Paylaş';
@@ -2689,9 +1921,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String batakZeroFixed(int arg1) {
     return 'Sabit (−$arg1)';
   }
-
-  @override
-  String get batakZeroBid => 'İhale Kadar';
 
   @override
   String get batakKozSozTitle => 'Koz Maça Sözü';
@@ -2943,7 +2172,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String backupImportSummary(int arg1, int arg2, int arg3, int arg4) {
-    return 'Yedekte $arg1 oyuncu, $arg2 oyun ($arg3 devam ediyor) ve $arg4 el/tur kaydı var.';
+    String _temp0 = intl.Intl.pluralLogic(
+      arg1,
+      locale: localeName,
+      other: '$arg1 oyuncu',
+      one: '$arg1 oyuncu',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      arg2,
+      locale: localeName,
+      other: '$arg2 oyun',
+      one: '$arg2 oyun',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      arg4,
+      locale: localeName,
+      other: '$arg4 el/tur kaydı',
+      one: '$arg4 el/tur kaydı',
+    );
+    return 'Yedekte $_temp0, $_temp1 ($arg3 devam ediyor) ve $_temp2 var.';
   }
 
   @override
@@ -2986,56 +2233,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get guideKutBody =>
-      'Amaç:\nKüt, diğer adıyla Amerikano, her elinde farklı bir açılış şartı olan bir el açma oyunudur. Amaç, o elin şartını tamamlayıp elindeki kartları herkesten önce bitirmek ve bütün eller sonunda en düşük toplam puanda kalmaktır. Elde kalan her kart ceza puanıdır; erken açmak ve eldeki pahalı kartları azaltmak bitirmek kadar önemlidir.\nKurulum ve Dağıtım:\nOyun genellikle 3-5 kişiyle, iki iskambil destesi ve jokerlerle oynanır; masaya göre 2 veya 4 joker kullanılır. Her oyuncuya 13 kart dağıtılır, bir kart açık konularak çöp başlatılır, kalan kartlar kapalı deste olur. Oynanacak görevlerin listesi baştan bellidir: örneğin bir 3\'lü küt, iki 3\'lü seri, bir 4\'lü küt ve bir 4\'lü seri, 5-7 çift gibi şartlar giderek zorlaşır. Her el, sırası gelen konuşan oyuncu kalan görevlerden birini seçer; konuşma sırası her el bir sonraki oyuncuya geçer. Bazı masalarda konuşan için bonus uygulanır: eli bitirirse bonus kadar eksi, hiç açamazsa bonus kadar artı yazar. Bonusun olup olmadığı ve miktarı başlamadan anlaşılmalıdır; uygulamada konuşan bonusu varsayılan olarak kapalıdır, kurulumda isteğe bağlı açılabilir.\nOynanış:\nKüt, aynı sayıdan farklı renklerde en az üç karttır (örneğin üç 7). Seri, aynı renkten sıralı en az üç karttır (örneğin kupa 4-5-6); As hem A-2-3 hem Q-K-A serisinde kullanılabilir ama K-A-2 olmaz. Çift, iki desteden gelen birebir aynı iki karttır ve yalnızca çift görevlerinde geçerlidir. Joker, eksik kartın yerine geçer. Sırası gelen oyuncu desteden bir kart çeker ya da çöpün üstündeki açık kartı alır, oynayabiliyorsa oynar ve bir kart atarak turunu bitirir. Dağıtım sonrası ilk turda kimse açamaz. Açmak, elin şartındaki grupları tam istenen büyüklükte, tek seferde yere koymaktır; ilk açılış gruplarında joker kullanılmaz ve açılan turda başka kart işlenemez. Açtıktan sonraki turlarda oyuncu masadaki her gruba kart işleyebilir, yeni küt/seri açabilir ve yerdeki jokerin yerine gerçek kartını koyarak jokeri alabilir. Hiç açmamış oyuncu masaya kart işleyemez. Sırası gelmeyen oyuncu, atılan kartı desteden bir ceza kartı çekerek alabilir; bu hak bir elde genellikle en fazla dört kez kullanılır. Masadaki bir gruba işlenebilecek kartı atmak işler atmadır ve 25 ceza puanı yazar. Joker, son kart değilse atılamaz.\nPuanlama:\nBir oyuncu son kartını atıp elini bitirince el sona erer ve bitiren 0 yazar. Diğerleri ellerinde kalan kartların puanını yazar: 2-9 arası kartlar üzerindeki sayı kadar, 10, Vale, Kız ve Papaz 10\'ar, As 11, Joker 25 puandır. Hiç açamayan oyuncu elindeki bütün kartların puanını yazar. Bitiren son kart olarak joker atarsa diğer oyuncuların kart puanları iki katı yazılır. İşler atma cezaları ve varsa konuşan bonusu bu toplama ayrıca eklenir.\nOyun ve Maç Bitişi:\nListedeki bütün görevler birer kez oynanır. Son el her zaman Elden Bitiş\'tir: oyuncu, daha önce hiç açmadan, elindeki kartların birini atıp kalanını geçerli küt ve seriler hâlinde tek seferde yere koyarak bitirir. Son elden sonra puanlar toplanır; en düşük toplamı olan oyuncu oyunu kazanır. Eşitlikte birincilik paylaşılır ya da masa bir el daha oynar.';
-
-  @override
-  String get guideKingBody =>
-      'Amaç:\nKing, dört kişinin herkes kendi adına oynadığı, 20 el süren bir iskambil oyunudur. Bazı ellerde amaç istenmeyen kartları veya elleri almamak (ceza oyunları), bazı ellerde olabildiğince çok el toplamaktır (koz oyunları). Yirmi el sonunda en yüksek toplam puana ulaşan oyuncu kazanır.\nKurulum ve Dağıtım:\n52 kartlık tek deste kullanılır, joker yoktur. Kartların büyüklük sırası As, Papaz, Kız, Vale, 10, 9, …, 2\'dir. Her oyuncuya 13 kart dağıtılır; dağıtım, seçim ve oyun saat yönünün tersine döner. En yaygın oynanış dejeneredir: her elde sırası gelen oyuncu eline bakarak o elin ne oynanacağını seçer ve ilk kartı atar. Her oyuncu oyun boyunca toplam 3 ceza ve 2 koz seçer; böylece 12 ceza ve 8 koz, toplam 20 el oynanır. Altı ceza oyununun her biri bütün oyunda en çok iki kez oynanabilir. Birçok masada ilk dört el yalnızca ceza seçilir; bu kural kurulumda kapatılabilir. İlk eli, karo 2\'si elinde olan oyuncu seçer.\nOynanış:\nBir el, her oyuncunun sırayla birer kart attığı dört kartlık oynayıştır; bir oyunda 13 el oynanır. Açılan renge uymak zorunludur. Eli, açılan renkteki en büyük kart alır; koz oyununda en büyük koz eli alır. Eli alan oyuncu sonraki eli açar. Koz oyununda seçen oyuncu koz rengini söyler; rengi olmayan oyuncu elinde koz varsa koz atmak zorundadır. Ceza oyunlarında koz yoktur; rengi olmayan oyuncu elinde ceza kartı varsa onu atmak zorundadır. Kupa almaz ve Rıfkı\'da, daha önce kupa atılmadıysa kupayla el açılamaz; elinde yalnızca kupa kalan oyuncu kupayla açabilir. Ceza kartlarının tamamı ortaya çıkınca el erken biter, kalan kartlar oynanmaz. Koz oyununda bir oyuncu 10 veya daha fazla el alırsa King yapmış olur ve parti o anda biter; o elin puanları sayılmaz, önceki toplamlar geçerli olur ve King yapan tek başına çıkmış sayılır.\nPuanlama:\nCeza oyunları eksi, koz oyunları artı puan getirir. El almazda alınan her el −50, Kupa almazda alınan her kupa −30, Erkek almazda alınan her Papaz ve Vale −60, Kız almazda alınan her Kız −100, Rıfkı\'da kupa Papazını almak −320, Son iki\'de son iki elin her biri −180 puandır. Koz oyununda alınan her el +50 puandır. Bu değerlerle altı cezanın ikişer kez oynanması toplam −5200, sekiz koz eli toplam +5200 eder; dört oyuncunun puanları toplandığında sıfır çıkar. Puan değerleri kurulumdaki Puan ayarlarından değiştirilebilir; toplam dengesi ayarlanan değerlere göre denetlenir.\nOyun ve Maç Bitişi:\nYirmi el oynanınca parti biter ve toplamlar karşılaştırılır. En yüksek toplamı olan oyuncu kazanır; eşitlikte birincilik paylaşılır. Toplamı 0 veya üzerinde olan oyuncular çıkmış, −10 ve altında kalanlar batmış sayılır; arası ne çıkmış ne batmıştır (kurulumda batan sınırı 0\'ın altı olarak da seçilebilir). Bir koz elinde King yapılması partiyi 20 el dolmadan da bitirebilir.';
-
-  @override
-  String get guideOkey101Body =>
-      'Amaç:\n101 Okey, dört kişiyle tekli ya da karşılıklı oturanların eş olduğu eşli biçimde oynanır. Puanlar ceza puanıdır: el sonunda herkes puan yazar, maç sonunda toplamı en düşük olan oyuncu ya da takım kazanır. Amaç, taşlarını masaya açıp elini ilk bitiren olmaktır.\nKurulum ve Dağıtım:\n106 taşla oynanır: kırmızı, sarı, mavi ve siyah renklerde 1\'den 13\'e kadar ikişer taş ve iki sahte okey. Başlayan oyuncu 22, diğerleri 21 taş alır. Ortaya bir taş açık konur; bu göstergedir. Göstergenin aynı renkte bir fazlası okeydir (gösterge 13 ise okey aynı rengin 1\'idir) ve her taşın yerine geçer. Sahte okey joker değildir; okey olan taşın kendisi gibi sayılır. Kalan taşlar ortada kapalı deste olarak durur.\nOynanış:\nSırası gelen oyuncu ortadan taş çeker ya da solundaki oyuncunun attığı taşı alır, sonra bir taş atar. Elini henüz açmamış oyuncu yandan taşı ancak aynı turda elini açacaksa alabilir. Açmak için tek turda, toplamı en az 101 olan seri ve gruplar (aynı renkte ardışık en az üç taş ya da aynı sayının farklı renklerinden en az üç taş) ya da en az 5 çift açılır; ikisi karıştırılmaz. Açan oyuncu sonraki turlarda masadaki perlere taş işleyebilir. Çift açan oyuncu seri açamaz; çiftlere ve perlere sınırlı sayıda taş işleyebilir. Yerdeki okey, yerine geçtiği taş konularak alınabilir. Bütün taşlarını açıp işleyen oyuncu son taşını atarak eli bitirir. Hiç kimse açmamışken tek turda açıp bitirmeye elden bitiş denir.\nPuanlama:\nNormal bitişte bitiren −101 yazar. Son taşı okey atarak, çift açmış olarak ya da elden bitirmek puanı ikiye katlar: bitiren −202 yazar. Çift açıp okey atarak ya da elden okey atarak bitiren −404 yazar. Açmış oyuncu elinde kalan taşların sayı toplamını, çift açmış oyuncu bu toplamın iki katını yazar; bu tutarlar bitiş çarpanıyla (×2 ya da ×4) çarpılır. Hiç açamayan oyuncu normal bitişte 202, çarpanlı bitişlerde 404 ya da 808 yazar. Çift gidip açamayan oyuncu düz 202 yazar (bazı masalarda 404 ve çarpan uygulanır). Elden bitişte bitiren dışındaki herkes 404, okeyli elden bitişte 808 yazar. Açmış oyuncunun elinde kalan her okey ayrıca +101 cezadır. Cezalı masada işlek taş atmak, okey atmak, açtığını geri toplamak ve işlediğin okeyin alınması +101 cezadır. Eşli oyunda bitirenin eşi 0 yazar; elden bitişte eşin de ceza yazması masaya göre değişir.\nOyun ve Maç Bitişi:\nEl, bir oyuncu bitirince ya da ortadaki deste tükenince biter. Deste biterse bitiren olmaz; açanlar kalan taşlarını, açamayanlar 202 yazar. Maç, önceden anlaşılan el sayısı (genellikle 5, 7 veya 11 el) sonunda biter; en düşük toplamlı oyuncu ya da takım kazanır.';
-
-  @override
-  String get guideOkeyClassicBody =>
-      'Amaç:\nKlasik okey (düz okey), dört kişiyle tekli ya da eşli oynanır. Amaç, elindeki taşların tamamını seri ve gruplara ya da yedi çifte dizip eli ilk bitirmektir. Masaya el açılmaz ve taş işlenmez; herkes taşlarını kendi ıstakasında dizer.\nKurulum ve Dağıtım:\n106 taşla oynanır: kırmızı, sarı, mavi ve siyah renklerde 1\'den 13\'e kadar ikişer taş ve iki sahte okey. Başlayan oyuncu 15, diğerleri 14 taş alır ve başlayan oyuncu taş çekmeden bir taş atarak oyunu açar. Ortaya bir taş açık konur; bu göstergedir. Göstergenin aynı renkte bir fazlası okeydir (gösterge 13 ise okey aynı rengin 1\'idir) ve her taşın yerine geçer. Sahte okey joker değildir; okey olan taşın kendisi gibi sayılır. Kalan taşlar ortada kapalı deste olarak durur.\nOynanış:\nSırası gelen oyuncu ortadan taş çeker ya da solundaki oyuncunun attığı taşı alır, sonra bir taş atar. Geçerli dizilimler şunlardır: aynı renkte ardışık en az üç taş (seri; 12-13-1 geçerlidir, 13-1-2 geçerli değildir) ve aynı sayının farklı renklerinden üç ya da dört taş (grup). Elindeki 14 taşın tamamı bu dizilimlere ayrılıyorsa 15. taşı atarak eli bitirirsin. 14 taş yedi çift (aynı renk ve sayıdan ikişer taş) olarak da dizilebilir; çiftle ve perlerle dizilim karıştırılmaz. Elinde göstergenin aynısı olan oyuncu, ilk turunda bunu gösterirse gösterge yapmış olur.\nPuanlama:\nHerkes genellikle 20 puanla başlar ve puanlar yalnızca düşer; eli bitiren puan kaybetmez. Normal bitişte diğer oyuncular 2 puan kaybeder. Son taş olarak okey atarak bitirmek ya da yedi çiftle bitirmek 4 puan, ikisini birden yapmak 8 puan kaybettirir. Gösterge yapan oyuncu puan kaybetmez, diğer herkes 1 puan kaybeder. Eşli oyunda bitirenin ya da gösterge yapanın eşi puan kaybetmez; kayıp rakip takıma bir kez yazılır (gösterge cezası da takım başına 1 puandır). Renkli okey masasında gösterge kırmızı ya da siyah gelirse o elin bütün düşümleri iki katına çıkar.\nOyun ve Maç Bitişi:\nOrtadaki deste biter ve kimse eli bitiremezse el berabere biter; bitiş puanı yazılmaz, gösterge puanı geçerliliğini korur. Bir oyuncunun puanı sıfıra ya da altına düştüğünde maç biter ve puanı en yüksek olan oyuncu ya da takım kazanır. Sabit el sayısıyla oynanırsa maç o el sayısının sonunda biter ve yine en yüksek puanlı kazanır.';
-
-  @override
-  String get guideBatakBody =>
-      'Amaç:\nBatak, 52 kartlık desteyle oynanan, el alma ve söz tutma oyunudur. Kartlar büyükten küçüğe as, papaz, kız, vale, 10, 9, 8, 7, 6, 5, 4, 3, 2 diye sıralanır. İhaleli, eşli ve koz maça dört kişiyle, gömmeli üç kişiyle oynanır. Amaç, söylediğiniz kadar el almak ve maç sonunda en yüksek toplama ulaşmaktır.\nKurulum ve Dağıtım:\nDört kişilik oyunda herkese 13 kart dağıtılır. İhaleli ve eşli batakta oyuncular sırayla, önceki tekliften yüksek bir sayı söyler ya da pas der; pas diyen o dağıtımda bir daha ihaleye giremez. Tekli ihale en az 5, eşli ihale takım adına en az 8, en çok 13 olur; herkes pas derse ilk konuşan tekli oyunda 4, eşli oyunda takımı adına 7 el almak zorundadır. İhaleyi alan kozu seçer ve ilk eli açar. Eşli batakta karşılıklı oturanlar eştir ve eşlerin elleri toplanır. Koz maçada ihale yoktur, koz her zaman maçadır ve herkes 1 ile 13 arasında kaç el alacağını söyler. Gömmelide herkese 16 kart dağıtılır, 4 kart kapalı gömü olarak ortada kalır; ihale 5 ile 16 arasında yapılır, ihaleyi alan gömüyü eline alıp 4 kart gömer, sonra kozu seçer.\nOynanış:\nAçılan rengin kartı elinizde varsa o renkten atmak zorundasınız; yerdeki en büyük kartı geçebiliyorsanız daha büyük kart atmalısınız. Açılan renk elinizde yoksa koz atmak zorundasınız; yerde koz varsa ve daha büyük kozunuz varsa üstüne çıkmalısınız. Ne açılan renk ne koz varsa istediğiniz kartı atabilirsiniz. Koz kırılmadan, yani masaya ilk koz düşmeden kozla el açılamaz; elinizde yalnızca koz kaldıysa açabilirsiniz. Eli, varsa en büyük kozu, yoksa açılan rengin en büyük kartını atan alır ve sonraki eli o açar. Dağıtım 13, gömmelide 16 el sürer.\nPuanlama:\nPuanlama profili oyuna başlamadan seçilir. El kadar profilinde ihaleyi tutan aldığı el kadar, tutamayan ihalesi kadar eksi, diğerleri aldıkları el kadar yazar. On katı profilinde tutan 10 × ihale artı fazla aldığı her el için 1, tutamayan −10 × ihale yazar; diğerleri aldıkları her el için masaya göre 1 ya da 10 puan alır. Birçok masada yandan batma da vardır: ihaleyi almayan ve hiç el alamayan oyuncu, gömmelide 2 elden az alan oyuncu, eşlide toplam hiç el alamayan takım ihale kadar batar. Eşlide takımın puanı iki eşe de yazılır. Koz maçada sözünü tutan 10 × söz artı fazla el başına 1, sözünden az alan −10 × söz yazar; birçok masada sözünden 3 veya daha fazla el almak da batırır.\nOyun ve Maç Bitişi:\nMaç genellikle 11 dağıtım sürer; kısa maçta 7 dağıtım oynanır ya da önceden bir hedef puan belirlenir. Sonunda en yüksek toplama sahip oyuncu, eşlide en yüksek puanlı takım kazanır. Birincilikte eşitlik olursa bir dağıtım daha oynanır.';
-
-  @override
-  String get guidePistiBody =>
-      'Amaç:\nPişti, 52 kartlık desteyle iki kişi ya da karşılıklı eşlerle dört kişi oynanan bir kart toplama oyunudur. Amaç, yerdeki yığını toplayarak değerli kartları ve piştileri kazanmak, maç sonunda en yüksek toplama ulaşmaktır. Kartın rengi değil, değeri önemlidir.\nKurulum ve Dağıtım:\nDağıtan, ortasına üçü kapalı, en üstteki açık dört kart koyar. Açılan kart vale çıkarsa desteye geri konur ve yerine yeni kart açılır. Sonra her oyuncuya dörder kart dağıtılır. Herkesin elindeki kartlar bitince desteden yeniden dörder kart dağıtılır; yere yeni kart konmaz. Tekli oyunda bir el altı, eşli oyunda üç dağıtımla tamamlanır. Dağıtıcı her elde değişir.\nOynanış:\nSırası gelen oyuncu elinden bir kartı yığının üstüne atar. Attığı kart, yığının en üstündeki kartla aynı değerdeyse bütün yığını alır. Vale, üstteki kart ne olursa olsun yığını alır; boş masaya atılan vale bir şey almaz ve yeni yığını başlatır. Yığını alamayan kart üstte kalır ve sıra sonraki oyuncuya geçer. Ortadaki üç kapalı kart, yığını ilk alan tarafa gider. Elin sonunda yerde kalan kartları, yığını en son alan taraf alır. Eşli oyunda eşlerin topladığı kartlar ve piştiler birlikte sayılır.\nPuanlama:\nYerde tek kart varken onu aynı değerde bir kartla almak piştidir ve 10 puan değerindedir. Yerdeki tek vale, valeyle alınırsa vale piştisi olur ve 20 puan verir. Tek kartı valeyle almak pişti sayılmaz; yalnızca kartlar toplanır. El bitince her as 1, her vale 1, sinek ikilisi 2, karo onlusu 3 puan eder. En çok kartı toplayan taraf 3 puan alır; kartlar eşitse, tekli oyunda 26-26 ise, bu puanı kimse almaz. Böylece piştiler dışında her elde toplam 16 puan paylaşılır; piştiler bu toplama ayrıca eklenir.\nOyun ve Maç Bitişi:\nMaç genellikle 101 puana oynanır; 51 ya da 151 puan da seçilebilir. Bir elin sonunda hedefe ulaşan ve en yüksek toplama sahip olan taraf maçı kazanır. İki taraf da aynı elde hedefi geçerse toplamı yüksek olan kazanır; toplamlar eşitse bir el daha oynanır.';
-
-  @override
-  String get guideTavlaBody =>
-      'Amaç:\nTavla iki kişiyle oynanır. Her oyuncu, 15 pulunu tahtada kendi evine doğru ilerletip evine getirmeye ve ardından pullarını tahtadan toplamaya çalışır. Pullarının tamamını ilk toplayan oyunu kazanır; maçta önceden belirlenen puan hedefine ilk ulaşan maçı kazanır.\nKurulum ve Dağıtım:\nTahtada altışar haneli dört bölümden oluşan 24 hane vardır; ortadaki çıkıntı bardır. Her oyuncu haneleri kendi tarafından sayar: 1-6 arası evidir. Pullar kendi tarafından 24. haneye 2, 13. haneye 5, 8. haneye 3 ve 6. haneye 5 pul olarak dizilir; rakip aynısını ters yönde dizer. Uluslararası oyunda herkes bir zar atar, büyük atan iki sayıyı da ilk hamlesinde oynar; eşitlikte yeniden atılır. Geleneksel Türk tavlasında büyük atan, ilk hamlesi için iki zarı yeniden atar.\nOynanış:\nSırası gelen iki zar atar. Her zar ayrı bir hamledir; iki sayı aynı pula ya da iki ayrı pula oynanabilir, ancak aynı pulda ara hane de açık olmalıdır. Pul; boş haneye, kendi pullarının olduğu haneye veya rakibin tek pulunun bulunduğu haneye konabilir. Rakibin iki ya da daha fazla pulu olan hane kapalıdır. Çift zar, gelen sayı dört kez oynanarak kullanılır. Oynanabilen zarlar oynanmak zorundadır: ikisi de oynanabiliyorsa ikisi de oynanır; yalnız biri oynanabiliyorsa o oynanır; ikisinden biri oynanabiliyor ama ikisi birlikte oynanamıyorsa büyük zar oynanır. Hiçbiri oynanamıyorsa sıra geçer. Rakibin tek pulunun üzerine gelen pul onu kırar; kırılan pul bara çıkar. Barda pulu olan oyuncu başka pul oynatmadan önce onu, zar sayısına karşılık gelen haneden rakibin evine sokmalıdır. Toplama, 15 pulun tamamı evdeyken başlar. Zar, aynı numaralı haneden bir pul toplar; o hane boşsa ev içinde kurala uygun hamle yapılır, daha yüksek hanede pul yoksa en yüksek dolu haneden pul toplanır. Toplarken pulu kırılan oyuncu, o pul evine dönmeden toplamaya devam edemez.\nPuanlama:\nKaybeden en az bir pul toplamışsa normal oyun 1 puandır. Hiç pul toplayamamışsa mars olur ve 2 puan yazılır. Hiç pul toplayamadığı gibi barda ya da kazananın evinde pulu kalmışsa katmerli mars olur ve 3 puan yazılır. Katlama küpü oyunun değerini gösterir ve başlangıçta 1\'dedir. Sırası gelen oyuncu zar atmadan önce katlama teklif edebilir. Rakip pas derse oyunu katlamadan önceki değerle kaybeder; kabul ederse oyun iki kat değerle sürer ve küp kabul edene geçer. Sonraki katlamayı yalnız küpü elinde tutan teklif edebilir; küp 2, 4, 8, 16, 32 ve 64 değerlerini alabilir. Kazanılan puan, oyun türünün değeriyle küp değerinin çarpımıdır. Geleneksel Türk tavlasında küp, katmerli mars ve Crawford yoktur; bir oyun en fazla 2 puan eder. Uygulamada yeni oyun varsayılanı gelenekseldir; küplü modern biçim kurulumda seçilir.\nOyun ve Maç Bitişi:\nBir oyuncu 15. pulunu topladığında ya da rakibi katlamaya pas dediğinde oyun biter ve kazanan puanını alır. Maç genellikle 3, 5, 7, 11 veya daha yüksek tek sayılı bir hedefe oynanır; hedefe ulaşan ya da hedefi aşan maçı kazanır, aşan puan sonraki maça taşınmaz. Crawford kuralında, bir oyuncu ilk kez hedefin bir puan gerisine ulaştığında sonraki tek oyun küpsüz oynanır; ardından küp geri döner. İki oyuncu da hedefin bir puan gerisindeyse küp etkisizdir, çünkü oyunu kazanan maçı da kazanır.';
-
-  @override
-  String get widgetDescription => 'Son biten oyunun özeti';
-
-  @override
-  String get widgetNoGame => 'Henüz bitmiş oyun yok';
-
-  @override
-  String widgetWinnerFormat(String arg1) {
-    return 'Kazanan: $arg1';
-  }
-
-  @override
-  String get widgetPreviewWinner => 'Kazanan: Ayşe';
-
-  @override
-  String get widgetPreviewTotals => 'Ayşe: 120\nMehmet: 85\nFatma: 60\nAli: 40';
-
-  @override
-  String kingRightsChoiceFormat(String arg1, int arg2, int arg3) {
-    return '$arg1 — Ceza hakkı: $arg2, Koz hakkı: $arg3';
-  }
-
-  @override
   String get genericScoreChartTitle => 'Skor Grafiği';
 
   @override
@@ -3046,24 +2243,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get batakKozSozNote =>
       'Her oyuncu kendi sözünü söyler; tutarsa 10×söz + fazla el, tutmazsa −10×söz yazar.';
-
-  @override
-  String penaltyDeleteConfirmFormat(String arg1, int arg2) {
-    return '$arg1 cezası ($arg2 puan) silinecek.';
-  }
-
-  @override
-  String stepperIncreaseFormat(String arg1) {
-    return '$arg1 artır';
-  }
-
-  @override
-  String stepperDecreaseFormat(String arg1) {
-    return '$arg1 azalt';
-  }
-
-  @override
-  String get stepperValueLabel => 'Değer';
 
   @override
   String get kingEarlyFinishNote =>
@@ -3085,18 +2264,13 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String statsByGameFormat(
       String arg1, String arg2, int arg3, int arg4, int arg5) {
-    return '$arg1: ort. $arg2 · en iyi $arg3 · en kötü $arg4 ($arg5 oyun)';
-  }
-
-  @override
-  String playersCount(int arg1) {
     String _temp0 = intl.Intl.pluralLogic(
-      arg1,
+      arg5,
       locale: localeName,
-      other: '$arg1 Oyuncu',
-      one: '$arg1 Oyuncu',
+      other: '$arg5 oyun',
+      one: '$arg5 oyun',
     );
-    return '$_temp0';
+    return '$arg1: ort. $arg2 · en iyi $arg3 · en kötü $arg4 ($_temp0)';
   }
 
   @override
@@ -3111,66 +2285,17 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get panelRemainingTiles => 'Kalan taş';
-
-  @override
-  String get panelJokersLeft => 'Okey';
-
-  @override
-  String get panelNoIndicator => 'Gösteren yok';
-
-  @override
-  String get panelDeadCube => 'Ölü küp';
-
-  @override
-  String get panelCrawfordGame => 'Crawford eli';
-
-  @override
-  String kutTaskCount(int count) {
-    return '$count görev';
-  }
-
-  @override
-  String get pistiErrorCountOutOfRange => 'Sayılar geçerli aralığın dışında.';
-
-  @override
-  String get pistiErrorCardsTotal => 'Alınan kartların toplamı 52 olmalı.';
-
-  @override
-  String get pistiErrorAceJackTotal =>
-      'As toplamı veya vale toplamı 4’ü aşıyor.';
-
-  @override
-  String get pistiErrorSpecialCard => 'Sinek 2 ve karo 10 birer kez bulunmalı.';
-
-  @override
-  String get pistiErrorMostCardsDuplicate =>
-      'En çok kart iki tarafa birden verilemez.';
-
-  @override
-  String get pistiErrorValePistiJacks =>
-      'Vale piştisi için en az iki katı vale gerekir.';
-
-  @override
-  String get pistiErrorCardsTooFew =>
-      'Alınan kart, belirtilen puanlar için çok az.';
-
-  @override
-  String get pistiErrorPointsTotal =>
-      'Kart puanları belirtilen birleşimle uyuşmuyor.';
-
-  @override
   String get kutSpeakerStar => '★';
 
   @override
   String get accountTitle => 'Hesap';
 
   @override
-  String get accountGuestTitle => 'Hesapsız kullanıyorsun';
+  String get accountGuestTitle => 'Hesapsız kullanıyorsunuz';
 
   @override
   String get accountGuestBody =>
-      'Çetele hesapsız ve çevrimdışı tam çalışır. Google hesabınla giriş yaparsan kayıtların ileride bulutta da saklanır; uygulama silinse bile girişle geri çekebilirsin.';
+      'Çetele hesapsız ve çevrimdışı tam çalışır. Google hesabınızla giriş yaparsanız kayıtlarınız ileride bulutta da saklanır; uygulama silinse bile girişle geri çekebilirsiniz.';
 
   @override
   String get accountSignInGoogle => 'Google ile giriş yap';
@@ -3189,7 +2314,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get accountSignOutBody =>
-      'Bu cihazdaki oyun kayıtların silinmez, hesapsız kullanmaya devam edebilirsin.';
+      'Bu cihazdaki oyun kayıtlarınız silinmez, hesapsız kullanmaya devam edebilirsiniz.';
 
   @override
   String get accountDelete => 'Hesabı sil';
@@ -3217,14 +2342,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get accountErrorOffline =>
-      'Çevrimdışısın; giriş için internet gerekli.';
+      'Çevrimdışısınız; giriş için internet gerekli.';
 
   @override
   String get accountErrorCancelled => 'Giriş iptal edildi.';
 
   @override
   String get accountErrorPopup =>
-      'Giriş penceresi açılamadı; tarayıcı engelini kaldırıp tekrar dene.';
+      'Giriş penceresi açılamadı; tarayıcı engelini kaldırıp tekrar deneyin.';
 
   @override
   String get accountErrorNotConfigured =>
@@ -3235,28 +2360,28 @@ class AppLocalizationsTr extends AppLocalizations {
       'Güvenlik için tekrar giriş yapman gerekiyor.';
 
   @override
-  String get accountErrorUnknown => 'Bir şeyler ters gitti; tekrar dene.';
+  String get accountErrorUnknown => 'Bir şeyler ters gitti; tekrar deneyin.';
 
   @override
   String get accountInstallTitle => 'Ana ekrana / masaüstüne kur';
 
   @override
   String get accountInstallBody =>
-      'Çetele\'yi uygulama gibi açmak için cihazına kurabilirsin; hesap gerekmez.';
+      'Çetele\'yi uygulama gibi açmak için cihazınıza kurabilirsiniz; hesap gerekmez.';
 
   @override
   String get accountInstallButton => 'Şimdi kur';
 
   @override
   String get accountInstallIosSteps =>
-      '1. Safari\'de Paylaş düğmesine dokun.\n2. Aşağı kaydırıp \"Ana Ekrana Ekle\"yi seç.\n3. \"Ekle\"ye dokun; Çetele uygulama gibi açılır.';
+      '1. Safari\'de Paylaş düğmesine dokunun.\n2. Aşağı kaydırıp \"Ana Ekrana Ekle\"yi seçin.\n3. \"Ekle\"ye dokunun; Çetele uygulama gibi açılır.';
 
   @override
   String get accountInstallManualSteps =>
-      '1. Chrome adres çubuğundaki kurulum simgesine ya da ⋮ menüsüne dokun.\n2. \"Çetele\'yi yükle\" / \"Uygulamayı yükle\"yi seç.\n3. Çetele kendi penceresinde, simgesiyle açılır.';
+      '1. Chrome adres çubuğundaki kurulum simgesine ya da ⋮ menüsüne dokunun.\n2. \"Çetele\'yi yükle\" / \"Uygulamayı yükle\"yi seçin.\n3. Çetele kendi penceresinde, simgesiyle açılır.';
 
   @override
-  String get accountHomeCardTitle => 'Kayıtların bulutta da olsun mu?';
+  String get accountHomeCardTitle => 'Kayıtlarınız bulutta da olsun mu?';
 
   @override
   String get accountHomeCardBody =>
@@ -3311,7 +2436,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get syncNowButton => 'Şimdi senkronla';
 
   @override
-  String get syncChoiceTitle => 'Kayıtların nasıl birleşsin?';
+  String get syncChoiceTitle => 'Kayıtlarınız nasıl birleşsin?';
 
   @override
   String syncChoiceBody(String localPlayers, String localSessions,
@@ -3348,10 +2473,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hesabındaki kayıtlar bu cihazınkilerle değiştirilecek. Bu işlem geri alınamaz.';
 
   @override
-  String get syncWelcomeDownloaded =>
-      'Hesabındaki kayıtlar bu cihaza indirildi.';
-
-  @override
   String get profileTitle => 'Profilin';
 
   @override
@@ -3359,7 +2480,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileSetupBody =>
-      'Arkadaşların oyuncu eklerken seni bu adla bulur. Kodun aynı isimdeki kişileri ayırt etmek için yedek olarak kalır.';
+      'Arkadaşlarınız oyuncu eklerken sizi bu adla bulur. Kodunuz aynı isimdeki kişileri ayırt etmek için yedek olarak kalır.';
 
   @override
   String get profileUsernameLabel => 'Kullanıcı adı';
@@ -3397,20 +2518,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileSearchableBody =>
-      'Kapatırsan kullanıcı adı aramasında çıkmazsın; kodla eklenebilirsin.';
+      'Kapatırsanız kullanıcı adı aramasında çıkmazsınız; kodla eklenebilirsiniz.';
 
   @override
-  String get profileLoadError => 'Profil yüklenemedi; tekrar dene.';
+  String get profileLoadError => 'Profil yüklenemedi; tekrar deneyin.';
 
   @override
   String get playerSearchTitle => 'Kayıtlı kullanıcı ara';
 
   @override
-  String get playerSearchHint => 'Kullanıcı adı yaz (en az 3 harf)';
+  String get playerSearchHint => 'Kullanıcı adı yazın (en az 3 harf)';
 
   @override
   String get playerSearchError =>
-      'Arama şu an yapılamadı. Bağlantını kontrol edip tekrar dene.';
+      'Arama şu an yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.';
 
   @override
   String get playerSearchEmpty => 'Benzer kullanıcı bulunamadı.';
@@ -3435,9 +2556,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get playerLinkConfirmTitle => 'Bu kişiyi oyuncu olarak ekle?';
 
   @override
-  String get playerLinkedBadge => 'Bağlı hesap';
-
-  @override
   String get playerUnlinkAction => 'Hesap bağlantısını kaldır';
 
   @override
@@ -3448,7 +2566,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sharingSetupBody =>
-      'Bağlı oyuncular etiketlenir; kabul edenler skorları kendi cihazından canlı ve salt okunur görür. Skoru yalnız sen girersin.';
+      'Bağlı oyuncular etiketlenir; kabul edenler skorları kendi cihazından canlı ve salt okunur görür. Skoru yalnız siz girersiniz.';
 
   @override
   String get sharingSetupGuest =>
@@ -3466,7 +2584,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sharingOwnerNote =>
-      'Etiketlenenler kabul edince skorları canlı görür; skoru yalnız sen girersin.';
+      'Etiketlenenler kabul edince skorları canlı görür; skoru yalnız siz girersiniz.';
 
   @override
   String get sharingWithdrawn =>
@@ -3508,7 +2626,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String tagInvitedYou(String name) {
-    return '$name seni bir oyuna etiketledi';
+    return '$name sizi bir oyuna etiketledi';
   }
 
   @override
@@ -3522,7 +2640,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tagRemoveConfirm =>
-      'Bu oyunu artık göremezsin. Aynı oyunda tekrar etiketlenemezsin.';
+      'Bu oyunu artık göremezsiniz. Aynı oyunda tekrar etiketlenemezsiniz.';
 
   @override
   String get tagHiddenNote =>
@@ -3530,10 +2648,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get joinedGamesTitle => 'Katıldığım oyunlar';
-
-  @override
-  String get joinedGamesEmpty =>
-      'Kabul ettiğin etiketler burada canlı skorlarıyla görünür.';
 
   @override
   String get sharedLive => 'Canlı';
@@ -3583,7 +2697,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileTaggableBody =>
-      'Kapatırsan kimse seni yeni bir oyuna etiketleyemez; mevcut etiketlerin etkilenmez.';
+      'Kapatırsanız kimse sizi yeni bir oyuna etiketleyemez; mevcut etiketleriniz etkilenmez.';
 
   @override
   String get blockAction => 'Engelle';
@@ -3599,7 +2713,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String blockConfirmBody(String name) {
-    return '$name seni etiketleyemez, sen de onu etiketleyemezsin.';
+    return '$name sizi etiketleyemez, siz de onu etiketleyemezsiniz.';
   }
 
   @override

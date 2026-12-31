@@ -223,7 +223,7 @@ void main() {
     await tester.pumpWidget(await _app(service));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hesapsız kullanıyorsun'), findsOneWidget);
+    expect(find.text('Hesapsız kullanıyorsunuz'), findsOneWidget);
     expect(find.text('Google ile giriş yap'), findsOneWidget);
     expect(find.text('Hesapsız devam et'), findsOneWidget);
 
@@ -253,14 +253,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Çıkış yapılsın mı?'), findsOneWidget);
     expect(
-      find.textContaining('oyun kayıtların silinmez'),
+      find.textContaining('oyun kayıtlarınız silinmez'),
       findsOneWidget,
     );
 
     await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
     await tester.pumpAndSettle();
     expect(service.signOutCalls, 1);
-    expect(find.text('Hesapsız kullanıyorsun'), findsOneWidget);
+    expect(find.text('Hesapsız kullanıyorsunuz'), findsOneWidget);
   });
 
   testWidgets('hesap ekranı: silme onay + yeniden doğrulama notu',
@@ -284,6 +284,6 @@ void main() {
     await tester.tap(find.text('Hesabı kalıcı olarak sil'));
     await tester.pumpAndSettle();
     expect(service.deleteCalls, 1);
-    expect(find.text('Hesapsız kullanıyorsun'), findsOneWidget);
+    expect(find.text('Hesapsız kullanıyorsunuz'), findsOneWidget);
   });
 }

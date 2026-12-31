@@ -104,7 +104,7 @@ void main() {
     // Her oyunda alt yazı (Android game_*_sub).
     expect(find.text('Seriler ve görevler ile puan takibi'), findsOneWidget);
     expect(find.text('İhaleli, eşli ve koz maça'), findsOneWidget);
-    expect(find.text('Kendi skor tablonu kur'), findsOneWidget);
+    expect(find.text('Kendi skor tablonuzu kurun'), findsOneWidget);
   });
 
   testWidgets('cay bardagi logosu ve aktif oyun tarihi formati',

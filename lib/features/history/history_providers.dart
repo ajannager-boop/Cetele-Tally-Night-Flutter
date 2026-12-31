@@ -5,26 +5,33 @@ import '../../core/db/providers.dart';
 import '../../core/db/session_repository.dart';
 import '../../core/model/game_definitions.dart';
 import '../../core/model/game_type.dart';
+import '../../core/model/player.dart';
 
 /// Bitmiş bir oyun + hesaplanmış kazananlar (geçmiş listesi için).
+/// Tam snapshot yerine [FinishedSessionSummary] taşır: liste/istatistik
+/// tüm ellerin yüklenmesini gerektirmez.
 class FinishedSessionEntry {
-  const FinishedSessionEntry({required this.session, required this.snapshot});
+  const FinishedSessionEntry(this.summary);
 
-  final GameSession session;
-  final SessionSnapshot snapshot;
+  final FinishedSessionSummary summary;
+
+  GameSession get session => summary.session;
+  Map<String, String> get config => summary.config;
+  List<PlayerRecord> get playersSeatOrder => summary.playersSeatOrder;
+  int get roundCount => summary.roundCount;
 
   GameType? get type => GameType.fromStorageKey(session.gameType);
 
-  Map<int, int> get displayedTotals => GameDefinitions.displayedTotals(
-      type, snapshot.config, snapshot.totalsByPlayerId);
+  Map<int, int> get displayedTotals =>
+      GameDefinitions.displayedTotals(type, config, summary.totalsByPlayerId);
 
   Set<int> get winnerIds {
     final t = type;
     if (t == null) return const {};
     return GameDefinitions.winners(
       t,
-      snapshot.config,
-      [for (final player in snapshot.playersSeatOrder) player.id],
+      config,
+      [for (final player in playersSeatOrder) player.id],
       displayedTotals,
     );
   }
@@ -33,17 +40,10 @@ class FinishedSessionEntry {
 final finishedSessionsProvider =
     StreamProvider.autoDispose<List<FinishedSessionEntry>>((ref) async* {
   final repo = ref.watch(sessionRepositoryProvider);
-  Future<List<FinishedSessionEntry>> load() async {
-    final sessions = await repo.loadFinishedSessions();
-    // Paralel snapshot: sıralı N+1 yerine toplu bekleme.
-    final snapshots = await Future.wait(
-        sessions.map((session) => repo.loadSnapshot(session.id)));
-    return [
-      for (var i = 0; i < sessions.length; i++)
-        if (snapshots[i] != null)
-          FinishedSessionEntry(session: sessions[i], snapshot: snapshots[i]!),
-    ];
-  }
+  Future<List<FinishedSessionEntry>> load() async => [
+        for (final summary in await repo.loadFinishedSummaries())
+          FinishedSessionEntry(summary),
+      ];
 
   yield await load();
   await for (final _ in repo.watchSessionDataChanges()) {

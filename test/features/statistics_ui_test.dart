@@ -132,9 +132,8 @@ void main() {
     );
     await sessions.finishSession(sessionId, timestamp: 4);
 
-    final snapshot = await sessions.loadSnapshot(sessionId);
     final summary = computeStatistics([
-      FinishedSessionEntry(session: snapshot!.session, snapshot: snapshot),
+      FinishedSessionEntry((await sessions.loadFinishedSummaries()).single),
     ]);
     final type = summary.types.single;
     expect(type.best, 80); // 30 + 50
@@ -194,11 +193,10 @@ void main() {
     );
     await sessions.finishSession(secondId, timestamp: 23);
 
-    final entries = <FinishedSessionEntry>[];
-    for (final session in await sessions.loadFinishedSessions()) {
-      final snap = await sessions.loadSnapshot(session.id);
-      entries.add(FinishedSessionEntry(session: snap!.session, snapshot: snap));
-    }
+    final entries = [
+      for (final s in await sessions.loadFinishedSummaries())
+        FinishedSessionEntry(s),
+    ];
     final summary = computeStatistics(entries);
 
     expect(summary.totalGames, 2);

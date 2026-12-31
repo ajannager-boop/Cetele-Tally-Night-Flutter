@@ -28,26 +28,25 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
   late final Future<_ProfileStats> _stats = _load();
   Future<_ProfileStats> _load() async {
     final repository = ref.read(sessionRepositoryProvider);
-    final finished = await repository.loadFinishedSessions();
+    // Özet sorgusu: oyun başına tam snapshot yüklenmez.
+    final finished = await repository.loadFinishedSummaries();
     var games = 0;
     var wins = 0;
     final pairs = <int, (int, int, int)>{};
     final names = <int, String>{};
-    for (final session in finished) {
-      final snapshot = await repository.loadSnapshot(session.id);
-      if (snapshot == null ||
-          !snapshot.playersSeatOrder.any((p) => p.id == widget.player.id)) {
+    for (final summary in finished) {
+      if (!summary.playersSeatOrder.any((p) => p.id == widget.player.id)) {
         continue;
       }
-      for (final player in snapshot.playersSeatOrder) {
+      for (final player in summary.playersSeatOrder) {
         names[player.id] = player.fullName;
       }
       games++;
-      final type = GameType.fromStorageKey(session.gameType);
+      final type = GameType.fromStorageKey(summary.session.gameType);
       if (type == null) continue;
-      final seats = snapshot.playersSeatOrder.map((p) => p.id).toList();
+      final seats = summary.playersSeatOrder.map((p) => p.id).toList();
       final winners = GameDefinitions.winners(
-          type, snapshot.config, seats, snapshot.totalsByPlayerId);
+          type, summary.config, seats, summary.totalsByPlayerId);
       if (winners.contains(widget.player.id)) wins++;
       for (final opponent in seats.where((id) => id != widget.player.id)) {
         final current = pairs[opponent] ?? (0, 0, 0);

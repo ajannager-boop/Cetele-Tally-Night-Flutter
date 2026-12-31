@@ -139,10 +139,10 @@ class _HistoryCard extends StatelessWidget {
     final material = MaterialLocalizations.of(context);
     final date =
         '${material.formatMediumDate(moment)} ${material.formatTimeOfDay(TimeOfDay.fromDateTime(moment))}';
-    final names = entry.snapshot.playersSeatOrder
+    final names = entry.playersSeatOrder
         .map((player) => player.fullName)
         .join(', ');
-    final winners = entry.snapshot.playersSeatOrder
+    final winners = entry.playersSeatOrder
         .where((player) => entry.winnerIds.contains(player.id))
         .toList();
     final goldText = theme.brightness == Brightness.dark
@@ -176,7 +176,7 @@ class _HistoryCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          gameTitleOf(l10n, entry.type, entry.snapshot.config),
+                          gameTitleOf(l10n, entry.type, entry.config),
                           style: theme.textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),

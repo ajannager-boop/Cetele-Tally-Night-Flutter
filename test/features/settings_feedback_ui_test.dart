@@ -220,7 +220,7 @@ void main() {
       // Önizleme diyaloğu sayıları + üzerine yazma uyarısı
       expect(
         find.text(
-            'Backup contains 2 players, 1 games (0 in progress), and 1 round records.'),
+            'Backup contains 2 players, 1 game (0 in progress), and 1 round record.'),
         findsOneWidget,
       );
       expect(

@@ -79,6 +79,25 @@ class SessionSnapshot {
   }
 }
 
+/// Bitmiş oyun özeti (geçmiş/istatistik/profil listeleri): tam snapshot
+/// (tüm eller/skorlar) yerine oturum + koltuk sırası + oyuncu toplamları
+/// + el sayısı. Toplamlar [SessionSnapshot.totalsByPlayerId] ile aynıdır
+/// (skorlar + cezalar).
+class FinishedSessionSummary {
+  FinishedSessionSummary({
+    required this.session,
+    required this.playersSeatOrder,
+    required this.totalsByPlayerId,
+    required this.roundCount,
+  });
+
+  final GameSession session;
+  final List<PlayerRecord> playersSeatOrder;
+  final Map<int, int> totalsByPlayerId;
+  final int roundCount;
+  Map<String, String> get config => MetaCodec.decode(session.configJson);
+}
+
 class ActiveSessionSummary {
   const ActiveSessionSummary({
     required this.session,
@@ -546,6 +565,115 @@ class SessionRepository {
             ..where((row) => row.status.equals('FINISHED'))
             ..orderBy([(row) => OrderingTerm.desc(row.finishedAt)]))
           .get();
+
+  /// Bitmiş oyun özetleri: sayfa başına sabit sayıda toplu sorgu
+  /// (oturumlar, üyeler, skor toplamları, ceza toplamları, el sayıları);
+  /// oyun başına snapshot yüklenmez. Sıra [loadFinishedSessions] ile
+  /// aynıdır (finishedAt DESC).
+  Future<List<FinishedSessionSummary>> loadFinishedSummaries(
+      {int? limit, int offset = 0}) async {
+    final query = _db.select(_db.gameSessions)
+      ..where((row) => row.status.equals('FINISHED'))
+      ..orderBy([(row) => OrderingTerm.desc(row.finishedAt)]);
+    if (limit != null) query.limit(limit, offset: offset);
+    final sessions = await query.get();
+    if (sessions.isEmpty) return const [];
+    final ids = [for (final s in sessions) s.id];
+
+    final memberRows = await (_db.select(_db.sessionPlayers).join([
+      innerJoin(
+          _db.players, _db.players.id.equalsExp(_db.sessionPlayers.playerId)),
+    ])
+          ..where(_db.sessionPlayers.sessionId.isIn(ids))
+          ..orderBy([
+            OrderingTerm.asc(_db.sessionPlayers.sessionId),
+            OrderingTerm.asc(_db.sessionPlayers.seatOrder),
+          ]))
+        .get();
+    final playersBySession = <int, List<PlayerRecord>>{};
+    for (final row in memberRows) {
+      final member = row.readTable(_db.sessionPlayers);
+      final player = row.readTable(_db.players);
+      (playersBySession[member.sessionId] ??= []).add(PlayerRecord(
+        id: player.id,
+        firstName: player.firstName,
+        lastName: player.lastName,
+        colorIndex: player.colorIndex,
+        archived: player.archived,
+        linkedUid: player.linkedUid,
+        linkedUsername: player.linkedUsername,
+        linkedCode: player.linkedCode,
+      ));
+    }
+
+    Future<Map<int, Map<int, int>>> sums({required bool penalties}) async {
+      final total =
+          (penalties ? _db.penaltyEntries.points : _db.scoreEntries.points)
+              .sum();
+      final JoinedSelectStatement<HasResultSet, dynamic> query;
+      if (penalties) {
+        query = _db.selectOnly(_db.penaltyEntries).join([
+          innerJoin(
+              _db.rounds, _db.rounds.id.equalsExp(_db.penaltyEntries.roundId)),
+          innerJoin(
+              _db.sessionPlayers,
+              _db.sessionPlayers.id
+                  .equalsExp(_db.penaltyEntries.sessionPlayerId)),
+        ]);
+      } else {
+        query = _db.selectOnly(_db.scoreEntries).join([
+          innerJoin(
+              _db.rounds, _db.rounds.id.equalsExp(_db.scoreEntries.roundId)),
+          innerJoin(
+              _db.sessionPlayers,
+              _db.sessionPlayers.id
+                  .equalsExp(_db.scoreEntries.sessionPlayerId)),
+        ]);
+      }
+      final rows = await (query
+            ..addColumns(
+                [_db.rounds.sessionId, _db.sessionPlayers.playerId, total])
+            ..where(_db.rounds.sessionId.isIn(ids))
+            ..groupBy([_db.rounds.sessionId, _db.sessionPlayers.playerId]))
+          .get();
+      final result = <int, Map<int, int>>{};
+      for (final row in rows) {
+        final sessionId = row.read(_db.rounds.sessionId)!;
+        final playerId = row.read(_db.sessionPlayers.playerId)!;
+        (result[sessionId] ??= {})[playerId] = row.read(total) ?? 0;
+      }
+      return result;
+    }
+
+    final scoreSums = await sums(penalties: false);
+    final penaltySums = await sums(penalties: true);
+
+    final roundCountExpr = _db.rounds.id.count();
+    final roundRows = await (_db.selectOnly(_db.rounds)
+          ..addColumns([_db.rounds.sessionId, roundCountExpr])
+          ..where(_db.rounds.sessionId.isIn(ids))
+          ..groupBy([_db.rounds.sessionId]))
+        .get();
+    final roundCounts = {
+      for (final row in roundRows)
+        row.read(_db.rounds.sessionId)!: row.read(roundCountExpr) ?? 0,
+    };
+
+    return [
+      for (final session in sessions)
+        FinishedSessionSummary(
+          session: session,
+          playersSeatOrder: playersBySession[session.id] ?? const [],
+          totalsByPlayerId: {
+            for (final player
+                in playersBySession[session.id] ?? const <PlayerRecord>[])
+              player.id: (scoreSums[session.id]?[player.id] ?? 0) +
+                  (penaltySums[session.id]?[player.id] ?? 0),
+          },
+          roundCount: roundCounts[session.id] ?? 0,
+        ),
+    ];
+  }
 
   Future<List<AuditLog>> auditLogsForSession(int sessionId) =>
       (_db.select(_db.auditLogs)

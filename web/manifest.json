@@ -35,5 +35,11 @@
             "type": "image/png",
             "purpose": "maskable"
         }
+    ],
+    "lang": "tr",
+    "dir": "ltr",
+    "categories": [
+        "games",
+        "entertainment"
     ]
 }

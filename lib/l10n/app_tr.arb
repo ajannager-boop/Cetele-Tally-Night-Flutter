@@ -3,36 +3,24 @@
   "homeTitle": "Çetele",
   "newGame": "Yeni Oyun",
   "loadingMessage": "Çaylar demleniyor…",
-  "continueGame": "Devam et",
-  "otherActiveGames": "Diğer aktif oyunlar ({count})",
-  "gameRoundCount": "{count} el",
   "players": "Oyuncular",
   "history": "Geçmiş",
   "statistics": "İstatistik",
   "tools": "Araçlar",
   "settings": "Ayarlar",
-  "playerListTitle": "Oyuncular",
   "addPlayer": "Oyuncu ekle",
-  "editPlayer": "Oyuncuyu düzenle",
   "firstName": "Ad",
   "lastName": "Soyad",
   "save": "Kaydet",
   "cancel": "Vazgeç",
-  "archivePlayer": "Oyuncuyu kaldır",
-  "archivePlayerConfirm": "Bu oyuncuyu arşivlemek istiyor musun?",
   "duplicatePlayer": "Bu isimde bir oyuncu zaten var.",
   "requiredName": "Ad alanı boş bırakılamaz.",
-  "noPlayers": "Henüz oyuncu yok.",
   "profile": "Oyuncu profili",
-  "completedGames": "Bitmiş oyun",
   "wins": "Galibiyet",
   "headToHead": "Karşılaşmalar",
-  "noHeadToHead": "Henüz birlikte bitmiş oyun yok.",
   "activeGameDate": "{date} · El {count}",
   "deleteGame": "Oyunu sil",
-  "deleteGameConfirm": "Bu aktif oyunu silmek istiyor musun?",
   "loadingError": "İçerik yüklenemedi.",
-  "retry": "Tekrar dene",
   "gameNameKut": "Küt",
   "gameNameKing": "King",
   "gameNameOkey101": "101 Okey",
@@ -41,54 +29,29 @@
   "gameNamePisti": "Pişti",
   "gameNameTavla": "Tavla",
   "gameNameCustom": "Özel oyun",
-  "setupTitle": "Oyun kurulumu",
-  "setupPlayers": "Oyuncuları seç",
-  "setupOptions": "Oyun seçenekleri",
   "next": "İleri",
   "back": "Geri",
   "gameMode": "Mod",
   "startGame": "Oyunu başlat",
-  "invalidPlayerCount": "Bu oyun için geçerli oyuncu sayısını seç.",
-  "roundLabel": "{count}. el",
-  "saveRound": "Eli kaydet",
   "undo": "Geri al",
-  "finishGame": "Oyunu bitir",
   "resultTitle": "Oyun sonucu",
   "tieResult": "Beraberlik",
-  "winnerResult": "Kazanan",
   "totals": "Toplamlar",
   "shareResult": "Sonucu paylaş",
-  "copyResultText": "Sonuç metnini kopyala",
-  "copied": "Kopyalandı",
-  "manualScore": "Skor gir",
   "genericScoreHint": "Puan",
   "kingMadeResult": "King yaptı",
   "earlyFinishNote": "Oyun erken bitirildi.",
-  "scoreValue": "{name} için skor",
   "modeChoice": "Seçimli",
   "modeFixed": "Sabit",
-  "modeSingle": "Tekli",
   "modeTeams": "Eşli",
   "modeAuction": "İhale",
   "modeKozMaca": "Koz maçı",
   "modeGommeli": "Gömmeli",
-  "modeSelectable": "Seçilebilir",
-  "modeSequential": "Sıralı",
-  "roundSaved": "El kaydedildi",
-  "confirmFinish": "Oyunu bitirmek istediğinize emin misiniz?",
-  "confirmUndo": "Son eli geri almak istediğinize emin misiniz?",
-  "confirmDeletePenalty": "Bu cezayı silmek istediğinize emin misiniz?",
   "rematch": "Rövanş",
-  "homeButton": "Ana sayfa",
-  "returnToGame": "Oyuna geri dön",
   "penalty": "Ceza",
   "penalties": "Ceza",
-  "leader": "Önde",
-  "leadsBy": "{name} {points} puan önde",
-  "noLeader": "Lider yok",
   "gameNotFound": "Oyun bulunamadı.",
   "goHome": "Ana sayfaya dön",
-  "shareFailed": "Sonuç paylaşılamadı.",
   "copiedClipboard": "Panoya kopyalandı",
   "sectionEl": "El",
   "sectionKupa": "Kupa",
@@ -97,41 +60,21 @@
   "sectionKoz": "Koz",
   "sectionRifki": "Rıfkı",
   "sectionSonIki": "Son İki",
-  "currentSection": "Bölüm: {name}",
   "remainingPoints": "Kalan: {points}",
   "teamLabel": "Takım {number}",
   "saveInvalid": "Geçerli bir skor girin.",
-  "confirmFinishDesc": "Kazanan mevcut toplamlardan belirlenir.",
   "finish": "Bitir",
   "addPenalty": "Ceza ekle",
   "bidder": "İhaleci",
   "bid": "İhale",
-  "trumpSuit": "Koz rengi",
-  "handCount": "El",
   "preview": "Önizleme",
-  "rawHands": "Alınan el: {count}",
-  "bidMade": "ihaleyi yaptı",
-  "bidFailed": "ihaleyi yapamadı",
-  "handsMustTotal": "El toplamı {total} olmalı.",
-  "sideLabel": "Taraf {number}",
   "pistiCount": "Pişti sayısı",
   "valePisti": "Vale piştisi",
   "aceCount": "As",
-  "valeCount": "Vale",
   "sinek2": "Sinek 2",
   "karo10": "Karo 10",
   "mostCards": "En çok kart",
   "cardsTaken": "Kart sayısı",
-  "fixErrors": "Kaydetmek için hataları düzeltin.",
-  "soz": "Söz",
-  "validationErrors": "Hatalar",
-  "pointsPreview": "Puan: {points}",
-  "selectorLabel": "Seçen",
-  "remainingRights": "Kalan hak: {penalties} ceza, {trumps} koz",
-  "saveAnyway": "Yine de kaydet",
-  "countsMismatch": "Toplam beklenen değeri tutmuyor ({total}). Yine de kaydedilsin mi?",
-  "rifkiRequired": "Rıfkıyı alanı seçin.",
-  "sonIkiRequired": "Son İki alanlarını seçin.",
   "kingMadeRule": "King yapma kuralı",
   "kingMadeIgnored": "Koz Puanı Sayılmaz + Oyun Biter (King Tek Başına)",
   "kingMadeCounted": "Koz Puanı Sayılır + Oyun Biter",
@@ -140,63 +83,21 @@
   "suitHearts": "Kupa",
   "suitDiamonds": "Karo",
   "suitClubs": "Sinek",
-  "kutSeatOrder": "Koltuk sırası",
-  "kutFirstSpeaker": "İlk konuşan",
-  "kutReady": "Hazır",
   "kutShuffle": "Rastgele",
-  "kutSummary": "Özet",
-  "kutSeries": "Seri",
   "kutCustomSeries": "Özel seri",
-  "kutCustomSeriesCreate": "Özel seri oluştur",
-  "kutCustomSeriesName": "Seri adı",
-  "kutCustomSeriesNameRequired": "Seri adı zorunlu.",
-  "kutCustomSeriesAtLeastOneTask": "En az bir görev seç.",
-  "kutIslerPenalty": "İşler cezası",
-  "kutSpeakerBonus": "Konuşan bonusu",
   "kutSpeakerBonusPoints": "Bonus puanı",
-  "kutWarningOutOfRange": "3–5 oyuncu önerilir.",
-  "kutTask": "Görev",
-  "kutTaskHint": "Görev seçilmedi",
-  "kutFinal": "Elden Bitiş",
-  "kutFinalLocked": "Final, tüm görevler bitmeden kilitli.",
-  "kutSpeakerLabel": "Konuşan",
   "kutScoreEntry": "Skor gir",
-  "kutFinishChip": "Bitir",
-  "kutRoundPenalty": "Tur cezası",
-  "kutTotalLabel": "Toplam",
-  "kutOutcomeFinished": "Bitirdi",
-  "kutOutcomeOpened": "Açtı",
-  "kutOutcomeNotOpened": "Açamadı",
-  "kutOutcomeSelect": "Konuşan sonucu",
   "kutFinishNow": "Şimdi bitir",
   "kutNextRound": "Sonraki Oyun",
   "kutEditScores": "Skoru Düzenle",
-  "kutInvalidScores": "Bazı alanlar geçerli değil.",
-  "kutNoTasks": "Kullanılabilir görev yok.",
-  "kutSeriesName1": "Masa Standardı",
-  "kutSeriesName2": "Hızlı 5",
-  "kutSeriesName3": "Kahvehane",
-  "kutSeriesName4": "Üçlüler",
-  "kutSeriesName5": "Gelişmiş",
-  "kutSeriesName6": "Marathon",
-  "kutSeriesDetail": "Seri: {name}",
-  "kutModeLabel": "Mod",
-  "kutIslerPenaltyPoints": "İşler cezası puanı",
-  "kutBonusEnabled": "Açık",
-  "kutBonusDisabled": "Kapalı",
-  "kutCurrentSpeaker": "Konuşan: {name}",
   "kutTaskLabel": "Görev: {name}",
   "kutAvailableTasks": "Uygun Görevler",
   "kutFinalRound": "Final eli",
   "kutSpeakerStar": "★",
-  "kutLeaderStar": "Lider",
-  "kutCurrentRound": "{count}. el",
   "kutIslerPenaltyChip": "İş +{points}",
   "kutSpeakerBonusChip": "Bonus {points}",
   "kutScoreValue": "{name} için skor",
   "kutSaveRoundTask": "Eli kaydet",
-  "kutRoundResultTitle": "Tur Sonucu",
-  "kutRoundOfTotal": "Oyun {round} / {total}",
   "kutRoundPoints": "Tur Puanı",
   "kutBreakdownFormat": "Kalan {arg1} + Ceza {arg2}",
   "@kutBreakdownFormat": {
@@ -220,45 +121,14 @@
   "kutExitTitle": "Oyundan çıkılsın mı?",
   "kutExitConfirm": "Oyun kaydedildi; ana sayfadan devam edebilirsiniz.",
   "kutExit": "Çık",
-  "historyAll": "Tümü",
-  "historyEmpty": "Henüz bitmiş oyun yok.",
   "historyDetailTitle": "Oyun Detayı",
-  "historyOffset": "Başlangıç ofseti: {points}",
-  "historyCumulative": "Kümülatif",
-  "historyRounds": "Eller",
-  "historyEditRound": "Eli düzenle",
-  "historyEditHistory": "Düzenleme geçmişi",
-  "historyNoEdits": "Henüz düzenleme yok.",
-  "historyAuditEntry": "El {round} · {name}: {oldValue} → {newValue}",
-  "historyKingBalance": "King sıfır dengesi: {total}",
   "historyRoundLine": "{score} ({penalty}) = {total}",
   "statsTotalGames": "Toplam oyun",
   "statsTotalRounds": "Toplam el/tur",
   "statsUniquePlayers": "Oyuncu sayısı",
   "statsMostPlayed": "En çok oynanan",
-  "statsPlayed": "Oynanan",
-  "statsBest": "En iyi",
-  "statsWorst": "En kötü",
-  "statsAverage": "Ortalama",
-  "statsGames": "Oyun",
-  "toolsDice": "Zar",
   "toolsDiceCount": "Zar sayısı",
   "toolsRoll": "At",
-  "toolsDiceResult": "Zar sonucu: {values}",
-  "toolsCoin": "Yazı tura",
-  "toolsHeads": "Yazı",
-  "toolsTails": "Tura",
-  "toolsFlip": "At",
-  "toolsTimer": "Sayaç",
-  "toolsMinutes": "{count} dk",
-  "toolsStart": "Başlat",
-  "toolsPause": "Duraklat",
-  "toolsReset": "Sıfırla",
-  "toolsTimerDone": "Süre doldu!",
-  "toolsNamePicker": "İsim seçici",
-  "toolsPick": "Seç",
-  "toolsNamePickerEmpty": "Önce oyuncu ekle.",
-  "toolsPickedName": "Seçilen: {name}",
   "guideTitle": "Nasıl Oynanır",
   "guideKut": "Amaç:\nKüt, diğer adıyla Amerikano, her elinde farklı bir açılış şartı olan bir el açma oyunudur. Amaç, o elin şartını tamamlayıp elindeki kartları herkesten önce bitirmek ve bütün eller sonunda en düşük toplam puanda kalmaktır. Elde kalan her kart ceza puanıdır; erken açmak ve eldeki pahalı kartları azaltmak bitirmek kadar önemlidir.\nKurulum ve Dağıtım:\nOyun genellikle 3-5 kişiyle, iki iskambil destesi ve jokerlerle oynanır; masaya göre 2 veya 4 joker kullanılır. Her oyuncuya 13 kart dağıtılır, bir kart açık konularak çöp başlatılır, kalan kartlar kapalı deste olur. Oynanacak görevlerin listesi baştan bellidir: örneğin bir 3'lü küt, iki 3'lü seri, bir 4'lü küt ve bir 4'lü seri, 5-7 çift gibi şartlar giderek zorlaşır. Her el, sırası gelen konuşan oyuncu kalan görevlerden birini seçer; konuşma sırası her el bir sonraki oyuncuya geçer. Bazı masalarda konuşan için bonus uygulanır: eli bitirirse bonus kadar eksi, hiç açamazsa bonus kadar artı yazar. Bonusun olup olmadığı ve miktarı başlamadan anlaşılmalıdır; uygulamada konuşan bonusu varsayılan olarak kapalıdır, kurulumda isteğe bağlı açılabilir.\nOynanış:\nKüt, aynı sayıdan farklı renklerde en az üç karttır (örneğin üç 7). Seri, aynı renkten sıralı en az üç karttır (örneğin kupa 4-5-6); As hem A-2-3 hem Q-K-A serisinde kullanılabilir ama K-A-2 olmaz. Çift, iki desteden gelen birebir aynı iki karttır ve yalnızca çift görevlerinde geçerlidir. Joker, eksik kartın yerine geçer. Sırası gelen oyuncu desteden bir kart çeker ya da çöpün üstündeki açık kartı alır, oynayabiliyorsa oynar ve bir kart atarak turunu bitirir. Dağıtım sonrası ilk turda kimse açamaz. Açmak, elin şartındaki grupları tam istenen büyüklükte, tek seferde yere koymaktır; ilk açılış gruplarında joker kullanılmaz ve açılan turda başka kart işlenemez. Açtıktan sonraki turlarda oyuncu masadaki her gruba kart işleyebilir, yeni küt/seri açabilir ve yerdeki jokerin yerine gerçek kartını koyarak jokeri alabilir. Hiç açmamış oyuncu masaya kart işleyemez. Sırası gelmeyen oyuncu, atılan kartı desteden bir ceza kartı çekerek alabilir; bu hak bir elde genellikle en fazla dört kez kullanılır. Masadaki bir gruba işlenebilecek kartı atmak işler atmadır ve 25 ceza puanı yazar. Joker, son kart değilse atılamaz.\nPuanlama:\nBir oyuncu son kartını atıp elini bitirince el sona erer ve bitiren 0 yazar. Diğerleri ellerinde kalan kartların puanını yazar: 2-9 arası kartlar üzerindeki sayı kadar, 10, Vale, Kız ve Papaz 10'ar, As 11, Joker 25 puandır. Hiç açamayan oyuncu elindeki bütün kartların puanını yazar. Bitiren son kart olarak joker atarsa diğer oyuncuların kart puanları iki katı yazılır. İşler atma cezaları ve varsa konuşan bonusu bu toplama ayrıca eklenir.\nOyun ve Maç Bitişi:\nListedeki bütün görevler birer kez oynanır. Son el her zaman Elden Bitiş'tir: oyuncu, daha önce hiç açmadan, elindeki kartların birini atıp kalanını geçerli küt ve seriler hâlinde tek seferde yere koyarak bitirir. Son elden sonra puanlar toplanır; en düşük toplamı olan oyuncu oyunu kazanır. Eşitlikte birincilik paylaşılır ya da masa bir el daha oynar.",
   "guideKing": "Amaç:\nKing, dört kişinin herkes kendi adına oynadığı, 20 el süren bir iskambil oyunudur. Bazı ellerde amaç istenmeyen kartları veya elleri almamak (ceza oyunları), bazı ellerde olabildiğince çok el toplamaktır (koz oyunları). Yirmi el sonunda en yüksek toplam puana ulaşan oyuncu kazanır.\nKurulum ve Dağıtım:\n52 kartlık tek deste kullanılır, joker yoktur. Kartların büyüklük sırası As, Papaz, Kız, Vale, 10, 9, …, 2'dir. Her oyuncuya 13 kart dağıtılır; dağıtım, seçim ve oyun saat yönünün tersine döner. En yaygın oynanış dejeneredir: her elde sırası gelen oyuncu eline bakarak o elin ne oynanacağını seçer ve ilk kartı atar. Her oyuncu oyun boyunca toplam 3 ceza ve 2 koz seçer; böylece 12 ceza ve 8 koz, toplam 20 el oynanır. Altı ceza oyununun her biri bütün oyunda en çok iki kez oynanabilir. Birçok masada ilk dört el yalnızca ceza seçilir; bu kural kurulumda kapatılabilir. İlk eli, karo 2'si elinde olan oyuncu seçer.\nOynanış:\nBir el, her oyuncunun sırayla birer kart attığı dört kartlık oynayıştır; bir oyunda 13 el oynanır. Açılan renge uymak zorunludur. Eli, açılan renkteki en büyük kart alır; koz oyununda en büyük koz eli alır. Eli alan oyuncu sonraki eli açar. Koz oyununda seçen oyuncu koz rengini söyler; rengi olmayan oyuncu elinde koz varsa koz atmak zorundadır. Ceza oyunlarında koz yoktur; rengi olmayan oyuncu elinde ceza kartı varsa onu atmak zorundadır. Kupa almaz ve Rıfkı'da, daha önce kupa atılmadıysa kupayla el açılamaz; elinde yalnızca kupa kalan oyuncu kupayla açabilir. Ceza kartlarının tamamı ortaya çıkınca el erken biter, kalan kartlar oynanmaz. Koz oyununda bir oyuncu 10 veya daha fazla el alırsa King yapmış olur ve parti o anda biter; o elin puanları sayılmaz, önceki toplamlar geçerli olur ve King yapan tek başına çıkmış sayılır.\nPuanlama:\nCeza oyunları eksi, koz oyunları artı puan getirir. El almazda alınan her el −50, Kupa almazda alınan her kupa −30, Erkek almazda alınan her Papaz ve Vale −60, Kız almazda alınan her Kız −100, Rıfkı'da kupa Papazını almak −320, Son iki'de son iki elin her biri −180 puandır. Koz oyununda alınan her el +50 puandır. Bu değerlerle altı cezanın ikişer kez oynanması toplam −5200, sekiz koz eli toplam +5200 eder; dört oyuncunun puanları toplandığında sıfır çıkar. Puan değerleri kurulumdaki Puan ayarlarından değiştirilebilir; toplam dengesi ayarlanan değerlere göre denetlenir.\nOyun ve Maç Bitişi:\nYirmi el oynanınca parti biter ve toplamlar karşılaştırılır. En yüksek toplamı olan oyuncu kazanır; eşitlikte birincilik paylaşılır. Toplamı 0 veya üzerinde olan oyuncular çıkmış, −10 ve altında kalanlar batmış sayılır; arası ne çıkmış ne batmıştır (kurulumda batan sınırı 0'ın altı olarak da seçilebilir). Bir koz elinde King yapılması partiyi 20 el dolmadan da bitirebilir.",
@@ -277,84 +147,41 @@
   "settingsThemeDark": "Koyu",
   "settingsSound": "Ses",
   "settingsVibration": "Titreşim",
-  "settingsKeepScreenOn": "Ekranı açık tut",
-  "settingsBackup": "Yedek",
   "backupExport": "Dışa Aktar",
   "backupImport": "İçe Aktar",
-  "backupExported": "Yedek kaydedildi.",
-  "backupExportFailed": "Yedek kaydedilemedi.",
-  "backupImportFailed": "Yedek içe aktarılamadı.",
-  "backupImported": "Yedek geri yüklendi.",
-  "backupInvalid": "Yedek dosyası geçersiz.",
   "backupTooLarge": "Dosya çok büyük (en fazla 10 MB).",
-  "backupPreviewTitle": "Yedeği içe aktar",
-  "backupPreviewPlayers": "Oyuncu: {count}",
-  "backupPreviewGames": "Oyun: {count}",
-  "backupPreviewActive": "Aktif oyun: {count}",
-  "backupPreviewRounds": "El: {count}",
-  "backupOverwriteWarning": "Mevcut verilerin tamamı bu yedekle değiştirilecek.",
   "backupImportConfirm": "Mevcut veriler silinip yedek yüklenecek. Emin misiniz?",
   "settingsFeedback": "Öneri ve Şikayetler",
   "settingsPrivacy": "Gizlilik Politikası",
   "settingsAbout": "Hakkında",
-  "versionLabel": "Sürüm {version}",
   "privacyOpenFailed": "Bağlantı açılamadı.",
   "feedbackTitle": "Öneri ve Şikayetler",
-  "feedbackCategory": "Kategori",
   "feedbackCategorySuggestion": "Öneri",
   "feedbackCategoryComplaint": "Şikayet",
   "feedbackCategoryOther": "Diğer",
-  "feedbackName": "İsim (isteğe bağlı)",
-  "feedbackMessage": "Mesaj",
   "feedbackMessageRequired": "Mesaj yazın",
   "feedbackSend": "Gönder",
-  "feedbackSuccess": "Teşekkürler!",
-  "feedbackSuccessDesc": "Geri bildirimin gönderildi.",
   "feedbackError": "Mesaj gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
-  "feedbackSendEmail": "E-postayla gönder",
-  "feedbackEmailFailed": "E-posta uygulaması açılamadı.",
   "feedbackSubject": "Çetele geri bildirim: {category}",
-  "scoreSettings": "Puan ayarları",
   "setupIncompatibleMode": "Seçilen mod, oyuncu sayısıyla uyumsuz. Modu değiştirin veya oyuncu seçimine dönün.",
-  "handsCount": "El sayısı",
   "lossRule": "Kaybeden kuralı",
-  "lossLast1": "Son 1",
-  "lossLast2": "Son 2",
   "penaltyPoints": "Ceza puanı",
   "pairsNotOpenRule": "Çift açamama kuralı",
-  "ruleFlat": "Sabit",
-  "ruleMultiplied": "Çarpanlı",
   "deckOutRule": "Deste biterse",
-  "deckFull": "Tam ceza",
-  "deckHalf": "Yarım ceza",
-  "deckCancel": "El iptal",
-  "kafaRule": "Kafa",
-  "optionOn": "Açık",
-  "optionOff": "Kapalı",
   "eldenPartner": "Elden bitişte eş",
-  "partnerPenalty": "Ceza yazar",
   "partnerZero": "0 yazar",
   "finisherPoints": "Bitiren puanı",
   "notOpenPoints": "Açamayan puanı",
   "jokerLeftPoints": "Elde kalan okey puanı",
   "endMode": "Bitiş",
-  "endRace": "Yarış",
-  "endFixedHands": "Sabit el",
-  "endTarget": "Hedef puan",
-  "endFree": "Serbest",
   "endValue": "Bitiş değeri",
   "startPoints": "Başlangıç puanı",
   "dropProfile": "Düşme profili",
-  "optionCustom": "Özel",
   "dropBase": "Düşme bazı",
   "indicator": "Gösterge",
   "teamScoring": "Eşli hesaplama",
-  "teamTotalScoring": "Takım toplamı",
-  "individualScoring": "Bireysel",
   "indicatorPoints": "Gösterge puanı",
-  "scoringProfile": "Puan profili",
   "profileElKadar": "El kadar",
-  "profileX10": "x10",
   "zeroPenalty": "Yandan batma",
   "zeroMode": "Yandan batma hesabı",
   "zeroBid": "İhale kadar",
@@ -367,10 +194,7 @@
   "zeroFixedPoints": "Sabit yandan batma puanı",
   "kingFirstFourPenalty": "İlk 4 el koz yasağı",
   "kingBatanRule": "Batan sınırı",
-  "batanMinus10": "-10 ve altı",
   "batanBelowZero": "0 altı",
-  "kingThreshold": "King yapma el sınırı",
-  "pointsSuffix": "puanı",
   "pistiPoints": "Pişti puanı",
   "pistiValePoints": "Vale piştisi puanı",
   "pistiAcePoints": "As puanı",
@@ -388,35 +212,11 @@
   "tavlaMarsPoints": "Mars puanı",
   "tavlaKatmerliPoints": "Katmerli puanı",
   "customGames": "Özel oyunlar",
-  "createCustomGame": "Özel oyun oluştur",
-  "customGameName": "Oyun adı",
-  "customNameRequired": "Oyun adı zorunlu.",
-  "noCustomGames": "Henüz özel oyun yok.",
   "minPlayers": "En az oyuncu",
   "maxPlayers": "En çok oyuncu",
-  "winnerDirection": "Kazanan",
   "winnerHigh": "En yüksek puan",
-  "winnerLow": "En düşük puan",
-  "startingScore": "Başlangıç skoru",
-  "quickButtons": "Hızlı tuşlar",
   "penaltyPresets": "Ceza presetleri",
   "presetLabel": "Etiket",
-  "presetPoints": "Puan",
-  "addPreset": "Satır ekle",
-  "deleteCustomGame": "Özel oyunu sil",
-  "deleteCustomGameConfirm": "Bu özel oyun tanımı silinsin mi? Açılmış oyunlar etkilenmez.",
-  "playerRange": "{min}–{max} oyuncu",
-  "@playerRange": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "customSetupSummary": "Tanım seçenekleri kurulumda değiştirilemez.",
   "selectionOrder": "Seçim sırası {order}",
   "@selectionOrder": {
     "placeholders": {
@@ -426,10 +226,9 @@
     }
   },
   "totalsTitle": "Toplam Puanlar",
-  "inHandPenalties": "El İçi Cezalar",
   "delete": "Sil",
   "penaltyDeleteTitle": "Ceza silinsin mi?",
-  "penaltyDeleteConfirm": "{label} cezası ({points} puan) silinecek.",
+  "penaltyDeleteConfirm": "{label} cezası ({points, plural, one{{points} puan} other{{points} puan}}) silinecek.",
   "@penaltyDeleteConfirm": {
     "placeholders": {
       "label": {
@@ -463,7 +262,7 @@
       }
     }
   },
-  "kingUnitPoints": "Birim: {points} puan",
+  "kingUnitPoints": "Birim: {points, plural, one{{points} puan} other{{points} puan}}",
   "@kingUnitPoints": {
     "placeholders": {
       "points": {
@@ -509,7 +308,7 @@
     }
   },
   "homeTagline": "Skor defteri · Tally Night",
-  "homeNewGameSub": "Oyun seç ve başlat",
+  "homeNewGameSub": "Oyun seçin ve başlatın",
   "homeHistorySub": "Tamamlanan oyunlar",
   "homeStatisticsSub": "Oyuncu ve oyun istatistikleri",
   "homeSettingsSub": "Dil, tema ve uygulama ayarları",
@@ -545,7 +344,6 @@
   "shareChooserTitle": "Skoru paylaş",
   "appName": "Çetele - Tally Night",
   "loadingContentDescription": "Çetele yükleniyor",
-  "homeNewGame": "Yeni Oyun",
   "homeContinueGame": "Devam Et",
   "homeOtherActiveGames": "Diğer devam eden oyunlar ({arg1})",
   "@homeOtherActiveGames": {
@@ -555,12 +353,8 @@
       }
     }
   },
-  "homeExpandOtherGames": "Diğer oyunları göster",
-  "homeCollapseOtherGames": "Diğer oyunları gizle",
   "homePlayers": "Oyuncular",
   "homeHistory": "Oyun Geçmişi",
-  "homeStatistics": "İstatistikler",
-  "homeSettings": "Ayarlar",
   "commonBack": "Geri",
   "commonCancel": "Vazgeç",
   "commonSave": "Kaydet",
@@ -591,30 +385,19 @@
   "playerRemoveAction": "Kaldır",
   "gamesTitle": "Yeni Oyun",
   "gamesSubtitle": "Oynamak istediğiniz oyunu seçin",
-  "gamesComingSoon": "Çok Yakında",
-  "gamesComingSoonMsg": "Bu oyun çok yakında geliyor.",
-  "gameKut": "Küt",
   "gameKutSub": "Seriler ve görevler ile puan takibi",
-  "gameKing": "King",
   "gameKingSub": "Cezalar ve kozlar · 20 oyun",
-  "game101": "101 Okey",
   "game101Sub": "Tekli ve eşli · cezalar ve biter",
-  "gameOkey": "Klasik Okey",
   "gameOkeySub": "Sabit el veya puandan düşme",
-  "gameBatak": "Batak",
   "gameBatakSub": "İhaleli, eşli ve koz maça",
-  "gamePisti": "Pişti",
   "gamePistiSub": "Pişti ve kart puanlarıyla hedefe",
-  "gameTavla": "Tavla",
   "gameTavlaSub": "Mars ve katlama küpü ile maç takibi",
-  "gameCustom": "Özel Oyun",
-  "gameCustomSub": "Kendi skor tablonu kur",
+  "gameCustomSub": "Kendi skor tablonuzu kurun",
   "historyTitle": "Oyun Geçmişi",
   "historyEmptyTitle": "Henüz tamamlanmış oyun yok",
   "historyEmptySub": "Oynanan oyunlar burada listelenecek.",
   "statisticsTitle": "İstatistikler",
   "statisticsEmptyTitle": "Henüz istatistik yok",
-  "statisticsEmptySub": "Oyunlar oynandıkça istatistikler burada oluşacak.",
   "settingsTitle": "Ayarlar",
   "settingsSoundSub": "Skor ve ceza sesleri",
   "settingsVibrationSub": "Dokunmatik geri bildirim",
@@ -628,8 +411,6 @@
       }
     }
   },
-  "homeContinueTitle": "Devam Eden Oyun",
-  "homeContinueSub": "Yarım kalan Küt oyununa devam et",
   "kutSeriesFormat": "Seri {arg1}",
   "@kutSeriesFormat": {
     "placeholders": {
@@ -710,7 +491,7 @@
   "kutAddPenalty": "Ceza Ekle",
   "kutAddPenaltyTo": "Ceza kime?",
   "kutPenaltyIsler": "İşler Atma",
-  "kutPenaltyPointsFormat": "{arg1} puan",
+  "kutPenaltyPointsFormat": "{arg1, plural, one{{arg1} puan} other{{arg1} puan}}",
   "@kutPenaltyPointsFormat": {
     "placeholders": {
       "arg1": {
@@ -735,7 +516,6 @@
       }
     }
   },
-  "kutSpecialGames": "Özel Oyunlar",
   "kutLockedFinal": "Her zaman son oyundur",
   "kutScoreEntryTitle": "Puan Girişi",
   "kutScoreEntrySub": "Bitiren oyuncuya 0 yazın. Kalan kart puanlarını herkes kendi sayar, toplamı girin.",
@@ -743,13 +523,11 @@
   "kutScoreEntryError": "Tüm oyuncular için geçerli puan girin.",
   "kutResultTitle": "Tur Sonucu",
   "kutTotalPoints": "Toplam",
-  "kutFinishGame": "Oyunu Bitir",
   "kutWinnerTitle": "Kazanan",
   "kutTieTitle": "Beraberlik",
   "kutFinalRanking": "Final Sıralaması",
   "kutHome": "Ana Sayfa",
   "kutRematch": "Aynı Kadro ile Yeni Oyun",
-  "kutExitGame": "Çıkış",
   "kutTaskOneTripleSet": "1 Üçlü Küt",
   "kutTaskOneTripleRun": "1 Üçlü Seri",
   "kutTaskOneTripleSetOneTripleRun": "1 Üçlü Küt + 1 Üçlü Seri",
@@ -802,15 +580,14 @@
   "kutTaskArabitis": "Arabitiş",
   "kutTaskFinalRound": "Elden Oyun Bitişi",
   "kutCustomSeriesTitle": "Özel Serilerim",
-  "kutCustomEmpty": "Henüz özel seri yok. Kendi görev setini oluşturup kaydedebilirsin.",
+  "kutCustomEmpty": "Henüz özel seriniz yok. Kendi görev setinizi oluşturup kaydedebilirsiniz.",
   "kutCustomCreateButton": "Yeni Özel Seri",
   "kutCustomCreateTitle": "Özel Seri Oluştur",
   "kutCustomNameHint": "Set adı",
-  "kutCustomNameRequired": "Set adı zorunludur",
-  "kutCustomTasksHint": "Görevlere dokunarak sırayla ekle. Eklenen görevi listeden çıkarabilirsin.",
+  "kutCustomTasksHint": "Görevlere dokunarak sırayla ekleyin. Eklenen görevi listeden çıkarabilirsiniz.",
   "kutCustomSelectedTasks": "Seçilen Görevler",
   "kutCustomNoTasks": "Henüz görev eklenmedi",
-  "kutCustomSelectedCount": "{arg1} görev seçildi",
+  "kutCustomSelectedCount": "{arg1, plural, one{{arg1} görev seçildi} other{{arg1} görev seçildi}}",
   "@kutCustomSelectedCount": {
     "placeholders": {
       "arg1": {
@@ -818,7 +595,6 @@
       }
     }
   },
-  "kutCustomSaved": "Özel seri kaydedildi",
   "kutCustomDeleteTitle": "{arg1} silinsin mi?",
   "@kutCustomDeleteTitle": {
     "placeholders": {
@@ -848,9 +624,6 @@
       }
     }
   },
-  "genericNextHand": "Sonraki El",
-  "genericTeamA": "Takım 1",
-  "genericTeamB": "Takım 2",
   "genericModeSingle": "Tekli",
   "genericModeTeams": "Eşli",
   "genericEndTitle": "Bitiş Şekli",
@@ -900,14 +673,6 @@
   "kingSectionRifki": "Rıfkı",
   "kingSectionSoniki": "Son İki",
   "kingSectionKoz": "Koz",
-  "kingTakerFormat": "Konuşan: {arg1}",
-  "@kingTakerFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      }
-    }
-  },
   "kingCountsExpected": "Toplam {arg1} olmalı (girilen: {arg2})",
   "@kingCountsExpected": {
     "placeholders": {
@@ -922,34 +687,12 @@
   "kingRifkiSelect": "Rıfkı'yı alan oyuncu",
   "kingSoniki12": "12. eli alan",
   "kingSoniki13": "13. eli alan",
-  "kingUnitPointsFormat": "Birim: {arg1} puan",
-  "@kingUnitPointsFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "int"
-      }
-    }
-  },
-  "kingRightsFormat": "{arg1} — kalan koz hakkı: {arg2}/2",
-  "@kingRightsFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      },
-      "arg2": {
-        "type": "int"
-      }
-    }
-  },
   "kingMadeBanner": "King yaptı! Oyun sona erdi.",
   "kingSumZeroOk": "Toplam puanlar dengede (0)",
   "kingSumZeroWarn": "Toplam puanlar dengede değil",
   "okey101HandsTitle": "Oynanacak El Sayısı",
   "okey101LossLast1": "En yüksek puanlı son 1 kişi kaybeder",
   "okey101LossLast2": "En yüksek puanlı son 2 kişi kaybeder",
-  "okey101QuickFinished": "Biter (−101)",
-  "okey101QuickCannotOpen": "Açamadı (202)",
-  "okey101QuickCannotDouble": "Çift Açamadı (202)",
   "okey101FinishTypeTitle": "Bitiş Şekli",
   "okey101FinishNormal": "Normal bitiş",
   "okey101FinishOkey": "Okeyle bitiş",
@@ -978,14 +721,6 @@
   "okeyNoFinisher": "Bitiren yok",
   "okeyFinishNormal": "Normal bitiş",
   "okeyFinishOkey": "Okeyle bitiş",
-  "okeyRemainingPoints": "Kalan: {arg1}",
-  "@okeyRemainingPoints": {
-    "placeholders": {
-      "arg1": {
-        "type": "int"
-      }
-    }
-  },
   "batakModeAuction": "İhaleli (Tekli)",
   "batakModeTeams": "Eşli",
   "batakModeKozMaca": "Koz Maça",
@@ -1022,7 +757,6 @@
   "tavlaTypeMars": "Mars",
   "tavlaTypeKatmerli": "Katmerli mars",
   "tavlaCubeTitle": "Katlama küpü",
-  "tavlaCubeOn": "Küp açık",
   "tavlaKatmerliTitle": "Katmerli mars",
   "tavlaPresetTitle": "Oyun biçimi",
   "tavlaPresetTraditional": "Geleneksel",
@@ -1039,12 +773,9 @@
   "pistiJackPointsTitle": "Vale puanı",
   "pistiSinek2PointsTitle": "Sinek 2 puanı",
   "pistiKaro10PointsTitle": "Karo 10 puanı",
-  "pistiMostCardsPointsTitle": "En çok kart puanı",
   "tavlaNormalPointsTitle": "Normal oyun puanı",
   "tavlaMarsPointsTitle": "Mars puanı",
-  "tavlaKatmerliPointsTitle": "Katmerli mars puanı",
-  "tavlaKatmerliOn": "Katmerli mars açık",
-  "tavlaPointsFormat": "+{arg1} puan",
+  "tavlaPointsFormat": "+{arg1, plural, one{{arg1} puan} other{{arg1} puan}}",
   "@tavlaPointsFormat": {
     "placeholders": {
       "arg1": {
@@ -1056,7 +787,7 @@
   "customGameCreateTitle": "Özel Oyun Oluştur",
   "customGameNameHint": "Oyun adı",
   "customGameNameRequired": "Oyun adı zorunludur",
-  "customGameEmpty": "Henüz özel oyunun yok. Kendi skor tablonu kurup kaydedebilirsin.",
+  "customGameEmpty": "Henüz özel oyununuz yok. Kendi skor tablonuzu kurup kaydedebilirsiniz.",
   "customGameCreateButton": "Yeni Özel Oyun",
   "customGameMinPlayers": "En az oyuncu",
   "customGameMaxPlayers": "En fazla oyuncu",
@@ -1078,7 +809,6 @@
       }
     }
   },
-  "customGameBadge": "Özel Oyun",
   "historyFilterAll": "Tümü",
   "historyNoRounds": "Tur kaydı yok",
   "statsPlayersTitle": "Oyuncu İstatistikleri",
@@ -1098,41 +828,16 @@
       }
     }
   },
-  "statsAvgFormat": "Ort. puan: {arg1}",
-  "@statsAvgFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      }
-    }
-  },
-  "statsMinmaxFormat": "En iyi: {arg1} · En kötü: {arg2}",
-  "@statsMinmaxFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "int"
-      },
-      "arg2": {
-        "type": "int"
-      }
-    }
-  },
   "statsEmptySub": "Oyunlar bitirildikçe istatistikler burada görünecek.",
   "genericSetupTitle": "Kurulum",
   "genericStartGame": "Oyunu Başlat",
   "genericSaveHand": "Eli Kaydet",
   "genericFinishNow": "Oyunu Bitir",
-  "genericTotalsTitle": "Toplam Puanlar",
   "genericModeTitle": "Mod",
   "genericNone": "Yok",
   "genericRematch": "Rövanş",
   "genericHomeButton": "Ana Sayfa",
-  "genericGameNotFound": "Devam eden oyun bulunamadı.",
-  "genericLoadError": "Oyun yüklenemedi. Yeniden deneyin.",
-  "genericRetry": "Yeniden Dene",
-  "genericResumeTitle": "Devam Eden Oyun",
   "genericPenaltyTitle": "El İçi Cezalar",
-  "genericSelectWinnerTitle": "Kazananı Seç",
   "genericHandSaved": "El kaydedildi",
   "customGameQuickValueHint": "Değer (+50 / -10)",
   "customGameEndNone": "Serbest (bitiş yok)",
@@ -1151,7 +856,6 @@
   "feedbackNameHint": "Adınız (isteğe bağlı)",
   "feedbackMessageHint": "Mesajınız",
   "feedbackNoMailApp": "Cihazda e-posta uygulaması bulunamadı",
-  "homeActiveGames": "Devam Eden Oyunlar",
   "activeDeleteTitle": "Oyun silinsin mi?",
   "activeDeleteConfirm": "Bu yarım oyun kalıcı olarak silinecek.",
   "feedbackSending": "Gönderiliyor…",
@@ -1163,25 +867,6 @@
   "commonUndo": "Geri Al",
   "genericUndoSavedHand": "Son Eli Geri Al",
   "undoConfirmMessage": "Son kaydedilen el silinecek. Emin misiniz?",
-  "genericLeaderGapFormat": "Lider: {arg1} · Fark: {arg2}",
-  "@genericLeaderGapFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      },
-      "arg2": {
-        "type": "String"
-      }
-    }
-  },
-  "genericDealerFormat": "Dağıtan: {arg1}",
-  "@genericDealerFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      }
-    }
-  },
   "shareScoreTitle": "Skoru Paylaş",
   "kingModeTitle": "King Modu",
   "kingModeFixed": "Sabit Sıra",
@@ -1251,7 +936,6 @@
       }
     }
   },
-  "batakZeroBid": "İhale Kadar",
   "batakKozSozTitle": "Koz Maça Sözü",
   "batakKozSozOn": "Sözlü",
   "batakKozSozOff": "Sözsüz (El×10)",
@@ -1396,7 +1080,7 @@
   "backupSub": "Tüm verilerinizi JSON dosyası olarak kaydedin veya geri yükleyin",
   "backupExportDone": "Yedek kaydedildi.",
   "backupImportDone": "Yedek geri yüklendi.",
-  "backupImportSummary": "Yedekte {arg1} oyuncu, {arg2} oyun ({arg3} devam ediyor) ve {arg4} el/tur kaydı var.",
+  "backupImportSummary": "Yedekte {arg1, plural, one{{arg1} oyuncu} other{{arg1} oyuncu}}, {arg2, plural, one{{arg2} oyun} other{{arg2} oyun}} ({arg3} devam ediyor) ve {arg4, plural, one{{arg4} el/tur kaydı} other{{arg4} el/tur kaydı}} var.",
   "@backupImportSummary": {
     "placeholders": {
       "arg1": {
@@ -1472,39 +1156,6 @@
       }
     }
   },
-  "guideKutBody": "Amaç:\nKüt, diğer adıyla Amerikano, her elinde farklı bir açılış şartı olan bir el açma oyunudur. Amaç, o elin şartını tamamlayıp elindeki kartları herkesten önce bitirmek ve bütün eller sonunda en düşük toplam puanda kalmaktır. Elde kalan her kart ceza puanıdır; erken açmak ve eldeki pahalı kartları azaltmak bitirmek kadar önemlidir.\nKurulum ve Dağıtım:\nOyun genellikle 3-5 kişiyle, iki iskambil destesi ve jokerlerle oynanır; masaya göre 2 veya 4 joker kullanılır. Her oyuncuya 13 kart dağıtılır, bir kart açık konularak çöp başlatılır, kalan kartlar kapalı deste olur. Oynanacak görevlerin listesi baştan bellidir: örneğin bir 3'lü küt, iki 3'lü seri, bir 4'lü küt ve bir 4'lü seri, 5-7 çift gibi şartlar giderek zorlaşır. Her el, sırası gelen konuşan oyuncu kalan görevlerden birini seçer; konuşma sırası her el bir sonraki oyuncuya geçer. Bazı masalarda konuşan için bonus uygulanır: eli bitirirse bonus kadar eksi, hiç açamazsa bonus kadar artı yazar. Bonusun olup olmadığı ve miktarı başlamadan anlaşılmalıdır; uygulamada konuşan bonusu varsayılan olarak kapalıdır, kurulumda isteğe bağlı açılabilir.\nOynanış:\nKüt, aynı sayıdan farklı renklerde en az üç karttır (örneğin üç 7). Seri, aynı renkten sıralı en az üç karttır (örneğin kupa 4-5-6); As hem A-2-3 hem Q-K-A serisinde kullanılabilir ama K-A-2 olmaz. Çift, iki desteden gelen birebir aynı iki karttır ve yalnızca çift görevlerinde geçerlidir. Joker, eksik kartın yerine geçer. Sırası gelen oyuncu desteden bir kart çeker ya da çöpün üstündeki açık kartı alır, oynayabiliyorsa oynar ve bir kart atarak turunu bitirir. Dağıtım sonrası ilk turda kimse açamaz. Açmak, elin şartındaki grupları tam istenen büyüklükte, tek seferde yere koymaktır; ilk açılış gruplarında joker kullanılmaz ve açılan turda başka kart işlenemez. Açtıktan sonraki turlarda oyuncu masadaki her gruba kart işleyebilir, yeni küt/seri açabilir ve yerdeki jokerin yerine gerçek kartını koyarak jokeri alabilir. Hiç açmamış oyuncu masaya kart işleyemez. Sırası gelmeyen oyuncu, atılan kartı desteden bir ceza kartı çekerek alabilir; bu hak bir elde genellikle en fazla dört kez kullanılır. Masadaki bir gruba işlenebilecek kartı atmak işler atmadır ve 25 ceza puanı yazar. Joker, son kart değilse atılamaz.\nPuanlama:\nBir oyuncu son kartını atıp elini bitirince el sona erer ve bitiren 0 yazar. Diğerleri ellerinde kalan kartların puanını yazar: 2-9 arası kartlar üzerindeki sayı kadar, 10, Vale, Kız ve Papaz 10'ar, As 11, Joker 25 puandır. Hiç açamayan oyuncu elindeki bütün kartların puanını yazar. Bitiren son kart olarak joker atarsa diğer oyuncuların kart puanları iki katı yazılır. İşler atma cezaları ve varsa konuşan bonusu bu toplama ayrıca eklenir.\nOyun ve Maç Bitişi:\nListedeki bütün görevler birer kez oynanır. Son el her zaman Elden Bitiş'tir: oyuncu, daha önce hiç açmadan, elindeki kartların birini atıp kalanını geçerli küt ve seriler hâlinde tek seferde yere koyarak bitirir. Son elden sonra puanlar toplanır; en düşük toplamı olan oyuncu oyunu kazanır. Eşitlikte birincilik paylaşılır ya da masa bir el daha oynar.",
-  "guideKingBody": "Amaç:\nKing, dört kişinin herkes kendi adına oynadığı, 20 el süren bir iskambil oyunudur. Bazı ellerde amaç istenmeyen kartları veya elleri almamak (ceza oyunları), bazı ellerde olabildiğince çok el toplamaktır (koz oyunları). Yirmi el sonunda en yüksek toplam puana ulaşan oyuncu kazanır.\nKurulum ve Dağıtım:\n52 kartlık tek deste kullanılır, joker yoktur. Kartların büyüklük sırası As, Papaz, Kız, Vale, 10, 9, …, 2'dir. Her oyuncuya 13 kart dağıtılır; dağıtım, seçim ve oyun saat yönünün tersine döner. En yaygın oynanış dejeneredir: her elde sırası gelen oyuncu eline bakarak o elin ne oynanacağını seçer ve ilk kartı atar. Her oyuncu oyun boyunca toplam 3 ceza ve 2 koz seçer; böylece 12 ceza ve 8 koz, toplam 20 el oynanır. Altı ceza oyununun her biri bütün oyunda en çok iki kez oynanabilir. Birçok masada ilk dört el yalnızca ceza seçilir; bu kural kurulumda kapatılabilir. İlk eli, karo 2'si elinde olan oyuncu seçer.\nOynanış:\nBir el, her oyuncunun sırayla birer kart attığı dört kartlık oynayıştır; bir oyunda 13 el oynanır. Açılan renge uymak zorunludur. Eli, açılan renkteki en büyük kart alır; koz oyununda en büyük koz eli alır. Eli alan oyuncu sonraki eli açar. Koz oyununda seçen oyuncu koz rengini söyler; rengi olmayan oyuncu elinde koz varsa koz atmak zorundadır. Ceza oyunlarında koz yoktur; rengi olmayan oyuncu elinde ceza kartı varsa onu atmak zorundadır. Kupa almaz ve Rıfkı'da, daha önce kupa atılmadıysa kupayla el açılamaz; elinde yalnızca kupa kalan oyuncu kupayla açabilir. Ceza kartlarının tamamı ortaya çıkınca el erken biter, kalan kartlar oynanmaz. Koz oyununda bir oyuncu 10 veya daha fazla el alırsa King yapmış olur ve parti o anda biter; o elin puanları sayılmaz, önceki toplamlar geçerli olur ve King yapan tek başına çıkmış sayılır.\nPuanlama:\nCeza oyunları eksi, koz oyunları artı puan getirir. El almazda alınan her el −50, Kupa almazda alınan her kupa −30, Erkek almazda alınan her Papaz ve Vale −60, Kız almazda alınan her Kız −100, Rıfkı'da kupa Papazını almak −320, Son iki'de son iki elin her biri −180 puandır. Koz oyununda alınan her el +50 puandır. Bu değerlerle altı cezanın ikişer kez oynanması toplam −5200, sekiz koz eli toplam +5200 eder; dört oyuncunun puanları toplandığında sıfır çıkar. Puan değerleri kurulumdaki Puan ayarlarından değiştirilebilir; toplam dengesi ayarlanan değerlere göre denetlenir.\nOyun ve Maç Bitişi:\nYirmi el oynanınca parti biter ve toplamlar karşılaştırılır. En yüksek toplamı olan oyuncu kazanır; eşitlikte birincilik paylaşılır. Toplamı 0 veya üzerinde olan oyuncular çıkmış, −10 ve altında kalanlar batmış sayılır; arası ne çıkmış ne batmıştır (kurulumda batan sınırı 0'ın altı olarak da seçilebilir). Bir koz elinde King yapılması partiyi 20 el dolmadan da bitirebilir.",
-  "guideOkey101Body": "Amaç:\n101 Okey, dört kişiyle tekli ya da karşılıklı oturanların eş olduğu eşli biçimde oynanır. Puanlar ceza puanıdır: el sonunda herkes puan yazar, maç sonunda toplamı en düşük olan oyuncu ya da takım kazanır. Amaç, taşlarını masaya açıp elini ilk bitiren olmaktır.\nKurulum ve Dağıtım:\n106 taşla oynanır: kırmızı, sarı, mavi ve siyah renklerde 1'den 13'e kadar ikişer taş ve iki sahte okey. Başlayan oyuncu 22, diğerleri 21 taş alır. Ortaya bir taş açık konur; bu göstergedir. Göstergenin aynı renkte bir fazlası okeydir (gösterge 13 ise okey aynı rengin 1'idir) ve her taşın yerine geçer. Sahte okey joker değildir; okey olan taşın kendisi gibi sayılır. Kalan taşlar ortada kapalı deste olarak durur.\nOynanış:\nSırası gelen oyuncu ortadan taş çeker ya da solundaki oyuncunun attığı taşı alır, sonra bir taş atar. Elini henüz açmamış oyuncu yandan taşı ancak aynı turda elini açacaksa alabilir. Açmak için tek turda, toplamı en az 101 olan seri ve gruplar (aynı renkte ardışık en az üç taş ya da aynı sayının farklı renklerinden en az üç taş) ya da en az 5 çift açılır; ikisi karıştırılmaz. Açan oyuncu sonraki turlarda masadaki perlere taş işleyebilir. Çift açan oyuncu seri açamaz; çiftlere ve perlere sınırlı sayıda taş işleyebilir. Yerdeki okey, yerine geçtiği taş konularak alınabilir. Bütün taşlarını açıp işleyen oyuncu son taşını atarak eli bitirir. Hiç kimse açmamışken tek turda açıp bitirmeye elden bitiş denir.\nPuanlama:\nNormal bitişte bitiren −101 yazar. Son taşı okey atarak, çift açmış olarak ya da elden bitirmek puanı ikiye katlar: bitiren −202 yazar. Çift açıp okey atarak ya da elden okey atarak bitiren −404 yazar. Açmış oyuncu elinde kalan taşların sayı toplamını, çift açmış oyuncu bu toplamın iki katını yazar; bu tutarlar bitiş çarpanıyla (×2 ya da ×4) çarpılır. Hiç açamayan oyuncu normal bitişte 202, çarpanlı bitişlerde 404 ya da 808 yazar. Çift gidip açamayan oyuncu düz 202 yazar (bazı masalarda 404 ve çarpan uygulanır). Elden bitişte bitiren dışındaki herkes 404, okeyli elden bitişte 808 yazar. Açmış oyuncunun elinde kalan her okey ayrıca +101 cezadır. Cezalı masada işlek taş atmak, okey atmak, açtığını geri toplamak ve işlediğin okeyin alınması +101 cezadır. Eşli oyunda bitirenin eşi 0 yazar; elden bitişte eşin de ceza yazması masaya göre değişir.\nOyun ve Maç Bitişi:\nEl, bir oyuncu bitirince ya da ortadaki deste tükenince biter. Deste biterse bitiren olmaz; açanlar kalan taşlarını, açamayanlar 202 yazar. Maç, önceden anlaşılan el sayısı (genellikle 5, 7 veya 11 el) sonunda biter; en düşük toplamlı oyuncu ya da takım kazanır.",
-  "guideOkeyClassicBody": "Amaç:\nKlasik okey (düz okey), dört kişiyle tekli ya da eşli oynanır. Amaç, elindeki taşların tamamını seri ve gruplara ya da yedi çifte dizip eli ilk bitirmektir. Masaya el açılmaz ve taş işlenmez; herkes taşlarını kendi ıstakasında dizer.\nKurulum ve Dağıtım:\n106 taşla oynanır: kırmızı, sarı, mavi ve siyah renklerde 1'den 13'e kadar ikişer taş ve iki sahte okey. Başlayan oyuncu 15, diğerleri 14 taş alır ve başlayan oyuncu taş çekmeden bir taş atarak oyunu açar. Ortaya bir taş açık konur; bu göstergedir. Göstergenin aynı renkte bir fazlası okeydir (gösterge 13 ise okey aynı rengin 1'idir) ve her taşın yerine geçer. Sahte okey joker değildir; okey olan taşın kendisi gibi sayılır. Kalan taşlar ortada kapalı deste olarak durur.\nOynanış:\nSırası gelen oyuncu ortadan taş çeker ya da solundaki oyuncunun attığı taşı alır, sonra bir taş atar. Geçerli dizilimler şunlardır: aynı renkte ardışık en az üç taş (seri; 12-13-1 geçerlidir, 13-1-2 geçerli değildir) ve aynı sayının farklı renklerinden üç ya da dört taş (grup). Elindeki 14 taşın tamamı bu dizilimlere ayrılıyorsa 15. taşı atarak eli bitirirsin. 14 taş yedi çift (aynı renk ve sayıdan ikişer taş) olarak da dizilebilir; çiftle ve perlerle dizilim karıştırılmaz. Elinde göstergenin aynısı olan oyuncu, ilk turunda bunu gösterirse gösterge yapmış olur.\nPuanlama:\nHerkes genellikle 20 puanla başlar ve puanlar yalnızca düşer; eli bitiren puan kaybetmez. Normal bitişte diğer oyuncular 2 puan kaybeder. Son taş olarak okey atarak bitirmek ya da yedi çiftle bitirmek 4 puan, ikisini birden yapmak 8 puan kaybettirir. Gösterge yapan oyuncu puan kaybetmez, diğer herkes 1 puan kaybeder. Eşli oyunda bitirenin ya da gösterge yapanın eşi puan kaybetmez; kayıp rakip takıma bir kez yazılır (gösterge cezası da takım başına 1 puandır). Renkli okey masasında gösterge kırmızı ya da siyah gelirse o elin bütün düşümleri iki katına çıkar.\nOyun ve Maç Bitişi:\nOrtadaki deste biter ve kimse eli bitiremezse el berabere biter; bitiş puanı yazılmaz, gösterge puanı geçerliliğini korur. Bir oyuncunun puanı sıfıra ya da altına düştüğünde maç biter ve puanı en yüksek olan oyuncu ya da takım kazanır. Sabit el sayısıyla oynanırsa maç o el sayısının sonunda biter ve yine en yüksek puanlı kazanır.",
-  "guideBatakBody": "Amaç:\nBatak, 52 kartlık desteyle oynanan, el alma ve söz tutma oyunudur. Kartlar büyükten küçüğe as, papaz, kız, vale, 10, 9, 8, 7, 6, 5, 4, 3, 2 diye sıralanır. İhaleli, eşli ve koz maça dört kişiyle, gömmeli üç kişiyle oynanır. Amaç, söylediğiniz kadar el almak ve maç sonunda en yüksek toplama ulaşmaktır.\nKurulum ve Dağıtım:\nDört kişilik oyunda herkese 13 kart dağıtılır. İhaleli ve eşli batakta oyuncular sırayla, önceki tekliften yüksek bir sayı söyler ya da pas der; pas diyen o dağıtımda bir daha ihaleye giremez. Tekli ihale en az 5, eşli ihale takım adına en az 8, en çok 13 olur; herkes pas derse ilk konuşan tekli oyunda 4, eşli oyunda takımı adına 7 el almak zorundadır. İhaleyi alan kozu seçer ve ilk eli açar. Eşli batakta karşılıklı oturanlar eştir ve eşlerin elleri toplanır. Koz maçada ihale yoktur, koz her zaman maçadır ve herkes 1 ile 13 arasında kaç el alacağını söyler. Gömmelide herkese 16 kart dağıtılır, 4 kart kapalı gömü olarak ortada kalır; ihale 5 ile 16 arasında yapılır, ihaleyi alan gömüyü eline alıp 4 kart gömer, sonra kozu seçer.\nOynanış:\nAçılan rengin kartı elinizde varsa o renkten atmak zorundasınız; yerdeki en büyük kartı geçebiliyorsanız daha büyük kart atmalısınız. Açılan renk elinizde yoksa koz atmak zorundasınız; yerde koz varsa ve daha büyük kozunuz varsa üstüne çıkmalısınız. Ne açılan renk ne koz varsa istediğiniz kartı atabilirsiniz. Koz kırılmadan, yani masaya ilk koz düşmeden kozla el açılamaz; elinizde yalnızca koz kaldıysa açabilirsiniz. Eli, varsa en büyük kozu, yoksa açılan rengin en büyük kartını atan alır ve sonraki eli o açar. Dağıtım 13, gömmelide 16 el sürer.\nPuanlama:\nPuanlama profili oyuna başlamadan seçilir. El kadar profilinde ihaleyi tutan aldığı el kadar, tutamayan ihalesi kadar eksi, diğerleri aldıkları el kadar yazar. On katı profilinde tutan 10 × ihale artı fazla aldığı her el için 1, tutamayan −10 × ihale yazar; diğerleri aldıkları her el için masaya göre 1 ya da 10 puan alır. Birçok masada yandan batma da vardır: ihaleyi almayan ve hiç el alamayan oyuncu, gömmelide 2 elden az alan oyuncu, eşlide toplam hiç el alamayan takım ihale kadar batar. Eşlide takımın puanı iki eşe de yazılır. Koz maçada sözünü tutan 10 × söz artı fazla el başına 1, sözünden az alan −10 × söz yazar; birçok masada sözünden 3 veya daha fazla el almak da batırır.\nOyun ve Maç Bitişi:\nMaç genellikle 11 dağıtım sürer; kısa maçta 7 dağıtım oynanır ya da önceden bir hedef puan belirlenir. Sonunda en yüksek toplama sahip oyuncu, eşlide en yüksek puanlı takım kazanır. Birincilikte eşitlik olursa bir dağıtım daha oynanır.",
-  "guidePistiBody": "Amaç:\nPişti, 52 kartlık desteyle iki kişi ya da karşılıklı eşlerle dört kişi oynanan bir kart toplama oyunudur. Amaç, yerdeki yığını toplayarak değerli kartları ve piştileri kazanmak, maç sonunda en yüksek toplama ulaşmaktır. Kartın rengi değil, değeri önemlidir.\nKurulum ve Dağıtım:\nDağıtan, ortasına üçü kapalı, en üstteki açık dört kart koyar. Açılan kart vale çıkarsa desteye geri konur ve yerine yeni kart açılır. Sonra her oyuncuya dörder kart dağıtılır. Herkesin elindeki kartlar bitince desteden yeniden dörder kart dağıtılır; yere yeni kart konmaz. Tekli oyunda bir el altı, eşli oyunda üç dağıtımla tamamlanır. Dağıtıcı her elde değişir.\nOynanış:\nSırası gelen oyuncu elinden bir kartı yığının üstüne atar. Attığı kart, yığının en üstündeki kartla aynı değerdeyse bütün yığını alır. Vale, üstteki kart ne olursa olsun yığını alır; boş masaya atılan vale bir şey almaz ve yeni yığını başlatır. Yığını alamayan kart üstte kalır ve sıra sonraki oyuncuya geçer. Ortadaki üç kapalı kart, yığını ilk alan tarafa gider. Elin sonunda yerde kalan kartları, yığını en son alan taraf alır. Eşli oyunda eşlerin topladığı kartlar ve piştiler birlikte sayılır.\nPuanlama:\nYerde tek kart varken onu aynı değerde bir kartla almak piştidir ve 10 puan değerindedir. Yerdeki tek vale, valeyle alınırsa vale piştisi olur ve 20 puan verir. Tek kartı valeyle almak pişti sayılmaz; yalnızca kartlar toplanır. El bitince her as 1, her vale 1, sinek ikilisi 2, karo onlusu 3 puan eder. En çok kartı toplayan taraf 3 puan alır; kartlar eşitse, tekli oyunda 26-26 ise, bu puanı kimse almaz. Böylece piştiler dışında her elde toplam 16 puan paylaşılır; piştiler bu toplama ayrıca eklenir.\nOyun ve Maç Bitişi:\nMaç genellikle 101 puana oynanır; 51 ya da 151 puan da seçilebilir. Bir elin sonunda hedefe ulaşan ve en yüksek toplama sahip olan taraf maçı kazanır. İki taraf da aynı elde hedefi geçerse toplamı yüksek olan kazanır; toplamlar eşitse bir el daha oynanır.",
-  "guideTavlaBody": "Amaç:\nTavla iki kişiyle oynanır. Her oyuncu, 15 pulunu tahtada kendi evine doğru ilerletip evine getirmeye ve ardından pullarını tahtadan toplamaya çalışır. Pullarının tamamını ilk toplayan oyunu kazanır; maçta önceden belirlenen puan hedefine ilk ulaşan maçı kazanır.\nKurulum ve Dağıtım:\nTahtada altışar haneli dört bölümden oluşan 24 hane vardır; ortadaki çıkıntı bardır. Her oyuncu haneleri kendi tarafından sayar: 1-6 arası evidir. Pullar kendi tarafından 24. haneye 2, 13. haneye 5, 8. haneye 3 ve 6. haneye 5 pul olarak dizilir; rakip aynısını ters yönde dizer. Uluslararası oyunda herkes bir zar atar, büyük atan iki sayıyı da ilk hamlesinde oynar; eşitlikte yeniden atılır. Geleneksel Türk tavlasında büyük atan, ilk hamlesi için iki zarı yeniden atar.\nOynanış:\nSırası gelen iki zar atar. Her zar ayrı bir hamledir; iki sayı aynı pula ya da iki ayrı pula oynanabilir, ancak aynı pulda ara hane de açık olmalıdır. Pul; boş haneye, kendi pullarının olduğu haneye veya rakibin tek pulunun bulunduğu haneye konabilir. Rakibin iki ya da daha fazla pulu olan hane kapalıdır. Çift zar, gelen sayı dört kez oynanarak kullanılır. Oynanabilen zarlar oynanmak zorundadır: ikisi de oynanabiliyorsa ikisi de oynanır; yalnız biri oynanabiliyorsa o oynanır; ikisinden biri oynanabiliyor ama ikisi birlikte oynanamıyorsa büyük zar oynanır. Hiçbiri oynanamıyorsa sıra geçer. Rakibin tek pulunun üzerine gelen pul onu kırar; kırılan pul bara çıkar. Barda pulu olan oyuncu başka pul oynatmadan önce onu, zar sayısına karşılık gelen haneden rakibin evine sokmalıdır. Toplama, 15 pulun tamamı evdeyken başlar. Zar, aynı numaralı haneden bir pul toplar; o hane boşsa ev içinde kurala uygun hamle yapılır, daha yüksek hanede pul yoksa en yüksek dolu haneden pul toplanır. Toplarken pulu kırılan oyuncu, o pul evine dönmeden toplamaya devam edemez.\nPuanlama:\nKaybeden en az bir pul toplamışsa normal oyun 1 puandır. Hiç pul toplayamamışsa mars olur ve 2 puan yazılır. Hiç pul toplayamadığı gibi barda ya da kazananın evinde pulu kalmışsa katmerli mars olur ve 3 puan yazılır. Katlama küpü oyunun değerini gösterir ve başlangıçta 1'dedir. Sırası gelen oyuncu zar atmadan önce katlama teklif edebilir. Rakip pas derse oyunu katlamadan önceki değerle kaybeder; kabul ederse oyun iki kat değerle sürer ve küp kabul edene geçer. Sonraki katlamayı yalnız küpü elinde tutan teklif edebilir; küp 2, 4, 8, 16, 32 ve 64 değerlerini alabilir. Kazanılan puan, oyun türünün değeriyle küp değerinin çarpımıdır. Geleneksel Türk tavlasında küp, katmerli mars ve Crawford yoktur; bir oyun en fazla 2 puan eder. Uygulamada yeni oyun varsayılanı gelenekseldir; küplü modern biçim kurulumda seçilir.\nOyun ve Maç Bitişi:\nBir oyuncu 15. pulunu topladığında ya da rakibi katlamaya pas dediğinde oyun biter ve kazanan puanını alır. Maç genellikle 3, 5, 7, 11 veya daha yüksek tek sayılı bir hedefe oynanır; hedefe ulaşan ya da hedefi aşan maçı kazanır, aşan puan sonraki maça taşınmaz. Crawford kuralında, bir oyuncu ilk kez hedefin bir puan gerisine ulaştığında sonraki tek oyun küpsüz oynanır; ardından küp geri döner. İki oyuncu da hedefin bir puan gerisindeyse küp etkisizdir, çünkü oyunu kazanan maçı da kazanır.",
-  "widgetDescription": "Son biten oyunun özeti",
-  "widgetNoGame": "Henüz bitmiş oyun yok",
-  "widgetWinnerFormat": "Kazanan: {arg1}",
-  "@widgetWinnerFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      }
-    }
-  },
-  "widgetPreviewWinner": "Kazanan: Ayşe",
-  "widgetPreviewTotals": "Ayşe: 120\nMehmet: 85\nFatma: 60\nAli: 40",
-  "kingRightsChoiceFormat": "{arg1} — Ceza hakkı: {arg2}, Koz hakkı: {arg3}",
-  "@kingRightsChoiceFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      },
-      "arg2": {
-        "type": "int"
-      },
-      "arg3": {
-        "type": "int"
-      }
-    }
-  },
   "genericScoreChartTitle": "Skor Grafiği",
   "batakTeamsPartnerHint": "Takım partnerin: {arg1} (elim toplamı takıma göre hesaplanır)",
   "@batakTeamsPartnerHint": {
@@ -1515,34 +1166,6 @@
     }
   },
   "batakKozSozNote": "Her oyuncu kendi sözünü söyler; tutarsa 10×söz + fazla el, tutmazsa −10×söz yazar.",
-  "penaltyDeleteConfirmFormat": "{arg1} cezası ({arg2} puan) silinecek.",
-  "@penaltyDeleteConfirmFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      },
-      "arg2": {
-        "type": "int"
-      }
-    }
-  },
-  "stepperIncreaseFormat": "{arg1} artır",
-  "@stepperIncreaseFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      }
-    }
-  },
-  "stepperDecreaseFormat": "{arg1} azalt",
-  "@stepperDecreaseFormat": {
-    "placeholders": {
-      "arg1": {
-        "type": "String"
-      }
-    }
-  },
-  "stepperValueLabel": "Değer",
   "kingEarlyFinishNote": "Oyun King Tek Başına ile erken bitti; toplamlar ara toplamdır, dengede olması beklenmez.",
   "genericFinishConfirmMessage": "Oyun şimdi bitirilecek; yalnızca kaydedilmiş skorlar sonuçlara dahil edilecek. Kaydedilmemiş girişler silinecek.",
   "genericResultStartOffsetNote": "Toplamlar başlangıç puanı dahildir.",
@@ -1554,7 +1177,7 @@
       }
     }
   },
-  "statsByGameFormat": "{arg1}: ort. {arg2} · en iyi {arg3} · en kötü {arg4} ({arg5} oyun)",
+  "statsByGameFormat": "{arg1}: ort. {arg2} · en iyi {arg3} · en kötü {arg4} ({arg5, plural, one{{arg5} oyun} other{{arg5} oyun}})",
   "@statsByGameFormat": {
     "placeholders": {
       "arg1": {
@@ -1574,14 +1197,6 @@
       }
     }
   },
-  "playersCount": "{arg1, plural, one{{arg1} Oyuncu} other{{arg1} Oyuncu}}",
-  "@playersCount": {
-    "placeholders": {
-      "arg1": {
-        "type": "int"
-      }
-    }
-  },
   "kutGamesCount": "{arg1, plural, one{{arg1} oyun} other{{arg1} oyun}}",
   "@kutGamesCount": {
     "placeholders": {
@@ -1590,36 +1205,15 @@
       }
     }
   },
-  "panelRemainingTiles": "Kalan taş",
-  "panelJokersLeft": "Okey",
-  "panelNoIndicator": "Gösteren yok",
-  "panelDeadCube": "Ölü küp",
-  "panelCrawfordGame": "Crawford eli",
-  "kutTaskCount": "{count} görev",
-  "@kutTaskCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "pistiErrorCountOutOfRange": "Sayılar geçerli aralığın dışında.",
-  "pistiErrorCardsTotal": "Alınan kartların toplamı 52 olmalı.",
-  "pistiErrorAceJackTotal": "As toplamı veya vale toplamı 4’ü aşıyor.",
-  "pistiErrorSpecialCard": "Sinek 2 ve karo 10 birer kez bulunmalı.",
-  "pistiErrorMostCardsDuplicate": "En çok kart iki tarafa birden verilemez.",
-  "pistiErrorValePistiJacks": "Vale piştisi için en az iki katı vale gerekir.",
-  "pistiErrorCardsTooFew": "Alınan kart, belirtilen puanlar için çok az.",
-  "pistiErrorPointsTotal": "Kart puanları belirtilen birleşimle uyuşmuyor.",
   "accountTitle": "Hesap",
-  "accountGuestTitle": "Hesapsız kullanıyorsun",
-  "accountGuestBody": "Çetele hesapsız ve çevrimdışı tam çalışır. Google hesabınla giriş yaparsan kayıtların ileride bulutta da saklanır; uygulama silinse bile girişle geri çekebilirsin.",
+  "accountGuestTitle": "Hesapsız kullanıyorsunuz",
+  "accountGuestBody": "Çetele hesapsız ve çevrimdışı tam çalışır. Google hesabınızla giriş yaparsanız kayıtlarınız ileride bulutta da saklanır; uygulama silinse bile girişle geri çekebilirsiniz.",
   "accountSignInGoogle": "Google ile giriş yap",
   "accountContinueGuest": "Hesapsız devam et",
   "accountSignedInAs": "Giriş yapıldı",
   "accountSignOut": "Çıkış yap",
   "accountSignOutTitle": "Çıkış yapılsın mı?",
-  "accountSignOutBody": "Bu cihazdaki oyun kayıtların silinmez, hesapsız kullanmaya devam edebilirsin.",
+  "accountSignOutBody": "Bu cihazdaki oyun kayıtlarınız silinmez, hesapsız kullanmaya devam edebilirsiniz.",
   "accountDelete": "Hesabı sil",
   "accountDeleteTitle": "Hesabın silinsin mi?",
   "accountDeleteBody": "Önce Google ile yeniden doğrulama istenecek. Bulut verilerin ve hesabın kalıcı olarak silinir; bu cihazdaki yerel kayıtların silinmez.",
@@ -1634,18 +1228,18 @@
       }
     }
   },
-  "accountErrorOffline": "Çevrimdışısın; giriş için internet gerekli.",
+  "accountErrorOffline": "Çevrimdışısınız; giriş için internet gerekli.",
   "accountErrorCancelled": "Giriş iptal edildi.",
-  "accountErrorPopup": "Giriş penceresi açılamadı; tarayıcı engelini kaldırıp tekrar dene.",
+  "accountErrorPopup": "Giriş penceresi açılamadı; tarayıcı engelini kaldırıp tekrar deneyin.",
   "accountErrorNotConfigured": "Google girişi bu sürümde henüz yapılandırılmadı.",
   "accountErrorRecentLogin": "Güvenlik için tekrar giriş yapman gerekiyor.",
-  "accountErrorUnknown": "Bir şeyler ters gitti; tekrar dene.",
+  "accountErrorUnknown": "Bir şeyler ters gitti; tekrar deneyin.",
   "accountInstallTitle": "Ana ekrana / masaüstüne kur",
-  "accountInstallBody": "Çetele'yi uygulama gibi açmak için cihazına kurabilirsin; hesap gerekmez.",
+  "accountInstallBody": "Çetele'yi uygulama gibi açmak için cihazınıza kurabilirsiniz; hesap gerekmez.",
   "accountInstallButton": "Şimdi kur",
-  "accountInstallIosSteps": "1. Safari'de Paylaş düğmesine dokun.\n2. Aşağı kaydırıp \"Ana Ekrana Ekle\"yi seç.\n3. \"Ekle\"ye dokun; Çetele uygulama gibi açılır.",
-  "accountInstallManualSteps": "1. Chrome adres çubuğundaki kurulum simgesine ya da ⋮ menüsüne dokun.\n2. \"Çetele'yi yükle\" / \"Uygulamayı yükle\"yi seç.\n3. Çetele kendi penceresinde, simgesiyle açılır.",
-  "accountHomeCardTitle": "Kayıtların bulutta da olsun mu?",
+  "accountInstallIosSteps": "1. Safari'de Paylaş düğmesine dokunun.\n2. Aşağı kaydırıp \"Ana Ekrana Ekle\"yi seçin.\n3. \"Ekle\"ye dokunun; Çetele uygulama gibi açılır.",
+  "accountInstallManualSteps": "1. Chrome adres çubuğundaki kurulum simgesine ya da ⋮ menüsüne dokunun.\n2. \"Çetele'yi yükle\" / \"Uygulamayı yükle\"yi seçin.\n3. Çetele kendi penceresinde, simgesiyle açılır.",
+  "accountHomeCardTitle": "Kayıtlarınız bulutta da olsun mu?",
   "accountHomeCardBody": "İsteğe bağlı Google girişi; hesapsız kullanım aynen sürer.",
   "accountHomeCardAction": "Hesabı aç",
   "settingsAccount": "Hesap",
@@ -1675,7 +1269,7 @@
     }
   },
   "syncNowButton": "Şimdi senkronla",
-  "syncChoiceTitle": "Kayıtların nasıl birleşsin?",
+  "syncChoiceTitle": "Kayıtlarınız nasıl birleşsin?",
   "syncChoiceBody": "Bu cihazda {localPlayers} oyuncu ve {localSessions} oyun, hesabında {cloudPlayers} oyuncu ve {cloudSessions} oyun var. Hiçbir seçim sessiz veri kaybı yapmaz.",
   "@syncChoiceBody": {
     "placeholders": {
@@ -1701,10 +1295,9 @@
   "syncChoiceUploadBody": "Hesabındaki kayıtlar bu cihazınkilerle değiştirilir. Onay ister.",
   "syncUploadConfirmTitle": "Bulut değiştirilsin mi?",
   "syncUploadConfirmBody": "Hesabındaki kayıtlar bu cihazınkilerle değiştirilecek. Bu işlem geri alınamaz.",
-  "syncWelcomeDownloaded": "Hesabındaki kayıtlar bu cihaza indirildi.",
   "profileTitle": "Profilin",
   "profileSetupTitle": "Kullanıcı adını belirle",
-  "profileSetupBody": "Arkadaşların oyuncu eklerken seni bu adla bulur. Kodun aynı isimdeki kişileri ayırt etmek için yedek olarak kalır.",
+  "profileSetupBody": "Arkadaşlarınız oyuncu eklerken sizi bu adla bulur. Kodunuz aynı isimdeki kişileri ayırt etmek için yedek olarak kalır.",
   "profileUsernameLabel": "Kullanıcı adı",
   "profileUsernameHint": "ornek: ercanilman",
   "profileUsernameInvalid": "3–20 karakter; küçük harf, rakam ve alt çizgi kullan.",
@@ -1716,11 +1309,11 @@
   "profileCopyCode": "Kodu kopyala",
   "profileCodeCopied": "Kod kopyalandı.",
   "profileSearchableTitle": "Aramada görün",
-  "profileSearchableBody": "Kapatırsan kullanıcı adı aramasında çıkmazsın; kodla eklenebilirsin.",
-  "profileLoadError": "Profil yüklenemedi; tekrar dene.",
+  "profileSearchableBody": "Kapatırsanız kullanıcı adı aramasında çıkmazsınız; kodla eklenebilirsiniz.",
+  "profileLoadError": "Profil yüklenemedi; tekrar deneyin.",
   "playerSearchTitle": "Kayıtlı kullanıcı ara",
-  "playerSearchHint": "Kullanıcı adı yaz (en az 3 harf)",
-  "playerSearchError": "Arama şu an yapılamadı. Bağlantını kontrol edip tekrar dene.",
+  "playerSearchHint": "Kullanıcı adı yazın (en az 3 harf)",
+  "playerSearchError": "Arama şu an yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
   "playerSearchEmpty": "Benzer kullanıcı bulunamadı.",
   "playerSearchGuest": "Kayıtlı kullanıcı eklemek için Google ile giriş yap.",
   "playerCodeLabel": "veya kod ile ekle",
@@ -1728,16 +1321,15 @@
   "playerCodeAdd": "Kodla bul",
   "playerCodeNotFound": "Kod bulunamadı.",
   "playerLinkConfirmTitle": "Bu kişiyi oyuncu olarak ekle?",
-  "playerLinkedBadge": "Bağlı hesap",
   "playerUnlinkAction": "Hesap bağlantısını kaldır",
   "playerAlreadyLinked": "Bu hesap zaten oyuncu listende.",
   "sharingSetupTitle": "Skorları bağlı oyuncularla paylaş",
-  "sharingSetupBody": "Bağlı oyuncular etiketlenir; kabul edenler skorları kendi cihazından canlı ve salt okunur görür. Skoru yalnız sen girersin.",
+  "sharingSetupBody": "Bağlı oyuncular etiketlenir; kabul edenler skorları kendi cihazından canlı ve salt okunur görür. Skoru yalnız siz girersiniz.",
   "sharingSetupGuest": "Paylaşım için Google ile giriş gerekli; hesapsız oyunda skorlar yalnız bu cihazda kalır.",
   "sharingOn": "Paylaşım açık",
   "sharingOff": "Paylaşım kapalı",
   "sharingPausedGuest": "Paylaşım duraklatıldı: giriş yapınca kaldığı yerden sürer. Skorlar şimdilik yalnız bu cihazda.",
-  "sharingOwnerNote": "Etiketlenenler kabul edince skorları canlı görür; skoru yalnız sen girersin.",
+  "sharingOwnerNote": "Etiketlenenler kabul edince skorları canlı görür; skoru yalnız siz girersiniz.",
   "sharingWithdrawn": "Paylaşım geri alındı; izleyiciler artık skorları göremez.",
   "tagStatusPending": "Etiket bekliyor",
   "tagStatusAccepted": "Kabul etti · canlı izliyor",
@@ -1750,7 +1342,7 @@
   "tagsAcceptedSection": "Kabul ettiklerin",
   "tagsFinishedSection": "Biten oyunlar",
   "tagsPastSection": "Geçmiş",
-  "tagInvitedYou": "{name} seni bir oyuna etiketledi",
+  "tagInvitedYou": "{name} sizi bir oyuna etiketledi",
   "@tagInvitedYou": {
     "placeholders": {
       "name": {
@@ -1761,10 +1353,9 @@
   "tagAccept": "Kabul et",
   "tagReject": "Reddet",
   "tagRemove": "Etiketi kaldır",
-  "tagRemoveConfirm": "Bu oyunu artık göremezsin. Aynı oyunda tekrar etiketlenemezsin.",
+  "tagRemoveConfirm": "Bu oyunu artık göremezsiniz. Aynı oyunda tekrar etiketlenemezsiniz.",
   "tagHiddenNote": "Kabul edene kadar skorlar ve katılımcılar gizli.",
   "joinedGamesTitle": "Katıldığım oyunlar",
-  "joinedGamesEmpty": "Kabul ettiğin etiketler burada canlı skorlarıyla görünür.",
   "sharedLive": "Canlı",
   "sharedFinished": "Bitti",
   "sharedEnded": "Paylaşım sona erdi",
@@ -1799,12 +1390,12 @@
   },
   "sharedLeave": "Oyundan ayrıl",
   "profileTaggableTitle": "Etiketlenmeye izin ver",
-  "profileTaggableBody": "Kapatırsan kimse seni yeni bir oyuna etiketleyemez; mevcut etiketlerin etkilenmez.",
+  "profileTaggableBody": "Kapatırsanız kimse sizi yeni bir oyuna etiketleyemez; mevcut etiketleriniz etkilenmez.",
   "blockAction": "Engelle",
   "unblockAction": "Engeli kaldır",
   "blockedTitle": "Engellenenler",
   "blockedEmpty": "Engellediğin kimse yok.",
-  "blockConfirmBody": "{name} seni etiketleyemez, sen de onu etiketleyemezsin.",
+  "blockConfirmBody": "{name} sizi etiketleyemez, siz de onu etiketleyemezsiniz.",
   "@blockConfirmBody": {
     "placeholders": {
       "name": {

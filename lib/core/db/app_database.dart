@@ -243,6 +243,29 @@ class AppDatabase extends _$AppDatabase {
             'CREATE UNIQUE INDEX IF NOT EXISTS players_linked_uid_idx '
             'ON players (linked_uid) WHERE linked_uid IS NOT NULL',
           );
+          // Geçmiş/aktif liste sorguları: durum + bitiş sırası ve
+          // oturum üyeleri koltuk sırasıyla (şema sürümü artmadan,
+          // idempotent; yeni kurulumlarda da beforeOpen çalışır).
+          // Eski kısmi fixture DB'lerde tablolar olmayabilir.
+          final indexTables = await customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table' "
+            "AND name IN ('game_sessions', 'session_players')",
+          ).get();
+          final tableNames = {
+            for (final row in indexTables) row.read<String>('name'),
+          };
+          if (tableNames.contains('game_sessions')) {
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS game_sessions_status_finished_idx '
+              'ON game_sessions (status, finished_at DESC)',
+            );
+          }
+          if (tableNames.contains('session_players')) {
+            await customStatement(
+              'CREATE INDEX IF NOT EXISTS session_players_session_seat_idx '
+              'ON session_players (session_id, seat_order)',
+            );
+          }
         },
       );
 }

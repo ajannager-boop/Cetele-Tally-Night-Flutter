@@ -71,11 +71,11 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
   var totalRounds = 0;
 
   for (final entry in entries) {
-    totalRounds += entry.snapshot.rounds.length;
-    final ids = [for (final p in entry.snapshot.playersSeatOrder) p.id];
+    totalRounds += entry.roundCount;
+    final ids = [for (final p in entry.playersSeatOrder) p.id];
     final winners = entry.winnerIds;
 
-    for (final player in entry.snapshot.playersSeatOrder) {
+    for (final player in entry.playersSeatOrder) {
       playerById[player.id] = player;
       playedByPlayer[player.id] = (playedByPlayer[player.id] ?? 0) + 1;
       if (winners.contains(player.id)) {
@@ -88,7 +88,7 @@ StatisticsSummary computeStatistics(List<FinishedSessionEntry> entries) {
     typeGames[type] = (typeGames[type] ?? 0) + 1;
     // entries en yeniden eskiye sıralı: ilk görülen yön "en son oyun"dur.
     typeDirection.putIfAbsent(
-        type, () => GameDefinitions.winnerHighest(type, entry.snapshot.config));
+        type, () => GameDefinitions.winnerHighest(type, entry.config));
     final totals = entry.displayedTotals;
     typeValues.putIfAbsent(type, () => []);
     for (final id in ids) {
