@@ -49,125 +49,134 @@ class ScoreShareCard extends StatelessWidget {
             ? config['name']!
             : gameDisplayName(l10n, type);
 
-    return Container(
-      width: width,
-      height: heightFor(ranking.length),
-      color: BrandColors.night,
-      child: Stack(children: [
-        const Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: ColoredBox(
-                color: BrandColors.gold, child: SizedBox(height: 7))),
-        Positioned.fill(
-          child: CustomPaint(
-            painter: _ShareTallyPainter(),
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+      child: Container(
+        width: width,
+        height: heightFor(ranking.length),
+        color: BrandColors.night,
+        child: Stack(children: [
+          const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ColoredBox(
+                  color: BrandColors.gold, child: SizedBox(height: 7))),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _ShareTallyPainter(),
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(30, 34, 30, 25),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              GradientBadge(
-                colors: gameAccent(type),
-                size: 52,
-                child: GameGlyph(type: type, size: 32),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(title,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(30, 34, 30, 25),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    GradientBadge(
+                      colors: gameAccent(type),
+                      size: 52,
+                      child: GameGlyph(type: type, size: 32),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontFamily: 'serif',
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                              color: BrandColors.cream)),
+                    ),
+                  ]),
+                  const SizedBox(height: 14),
+                  Text(
+                    winners.isEmpty
+                        ? '🏆 ${l10n.tieResult}'
+                        : '🏆 ${l10n.shareWinnerFormat(winnerNames)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontFamily: 'serif',
-                        fontSize: 30,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: BrandColors.cream)),
-              ),
-            ]),
-            const SizedBox(height: 14),
-            Text(
-              winners.isEmpty
-                  ? '🏆 ${l10n.tieResult}'
-                  : '🏆 ${l10n.shareWinnerFormat(winnerNames)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: BrandColors.gold),
-            ),
-            if (dateText != null) ...[
-              const SizedBox(height: 6),
-              Text(dateText!,
-                  style: TextStyle(
-                      fontSize: 18,
-                      color: BrandColors.cream.withValues(alpha: .75))),
-            ],
-            const Spacer(),
-            Row(children: [
-              Expanded(
-                  child: Text(l10n.shareColumnPlayer,
-                      style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                          color: BrandColors.gold))),
-              Text(l10n.shareColumnScore,
-                  style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                      color: BrandColors.gold)),
-            ]),
-            const SizedBox(height: 8),
-            Divider(height: 1, color: BrandColors.gold.withValues(alpha: .43)),
-            for (final (index, id) in ranking.indexed)
-              SizedBox(
-                height: 60,
-                child: Row(children: [
-                  SizedBox(
-                    width: 55,
-                    child: Text('${index + 1}',
+                        color: BrandColors.gold),
+                  ),
+                  if (dateText != null) ...[
+                    const SizedBox(height: 6),
+                    Text(dateText!,
+                        style: TextStyle(
+                            fontSize: 18,
+                            color: BrandColors.cream.withValues(alpha: .75))),
+                  ],
+                  const Spacer(),
+                  Row(children: [
+                    Expanded(
+                        child: Text(l10n.shareColumnPlayer,
+                            style: const TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.bold,
+                                color: BrandColors.gold))),
+                    Text(l10n.shareColumnScore,
                         style: const TextStyle(
-                            fontSize: 23,
+                            fontSize: 19,
                             fontWeight: FontWeight.bold,
                             color: BrandColors.gold)),
-                  ),
-                  Expanded(
-                    child: Text(
-                      winners.contains(id)
-                          ? '🏆 ${players.firstWhere((p) => p.id == id).fullName}'
-                          : players.firstWhere((p) => p.id == id).fullName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 23,
-                          fontWeight: winners.contains(id)
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                          color: winners.contains(id)
-                              ? BrandColors.gold
-                              : BrandColors.cream),
+                  ]),
+                  const SizedBox(height: 8),
+                  Divider(
+                      height: 1,
+                      color: BrandColors.gold.withValues(alpha: .43)),
+                  for (final (index, id) in ranking.indexed)
+                    SizedBox(
+                      height: 60,
+                      child: Row(children: [
+                        SizedBox(
+                          width: 55,
+                          child: Text('${index + 1}',
+                              style: const TextStyle(
+                                  fontSize: 23,
+                                  fontWeight: FontWeight.bold,
+                                  color: BrandColors.gold)),
+                        ),
+                        Expanded(
+                          child: Text(
+                            winners.contains(id)
+                                ? '🏆 ${players.firstWhere((p) => p.id == id).fullName}'
+                                : players
+                                    .firstWhere((p) => p.id == id)
+                                    .fullName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 23,
+                                fontWeight: winners.contains(id)
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: winners.contains(id)
+                                    ? BrandColors.gold
+                                    : BrandColors.cream),
+                          ),
+                        ),
+                        Text('${displayed[id] ?? 0}',
+                            style: TextStyle(
+                                fontSize: 23,
+                                fontWeight: winners.contains(id)
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: winners.contains(id)
+                                    ? BrandColors.gold
+                                    : BrandColors.cream)),
+                      ]),
                     ),
-                  ),
-                  Text('${displayed[id] ?? 0}',
-                      style: TextStyle(
-                          fontSize: 23,
-                          fontWeight: winners.contains(id)
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                          color: winners.contains(id)
-                              ? BrandColors.gold
-                              : BrandColors.cream)),
+                  const Spacer(),
+                  Text(l10n.shareFooter,
+                      style: const TextStyle(
+                          fontSize: 17, color: BrandColors.gold)),
                 ]),
-              ),
-            const Spacer(),
-            Text(l10n.shareFooter,
-                style: const TextStyle(fontSize: 17, color: BrandColors.gold)),
-          ]),
-        ),
-      ]),
+          ),
+        ]),
+      ),
     );
   }
 }
@@ -189,7 +198,10 @@ Future<Uint8List?> captureShareCardPng(GlobalKey boundaryKey) async {
   if (context == null) return null;
   final boundary = context.findRenderObject() as RenderRepaintBoundary?;
   if (boundary == null) return null;
-  final image = await boundary.toImage(pixelRatio: 2);
+  final ratio = boundary.size.width > 0
+      ? (1080 / boundary.size.width).clamp(1.0, 8.0)
+      : 2.0;
+  final image = await boundary.toImage(pixelRatio: ratio);
   final data = await image.toByteData(format: ui.ImageByteFormat.png);
   return data?.buffer.asUint8List();
 }
@@ -206,6 +218,7 @@ Future<void> showScoreShareDialog(
 }) async {
   final l10n = AppLocalizations.of(context)!;
   final boundaryKey = GlobalKey();
+  var sharing = false;
   await showDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
@@ -234,8 +247,16 @@ Future<void> showScoreShareDialog(
           icon: const Icon(Icons.share_rounded),
           label: Text(l10n.shareResult),
           onPressed: () async {
-            final png = await captureShareCardPng(boundaryKey);
+            if (sharing) return;
+            sharing = true;
+            Uint8List? png;
+            try {
+              png = await captureShareCardPng(boundaryKey);
+            } catch (_) {
+              png = null;
+            }
             var shared = false;
+            var dismissed = false;
             if (png != null) {
               try {
                 final result = await SharePlus.instance.share(ShareParams(
@@ -245,12 +266,15 @@ Future<void> showScoreShareDialog(
                   ],
                   text: fallbackText,
                 ));
-                shared = result.status != ShareResultStatus.dismissed;
+                dismissed = result.status == ShareResultStatus.dismissed;
+                shared = !dismissed &&
+                    result.status != ShareResultStatus.unavailable;
               } catch (_) {
                 shared = false;
               }
             }
-            if (!shared) {
+            // İptal pano ezmez; yalnız gerçek hata/desteksizlik fallback.
+            if (!shared && !dismissed) {
               await Clipboard.setData(ClipboardData(text: fallbackText));
               if (dialogContext.mounted) {
                 ScaffoldMessenger.of(dialogContext).showSnackBar(

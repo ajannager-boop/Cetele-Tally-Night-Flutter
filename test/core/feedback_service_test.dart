@@ -25,7 +25,10 @@ void main() {
     await service.scoreSaved();
     await service.penaltyAdded();
     await service.applyKeepScreenOn();
-    expect(calls, ['vibration', 'sound', 'vibration', 'sound', 'wakelockOn']);
+    expect(calls, [
+      'vibration-save', 'sound-save', 'vibration-penalty', 'sound-penalty',
+      'wakelockOn'
+    ]);
   });
 
   test('kapalı ayarlarda hiçbiri çalışmaz', () async {

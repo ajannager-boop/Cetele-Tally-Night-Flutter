@@ -255,7 +255,7 @@ class _PistiPanelState extends State<PistiPanel> {
                 (v) => setState(() => _mostCards[side] = v)),
           const SizedBox(height: 8),
           TextFormField(
-            key: ValueKey('pisti-cards-$side-${_cardsTaken[side]}'),
+            key: ValueKey('pisti-cards-$side'),
             initialValue: _cardsTaken[side]?.toString() ?? '',
             keyboardType: TextInputType.number,
             inputFormatters: [

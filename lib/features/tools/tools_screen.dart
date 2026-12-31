@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/settings/feedback_service.dart';
+import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_background.dart';
 import '../../core/widgets/adaptive.dart';
@@ -13,14 +16,18 @@ import '../../l10n/generated/app_localizations.dart';
 /// Android ToolsScreen paritesi: zar (pip yüzleri + sayı çipleri),
 /// yazı-tura, sayaç (ceil, çip sıfırlar, restore) ve ayrı çok satırlı
 /// isim listesinden İsim Kurası. Geniş ekranda iki sütun.
-class ToolsScreen extends StatefulWidget {
+class ToolsScreen extends ConsumerStatefulWidget {
   const ToolsScreen({super.key});
 
+  /// Testte duvar saatini ilerletmek için.
+  static DateTime Function()? debugClock;
+
   @override
-  State<ToolsScreen> createState() => _ToolsScreenState();
+  ConsumerState<ToolsScreen> createState() => _ToolsScreenState();
 }
 
-class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
+class _ToolsScreenState extends ConsumerState<ToolsScreen>
+    with RestorationMixin {
   final math.Random _random = math.Random();
 
   final RestorableInt _diceCount = RestorableInt(2);
@@ -102,8 +109,9 @@ class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
     if (_timerRunning.value) {
       _timer?.cancel();
       setState(() {
-        _remainingSeconds.value = _ceilSeconds(
-            _endAtMillis.value - DateTime.now().millisecondsSinceEpoch);
+        _remainingSeconds.value = _ceilSeconds(_endAtMillis.value -
+            (ToolsScreen.debugClock?.call() ?? DateTime.now())
+                .millisecondsSinceEpoch);
         _timerRunning.value = false;
         _endAtMillis.value = 0;
       });
@@ -112,7 +120,8 @@ class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
     if (_remainingSeconds.value <= 0) return;
     setState(() {
       _timerRunning.value = true;
-      _endAtMillis.value = DateTime.now().millisecondsSinceEpoch +
+      _endAtMillis.value = (ToolsScreen.debugClock?.call() ?? DateTime.now())
+              .millisecondsSinceEpoch +
           _remainingSeconds.value * 1000;
     });
     _startTicker();
@@ -120,8 +129,9 @@ class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
 
   void _tick() {
     if (!mounted) return;
-    final millisLeft =
-        _endAtMillis.value - DateTime.now().millisecondsSinceEpoch;
+    final millisLeft = _endAtMillis.value -
+        (ToolsScreen.debugClock?.call() ?? DateTime.now())
+            .millisecondsSinceEpoch;
     final next = _ceilSeconds(millisLeft);
     // Saniye değişmediyse yeniden çizim yok.
     if (next == _remainingSeconds.value && millisLeft > 0) return;
@@ -131,6 +141,9 @@ class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
         _timer?.cancel();
         _timerRunning.value = false;
         _endAtMillis.value = 0;
+        try {
+          FeedbackService(ref.read(appSettingsProvider)).timerFinished();
+        } catch (_) {}
       }
     });
   }
@@ -259,7 +272,10 @@ class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
               BrandChip(
                 label: '$count',
                 selected: _diceCount.value == count,
-                onSelected: () => setState(() => _diceCount.value = count),
+                onSelected: () => setState(() {
+                  _diceCount.value = count;
+                  _diceValues.value = '';
+                }),
               ),
           ]),
           if (_dice.isNotEmpty) ...[
@@ -370,6 +386,10 @@ class _ToolsScreenState extends State<ToolsScreen> with RestorationMixin {
         children: [
           TextField(
             controller: _namesController.value,
+            onChanged: (_) => setState(() {
+              _pickedName.value = null;
+              _nameError.value = false;
+            }),
             minLines: 3,
             maxLines: null,
             decoration: InputDecoration(labelText: l10n.toolsNameHint),

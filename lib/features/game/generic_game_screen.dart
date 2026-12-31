@@ -63,7 +63,6 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
 
   @override
   void dispose() {
-    _feedback().releaseKeepScreenOn();
     for (final c in _controllers.values) {
       c.dispose();
     }
@@ -252,9 +251,12 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     ref.invalidate(sessionSnapshotProvider(widget.sessionId));
     final fresh = await _repo.loadSnapshot(widget.sessionId);
     if (fresh == null) return;
+    // Özel oyun formu yeni ele boş başlar (eski skorlar kalmaz).
+    if (mounted) setState(() => _syncForm(fresh));
     final finished = finishKingMade || _shouldFinish(fresh);
     if (finished) {
       await _repo.finishSession(widget.sessionId);
+      await _feedback().gameFinished();
       if (mounted) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         AppNavigator.pushUnique<void>(
@@ -529,6 +531,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     if (_guard.isBusy) return;
     await _guard.run(() async {
       await _repo.finishSession(widget.sessionId);
+      await _feedback().gameFinished();
       ref.invalidate(sessionSnapshotProvider(widget.sessionId));
       if (mounted) {
         AppNavigator.pushUnique<void>(
@@ -1176,7 +1179,12 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                 Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(l.loadingError),
           const SizedBox(height: 16),
-          TextButton(onPressed: () => _refresh(), child: Text(l.feedbackRetry))
+          TextButton(
+              onPressed: () {
+                ref.invalidate(sessionSnapshotProvider(widget.sessionId));
+                _refresh();
+              },
+              child: Text(l.feedbackRetry))
         ])),
       );
 

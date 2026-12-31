@@ -54,7 +54,7 @@ Future<String> buildFeedbackDeviceDescription(String localeCode) async {
         case TargetPlatform.windows:
           final info = await plugin.windowsInfo;
           platform = 'Windows ${info.productName}';
-          model = info.computerName;
+          model = ''; // bilgisayar adı gönderilmez
         case TargetPlatform.macOS:
           final info = await plugin.macOsInfo;
           platform = 'macOS ${info.osRelease}';
@@ -62,7 +62,7 @@ Future<String> buildFeedbackDeviceDescription(String localeCode) async {
         case TargetPlatform.linux:
           final info = await plugin.linuxInfo;
           platform = 'Linux ${info.name}';
-          model = info.machineId ?? '';
+          model = ''; // makine kimliği gönderilmez
         case TargetPlatform.fuchsia:
           platform = 'Fuchsia';
       }
@@ -209,7 +209,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 16),
-        Text(l10n.feedbackCategorySuggestion,
+        Text(l10n.feedbackCategoryTitle,
             style: theme.textTheme.titleSmall
                 ?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),

@@ -12,50 +12,50 @@ class FeedbackService {
 
   static void Function(String kind)? debugOverride;
 
-  Future<void> scoreSaved() async {
-    if (settings.vibration) {
-      if (debugOverride != null) {
-        debugOverride!('vibration');
-      } else {
-        await HapticFeedback.mediumImpact();
+  Future<void> _play(String kind) async {
+    // Geri bildirim hatası kayıt akışını asla bozamaz.
+    try {
+      if (settings.vibration) {
+        if (debugOverride != null) {
+          debugOverride!('vibration-$kind');
+        } else {
+          await (kind == 'save'
+              ? HapticFeedback.mediumImpact()
+              : HapticFeedback.heavyImpact());
+        }
       }
-    }
-    if (settings.sound) {
-      if (debugOverride != null) {
-        debugOverride!('sound');
-      } else {
-        await SystemSound.play(SystemSoundType.click);
+      if (settings.sound) {
+        if (debugOverride != null) {
+          debugOverride!('sound-$kind');
+        } else {
+          await SystemSound.play(
+              kind == 'save' ? SystemSoundType.click : SystemSoundType.alert);
+        }
       }
-    }
+    } catch (_) {}
   }
 
-  Future<void> penaltyAdded() async {
-    if (settings.vibration) {
-      if (debugOverride != null) {
-        debugOverride!('vibration');
-      } else {
-        await HapticFeedback.heavyImpact();
-      }
-    }
-    if (settings.sound) {
-      if (debugOverride != null) {
-        debugOverride!('sound');
-      } else {
-        await SystemSound.play(SystemSoundType.alert);
-      }
-    }
-  }
+  Future<void> scoreSaved() => _play('save');
+  Future<void> penaltyAdded() => _play('penalty');
+
+  /// Android GameFeedbackKind.FINISH paritesi.
+  Future<void> gameFinished() => _play('finish');
+
+  /// Zamanlayıcı dolunca uyarı (ayarlara saygılı).
+  Future<void> timerFinished() => _play('timer');
 
   Future<void> applyKeepScreenOn() async {
     if (debugOverride != null) {
       debugOverride!(settings.keepScreenOn ? 'wakelockOn' : 'wakelockOff');
       return;
     }
-    if (settings.keepScreenOn) {
-      await WakelockPlus.enable();
-    } else {
-      await WakelockPlus.disable();
-    }
+    try {
+      if (settings.keepScreenOn) {
+        await WakelockPlus.enable();
+      } else {
+        await WakelockPlus.disable();
+      }
+    } catch (_) {}
   }
 
   Future<void> releaseKeepScreenOn() async {
@@ -63,6 +63,8 @@ class FeedbackService {
       debugOverride!('wakelockOff');
       return;
     }
-    await WakelockPlus.disable();
+    try {
+      await WakelockPlus.disable();
+    } catch (_) {}
   }
 }

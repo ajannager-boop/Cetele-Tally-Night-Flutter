@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/settings/feedback_service.dart';
 import 'core/settings/settings.dart';
 import 'core/sync/sync_service.dart';
 import 'features/account/account_service.dart';
@@ -26,6 +27,9 @@ class _CeteleAppState extends ConsumerState<CeteleApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FeedbackService(ref.read(appSettingsProvider)).applyKeepScreenOn();
+    });
   }
 
   @override
@@ -46,6 +50,13 @@ class _CeteleAppState extends ConsumerState<CeteleApp>
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
+    // Android MainActivity paritesi: ekranı açık tut tüm uygulamada,
+    // ayar değişince anında uygulanır.
+    ref.listen(appSettingsProvider, (previous, next) {
+      if (previous?.keepScreenOn != next.keepScreenOn) {
+        FeedbackService(next).applyKeepScreenOn();
+      }
+    });
 
     // Girişli kullanıcıda senkron arka planda bir kez çalışır (§3.1);
     // hesapsızda senkron katmanı hiç çalışmaz.
