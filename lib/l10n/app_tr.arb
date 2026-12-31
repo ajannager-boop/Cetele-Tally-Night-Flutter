@@ -1223,14 +1223,6 @@
   "accountDeleteConfirm": "Hesabı kalıcı olarak sil",
   "accountDeleted": "Hesabınız silindi.",
   "accountSignedOut": "Çıkış yapıldı.",
-  "accountWelcome": "Hoş geldin, {name}",
-  "@accountWelcome": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "kutSpecialGamesTitle": "Özel Oyunlar",
   "accountWelcomeGuest": "Hoş geldiniz",
   "accountErrorOffline": "Çevrimdışısınız; giriş için internet gerekli.",

@@ -137,7 +137,7 @@ void main() {
       ),
     ));
     await settle(tester);
-    expect(find.text('@eski_ad'), findsOneWidget);
+    expect(find.text('@eski_ad'), findsWidgets);
     await tester.tap(find.byKey(const ValueKey('profile-change-username')));
     await settle(tester);
     await tester.enterText(
@@ -147,7 +147,7 @@ void main() {
         .tap(find.byKey(const ValueKey('profile-change-username-save')));
     await settle(tester);
     expect(fake.profile.username, 'yeni_ad');
-    expect(find.text('@yeni_ad'), findsOneWidget);
+    expect(find.text('@yeni_ad'), findsWidgets);
   });
 
   testWidgets('Küt seçim mesajı altta sabit, liste seçimde zıplamaz',

@@ -39,23 +39,14 @@ class UserProfile {
         taggable: taggable ?? this.taggable,
       );
 
-  String get displayLabel =>
-      (displayName == null || displayName!.trim().isEmpty)
-          ? '@$username'
-          : displayName!.trim();
+  /// Yalnız nickname: Google isim-soyisimi hiçbir yüzeyde gösterilmez.
+  String get displayLabel => '@$username';
 
   /// Null alan yazılmaz: kural tip kilidi null'ı reddederdi.
   Map<String, dynamic> toCardJson() => {
         'uid': uid,
         'username': username,
         'code': code,
-        // Kural sınırları: displayName <= 80, photoUrl <= 2048.
-        // Google görünen adı uzun hesapta profil kurulumu tümüyle
-        // reddedilmesin (12. tur).
-        if (clampText(displayName, 80) != null)
-          'displayName': clampText(displayName, 80),
-        if (clampPhotoUrl(photoUrl) != null)
-          'photoUrl': clampPhotoUrl(photoUrl),
         'searchable': searchable,
         'taggable': taggable,
       };
@@ -64,9 +55,9 @@ class UserProfile {
         uid: d['uid'] is String ? d['uid'] as String : '',
         username: d['username'] is String ? d['username'] as String : '',
         code: d['code'] is String ? d['code'] as String : '',
-        displayName:
-            d['displayName'] is String ? d['displayName'] as String : null,
-        photoUrl: d['photoUrl'] is String ? d['photoUrl'] as String : null,
+        // Eski kayıtlardaki isim-soyisim/fotoğraf gösterimde maskelenir.
+        displayName: null,
+        photoUrl: null,
         searchable: d['searchable'] is bool ? d['searchable'] as bool : true,
         taggable: d['taggable'] is bool ? d['taggable'] as bool : true,
       );
@@ -209,8 +200,6 @@ class FirestoreProfileService implements ProfileService {
         uid: user.uid,
         username: normalized,
         code: code,
-        displayName: user.displayName,
-        photoUrl: user.photoUrl,
         searchable: searchable,
       );
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -221,10 +210,6 @@ class FirestoreProfileService implements ProfileService {
       // kapalıyken kodla ekleme buradan çözülür.
       batch.set(_db.collection('codes').doc(code), profile.toCardJson());
       batch.set(_db.collection('users').doc(user.uid), {
-        if (clampText(user.displayName, 80) != null)
-          'displayName': clampText(user.displayName, 80),
-        if (clampPhotoUrl(user.photoUrl) != null)
-          'photoUrl': clampPhotoUrl(user.photoUrl),
         'username': normalized,
         'code': code,
         'searchable': searchable,
@@ -269,9 +254,17 @@ class FirestoreProfileService implements ProfileService {
     batch.delete(_db.collection('usernames').doc(profile.username));
     batch.update(_db.collection('users').doc(profile.uid), {
       'username': normalized,
+      'displayName': FieldValue.delete(),
+      'photoUrl': FieldValue.delete(),
       'updatedAt': now,
     });
-    batch.set(_db.collection('codes').doc(profile.code), updated.toCardJson(),
+    batch.set(
+        _db.collection('codes').doc(profile.code),
+        {
+          ...updated.toCardJson(),
+          'displayName': FieldValue.delete(),
+          'photoUrl': FieldValue.delete(),
+        },
         SetOptions(merge: true));
     try {
       await batch.commit();
@@ -395,17 +388,27 @@ class FirestoreProfileService implements ProfileService {
     final batch = _db.batch();
     batch.update(_db.collection('users').doc(profile.uid), {
       'searchable': searchable,
+      'displayName': FieldValue.delete(),
+      'photoUrl': FieldValue.delete(),
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     });
     // Kart tam yazılır (merge): belge eksikse update not-found ile
     // bütün batch'i düşürürdü; codes ile aynı desen (12. tur).
     batch.set(
         _db.collection('usernames').doc(profile.username),
-        profile.copyWith(searchable: searchable).toCardJson(),
+        {
+          ...profile.copyWith(searchable: searchable).toCardJson(),
+          'displayName': FieldValue.delete(),
+          'photoUrl': FieldValue.delete(),
+        },
         SetOptions(merge: true));
     batch.set(
         _db.collection('codes').doc(profile.code),
-        profile.copyWith(searchable: searchable).toCardJson(),
+        {
+          ...profile.copyWith(searchable: searchable).toCardJson(),
+          'displayName': FieldValue.delete(),
+          'photoUrl': FieldValue.delete(),
+        },
         SetOptions(merge: true));
     await batch.commit();
   }
@@ -415,15 +418,25 @@ class FirestoreProfileService implements ProfileService {
     final batch = _db.batch();
     batch.update(_db.collection('users').doc(profile.uid), {
       'taggable': taggable,
+      'displayName': FieldValue.delete(),
+      'photoUrl': FieldValue.delete(),
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     });
     batch.set(
         _db.collection('usernames').doc(profile.username),
-        profile.copyWith(taggable: taggable).toCardJson(),
+        {
+          ...profile.copyWith(taggable: taggable).toCardJson(),
+          'displayName': FieldValue.delete(),
+          'photoUrl': FieldValue.delete(),
+        },
         SetOptions(merge: true));
     batch.set(
         _db.collection('codes').doc(profile.code),
-        profile.copyWith(taggable: taggable).toCardJson(),
+        {
+          ...profile.copyWith(taggable: taggable).toCardJson(),
+          'displayName': FieldValue.delete(),
+          'photoUrl': FieldValue.delete(),
+        },
         SetOptions(merge: true));
     await batch.commit();
   }
@@ -509,26 +522,23 @@ String? liveUsernameOf(WidgetRef ref, String? uid) =>
         ? null
         : ref.watch(liveUsernameProvider(uid)).value;
 
-/// Snapshot görünen adı, eski kullanıcı adından türetilmişse canlı
-/// adla değiştirir; gerçek görünen ad (örn. "Ercan Ilman") korunur.
+/// Bağlı katılımcıda yalnız güncel @nickname; snapshot'taki gerçek
+/// isim-soyisim (eski kayıt) maskelenir. Bağlantısız manuel oyuncu
+/// adı aynen kalır.
 String resolveDisplayName({
   required String snapshotName,
   String? snapshotUsername,
   String? liveUsername,
 }) {
-  final name = snapshotName.trim();
   final live = liveUsername?.trim();
-  if (live == null || live.isEmpty) return name;
-  if (name.isEmpty) return live;
-  final old = snapshotUsername?.trim();
-  if (old != null && old.isNotEmpty && (name == old || name == '@$old')) {
-    return name.startsWith('@') ? '@$live' : live;
-  }
-  return name;
+  final handle =
+      (live != null && live.isNotEmpty) ? live : snapshotUsername?.trim();
+  if (handle != null && handle.isNotEmpty) return '@$handle';
+  return snapshotName.trim();
 }
 
-/// Sahip etiketi: gerçek ad + güncel @kullanıcıadı; ad yalnız eski
-/// @kullanıcıadıysa günceli gösterilir.
+/// Sahip etiketi: yalnız @nickname; eski ownerName (isim-soyisim)
+/// gösterilmez. Kullanıcı adı yoksa boş (çağıran genel metin kullanır).
 String resolveOwnerLabel({
   String? ownerName,
   String? ownerUsername,
@@ -537,30 +547,20 @@ String resolveOwnerLabel({
   final live = liveUsername?.trim();
   final handle =
       (live != null && live.isNotEmpty) ? live : ownerUsername?.trim();
+  if (handle != null && handle.isNotEmpty) return '@$handle';
   final name = ownerName?.trim() ?? '';
-  if (name.isEmpty) return handle == null || handle.isEmpty ? '' : '@$handle';
-  if (name.startsWith('@')) {
-    return '@${handle == null || handle.isEmpty ? name.substring(1) : handle}';
-  }
-  return handle == null || handle.isEmpty ? name : '$name (@$handle)';
+  return name.startsWith('@') ? name : '';
 }
 
-/// Katılımcı/final satırı etiketi: "Ad · @güncelad"; ad eski
-/// kullanıcı adının kendisiyse yalnız güncel @ad kalır (tekrar yok).
+/// Katılımcı/final satırı etiketi: bağlıysa yalnız @nickname,
+/// manuel oyuncuysa yazılan ad.
 String resolveParticipantLabel({
   required String snapshotName,
   String? snapshotUsername,
   String? liveUsername,
-}) {
-  final live = liveUsername?.trim();
-  final handle =
-      (live != null && live.isNotEmpty) ? live : snapshotUsername?.trim();
-  final name = resolveDisplayName(
-    snapshotName: snapshotName,
-    snapshotUsername: snapshotUsername,
-    liveUsername: liveUsername,
-  );
-  if (handle == null || handle.isEmpty) return name;
-  if (name.isEmpty || name == handle || name == '@$handle') return '@$handle';
-  return '$name · @$handle';
-}
+}) =>
+    resolveDisplayName(
+      snapshotName: snapshotName,
+      snapshotUsername: snapshotUsername,
+      liveUsername: liveUsername,
+    );

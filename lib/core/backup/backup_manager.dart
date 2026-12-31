@@ -587,8 +587,11 @@ abstract final class BackupManager {
 
   static Map<String, Object?> _playerJson(Player row) => {
         'id': row.id,
-        'firstName': row.firstName,
-        'lastName': row.lastName,
+        'firstName':
+            row.linkedUid != null && (row.linkedUsername?.isNotEmpty ?? false)
+                ? row.linkedUsername
+                : row.firstName,
+        'lastName': row.linkedUid != null ? '' : row.lastName,
         'colorIndex': row.colorIndex,
         'createdAt': row.createdAt,
         'archived': row.archived,

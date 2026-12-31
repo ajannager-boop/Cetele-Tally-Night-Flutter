@@ -17,6 +17,7 @@ import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../account/account_screen.dart';
+import '../account/profile_service.dart';
 import '../account/account_service.dart';
 import '../feedback/feedback_screen.dart';
 import '../history/history_providers.dart';
@@ -381,11 +382,7 @@ class _AccountSettingsCard extends ConsumerWidget {
       child: Row(children: [
         CircleAvatar(
           radius: 24,
-          backgroundImage:
-              user?.photoUrl == null ? null : NetworkImage(user!.photoUrl!),
-          child: user?.photoUrl == null
-              ? const Icon(Icons.account_circle_rounded, size: 28)
-              : null,
+          child: _settingsAvatarChild(ref, user?.uid),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -396,9 +393,7 @@ class _AccountSettingsCard extends ConsumerWidget {
               Text(
                 user == null
                     ? l10n.settingsAccountGuest
-                    : (user.displayName ??
-                        user.email ??
-                        l10n.accountSignedInAs),
+                    : _settingsIdentity(ref, user.uid, l10n),
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
@@ -489,4 +484,18 @@ class _SectionTitle extends StatelessWidget {
           Text(text, style: Theme.of(context).textTheme.titleLarge),
         ]),
       );
+}
+
+Widget _settingsAvatarChild(WidgetRef ref, String? uid) {
+  if (uid == null) return const Icon(Icons.account_circle_rounded, size: 28);
+  final profile = ref.watch(userProfileProvider(uid)).value;
+  if (profile == null) {
+    return const Icon(Icons.account_circle_rounded, size: 28);
+  }
+  return Text(profile.username.characters.first.toUpperCase());
+}
+
+String _settingsIdentity(WidgetRef ref, String uid, AppLocalizations l10n) {
+  final profile = ref.watch(userProfileProvider(uid)).value;
+  return profile == null ? l10n.accountSignedInAs : '@${profile.username}';
 }

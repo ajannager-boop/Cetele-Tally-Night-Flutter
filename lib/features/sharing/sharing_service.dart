@@ -273,7 +273,7 @@ class SharingService {
     }
 
     final profile = await _profileService.loadProfile(user.uid);
-    final ownerName = profile?.displayLabel ?? user.displayName;
+    final ownerName = profile?.displayLabel;
     final records = <SyncRecord>[];
     records.add(SyncRecord(
       syncId: syncId,
@@ -403,7 +403,6 @@ class SharingService {
       'ownerUid': user.uid,
       // Kural sınırları: uzun ad/fotoğraf aynayı düşürmesin (12. tur).
       'ownerName': clampText(ownerName, 80),
-      'ownerPhotoUrl': clampPhotoUrl(user.photoUrl),
       'ownerUsername': clampText(ownerUsername, 20),
       'gameType': session.gameType,
       'gameName': clampText(snap.config['name'], 80),
@@ -504,7 +503,6 @@ class SharingService {
           gameType: snap.session.gameType,
           gameName: snap.config['name'],
           ownerName: ownerName,
-          ownerPhotoUrl: user.photoUrl,
           ownerUsername: profile?.username,
           status: TagStatus.pending,
           createdAt: _nowMs(),
@@ -556,7 +554,6 @@ class SharingService {
         data: {
           'ownerUid': ownerUid,
           'ownerName': clampText(summary['ownerName'] as String?, 80),
-          'ownerPhotoUrl': null,
           'ownerUsername': clampText(summary['ownerUsername'] as String?, 20),
           'gameType': snap?.session.gameType ?? summary['gameType'] ?? '',
           'gameName': clampText(

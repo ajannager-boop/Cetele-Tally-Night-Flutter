@@ -39,14 +39,28 @@ class PlayerRecord {
         linkedCode: linkedCode,
       );
 
-  String get fullName =>
-      [firstName, lastName].where((part) => part.trim().isNotEmpty).join(' ');
+  /// Bağlı oyuncuda yalnız nickname görünür; Google isim-soyisimi
+  /// (yerel kayıtta eski snapshot kalsa bile) hiçbir yüzeyde çıkmaz.
+  String get fullName {
+    final handle = linkedUsername?.trim();
+    if (isLinked && handle != null && handle.isNotEmpty) return '@$handle';
+    return [firstName, lastName]
+        .where((part) => part.trim().isNotEmpty)
+        .join(' ');
+  }
 
-  String get initials => [firstName, lastName]
-      .where((part) => part.trim().isNotEmpty)
-      .map((part) => turkishUpper(String.fromCharCode(part.trim().runes.first)))
-      .join()
-      .ifEmpty('?');
+  String get initials {
+    final handle = linkedUsername?.trim();
+    if (isLinked && handle != null && handle.isNotEmpty) {
+      return turkishUpper(String.fromCharCode(handle.runes.first));
+    }
+    return [firstName, lastName]
+        .where((part) => part.trim().isNotEmpty)
+        .map((part) =>
+            turkishUpper(String.fromCharCode(part.trim().runes.first)))
+        .join()
+        .ifEmpty('?');
+  }
 }
 
 extension on String {

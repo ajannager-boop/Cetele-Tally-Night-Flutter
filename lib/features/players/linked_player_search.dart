@@ -200,7 +200,7 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
                   contentPadding: EdgeInsets.zero,
                   leading: ProfileAvatar(profile: profile),
                   title: Text('@${profile.username}'),
-                  subtitle: Text('${profile.displayLabel} · ${profile.code}'),
+                  subtitle: Text(profile.code),
                   onTap: () => _confirmAndLink(profile),
                 );
               },
@@ -299,15 +299,7 @@ class ProfileAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radius,
-      backgroundImage:
-          profile.photoUrl == null ? null : NetworkImage(profile.photoUrl!),
-      child: profile.photoUrl == null
-          ? Text(profile.displayLabel
-              .replaceFirst('@', '')
-              .characters
-              .first
-              .toUpperCase())
-          : null,
+      child: Text(profile.username.characters.first.toUpperCase()),
     );
   }
 }
@@ -324,7 +316,7 @@ class ProfileCardTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: ProfileAvatar(profile: profile, radius: 24),
       title: Text(profile.displayLabel),
-      subtitle: Text('@${profile.username} · ${profile.code}'),
+      subtitle: Text(profile.code),
     );
   }
 }

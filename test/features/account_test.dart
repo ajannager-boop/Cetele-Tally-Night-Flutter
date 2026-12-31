@@ -230,9 +230,10 @@ void main() {
     await tester.tap(find.text('Google ile giriş yap'));
     await tester.pumpAndSettle();
     expect(service.signInCalls, 1);
-    expect(find.text('Ercan'), findsOneWidget);
-    expect(find.text('ercan@example.com'), findsOneWidget);
-    expect(find.text('@ercan'), findsOneWidget);
+    // Gizlilik: isim-soyisim/e-posta görünmez, yalnız @nickname.
+    expect(find.text('Ercan'), findsNothing);
+    expect(find.text('ercan@example.com'), findsNothing);
+    expect(find.text('@ercan'), findsWidgets);
     await tester.scrollUntilVisible(find.text('Çıkış yap'), 200);
     expect(find.text('Çıkış yap'), findsOneWidget);
     expect(find.text('Hesabı sil'), findsOneWidget);

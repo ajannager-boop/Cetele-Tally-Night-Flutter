@@ -4279,12 +4279,6 @@ abstract class AppLocalizations {
   /// **'Signed out.'**
   String get accountSignedOut;
 
-  /// No description provided for @accountWelcome.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome, {name}'**
-  String accountWelcome(String name);
-
   /// No description provided for @kutSpecialGamesTitle.
   ///
   /// In en, this message translates to:

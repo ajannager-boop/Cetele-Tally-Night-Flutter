@@ -54,7 +54,7 @@ void main() {
       expect(rules, contains("optString(d, 'gameName', 80)"));
       expect(rules, contains("optString(d, 'ownerUsername', 20)"));
       expect(rules,
-          contains("optString(request.resource.data, 'displayName', 80)"));
+          isNot(contains('displayName')));
     });
     test('searchable=false profil kapalı, kod kartı açık', () {
       expect(rules, contains("resource.data.get('searchable', true) == true"));

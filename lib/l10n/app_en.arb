@@ -1223,14 +1223,6 @@
   "accountDeleteConfirm": "Permanently delete account",
   "accountDeleted": "Your account was deleted.",
   "accountSignedOut": "Signed out.",
-  "accountWelcome": "Welcome, {name}",
-  "@accountWelcome": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "kutSpecialGamesTitle": "Special Games",
   "accountWelcomeGuest": "Welcome",
   "accountErrorOffline": "You are offline; sign-in needs internet.",

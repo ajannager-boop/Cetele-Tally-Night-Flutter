@@ -109,7 +109,7 @@ void main() {
         displayName: 'Çok Uzun İsim ' * 10,
         photoUrl: 'https://example.com/${'x' * 2100}',
       ).toCardJson();
-      expect((card['displayName'] as String).runes.length, 80);
+      expect(card.containsKey('displayName'), isFalse);
       expect(card.containsKey('photoUrl'), isFalse);
     });
 
@@ -140,7 +140,7 @@ void main() {
         blockedName: 'Ad ' * 40,
         blockedUsername: 'u' * 30,
       ).toJson();
-      expect((block['blockedName'] as String).runes.length, 80);
+      expect(block.containsKey('blockedName'), isFalse);
       expect((block['blockedUsername'] as String).runes.length, 20);
     });
 

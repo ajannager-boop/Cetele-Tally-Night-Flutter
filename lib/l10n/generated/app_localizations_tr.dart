@@ -2346,11 +2346,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get accountSignedOut => 'Çıkış yapıldı.';
 
   @override
-  String accountWelcome(String name) {
-    return 'Hoş geldin, $name';
-  }
-
-  @override
   String get kutSpecialGamesTitle => 'Özel Oyunlar';
 
   @override

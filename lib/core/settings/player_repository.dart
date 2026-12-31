@@ -46,20 +46,15 @@ class PlayerRepository {
     if (linked != null) {
       await _dao.updatePlayer(linked.copyWith(
         archived: false,
+        firstName: profile.username,
+        lastName: '',
         linkedUsername: Value(profile.username),
         linkedCode: Value(profile.code),
       ));
       return linked.id;
     }
-    final parts = profile.displayLabel
-        .replaceFirst('@', '')
-        .split(' ')
-        .where((part) => part.isNotEmpty)
-        .toList();
-    if (parts.isEmpty) parts.add(profile.username);
-    final first = parts.first;
-    final last = parts.skip(1).join(' ');
-    final id = await addPlayer(first, last);
+    // Yerel kayıt da yalnız nickname taşır; isim-soyisim saklanmaz.
+    final id = await addPlayer(profile.username, '');
     final row = await _dao.getById(id);
     if (row != null) {
       try {
@@ -92,6 +87,8 @@ class PlayerRepository {
     if (linked != null) {
       await _dao.updatePlayer(linked.copyWith(
         archived: false,
+        firstName: profile.username,
+        lastName: '',
         linkedUsername: Value(profile.username),
         linkedCode: Value(profile.code),
       ));
@@ -111,6 +108,8 @@ class PlayerRepository {
       final row = matches.single;
       await _dao.updatePlayer(row.copyWith(
         archived: false,
+        firstName: profile.username,
+        lastName: '',
         linkedUid: Value(profile.uid),
         linkedUsername: Value(profile.username),
         linkedCode: Value(profile.code),
@@ -149,8 +148,12 @@ class PlayerRepository {
       }
       if (profile == null) continue;
       if (profile.username != row.linkedUsername ||
-          profile.code != row.linkedCode) {
+          profile.code != row.linkedCode ||
+          row.firstName != profile.username ||
+          row.lastName.isNotEmpty) {
         await _dao.updatePlayer(row.copyWith(
+          firstName: profile.username,
+          lastName: '',
           linkedUsername: Value(profile.username),
           linkedCode: Value(profile.code),
         ));

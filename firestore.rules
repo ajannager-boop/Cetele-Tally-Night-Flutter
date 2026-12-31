@@ -49,7 +49,7 @@ service cloud.firestore {
     }
 
     function profileFields() {
-      return ['displayName', 'photoUrl', 'username', 'code', 'searchable',
+      return ['username', 'code', 'searchable',
               'taggable', 'createdAt', 'updatedAt'];
     }
 
@@ -69,8 +69,6 @@ service cloud.firestore {
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasOnly(profileFields())
         && !('email' in request.resource.data)
-        && optString(request.resource.data, 'displayName', 80)
-        && optString(request.resource.data, 'photoUrl', 2048)
         && optString(request.resource.data, 'username', 20)
         && optString(request.resource.data, 'code', 16)
         && optBool(request.resource.data, 'searchable')
@@ -123,26 +121,20 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'username', 'code',
-                                                 'displayName', 'photoUrl',
                                                  'searchable', 'taggable'])
         && request.resource.data.username == username
         && username.matches('[a-z0-9_]{3,20}')
         && optString(request.resource.data, 'code', 16)
-        && optString(request.resource.data, 'displayName', 80)
-        && optString(request.resource.data, 'photoUrl', 2048)
         && optBool(request.resource.data, 'searchable')
         && optBool(request.resource.data, 'taggable');
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'username', 'code',
-                                                 'displayName', 'photoUrl',
                                                  'searchable', 'taggable'])
         && request.resource.data.username == username
         && username.matches('[a-z0-9_]{3,20}')
         && optString(request.resource.data, 'code', 16)
-        && optString(request.resource.data, 'displayName', 80)
-        && optString(request.resource.data, 'photoUrl', 2048)
         && optBool(request.resource.data, 'searchable')
         && optBool(request.resource.data, 'taggable');
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
@@ -154,12 +146,10 @@ service cloud.firestore {
     match /codes/{code} {
       function validCodeCard() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['uid', 'username', 'code', 'displayName',
-                                 'photoUrl', 'searchable', 'taggable'])
+        return d.keys().hasOnly(['uid', 'username', 'code',
+                                 'searchable', 'taggable'])
           && optString(d, 'username', 20)
           && optString(d, 'code', 16)
-          && optString(d, 'displayName', 80)
-          && optString(d, 'photoUrl', 2048)
           && optBool(d, 'searchable')
           && optBool(d, 'taggable');
       }
@@ -183,7 +173,7 @@ service cloud.firestore {
     // --- K2 paylaşım/etiketleme (§5, §6.1) ---
 
     function sharedFields() {
-      return ['ownerUid', 'ownerName', 'ownerPhotoUrl', 'ownerUsername',
+      return ['ownerUid', 'ownerName', 'ownerUsername',
               'gameType', 'gameName', 'status', 'participants',
               'participantUids', 'roundCount', 'createdAt', 'updatedAt',
               'finishedAt', 'deleted', 'finalScoreboard', 'deviceId',
@@ -197,8 +187,7 @@ service cloud.firestore {
       let d = request.resource.data;
       return d.keys().hasOnly(sharedFields())
         && d.ownerUid == request.auth.uid
-        && optString(d, 'ownerName', 80)
-        && optString(d, 'ownerPhotoUrl', 2048)
+        && (!('ownerName' in d) || d.ownerName == null || (d.ownerName is string && d.ownerName.matches('@[a-z0-9_]{3,20}')))
         && optString(d, 'ownerUsername', 20)
         && optString(d, 'gameName', 80)
         && d.gameType is string && d.gameType.size() <= 32
@@ -285,7 +274,7 @@ service cloud.firestore {
         // sahibi ayna sahibiyle aynı olmalı (sahte el sızamaz).
         // Üst belge silinmişse (yarım kalmış hesap silme) yetim eli
         // yalnız sahibi görebilir.
-        allow get, list: if signedIn()
+        allow get: if signedIn()
           && (exists(/databases/$(database)/documents/sharedSessions/$(id))
               ? (resource.data.ownerUid == parentDoc().ownerUid
                  && (parentDoc().ownerUid == request.auth.uid
@@ -293,6 +282,18 @@ service cloud.firestore {
                          && request.auth.uid in parentDoc().participantUids
                          && hasAcceptedTag(id, resource.data.ownerUid))))
               : resource.data.ownerUid == request.auth.uid);
+        // Liste ayrı: sorguda resource.data koşulu kanıtlanamadığı için
+        // get kuralı listede permission-denied veriyordu (hesap silme
+        // ve izleyici el listesi). El oluşturma kuralı ownerUid'i
+        // ayna sahibine kilitlediğinden üst belge koşulu yeterli;
+        // yetim eller sahibi where(ownerUid==uid) ile listeler.
+        allow list: if signedIn()
+          && (resource.data.ownerUid == request.auth.uid
+              || (exists(/databases/$(database)/documents/sharedSessions/$(id))
+                  && (parentDoc().ownerUid == request.auth.uid
+                      || (parentDoc().deleted == false
+                          && request.auth.uid in parentDoc().participantUids
+                          && hasAcceptedTag(id, parentDoc().ownerUid)))));
         // Yazma yalnız sahip. Ayna ile aynı batch'te ilk el yazılırken
         // üst belge henüz görünmez; var olan aynada sahip eşleşmesi şart.
         allow create, update: if signedIn() && validSharedRound()
@@ -314,16 +315,15 @@ service cloud.firestore {
         let targetPath = /databases/$(database)/documents/users/$(d.taggedUid);
         return d.keys().hasOnly(['sessionId', 'ownerUid', 'taggedUid',
                                  'gameType', 'gameName', 'ownerName',
-                                 'ownerPhotoUrl', 'ownerUsername', 'status',
+                                 'ownerUsername', 'status',
                                  'createdAt', 'updatedAt', 'schemaVersion'])
           && d.ownerUid == request.auth.uid
           && d.taggedUid is string && d.taggedUid != request.auth.uid
           && tagId == d.sessionId + '_' + d.taggedUid
           && d.sessionId is string && d.sessionId.size() <= 64
           && d.gameType is string && d.gameType.size() <= 32
-          && optString(d, 'ownerName', 80)
-          && optString(d, 'ownerPhotoUrl', 2048)
-          && optString(d, 'ownerUsername', 20)
+          && (!('ownerName' in d) || d.ownerName == null || (d.ownerName is string && d.ownerName.matches('@[a-z0-9_]{3,20}')))
+            && optString(d, 'ownerUsername', 20)
           && optString(d, 'gameName', 80)
           && exists(/databases/$(database)/documents/sharedSessions/$(d.sessionId))
           && get(/databases/$(database)/documents/sharedSessions/$(d.sessionId)).data.ownerUid == request.auth.uid
@@ -403,10 +403,8 @@ service cloud.firestore {
         && request.resource.data.blockedUid != request.auth.uid
         && blockId == request.auth.uid + '_' + request.resource.data.blockedUid
         && request.resource.data.keys().hasOnly(['blockerUid', 'blockedUid',
-                                                 'blockedName',
                                                  'blockedUsername',
                                                  'createdAt', 'schemaVersion'])
-        && optString(request.resource.data, 'blockedName', 80)
         && optString(request.resource.data, 'blockedUsername', 20)
         && optNumber(request.resource.data, 'createdAt')
         && optNumber(request.resource.data, 'schemaVersion');

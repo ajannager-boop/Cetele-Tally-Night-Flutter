@@ -638,13 +638,15 @@ void main() {
         taggedUid: 'friend',
         gameType: 'PISTI',
         ownerName: 'Sahip Kişi',
+        ownerUsername: 'sahip',
         status: TagStatus.pending,
         createdAt: DateTime(2026, 12, 28, 20).millisecondsSinceEpoch,
         updatedAt: 0,
       );
       gateway.tags[tag.id] = tag;
       await pump(tester, const TagsScreen());
-      expect(find.textContaining('Sahip Kişi'), findsWidgets);
+      expect(find.textContaining('@sahip'), findsWidgets);
+      expect(find.textContaining('Sahip Kişi'), findsNothing);
       expect(find.textContaining('Kabul edene kadar skorlar'), findsOneWidget);
       expect(find.byKey(ValueKey('tag-accept-${tag.id}')), findsOneWidget);
       await tester.tap(find.byKey(ValueKey('tag-accept-${tag.id}')));

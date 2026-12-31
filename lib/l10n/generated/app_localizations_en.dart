@@ -2355,11 +2355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSignedOut => 'Signed out.';
 
   @override
-  String accountWelcome(String name) {
-    return 'Welcome, $name';
-  }
-
-  @override
   String get kutSpecialGamesTitle => 'Special Games';
 
   @override

@@ -111,9 +111,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         if (!mounted || user == null) return;
         final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text((user.displayName ?? '').trim().isEmpty
-              ? l10n.accountWelcomeGuest
-              : l10n.accountWelcome(user.displayName!.trim())),
+          content: Text(l10n.accountWelcomeGuest),
         ));
       });
 
@@ -305,33 +303,10 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     BrandCard(
                       child: Row(
                         children: [
-                          CircleAvatar(
-                            radius: 28,
-                            backgroundImage: user.photoUrl == null
-                                ? null
-                                : NetworkImage(user.photoUrl!),
-                            child: user.photoUrl == null
-                                ? const Icon(Icons.person_rounded, size: 28)
-                                : null,
-                          ),
+                          _AccountAvatar(uid: user.uid),
                           const SizedBox(width: 14),
                           Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  user.displayName ?? l10n.accountSignedInAs,
-                                  style: theme.textTheme.titleMedium,
-                                ),
-                                if (user.email != null)
-                                  Text(
-                                    user.email!,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                              ],
-                            ),
+                            child: _AccountIdentity(uid: user.uid),
                           ),
                           Icon(Icons.verified_user_rounded,
                               color: theme.colorScheme.secondary),
@@ -965,12 +940,8 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundImage: profile.photoUrl == null
-                        ? null
-                        : NetworkImage(profile.photoUrl!),
-                    child: profile.photoUrl == null
-                        ? const Icon(Icons.person_rounded)
-                        : null,
+                    child:
+                        Text(profile.username.characters.first.toUpperCase()),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1096,13 +1067,9 @@ class _BlockedList extends ConsumerWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.block_rounded),
-            title: Text(block.blockedName ??
-                (block.blockedUsername != null
-                    ? '@${block.blockedUsername}'
-                    : block.blockedUid)),
-            subtitle: block.blockedUsername == null
-                ? null
-                : Text('@${block.blockedUsername}'),
+            title: Text(block.blockedUsername != null
+                ? '@${block.blockedUsername}'
+                : l10n.blockedTitle),
             trailing: TextButton(
               onPressed: () async {
                 await ref.read(sharingServiceProvider).setBlocked(
@@ -1118,6 +1085,38 @@ class _BlockedList extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Hesap kartı kimliği: yalnız @nickname; isim-soyisim/e-posta yok.
+class _AccountIdentity extends ConsumerWidget {
+  const _AccountIdentity({required this.uid});
+  final String uid;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final profile = ref.watch(userProfileProvider(uid)).value;
+    return Text(
+      profile == null ? l10n.accountSignedInAs : '@${profile.username}',
+      style: theme.textTheme.titleMedium,
+    );
+  }
+}
+
+class _AccountAvatar extends ConsumerWidget {
+  const _AccountAvatar({required this.uid});
+  final String uid;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(userProfileProvider(uid)).value;
+    return CircleAvatar(
+      radius: 28,
+      child: profile == null
+          ? const Icon(Icons.person_rounded, size: 28)
+          : Text(profile.username.characters.first.toUpperCase(),
+              style: const TextStyle(fontSize: 20)),
     );
   }
 }

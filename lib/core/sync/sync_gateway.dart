@@ -154,7 +154,8 @@ class FirestoreSyncGateway implements SyncGateway {
         .get()
         .timeout(const Duration(seconds: 30));
     for (final doc in shared.docs) {
-      await collect(doc.reference.collection('rounds'));
+      await collect(
+          doc.reference.collection('rounds').where('ownerUid', isEqualTo: uid));
       refs.add(doc.reference);
     }
     for (final field in ['ownerUid', 'taggedUid']) {

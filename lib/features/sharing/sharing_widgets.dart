@@ -170,7 +170,11 @@ class OwnerSharingCard extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${resolveDisplayName(snapshotName: player.fullName, snapshotUsername: player.linkedUsername, liveUsername: liveUsernameOf(ref, player.linkedUid))} · @${liveUsernameOf(ref, player.linkedUid) ?? player.linkedUsername ?? ''}',
+                        resolveParticipantLabel(
+                            snapshotName: player.fullName,
+                            snapshotUsername: player.linkedUsername,
+                            liveUsername:
+                                liveUsernameOf(ref, player.linkedUid)),
                         style: theme.textTheme.bodyMedium,
                       ),
                     ),

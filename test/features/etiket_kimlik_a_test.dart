@@ -267,7 +267,7 @@ void main() {
               snapshotName: 'eski_ad',
               snapshotUsername: 'eski_ad',
               liveUsername: 'yeni_ad'),
-          'yeni_ad');
+          '@yeni_ad');
       expect(
           resolveDisplayName(
               snapshotName: '@eski_ad',
@@ -279,13 +279,13 @@ void main() {
               snapshotName: 'Ercan Ilman',
               snapshotUsername: 'eski_ad',
               liveUsername: 'yeni_ad'),
-          'Ercan Ilman');
+          '@yeni_ad');
       expect(
           resolveOwnerLabel(
               ownerName: 'Ercan Ilman',
               ownerUsername: 'eski_ad',
               liveUsername: 'yeni_ad'),
-          'Ercan Ilman (@yeni_ad)');
+          '@yeni_ad');
       expect(
           resolveParticipantLabel(
               snapshotName: 'eski_ad',
@@ -297,7 +297,7 @@ void main() {
               snapshotName: 'Ercan',
               snapshotUsername: 'eski_ad',
               liveUsername: null),
-          'Ercan · @eski_ad');
+          '@eski_ad');
     });
 
     testWidgets('izleyici: sahip, katılımcı, final tablo ve el canlı ad',

@@ -166,8 +166,9 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                                         FontWeight
                                                                             .w500)),
                                                         if (player.isLinked)
-                                                          Text(
-                                                              '@${player.linkedUsername ?? ''} · ${player.linkedCode ?? ''}'),
+                                                          Text(player
+                                                                  .linkedCode ??
+                                                              ''),
                                                       ],
                                                     ),
                                                   ),

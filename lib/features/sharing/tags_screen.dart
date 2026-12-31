@@ -158,12 +158,13 @@ class _TagCardState extends ConsumerState<_TagCard> {
           Row(children: [
             CircleAvatar(
               radius: 22,
-              backgroundImage: tag.ownerPhotoUrl == null
-                  ? null
-                  : NetworkImage(tag.ownerPhotoUrl!),
-              child: tag.ownerPhotoUrl == null
-                  ? const Icon(Icons.person_rounded)
-                  : null,
+              child: Text(ownerLabel.replaceFirst('@', '').isEmpty
+                  ? '?'
+                  : ownerLabel
+                      .replaceFirst('@', '')
+                      .characters
+                      .first
+                      .toUpperCase()),
             ),
             const SizedBox(width: 12),
             Expanded(

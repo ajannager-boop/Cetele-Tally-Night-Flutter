@@ -157,8 +157,12 @@ class SyncEngine {
         updatedAt: p.createdAt,
         deviceId: deviceId,
         data: {
-          'firstName': p.firstName,
-          'lastName': p.lastName,
+          // Bağlı oyuncuda buluta yalnız nickname gider.
+          'firstName':
+              p.linkedUid != null && (p.linkedUsername?.isNotEmpty ?? false)
+                  ? p.linkedUsername
+                  : p.firstName,
+          'lastName': p.linkedUid != null ? '' : p.lastName,
           'colorIndex': p.colorIndex,
           'createdAt': p.createdAt,
           'archived': p.archived,
@@ -588,16 +592,18 @@ class SyncEngine {
         if (firstName.isEmpty) {
           throw const FormatException('oyuncu adı boş');
         }
+        final linkedUsername =
+            linkedUid == null ? null : _strOrNull(d['linkedUsername'], 20);
         final companion = PlayersCompanion(
-          firstName: Value(firstName),
-          lastName: Value(_str(d['lastName'], 80, fallback: '')),
+          firstName: Value(linkedUsername ?? firstName),
+          lastName: Value(
+              linkedUid == null ? _str(d['lastName'], 80, fallback: '') : ''),
           colorIndex: Value(_int(d['colorIndex'], 0, 63, fallback: 0)),
           createdAt: Value(
               _int(d['createdAt'], 0, 4102444800000, fallback: r.updatedAt)),
           archived: Value(_bool(d['archived'])),
           linkedUid: Value(linkedUid),
-          linkedUsername: Value(
-              linkedUid == null ? null : _strOrNull(d['linkedUsername'], 20)),
+          linkedUsername: Value(linkedUsername),
           linkedCode:
               Value(linkedUid == null ? null : _strOrNull(d['linkedCode'], 16)),
         );

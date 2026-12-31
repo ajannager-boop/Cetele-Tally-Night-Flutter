@@ -141,7 +141,6 @@ class GameTag {
         // permission-denied ile düşürmesin (12. tur).
         'gameName': clampText(gameName, 80),
         'ownerName': clampText(ownerName, 80),
-        'ownerPhotoUrl': clampPhotoUrl(ownerPhotoUrl),
         'ownerUsername': clampText(ownerUsername, 20),
         'status': status.wire,
         'createdAt': createdAt,
@@ -157,7 +156,6 @@ class GameTag {
         gameType: _str(json['gameType']) ?? '',
         gameName: _str(json['gameName']),
         ownerName: _str(json['ownerName']),
-        ownerPhotoUrl: _str(json['ownerPhotoUrl']),
         ownerUsername: _str(json['ownerUsername']),
         status: TagStatus.fromWire(json['status']),
         createdAt: _timestamp(json['createdAt']),
@@ -343,7 +341,6 @@ class SharedSessionView {
       id: id,
       ownerUid: _str(json['ownerUid']) ?? '',
       ownerName: _str(json['ownerName']),
-      ownerPhotoUrl: _str(json['ownerPhotoUrl']),
       ownerUsername: _str(json['ownerUsername']),
       gameType: _str(json['gameType']) ?? '',
       gameName: _str(json['gameName']),
@@ -422,7 +419,6 @@ class BlockRecord {
         'blockedUid': blockedUid,
         // Oyuncu tam adı yedekte 80+80 olabilir; kural blockedName
         // <= 80, blockedUsername <= 20 (12. tur).
-        'blockedName': clampText(blockedName, 80),
         'blockedUsername': clampText(blockedUsername, 20),
         'createdAt': createdAt,
         'schemaVersion': 1,
@@ -431,7 +427,6 @@ class BlockRecord {
   factory BlockRecord.fromJson(Map<String, Object?> json) => BlockRecord(
         blockerUid: _str(json['blockerUid']) ?? '',
         blockedUid: _str(json['blockedUid']) ?? '',
-        blockedName: _str(json['blockedName']),
         blockedUsername: _str(json['blockedUsername']),
         createdAt: _timestamp(json['createdAt']),
       );
