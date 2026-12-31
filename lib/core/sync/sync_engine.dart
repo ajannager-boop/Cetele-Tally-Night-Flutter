@@ -339,15 +339,29 @@ class SyncEngine {
     }
   }
 
+  /// Son flush'ta kalıcı ret/bozukluk yüzünden düşürülen kayıt sayısı.
+  int lastDroppedCount = 0;
+
   Future<int> flushOutbox(String uid) async {
     final allRows = await (_db.select(_db.syncOutbox)
           ..orderBy([(o) => OrderingTerm(expression: o.id)]))
         .get();
     // Yalnız bu hesabın kuyruğu gönderilir; sahipsiz (eski) kayıtlar
     // hiçbir hesap altında gitmez.
-    final rows = allRows.where((o) => o.ownerUid == uid).toList();
+    final rows = <SyncOutboxData>[];
+    final records = <SyncRecord>[];
+    for (final row in allRows.where((o) => o.ownerUid == uid)) {
+      try {
+        records.add(SyncRecord.decode(row.payloadJson));
+        rows.add(row);
+      } catch (_) {
+        // Bozuk tek kayıt kuyruğu kalıcı kilitlemesin: düşürülür.
+        await (_db.delete(_db.syncOutbox)..where((o) => o.id.equals(row.id)))
+            .go();
+        lastDroppedCount++;
+      }
+    }
     if (rows.isEmpty) return 0;
-    final records = rows.map((r) => SyncRecord.decode(r.payloadJson)).toList();
     try {
       await _gateway.push(uid, records);
     } catch (e) {
@@ -379,7 +393,9 @@ class SyncEngine {
               .go();
         } catch (singleError) {
           if ('$singleError'.contains('permission-denied')) {
-            // Kalıcı ret: kayıt düşürülür, kuyruk ilerler.
+            // Kalıcı ret: kayıt düşürülür ama sessiz kalmaz (syncNow
+            // durumu hataya çevirir), kuyruk ilerler.
+            lastDroppedCount++;
             await (_db.delete(_db.syncOutbox)
                   ..where((o) => o.id.equals(rows[i].id)))
                 .go();
@@ -927,7 +943,7 @@ class SyncEngine {
     final tombstones = [
       for (final r in remote)
         if (!r.deleted && !localIds.contains(r.syncId))
-          r.copyWith(updatedAt: now, deleted: true),
+          r.copyWith(updatedAt: now, deleted: true, data: const {}),
     ];
     await _gateway.push(uid, [
       for (final r in local) r.copyWith(updatedAt: now),
@@ -940,9 +956,14 @@ class SyncEngine {
   Future<({int pushed, int pulled})> syncNow(String uid) async {
     // Önce çek-uygula (uzak düzenleme yerel eski kopyayla ezilmez),
     // sonra yerel görüntüyü gönder.
+    lastDroppedCount = 0;
     final pulled = await pullAndApply(uid);
     await enqueue(await snapshotLocal(), ownerUid: uid);
     final pushed = await flushOutbox(uid);
+    if (lastDroppedCount > 0) {
+      throw StateError('permission-denied: $lastDroppedCount kayıt '
+          'gönderilemedi');
+    }
     return (pushed: pushed, pulled: pulled);
   }
 }

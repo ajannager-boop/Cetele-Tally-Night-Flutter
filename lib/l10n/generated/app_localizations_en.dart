@@ -2350,6 +2350,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get kutSpecialGamesTitle => 'Special Games';
+
+  @override
+  String get accountWelcomeGuest => 'Welcome';
+
+  @override
   String get accountErrorOffline => 'You are offline; sign-in needs internet.';
 
   @override

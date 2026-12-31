@@ -14,6 +14,28 @@ import 'sync_models.dart';
 
 const _deviceIdKey = 'sync_device_id';
 
+/// Yerel veri kümesinin sahibi hesap. Farklı hesap girişinde yerel
+/// kayıtlar sessizce yeni hesabın bulutuna yüklenmez; seçim sorulur.
+const localDataOwnerKey = 'sync_local_data_owner_uid';
+
+/// Hata metninden kısa, sabit kod çıkarır (ham exception sızmaz).
+String shortSyncErrorCode(Object e) {
+  final text = '$e';
+  final match = RegExp(r'\[([a-z-]+)/([a-z-]+)\]').firstMatch(text);
+  if (match != null) return match.group(2)!;
+  for (final code in [
+    'permission-denied',
+    'unavailable',
+    'deadline-exceeded',
+    'unauthenticated',
+    'network-request-failed',
+  ]) {
+    if (text.contains(code)) return code;
+  }
+  if (text.contains('TimeoutException')) return 'timeout';
+  return 'unknown';
+}
+
 /// Cihaz kimliği: ilk kullanımda üretilir, kalıcıdır (§3.3 deviceId).
 String deviceIdFor(SharedPreferences prefs) {
   final existing = prefs.getString(_deviceIdKey);
@@ -106,9 +128,14 @@ Future<void> _runSync(WidgetRef ref, String uid) async {
   final last = prefs.getInt(_lastKey(uid));
   notifier.set(SyncState(SyncStatus.syncing, lastSyncedAt: last));
   try {
-    if (prefs.getBool(_resolvedKey(uid)) != true) {
+    final localOwner = prefs.getString(localDataOwnerKey);
+    final foreignLocal = localOwner != null && localOwner != uid;
+    if (prefs.getBool(_resolvedKey(uid)) != true || foreignLocal) {
       final assessment = await engine.assessFirstSync(uid);
-      if (assessment.situation == FirstSyncSituation.bothFull) {
+      final localFull =
+          assessment.localPlayers > 0 || assessment.localSessions > 0;
+      if (assessment.situation == FirstSyncSituation.bothFull ||
+          (foreignLocal && localFull)) {
         notifier.set(SyncState(
           SyncStatus.needsChoice,
           pending: await engine.pendingCount(ownerUid: uid),
@@ -122,6 +149,7 @@ Future<void> _runSync(WidgetRef ref, String uid) async {
     }
     await engine.syncNow(uid);
     await prefs.setBool(_resolvedKey(uid), true);
+    await prefs.setString(localDataOwnerKey, uid);
     final now = DateTime.now().millisecondsSinceEpoch;
     await prefs.setInt(_lastKey(uid), now);
     notifier.set(SyncState(
@@ -134,7 +162,7 @@ Future<void> _runSync(WidgetRef ref, String uid) async {
     notifier.set(SyncState(
       SyncStatus.error,
       pending: await engine.pendingCount(ownerUid: uid),
-      errorCode: '$e',
+      errorCode: shortSyncErrorCode(e),
       lastSyncedAt: last,
     ));
   }
@@ -173,6 +201,7 @@ Future<void> _resolveFirstSync(
         await engine.replaceCloudWithLocal(uid);
     }
     await prefs.setBool(_resolvedKey(uid), true);
+    await prefs.setString(localDataOwnerKey, uid);
     final now = DateTime.now().millisecondsSinceEpoch;
     await prefs.setInt(_lastKey(uid), now);
     notifier.set(SyncState(
@@ -185,7 +214,7 @@ Future<void> _resolveFirstSync(
     notifier.set(SyncState(
       SyncStatus.error,
       pending: await engine.pendingCount(ownerUid: uid),
-      errorCode: '$e',
+      errorCode: shortSyncErrorCode(e),
       lastSyncedAt: last,
     ));
   }

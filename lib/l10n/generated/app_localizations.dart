@@ -4267,6 +4267,18 @@ abstract class AppLocalizations {
   /// **'Welcome, {name}'**
   String accountWelcome(String name);
 
+  /// No description provided for @kutSpecialGamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Special Games'**
+  String get kutSpecialGamesTitle;
+
+  /// No description provided for @accountWelcomeGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get accountWelcomeGuest;
+
   /// No description provided for @accountErrorOffline.
   ///
   /// In en, this message translates to:

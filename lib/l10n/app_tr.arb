@@ -1218,7 +1218,7 @@
   "accountDeleteTitle": "Hesabın silinsin mi?",
   "accountDeleteBody": "Önce Google ile yeniden doğrulama istenecek. Bulut verilerin ve hesabın kalıcı olarak silinir; bu cihazdaki yerel kayıtların silinmez.",
   "accountDeleteConfirm": "Hesabı kalıcı olarak sil",
-  "accountDeleted": "Hesabın silindi.",
+  "accountDeleted": "Hesabınız silindi.",
   "accountSignedOut": "Çıkış yapıldı.",
   "accountWelcome": "Hoş geldin, {name}",
   "@accountWelcome": {
@@ -1228,11 +1228,13 @@
       }
     }
   },
+  "kutSpecialGamesTitle": "Özel Oyunlar",
+  "accountWelcomeGuest": "Hoş geldiniz",
   "accountErrorOffline": "Çevrimdışısınız; giriş için internet gerekli.",
   "accountErrorCancelled": "Giriş iptal edildi.",
   "accountErrorPopup": "Giriş penceresi açılamadı; tarayıcı engelini kaldırıp tekrar deneyin.",
   "accountErrorNotConfigured": "Google girişi bu sürümde henüz yapılandırılmadı.",
-  "accountErrorRecentLogin": "Güvenlik için tekrar giriş yapman gerekiyor.",
+  "accountErrorRecentLogin": "Güvenlik için tekrar giriş yapmanız gerekiyor.",
   "accountErrorUnknown": "Bir şeyler ters gitti; tekrar deneyin.",
   "accountInstallTitle": "Ana ekrana / masaüstüne kur",
   "accountInstallBody": "Çetele'yi uygulama gibi açmak için cihazınıza kurabilirsiniz; hesap gerekmez.",

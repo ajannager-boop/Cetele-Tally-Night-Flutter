@@ -87,7 +87,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(
-                '${l10n.accountErrorUnknown} (${l10n.accountErrorCode('$e')})')),
+                '${l10n.accountErrorUnknown} (${l10n.accountErrorCode('unknown')})')),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -108,7 +108,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
         if (!mounted || user == null) return;
         final l10n = AppLocalizations.of(context)!;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(l10n.accountWelcome(user.displayName ?? '')),
+          content: Text((user.displayName ?? '').trim().isEmpty
+              ? l10n.accountWelcomeGuest
+              : l10n.accountWelcome(user.displayName!.trim())),
         ));
       });
 
@@ -285,7 +287,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                     ],
                     const SizedBox(height: 12),
                     OutlinedButton(
-                      onPressed: () => Navigator.maybePop(context),
+                      onPressed: () async {
+                        await ref
+                            .read(sharedPreferencesProvider)
+                            .setBool('account_intro_dismissed', true);
+                        if (context.mounted) Navigator.maybePop(context);
+                      },
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                       ),
@@ -686,7 +693,7 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
             _ => l10n.accountErrorUnknown,
           });
     } catch (e) {
-      if (mounted) setState(() => _error = '${l10n.accountErrorUnknown} ($e)');
+      if (mounted) setState(() => _error = l10n.accountErrorUnknown);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -816,7 +823,7 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                           if (dialogContext.mounted) {
                             setDialogState(() {
                               saving = false;
-                              error = '${l10n.accountErrorUnknown} ($e)';
+                              error = l10n.accountErrorUnknown;
                             });
                           }
                         }
@@ -1005,8 +1012,8 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                           ref.invalidate(userProfileProvider(widget.user.uid));
                         } catch (e) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(SnackBar(content: Text('$e')));
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text(l10n.accountErrorUnknown)));
                           }
                         } finally {
                           if (mounted) setState(() => _busy = false);
@@ -1030,8 +1037,8 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
                           ref.invalidate(userProfileProvider(widget.user.uid));
                         } catch (e) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(SnackBar(content: Text('$e')));
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text(l10n.accountErrorUnknown)));
                           }
                         } finally {
                           if (mounted) setState(() => _busy = false);

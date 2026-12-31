@@ -30,8 +30,8 @@ android {
 
     defaultConfig {
         applicationId = "com.nagerlabs.cetele"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 24
+        targetSdk = 37
         // Sürüm pubspec.yaml'daki version alanından gelir (1.0.2+N).
         versionCode = flutter.versionCode
         versionName = flutter.versionName

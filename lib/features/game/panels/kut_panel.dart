@@ -502,44 +502,56 @@ class _KutPanelState extends State<KutPanel> {
             final locked = isFinal && !available.contains(key) && !isPlayed;
             final enabled = available.contains(key);
             final selected = _taskKey == key;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: BrandCard(
-                padding: EdgeInsets.zero,
-                backgroundColor:
-                    selected ? theme.colorScheme.primaryContainer : null,
-                onTap: enabled
-                    ? () => setState(() {
-                          _taskKey = key;
-                          _error = null;
-                        })
-                    : null,
-                child: ListTile(
-                  leading: Icon(
-                    isPlayed
-                        ? Icons.check_circle_rounded
-                        : locked
-                            ? Icons.lock_rounded
-                            : selected
-                                ? Icons.radio_button_checked_rounded
-                                : Icons.radio_button_unchecked_rounded,
-                    color: enabled || isPlayed
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.onSurfaceVariant,
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (isFinal) ...[
+                  const SizedBox(height: 4),
+                  Text(l.kutSpecialGamesTitle,
+                      style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 8),
+                ],
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: BrandCard(
+                    padding: EdgeInsets.zero,
+                    backgroundColor:
+                        selected ? theme.colorScheme.primaryContainer : null,
+                    onTap: enabled
+                        ? () => setState(() {
+                              _taskKey = key;
+                              _error = null;
+                            })
+                        : null,
+                    child: ListTile(
+                      leading: Icon(
+                        isPlayed
+                            ? Icons.check_circle_rounded
+                            : locked
+                                ? Icons.lock_rounded
+                                : selected
+                                    ? Icons.radio_button_checked_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                        color: enabled || isPlayed
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.onSurfaceVariant,
+                      ),
+                      title: Text(kutTaskName(l, key),
+                          style: TextStyle(
+                              color: enabled
+                                  ? null
+                                  : theme.colorScheme.onSurfaceVariant)),
+                      subtitle: locked
+                          ? Text(l.kutLockedFinal)
+                          : isPlayed
+                              ? Text(l.kutFinalRound == kutTaskName(l, key)
+                                  ? ''
+                                  : '✓')
+                              : null,
+                    ),
                   ),
-                  title: Text(kutTaskName(l, key),
-                      style: TextStyle(
-                          color: enabled
-                              ? null
-                              : theme.colorScheme.onSurfaceVariant)),
-                  subtitle: locked
-                      ? Text(l.kutLockedFinal)
-                      : isPlayed
-                          ? Text(
-                              l.kutFinalRound == kutTaskName(l, key) ? '' : '✓')
-                          : null,
                 ),
-              ),
+              ],
             );
           }),
         if (_error != null) ...[

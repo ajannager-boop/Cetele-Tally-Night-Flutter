@@ -92,10 +92,12 @@ class SyncRecord {
   factory SyncRecord.decode(String source) =>
       SyncRecord.fromJson(Map<String, Object?>.from(jsonDecode(source) as Map));
 
-  SyncRecord copyWith({int? updatedAt, bool? deleted}) => SyncRecord(
+  SyncRecord copyWith(
+          {int? updatedAt, bool? deleted, Map<String, dynamic>? data}) =>
+      SyncRecord(
         syncId: syncId,
         entityType: entityType,
-        data: data,
+        data: data ?? this.data,
         updatedAt: updatedAt ?? this.updatedAt,
         deviceId: deviceId,
         deleted: deleted ?? this.deleted,

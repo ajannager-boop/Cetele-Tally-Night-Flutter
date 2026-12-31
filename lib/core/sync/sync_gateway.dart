@@ -81,7 +81,7 @@ class FirestoreSyncGateway implements SyncGateway {
       for (final record in chunk) {
         batch.set(_doc(uid, record), _payload(record));
       }
-      await batch.commit();
+      await batch.commit().timeout(const Duration(seconds: 30));
     }
   }
 
@@ -105,14 +105,20 @@ class FirestoreSyncGateway implements SyncGateway {
       'customGames',
       'customSeries'
     ]) {
-      final snap = await user.collection(collection).get();
+      final snap = await user
+          .collection(collection)
+          .get()
+          .timeout(const Duration(seconds: 30));
       if (collection == 'sessions') sessions = snap;
       for (final doc in snap.docs) {
         addDoc(doc.data());
       }
     }
     for (final session in sessions?.docs ?? const []) {
-      final rounds = await session.reference.collection('rounds').get();
+      final rounds = await session.reference
+          .collection('rounds')
+          .get()
+          .timeout(const Duration(seconds: 30));
       for (final doc in rounds.docs) {
         addDoc(doc.data());
       }
@@ -123,57 +129,48 @@ class FirestoreSyncGateway implements SyncGateway {
   @override
   Future<void> deleteUserTree(String uid) async {
     final user = _db.collection('users').doc(uid);
+    // Önce tüm referanslar toplanır, sonra 400'lük batch'lerle silinir:
+    // belge belge await büyük hesapta reauth tazeliğini aşıyordu.
+    final refs = <DocumentReference<Map<String, dynamic>>>[];
+    Future<void> collect(Query<Map<String, dynamic>> q) async {
+      final snap = await q.get().timeout(const Duration(seconds: 30));
+      refs.addAll(snap.docs.map((d) => d.reference));
+    }
+
     for (final collection in ['players', 'customGames', 'customSeries']) {
-      final snap = await user.collection(collection).get();
-      for (final doc in snap.docs) {
-        await doc.reference.delete();
-      }
+      await collect(user.collection(collection));
     }
-    final sessions = await user.collection('sessions').get();
+    final sessions = await user
+        .collection('sessions')
+        .get()
+        .timeout(const Duration(seconds: 30));
     for (final session in sessions.docs) {
-      final rounds = await session.reference.collection('rounds').get();
-      for (final round in rounds.docs) {
-        await round.reference.delete();
-      }
-      await session.reference.delete();
+      await collect(session.reference.collection('rounds'));
+      refs.add(session.reference);
     }
-    // Paylaşım üyelikleri (§2.2): sahip olunan aynalar elleriyle
-    // birlikte gerçekten silinir (kişisel veri kalmaz), etiketler ve
-    // kendi engelleri silinir.
     final shared = await _db
         .collection('sharedSessions')
         .where('ownerUid', isEqualTo: uid)
-        .get();
+        .get()
+        .timeout(const Duration(seconds: 30));
     for (final doc in shared.docs) {
-      final rounds = await doc.reference.collection('rounds').get();
-      for (final round in rounds.docs) {
-        await round.reference.delete();
-      }
-      await doc.reference.delete();
+      await collect(doc.reference.collection('rounds'));
+      refs.add(doc.reference);
     }
     for (final field in ['ownerUid', 'taggedUid']) {
-      final tags =
-          await _db.collection('tags').where(field, isEqualTo: uid).get();
-      for (final doc in tags.docs) {
-        await doc.reference.delete();
-      }
+      await collect(_db.collection('tags').where(field, isEqualTo: uid));
     }
-    for (final field in ['blockerUid']) {
-      final blocks =
-          await _db.collection('blocks').where(field, isEqualTo: uid).get();
-      for (final doc in blocks.docs) {
-        await doc.reference.delete();
-      }
-    }
-    // Profil kartı belgeleri (§4): uid'ye ait tüm kullanıcı adı/kod
-    // belgeleri silinir (orphan kalıntı aramada yaşamasın).
+    await collect(_db.collection('blocks').where('blockerUid', isEqualTo: uid));
     for (final collection in ['usernames', 'codes']) {
-      final snap =
-          await _db.collection(collection).where('uid', isEqualTo: uid).get();
-      for (final doc in snap.docs) {
-        await doc.reference.delete();
-      }
+      await collect(_db.collection(collection).where('uid', isEqualTo: uid));
     }
-    await user.delete();
+    refs.add(user);
+    for (var i = 0; i < refs.length; i += 400) {
+      final batch = _db.batch();
+      for (final ref in refs.skip(i).take(400)) {
+        batch.delete(ref);
+      }
+      await batch.commit().timeout(const Duration(seconds: 30));
+    }
   }
 }

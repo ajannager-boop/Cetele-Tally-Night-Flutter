@@ -2330,7 +2330,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get accountDeleteConfirm => 'Hesabı kalıcı olarak sil';
 
   @override
-  String get accountDeleted => 'Hesabın silindi.';
+  String get accountDeleted => 'Hesabınız silindi.';
 
   @override
   String get accountSignedOut => 'Çıkış yapıldı.';
@@ -2339,6 +2339,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String accountWelcome(String name) {
     return 'Hoş geldin, $name';
   }
+
+  @override
+  String get kutSpecialGamesTitle => 'Özel Oyunlar';
+
+  @override
+  String get accountWelcomeGuest => 'Hoş geldiniz';
 
   @override
   String get accountErrorOffline =>
@@ -2357,7 +2363,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get accountErrorRecentLogin =>
-      'Güvenlik için tekrar giriş yapman gerekiyor.';
+      'Güvenlik için tekrar giriş yapmanız gerekiyor.';
 
   @override
   String get accountErrorUnknown => 'Bir şeyler ters gitti; tekrar deneyin.';

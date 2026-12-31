@@ -41,6 +41,7 @@ service cloud.firestore {
                             'customSeries']
         && d.data is map
         && d.updatedAt is number && d.updatedAt >= 0
+        && d.updatedAt <= request.time.toMillis() + 300000
         && d.deviceId is string && d.deviceId.size() <= 64
         && d.deleted is bool
         && d.schemaVersion is number && d.schemaVersion >= 1
@@ -125,6 +126,7 @@ service cloud.firestore {
                                                  'displayName', 'photoUrl',
                                                  'searchable', 'taggable'])
         && request.resource.data.username == username
+        && username.matches('[a-z0-9_]{3,20}')
         && optString(request.resource.data, 'code', 16)
         && optString(request.resource.data, 'displayName', 80)
         && optString(request.resource.data, 'photoUrl', 2048)
@@ -137,6 +139,7 @@ service cloud.firestore {
                                                  'displayName', 'photoUrl',
                                                  'searchable', 'taggable'])
         && request.resource.data.username == username
+        && username.matches('[a-z0-9_]{3,20}')
         && optString(request.resource.data, 'code', 16)
         && optString(request.resource.data, 'displayName', 80)
         && optString(request.resource.data, 'photoUrl', 2048)
@@ -166,11 +169,13 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && code.matches('CT-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}')
+        && request.resource.data.code == code
         && validCodeCard();
       // Sahip kartı tazeler (ad değişimi vb.); uid değişemez.
       allow update: if signedIn()
         && resource.data.uid == request.auth.uid
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.code == code
         && validCodeCard();
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
@@ -201,6 +206,7 @@ service cloud.firestore {
         && d.roundCount is number && d.roundCount >= 0 && d.roundCount <= 10000
         && d.createdAt is number && d.createdAt >= 0
         && d.updatedAt is number && d.updatedAt >= 0
+        && d.updatedAt <= request.time.toMillis() + 300000
         && optNumber(d, 'finishedAt')
         && d.deleted is bool
         && d.schemaVersion is number && d.schemaVersion >= 1
@@ -316,6 +322,7 @@ service cloud.firestore {
           && d.status == 'pending'
           && d.createdAt is number && d.createdAt >= 0
           && d.updatedAt is number && d.updatedAt >= 0
+          && d.updatedAt <= request.time.toMillis() + 300000
           && d.schemaVersion is number && d.schemaVersion >= 1
           && d.schemaVersion <= 10
           // Engel: iki yönde de etiket yok (§5.3).
@@ -346,7 +353,8 @@ service cloud.firestore {
              .affectedKeys().hasOnly(['ownerUsername', 'updatedAt'])
         && optString(request.resource.data, 'ownerUsername', 20)
         && request.resource.data.updatedAt is number
-        && request.resource.data.updatedAt >= resource.data.updatedAt;
+        && request.resource.data.updatedAt >= resource.data.updatedAt
+        && request.resource.data.updatedAt <= request.time.toMillis() + 300000;
       allow update: if signedIn()
         && resource.data.taggedUid == request.auth.uid
         && request.resource.data.diff(resource.data)
@@ -359,7 +367,8 @@ service cloud.firestore {
             || (!exists(/databases/$(database)/documents/blocks/$(resource.data.ownerUid + '_' + request.auth.uid))
                 && !exists(/databases/$(database)/documents/blocks/$(request.auth.uid + '_' + resource.data.ownerUid))))
         && request.resource.data.updatedAt is number
-        && request.resource.data.updatedAt >= resource.data.updatedAt;
+        && request.resource.data.updatedAt >= resource.data.updatedAt
+        && request.resource.data.updatedAt <= request.time.toMillis() + 300000;
       allow delete: if signedIn()
         && (resource.data.ownerUid == request.auth.uid
             || resource.data.taggedUid == request.auth.uid);
@@ -368,13 +377,16 @@ service cloud.firestore {
     // Engelleme: engellenen etiketleyemez/etiketlenemez (§5.3).
     // Kimlik deterministik: {blockerUid}_{blockedUid}.
     match /blocks/{blockId} {
+      // Yoklama yalnız taraflardan biriyken: üçüncü kişi A'nın B'yi
+      // engelleyip engellemediğini öğrenemez (oracle kapalı).
       allow get: if signedIn()
+        && (blockId.split('_')[0] == request.auth.uid
+            || blockId.split('_')[1] == request.auth.uid)
         && (resource == null
             || resource.data.blockerUid == request.auth.uid
             || resource.data.blockedUid == request.auth.uid);
       allow list: if signedIn()
-        && (resource.data.blockerUid == request.auth.uid
-            || resource.data.blockedUid == request.auth.uid);
+        && resource.data.blockerUid == request.auth.uid;
       allow create, update: if signedIn()
         && request.resource.data.blockerUid == request.auth.uid
         && request.resource.data.blockedUid is string
@@ -386,7 +398,8 @@ service cloud.firestore {
                                                  'createdAt', 'schemaVersion'])
         && optString(request.resource.data, 'blockedName', 80)
         && optString(request.resource.data, 'blockedUsername', 20)
-        && optNumber(request.resource.data, 'createdAt');
+        && optNumber(request.resource.data, 'createdAt')
+        && optNumber(request.resource.data, 'schemaVersion');
       // Engeli yalnız engelleyen kaldırır.
       allow delete: if signedIn()
         && resource.data.blockerUid == request.auth.uid;

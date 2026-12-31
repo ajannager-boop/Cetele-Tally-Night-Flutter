@@ -1228,6 +1228,8 @@
       }
     }
   },
+  "kutSpecialGamesTitle": "Special Games",
+  "accountWelcomeGuest": "Welcome",
   "accountErrorOffline": "You are offline; sign-in needs internet.",
   "accountErrorCancelled": "Sign-in was cancelled.",
   "accountErrorPopup": "The sign-in window could not open; allow popups and try again.",

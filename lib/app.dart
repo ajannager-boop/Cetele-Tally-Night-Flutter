@@ -11,13 +11,40 @@ import 'features/home/home_screen.dart';
 import 'features/home/splash_screen.dart';
 import 'l10n/generated/app_localizations.dart';
 
-class CeteleApp extends ConsumerWidget {
+class CeteleApp extends ConsumerStatefulWidget {
   const CeteleApp({super.key, this.skipSplash = false});
 
   final bool skipSplash;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CeteleApp> createState() => _CeteleAppState();
+}
+
+class _CeteleAppState extends ConsumerState<CeteleApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Bağlantı dönüşü/öne gelme: bekleyen senkron kendiliğinden sürer.
+    if (state == AppLifecycleState.resumed) {
+      final uid = ref.read(accountUserProvider).value?.uid;
+      if (uid != null) runSync(ref, uid);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
 
     // Girişli kullanıcıda senkron arka planda bir kez çalışır (§3.1);
@@ -56,7 +83,7 @@ class CeteleApp extends ConsumerWidget {
         // şablon sırası yüzünden İngilizceye düşülmez.
         return const Locale('tr');
       },
-      home: skipSplash ? const HomeScreen() : const SplashScreen(),
+      home: widget.skipSplash ? const HomeScreen() : const SplashScreen(),
     );
   }
 }
