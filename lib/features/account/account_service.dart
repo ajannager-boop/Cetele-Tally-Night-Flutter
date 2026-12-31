@@ -112,6 +112,10 @@ class FirebaseAccountService implements AccountService {
   bool _googleInitialized = false;
   StreamSubscription<GoogleSignInAuthenticationEvent>? _webAuthSub;
 
+  /// GIS dinleyicisi uygulama ömrü boyunca tek; hata alıcısı her açılışta
+  /// tazelenir ki kapanmış ekranın ref'i kullanılmasın.
+  void Function(AccountException error)? _webOnError;
+
   AccountUser? _map(User? user) => user == null
       ? null
       : AccountUser(
@@ -203,7 +207,9 @@ class FirebaseAccountService implements AccountService {
   Future<void> startWebGoogleSignIn({
     required void Function(AccountException error) onError,
   }) async {
-    if (!kIsWeb || _webAuthSub != null) return;
+    if (!kIsWeb) return;
+    _webOnError = onError;
+    if (_webAuthSub != null) return;
     await _ensureGoogleInitialized();
     _webAuthSub = GoogleSignIn.instance.authenticationEvents.listen(
       (event) async {
@@ -214,17 +220,18 @@ class FirebaseAccountService implements AccountService {
             (credential) => _auth.signInWithCredential(credential),
           );
         } on AccountException catch (e) {
-          onError(e);
+          _webOnError?.call(e);
         } catch (e) {
-          onError(AccountException(AccountError.unknown, '$e'));
+          _webOnError?.call(AccountException(AccountError.unknown, '$e'));
         }
       },
       onError: (Object e) {
         if (e is GoogleSignInException) {
           if (e.code == GoogleSignInExceptionCode.canceled) return;
-          onError(AccountException(mapGoogleSignInError(e.code), e.code.name));
+          _webOnError?.call(
+              AccountException(mapGoogleSignInError(e.code), e.code.name));
         } else {
-          onError(AccountException(AccountError.unknown, '$e'));
+          _webOnError?.call(AccountException(AccountError.unknown, '$e'));
         }
       },
     );

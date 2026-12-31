@@ -45,7 +45,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
         round: round,
       ),
     );
-    if (saved == true) {
+    if (saved == true && mounted) {
       ref.invalidate(sessionSnapshotProvider(widget.sessionId));
       ref.invalidate(historyAuditLogsProvider(widget.sessionId));
       ref.invalidate(finishedSessionsProvider);

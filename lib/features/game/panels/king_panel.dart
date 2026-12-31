@@ -195,23 +195,23 @@ class _KingPanelState extends State<KingPanel> {
     if (section.kind == KingKind.counts && _hasMismatch) {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (_) => AlertDialog(
+        builder: (dialogContext) => AlertDialog(
           title: Text(widget.l.kingCountsMismatchTitle),
           content: Text(widget.l.kingCountsExpected(
               section.expectedTotal, _counts.values.fold(0, (a, b) => a + b))),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(widget.l.commonCancel),
             ),
             TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(widget.l.kingSaveAnyway),
             ),
           ],
         ),
       );
-      if (confirmed != true) return;
+      if (confirmed != true || !mounted) return;
     }
     widget.onSave(_computeScores(), _buildMeta());
   }

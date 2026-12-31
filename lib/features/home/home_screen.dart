@@ -571,7 +571,7 @@ class _ActiveGameCard extends ConsumerWidget {
                 await ref
                     .read(sessionRepositoryProvider)
                     .deleteSession(summary.session.id);
-                ref.invalidate(activeGamesProvider);
+                if (context.mounted) ref.invalidate(activeGamesProvider);
               }
             },
             icon: Icon(Icons.delete_rounded, color: theme.colorScheme.error)),

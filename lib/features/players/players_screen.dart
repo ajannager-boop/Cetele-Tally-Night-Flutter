@@ -277,7 +277,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                       onPressed: () => Navigator.pop(dialogContext, true),
                       child: Text(l10n.playerRemoveAction))
                 ]));
-    if (yes == true) {
+    if (yes == true && mounted) {
       await ref.read(playerRepositoryProvider).archive(player);
     }
   }
@@ -322,6 +322,7 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
       final duplicate = await repository.isDuplicate(first, last,
           excludeId: widget.player?.id);
       if (duplicate) {
+        if (!mounted) return;
         setState(() {
           _busy = false;
           _error = l10n.playerDuplicate;

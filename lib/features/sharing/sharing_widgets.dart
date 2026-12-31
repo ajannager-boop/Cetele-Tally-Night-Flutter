@@ -133,7 +133,9 @@ class OwnerSharingCard extends ConsumerWidget {
                           ? (user?.uid ?? session.sharedOwnerUid)
                           : session.sharedOwnerUid,
                     );
-                ref.invalidate(sessionSnapshotProvider(session.id));
+                if (context.mounted) {
+                  ref.invalidate(sessionSnapshotProvider(session.id));
+                }
                 if (!value && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(l10n.sharingWithdrawn)));
@@ -364,7 +366,7 @@ Future<void> confirmBlock(
       ],
     ),
   );
-  if (confirmed != true) return;
+  if (confirmed != true || !context.mounted) return;
   await ref.read(sharingServiceProvider).setBlocked(
         blockedUid: blockedUid,
         blocked: true,

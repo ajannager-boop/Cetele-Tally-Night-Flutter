@@ -346,6 +346,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     final first = TextEditingController();
     final last = TextEditingController();
     String? error;
+    var saving = false;
     final createdId = await showDialog<int>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -376,23 +377,45 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
+              onPressed: saving ? null : () => Navigator.pop(dialogContext),
               child: Text(l10n.commonCancel),
             ),
             FilledButton(
-              onPressed: () async {
-                if (first.text.trim().isEmpty) {
-                  setDialogState(() => error = l10n.requiredName);
-                  return;
-                }
-                final repo = ref.read(playerRepositoryProvider);
-                if (await repo.isDuplicate(first.text, last.text)) {
-                  setDialogState(() => error = l10n.duplicatePlayer);
-                  return;
-                }
-                final id = await repo.addPlayer(first.text, last.text);
-                if (dialogContext.mounted) Navigator.pop(dialogContext, id);
-              },
+              onPressed: saving
+                  ? null
+                  : () async {
+                      if (first.text.trim().isEmpty) {
+                        setDialogState(() => error = l10n.requiredName);
+                        return;
+                      }
+                      setDialogState(() {
+                        saving = true;
+                        error = null;
+                      });
+                      try {
+                        final repo = ref.read(playerRepositoryProvider);
+                        if (await repo.isDuplicate(first.text, last.text)) {
+                          if (dialogContext.mounted) {
+                            setDialogState(() {
+                              saving = false;
+                              error = l10n.duplicatePlayer;
+                            });
+                          }
+                          return;
+                        }
+                        final id = await repo.addPlayer(first.text, last.text);
+                        if (dialogContext.mounted) {
+                          Navigator.pop(dialogContext, id);
+                        }
+                      } catch (_) {
+                        if (dialogContext.mounted) {
+                          setDialogState(() {
+                            saving = false;
+                            error = l10n.loadingError;
+                          });
+                        }
+                      }
+                    },
               child: Text(l10n.commonAdd),
             ),
           ],
@@ -759,9 +782,9 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     await ref.read(customDefinitionRepositoryProvider).deleteSeries(series.id);
-    if (_selectedCustomSeriesId == series.id) {
+    if (mounted && _selectedCustomSeriesId == series.id) {
       setState(() {
         _selectedCustomSeriesId = null;
         _selectedSeries = '1';

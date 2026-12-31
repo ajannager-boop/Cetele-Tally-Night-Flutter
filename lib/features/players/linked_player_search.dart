@@ -96,7 +96,7 @@ class _LinkedPlayerSearchState extends ConsumerState<LinkedPlayerSearch> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l10n.playerAlreadyLinked)));
       final id = await repo.addLinkedPlayer(profile);
-      widget.onLinked(id);
+      if (mounted) widget.onLinked(id);
       return;
     }
     final confirmed = await showDialog<bool>(

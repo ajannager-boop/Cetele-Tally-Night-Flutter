@@ -137,6 +137,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!mounted) return;
       if (ok) {
         await resetSyncIdentityAfterImport(ref.read(sharedPreferencesProvider));
+        if (!mounted) return;
         ref.invalidate(finishedSessionsProvider);
         ref.invalidate(statisticsProvider);
         setState(() => _backupMessage = l10n.backupImportDone);

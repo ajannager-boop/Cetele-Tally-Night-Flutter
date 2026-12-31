@@ -57,9 +57,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           if (!ready) return;
         }
         await ref.read(accountServiceProvider).startWebGoogleSignIn(
-              onError: (e) =>
-                  ref.read(initialAccountErrorProvider.notifier).set(e),
-            );
+          onError: (e) {
+            if (mounted) {
+              ref.read(initialAccountErrorProvider.notifier).set(e);
+            }
+          },
+        );
       });
     }
   }

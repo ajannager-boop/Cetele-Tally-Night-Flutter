@@ -218,7 +218,7 @@ class SharedGameScreen extends ConsumerWidget {
                               ],
                             ),
                           );
-                          if (confirmed != true) return;
+                          if (confirmed != true || !context.mounted) return;
                           await ref
                               .read(sharingServiceProvider)
                               .respondToTag(tag, TagStatus.removed);
