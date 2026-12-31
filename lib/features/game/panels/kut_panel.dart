@@ -55,6 +55,7 @@ Future<KutRoundResultAction?> showKutRoundResult(
   required Map<int, int> penaltyByPlayerId,
   required Map<int, int> speakerBonusByPlayerId,
   required Map<int, int> totalsByPlayerId,
+  Future<void> Function(BuildContext context)? onShare,
 }) {
   return Navigator.of(context).push<KutRoundResultAction>(
     MaterialPageRoute(
@@ -67,6 +68,7 @@ Future<KutRoundResultAction?> showKutRoundResult(
         penaltyByPlayerId: penaltyByPlayerId,
         speakerBonusByPlayerId: speakerBonusByPlayerId,
         totalsByPlayerId: totalsByPlayerId,
+        onShare: onShare,
       ),
     ),
   );
@@ -82,7 +84,9 @@ class _KutRoundResultScreen extends StatelessWidget {
     required this.penaltyByPlayerId,
     required this.speakerBonusByPlayerId,
     required this.totalsByPlayerId,
+    this.onShare,
   });
+  final Future<void> Function(BuildContext context)? onShare;
   final List<PlayerRecord> players;
   final String taskKey;
   final int roundIndex;
@@ -196,7 +200,7 @@ class _KutRoundResultScreen extends StatelessWidget {
                     OutlinedButton(
                       onPressed: () => Navigator.pop(
                           context, KutRoundResultAction.finishNow),
-                      child: Text(l.kutFinishGame),
+                      child: Text(l.kutFinishNow),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton(
@@ -204,6 +208,14 @@ class _KutRoundResultScreen extends StatelessWidget {
                           context, KutRoundResultAction.editScores),
                       child: Text(l.kutEditScores),
                     ),
+                    if (onShare != null) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => onShare!(context),
+                        icon: const Icon(Icons.share_rounded),
+                        label: Text(l.shareScoreTitle),
+                      ),
+                    ],
                   ],
                 ),
               ),

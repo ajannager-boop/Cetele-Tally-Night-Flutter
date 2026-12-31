@@ -674,6 +674,157 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
     }
   }
 
+  Future<void> _changeUsername(UserProfile profile) async {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController(text: profile.username);
+    Timer? debounce;
+    bool? available;
+    bool checking = false;
+    String? error;
+    bool saving = false;
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          final name = normalizeUsername(controller.text);
+          final valid = isValidUsername(name);
+          final same = name == profile.username;
+          Future<void> check() async {
+            if (!valid || same) return;
+            setDialogState(() => checking = true);
+            try {
+              final result = await ref
+                  .read(profileServiceProvider)
+                  .isUsernameAvailable(name);
+              if (dialogContext.mounted) {
+                setDialogState(() {
+                  available = result;
+                  checking = false;
+                });
+              }
+            } catch (_) {
+              if (dialogContext.mounted) {
+                setDialogState(() => checking = false);
+              }
+            }
+          }
+
+          return AlertDialog(
+            title: Text(l10n.profileChangeUsername),
+            content: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(l10n.profileChangeUsernameBody),
+              const SizedBox(height: 14),
+              TextField(
+                key: const ValueKey('profile-change-username-input'),
+                controller: controller,
+                autocorrect: false,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: l10n.profileUsernameLabel,
+                  hintText: l10n.profileUsernameHint,
+                  prefixText: '@',
+                  helperText: same
+                      ? l10n.profileUsernameSame
+                      : checking
+                          ? l10n.profileChecking
+                          : !valid
+                              ? l10n.profileUsernameInvalid
+                              : available == true
+                                  ? l10n.profileUsernameAvailable
+                                  : available == false
+                                      ? l10n.profileUsernameTaken
+                                      : null,
+                  helperStyle: TextStyle(
+                    color: available == true && !same
+                        ? Colors.green
+                        : Theme.of(dialogContext).colorScheme.error,
+                  ),
+                ),
+                onChanged: (_) {
+                  debounce?.cancel();
+                  setDialogState(() {
+                    available = null;
+                    error = null;
+                  });
+                  debounce = Timer(const Duration(milliseconds: 400), check);
+                },
+              ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(error!,
+                      style: TextStyle(
+                          color: Theme.of(dialogContext).colorScheme.error)),
+                ),
+            ])),
+            actions: [
+              TextButton(
+                onPressed:
+                    saving ? null : () => Navigator.pop(dialogContext, false),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                key: const ValueKey('profile-change-username-save'),
+                onPressed: saving || !valid || same || available == false
+                    ? null
+                    : () async {
+                        setDialogState(() {
+                          saving = true;
+                          error = null;
+                        });
+                        try {
+                          await ref.read(profileServiceProvider).changeUsername(
+                              profile: profile, newUsername: name);
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext, true);
+                          }
+                        } on ProfileException catch (e) {
+                          if (dialogContext.mounted) {
+                            setDialogState(() {
+                              saving = false;
+                              error = switch (e.error) {
+                                ProfileError.usernameTaken =>
+                                  l10n.profileUsernameTaken,
+                                ProfileError.invalidUsername =>
+                                  l10n.profileUsernameInvalid,
+                                _ => l10n.accountErrorUnknown,
+                              };
+                            });
+                          }
+                        } catch (e) {
+                          if (dialogContext.mounted) {
+                            setDialogState(() {
+                              saving = false;
+                              error = '${l10n.accountErrorUnknown} ($e)';
+                            });
+                          }
+                        }
+                      },
+                child: saving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : Text(l10n.commonSave),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    debounce?.cancel();
+    // Diyalog çıkış animasyonu sürerken controller ağaçta olabilir.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+    });
+    if (changed == true && mounted) {
+      ref.invalidate(userProfileProvider(widget.user.uid));
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.profileChangeUsernameDone)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -796,6 +947,12 @@ class _ProfileCardState extends ConsumerState<_ProfileCard> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  TextButton.icon(
+                    key: const ValueKey('profile-change-username'),
+                    onPressed: _busy ? null : () => _changeUsername(profile),
+                    icon: const Icon(Icons.edit_rounded),
+                    label: Text(l10n.profileChangeUsername),
+                  ),
                   IconButton(
                     tooltip: l10n.profileCopyCode,
                     icon: const Icon(Icons.copy_rounded),

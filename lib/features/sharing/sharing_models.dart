@@ -166,11 +166,13 @@ class FinalScoreEntry {
     required this.total,
     required this.rank,
     this.username,
+    this.uid,
     this.winner = false,
   });
 
   final String name;
   final String? username;
+  final String? uid;
   final int total;
   final int rank;
   final bool winner;
@@ -178,6 +180,7 @@ class FinalScoreEntry {
   Map<String, Object?> toJson() => {
         'name': name,
         'username': username,
+        'uid': uid,
         'total': total,
         'rank': rank,
         'winner': winner,
@@ -187,6 +190,7 @@ class FinalScoreEntry {
       FinalScoreEntry(
         name: json['name'] as String? ?? '',
         username: json['username'] as String?,
+        uid: json['uid'] as String?,
         total: (json['total'] as num?)?.toInt() ?? 0,
         rank: (json['rank'] as num?)?.toInt() ?? 0,
         winner: json['winner'] as bool? ?? false,
@@ -208,6 +212,7 @@ List<FinalScoreEntry> buildFinalScoreboard(
     entries.add(FinalScoreEntry(
       name: participant.name,
       username: participant.username,
+      uid: participant.uid,
       total: participant.total,
       rank: rank,
       winner: winnerNames.contains(participant.name),

@@ -222,8 +222,7 @@ class FirebaseAccountService implements AccountService {
       onError: (Object e) {
         if (e is GoogleSignInException) {
           if (e.code == GoogleSignInExceptionCode.canceled) return;
-          onError(
-              AccountException(mapGoogleSignInError(e.code), e.code.name));
+          onError(AccountException(mapGoogleSignInError(e.code), e.code.name));
         } else {
           onError(AccountException(AccountError.unknown, '$e'));
         }

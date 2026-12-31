@@ -301,6 +301,15 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           penaltyByPlayerId: penaltyByPlayerId,
           speakerBonusByPlayerId: bonusByPlayerId,
           totalsByPlayerId: totals,
+          onShare: (shareContext) => showScoreShareDialog(
+            shareContext,
+            type: GameType.kut,
+            config: fresh.config,
+            players: players,
+            totals: totals,
+            fallbackText:
+                '${l10n.totals}: ${players.map((p) => '${p.fullName} ${totals[p.id] ?? 0}').join(', ')}',
+          ),
         );
         if (!mounted) return;
         switch (action) {
@@ -317,8 +326,11 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(l10n.genericHandSaved),
+      duration: const Duration(seconds: 4),
+      showCloseIcon: true,
       action: SnackBarAction(
-          label: l10n.commonUndo, onPressed: () => _undoLatest(roundIndex)),
+          label: l10n.genericUndoSavedHand,
+          onPressed: () => _undoLatest(roundIndex)),
     ));
   }
 
@@ -1294,10 +1306,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           ),
         if (hasPanel) _gamePanel(l, snap),
         _penaltyPanel(l, snap),
-        _actionRow(l, snap),
+        // Android: özel oyunda kaydet aksiyonlardan önce.
         if (!hasPanel)
           Padding(
-            padding: const EdgeInsets.only(top: 24),
+            padding: const EdgeInsets.only(bottom: 16),
             child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
@@ -1305,6 +1317,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                     icon: const Icon(Icons.check_rounded),
                     label: Text(l.genericSaveHand))),
           ),
+        _actionRow(l, snap),
       ],
     );
 

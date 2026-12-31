@@ -85,6 +85,10 @@ class _FakeProfileService implements ProfileService {
           required bool searchable}) async =>
       UserProfile(uid: user.uid, username: username, code: 'CT-7K4P2M');
   @override
+  Future<UserProfile> changeUsername(
+          {required UserProfile profile, required String newUsername}) async =>
+      profile.copyWith(username: newUsername);
+  @override
   Future<void> setSearchable(UserProfile profile, bool searchable) async {}
   @override
   Future<void> setTaggable(UserProfile profile, bool taggable) async {}
@@ -117,13 +121,13 @@ Future<Widget> _app(_FakeAccountService service) async {
 }
 
 void main() {
-  test('dil seçimi yoksa varsayılan Türkçe (sistem İngilizce olsa da)',
+  test('dil seçimi yoksa varsayılan sistem dili (Android paritesi)',
       () async {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
     final settings = SettingsRepository(preferences).read();
-    expect(settings.language, 'tr');
-    expect(settings.locale, const Locale('tr'));
+    expect(settings.language, 'system');
+    expect(settings.locale, isNull);
   });
 
   testWidgets('başlatma sürerken yapılandırma uyarısı gösterilmez',

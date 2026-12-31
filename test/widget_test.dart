@@ -50,7 +50,7 @@ void main() {
   });
 
   testWidgets('splash advances after three seconds', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, initialValues: {'language': 'tr'});
     final splashImage = tester.widget<Image>(find.byType(Image));
     expect(splashImage.fit, kIsWeb ? BoxFit.fill : BoxFit.cover);
 
@@ -61,7 +61,7 @@ void main() {
   });
 
   testWidgets('splash can be skipped with a tap', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, initialValues: {'language': 'tr'});
     expect(find.byType(Image), findsOneWidget);
 
     await tester.tap(find.byType(Image));

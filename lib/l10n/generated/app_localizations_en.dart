@@ -3615,4 +3615,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unblockDone => 'Block removed.';
+
+  @override
+  String get profileChangeUsername => 'Change username';
+
+  @override
+  String get profileChangeUsernameBody =>
+      'Your new name is also updated in games you own and tags. Your old name becomes available to others.';
+
+  @override
+  String get profileChangeUsernameDone => 'Your username was updated.';
+
+  @override
+  String get profileUsernameSame => 'This is already your username.';
 }

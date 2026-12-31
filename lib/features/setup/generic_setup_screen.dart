@@ -10,6 +10,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/game_name.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../account/account_service.dart';
+import '../account/profile_service.dart';
 import '../game/generic_game_screen.dart';
 import '../sharing/sharing_widgets.dart';
 import '../players/linked_player_search.dart';
@@ -36,6 +37,17 @@ class GenericSetupScreen extends ConsumerStatefulWidget {
 }
 
 class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (ref.read(accountUserProvider).value == null) return;
+      ref
+          .read(playerRepositoryProvider)
+          .refreshLinkedUsernames(ref.read(profileServiceProvider).loadProfile);
+    });
+  }
+
   var _step = 0;
   var _starting = false;
 
@@ -218,22 +230,15 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                 TextField(
                   key: const ValueKey('setup-add-first-name'),
                   controller: first,
-                  decoration: InputDecoration(labelText: l10n.fieldFirstName),
+                  onChanged: (_) => setDialogState(() => error = null),
+                  decoration: InputDecoration(
+                      labelText: l10n.fieldFirstName, errorText: error),
                 ),
                 TextField(
                   key: const ValueKey('setup-add-last-name'),
                   controller: last,
                   decoration: InputDecoration(labelText: l10n.fieldLastName),
                 ),
-                if (error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 16),
                 const Divider(),
                 LinkedPlayerSearch(
@@ -563,6 +568,16 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        ..._gameOptions(l10n),
+        if (!_isCustomDefinition && _pointSettings(l10n).isNotEmpty) ...[
+          const SizedBox(height: 16),
+          _PointsSettingsSection(
+            title: l10n.pointsSettingsTitle,
+            children: _pointSettings(l10n),
+          ),
+        ],
+        const SizedBox(height: 16),
         SharingSetupCard(
           selectedPlayers: [
             for (final id in _selected)
@@ -583,15 +598,6 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
             l10n.setupIncompatibleMode,
             key: const ValueKey('setup-incompatible-mode'),
             style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
-        ],
-        const SizedBox(height: 16),
-        ..._gameOptions(l10n),
-        if (!_isCustomDefinition && _pointSettings(l10n).isNotEmpty) ...[
-          const SizedBox(height: 16),
-          _PointsSettingsSection(
-            title: l10n.pointsSettingsTitle,
-            children: _pointSettings(l10n),
           ),
         ],
       ],

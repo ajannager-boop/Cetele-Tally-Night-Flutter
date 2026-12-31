@@ -6596,6 +6596,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Block removed.'**
   String get unblockDone;
+
+  /// No description provided for @profileChangeUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Change username'**
+  String get profileChangeUsername;
+
+  /// No description provided for @profileChangeUsernameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new name is also updated in games you own and tags. Your old name becomes available to others.'**
+  String get profileChangeUsernameBody;
+
+  /// No description provided for @profileChangeUsernameDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your username was updated.'**
+  String get profileChangeUsernameDone;
+
+  /// No description provided for @profileUsernameSame.
+  ///
+  /// In en, this message translates to:
+  /// **'This is already your username.'**
+  String get profileUsernameSame;
 }
 
 class _AppLocalizationsDelegate

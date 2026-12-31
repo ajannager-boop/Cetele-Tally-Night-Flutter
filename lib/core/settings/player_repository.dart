@@ -41,11 +41,14 @@ class PlayerRepository {
   /// mevcut oyuncunun id'si döner.
   Future<int> addLinkedPlayer(UserProfile profile) async {
     final existing = await _dao.getAllOnce();
-    final linked = existing.where((p) => p.linkedUid == profile.uid).firstOrNull;
+    final linked =
+        existing.where((p) => p.linkedUid == profile.uid).firstOrNull;
     if (linked != null) {
-      if (linked.archived) {
-        await _dao.updatePlayer(linked.copyWith(archived: false));
-      }
+      await _dao.updatePlayer(linked.copyWith(
+        archived: false,
+        linkedUsername: Value(profile.username),
+        linkedCode: Value(profile.code),
+      ));
       return linked.id;
     }
     final parts = profile.displayLabel.replaceFirst('@', '').split(' ');
@@ -61,6 +64,36 @@ class PlayerRepository {
       ));
     }
     return id;
+  }
+
+  /// Bağlı oyuncuların kullanıcı adını canlı profilden tazeler:
+  /// karşı taraf adını değiştirince bu cihazdaki kayıt da güncellenir
+  /// (başkasının kaydı uzaktan yazılamaz, kurallar engeller).
+  /// Değişen kayıt sayısı döner.
+  Future<int> refreshLinkedUsernames(
+      Future<UserProfile?> Function(String uid) loadProfile) async {
+    final all = await _dao.getAllOnce();
+    var changed = 0;
+    for (final row in all) {
+      final uid = row.linkedUid;
+      if (uid == null) continue;
+      UserProfile? profile;
+      try {
+        profile = await loadProfile(uid);
+      } catch (_) {
+        continue; // çevrimdışı: eski ad kalır, sonraki açılışta tazelenir
+      }
+      if (profile == null) continue;
+      if (profile.username != row.linkedUsername ||
+          profile.code != row.linkedCode) {
+        await _dao.updatePlayer(row.copyWith(
+          linkedUsername: Value(profile.username),
+          linkedCode: Value(profile.code),
+        ));
+        changed++;
+      }
+    }
+    return changed;
   }
 
   /// Hesap bağlantısını kaldırır (§4.2); geçmiş oyunlar kalır.

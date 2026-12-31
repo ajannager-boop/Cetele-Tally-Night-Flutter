@@ -222,7 +222,7 @@ void main() {
     await tapSave(tester);
     expect(find.text('Round Result'), findsOneWidget);
 
-    await tester.tap(find.text('Finish Game'));
+    await tester.tap(find.text('Finish now'));
     await settle(tester);
     expect(find.byType(AlertDialog), findsOneWidget);
     await tester.tap(find.descendant(
@@ -232,7 +232,7 @@ void main() {
     final snap = await h.snapshot();
     expect(snap.session.status, 'FINISHED');
     expect(find.byType(ResultScreen), findsOneWidget);
-    expect(find.text('This game ended early.'), findsOneWidget);
+    // Erken bitiş de final düzeni (Android KutFinishScreen).
     expect(find.text('Winner'), findsOneWidget);
   });
 
@@ -245,7 +245,8 @@ void main() {
     await tester.tap(find.text('New Game with Same Players'));
     await settle(tester);
     // Rövanş doğrudan oyun açmaz: ön-dolu kurulum akışı (madde 11).
-    for (var i = 0; i < 4; i++) {
+    // Rövanş kurulum seçeneklerinden başlar: 3 Continue + Start.
+    for (var i = 0; i < 3; i++) {
       await tester.tap(find.text('Continue'));
       await settle(tester, 1);
     }

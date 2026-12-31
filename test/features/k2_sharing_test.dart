@@ -151,6 +151,10 @@ class _FakeProfileService implements ProfileService {
           required bool searchable}) async =>
       (await loadProfile(user.uid))!;
   @override
+  Future<UserProfile> changeUsername(
+          {required UserProfile profile, required String newUsername}) async =>
+      profile.copyWith(username: newUsername);
+  @override
   Future<void> setSearchable(UserProfile profile, bool searchable) async {}
   @override
   Future<void> setTaggable(UserProfile profile, bool taggable) async {}

@@ -126,9 +126,6 @@ class HomeScreen extends ConsumerWidget {
                             'game-selection',
                             (_) => const GameSelectionScreen()),
                       ),
-                      const _AccountIntroCard(),
-                      const TagsEntryCard(),
-                      const JoinedGamesSection(),
                       activeGames.when(
                         loading: () => const Padding(
                             padding: EdgeInsets.all(18), child: BrandLoading()),
@@ -147,6 +144,9 @@ class HomeScreen extends ConsumerWidget {
                             ? const SizedBox.shrink()
                             : _ActiveGames(games: games),
                       ),
+                      const _AccountIntroCard(),
+                      const TagsEntryCard(),
+                      const JoinedGamesSection(),
                       const SizedBox(height: 14),
                       if (expanded)
                         Row(

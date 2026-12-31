@@ -8,12 +8,13 @@ import '../../core/db/providers.dart';
 import '../../core/model/game_type.dart';
 import '../../core/model/player.dart';
 import '../../core/theme/brand_background.dart';
-import '../../core/widgets/app_navigator.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../account/account_service.dart';
+import '../account/profile_service.dart';
 import '../game/generic_game_screen.dart';
 import '../sharing/sharing_widgets.dart';
+import '../players/linked_player_search.dart';
 import '../players/players_screen.dart';
 import 'kut_task_names.dart';
 import 'kut_engine.dart';
@@ -29,7 +30,12 @@ class KutSetupScreen extends ConsumerStatefulWidget {
     super.key,
     this.initialSeatOrder = const [],
     this.initialConfig = const {},
+    this.initialStep = 0,
   });
+
+  /// Rövanş Android'de doğrudan kurulum seçeneklerinden açılır;
+  /// geri ana ekrana döner (oyuncu seçimine değil).
+  final int initialStep;
 
   /// Rövanş: biten oyunun koltukları ve ayarlarıyla ön-dolu açılır;
   /// ilk konuşan koltuk sırasının başına döner.
@@ -41,7 +47,7 @@ class KutSetupScreen extends ConsumerStatefulWidget {
 }
 
 class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
-  var _step = 0;
+  late var _step = widget.initialStep;
   var _starting = false;
 
   /// Paylaşım/etiket varsayılan açık (§5.1).
@@ -66,6 +72,12 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (ref.read(accountUserProvider).value == null) return;
+      ref
+          .read(playerRepositoryProvider)
+          .refreshLinkedUsernames(ref.read(profileServiceProvider).loadProfile);
+    });
     _seatOrder.addAll(widget.initialSeatOrder);
     _firstSpeakerId = _seatOrder.firstOrNull;
     final init = widget.initialConfig;
@@ -176,56 +188,97 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     final l10n = AppLocalizations.of(context)!;
     final playersAsync = ref.watch(playersProvider);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: BrandAppBar(
-        title: switch (_step) {
-          0 => l10n.kutSelectPlayersTitle,
-          1 => l10n.kutSetupTitle,
-          2 => l10n.kutSeatOrderTitle,
-          3 => l10n.kutFirstSpeakerTitle,
-          _ => l10n.kutReadyTitle,
-        },
-        backTooltip: l10n.commonBack,
-        onBack: () {
-          if (_step > 0) {
-            setState(() => _step -= 1);
-          } else {
-            Navigator.of(context).maybePop();
-          }
-        },
-      ),
-      body: BrandBackground(
-        child: SafeArea(
-          top: false,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 840),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: switch (_step) {
-                      0 => _playersStep(l10n, playersAsync),
-                      1 => _optionsStep(l10n),
-                      2 => _seatStep(l10n),
-                      3 => _speakerStep(l10n),
-                      _ => _readyStep(l10n),
-                    },
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _primaryButton(l10n),
-                        child: Text(switch (_step) {
-                          4 => l10n.kutStartGame,
-                          _ => l10n.kutContinue,
-                        }),
+    return PopScope(
+      canPop: _step <= widget.initialStep,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _step > widget.initialStep) {
+          setState(() => _step -= 1);
+        }
+      },
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: BrandAppBar(
+          title: switch (_step) {
+            0 => l10n.kutSelectPlayersTitle,
+            1 => l10n.kutSetupTitle,
+            2 => l10n.kutSeatOrderTitle,
+            3 => l10n.kutFirstSpeakerTitle,
+            _ => l10n.kutReadyTitle,
+          },
+          backTooltip: l10n.commonBack,
+          onBack: () {
+            if (_step > widget.initialStep) {
+              setState(() => _step -= 1);
+            } else {
+              Navigator.of(context).maybePop();
+            }
+          },
+        ),
+        body: BrandBackground(
+          child: SafeArea(
+            top: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 840),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: switch (_step) {
+                        0 => _playersStep(l10n, playersAsync),
+                        1 => _optionsStep(l10n),
+                        2 => _seatStep(l10n),
+                        3 => _speakerStep(l10n),
+                        _ => _readyStep(l10n),
+                      },
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Bilgi/hata satırı altta sabit (Android bottomBar,
+                          // diğer oyunlarla aynı): seçim listesi zıplamaz.
+                          if (_step == 0) ...[
+                            if (_seatOrder.length >= 2 &&
+                                !KutEngine.isUsualPlayerCount(
+                                    _seatOrder.length))
+                              Text(
+                                l10n.kutPlayerCountWarning(_seatOrder.length),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(color: const Color(0xFFE8A33D)),
+                              ),
+                            Text(
+                              l10n.kutMinPlayers(_seatOrder.length),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color: _seatOrder.length >= 2
+                                        ? Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant
+                                        : Theme.of(context).colorScheme.error,
+                                  ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed: _primaryButton(l10n),
+                              child: Text(switch (_step) {
+                                4 => l10n.kutStartGame,
+                                _ => l10n.kutContinue,
+                              }),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -248,30 +301,6 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
   Widget _playersStep(
           AppLocalizations l10n, AsyncValue<List<PlayerRecord>> players) =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-          child: Text(l10n.kutSelectPlayersTitle,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold)),
-        ),
-        if (_seatOrder.isNotEmpty &&
-            !KutEngine.isUsualPlayerCount(_seatOrder.length))
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(l10n.kutPlayerCountWarning(_seatOrder.length),
-                style: const TextStyle(color: Color(0xFFE8A33D))),
-          ),
-        if (_seatOrder.length < 2)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(l10n.kutMinPlayers(_seatOrder.length),
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: Theme.of(context).colorScheme.error)),
-          ),
         Expanded(
           child: players.when(
             data: (items) {
@@ -284,8 +313,8 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                     const SizedBox(height: 12),
                   ],
                   OutlinedButton.icon(
-                    onPressed: () => AppNavigator.pushUnique<void>(
-                        context, 'players', (_) => const PlayersScreen()),
+                    key: const ValueKey('kut-setup-add-player'),
+                    onPressed: () => _addPlayerInline(l10n),
                     icon: const Icon(Icons.add_rounded),
                     label: Text(l10n.playersAdd),
                   ),
@@ -298,9 +327,80 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
         ),
       ]);
 
+  /// Android KutAddPlayerDialog paritesi: kurulumdan ayrılmadan ekle,
+  /// eklenen oyuncu otomatik seçilir. Bağlı oyuncu araması da burada.
+  Future<void> _addPlayerInline(AppLocalizations l10n) async {
+    final first = TextEditingController();
+    final last = TextEditingController();
+    String? error;
+    final createdId = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(l10n.playersAdd),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(
+                key: const ValueKey('kut-add-first-name'),
+                controller: first,
+                onChanged: (_) => setDialogState(() => error = null),
+                decoration: InputDecoration(
+                    labelText: l10n.fieldFirstName, errorText: error),
+              ),
+              TextField(
+                key: const ValueKey('kut-add-last-name'),
+                controller: last,
+                decoration: InputDecoration(labelText: l10n.fieldLastName),
+              ),
+              const SizedBox(height: 16),
+              const Divider(),
+              LinkedPlayerSearch(
+                onLinked: (id) {
+                  if (dialogContext.mounted) Navigator.pop(dialogContext, id);
+                },
+              ),
+            ]),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () async {
+                if (first.text.trim().isEmpty) {
+                  setDialogState(() => error = l10n.requiredName);
+                  return;
+                }
+                final repo = ref.read(playerRepositoryProvider);
+                if (await repo.isDuplicate(first.text, last.text)) {
+                  setDialogState(() => error = l10n.duplicatePlayer);
+                  return;
+                }
+                final id = await repo.addPlayer(first.text, last.text);
+                if (dialogContext.mounted) Navigator.pop(dialogContext, id);
+              },
+              child: Text(l10n.commonAdd),
+            ),
+          ],
+        ),
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        first.dispose();
+        last.dispose();
+      });
+    });
+    if (createdId == null || !mounted) return;
+    setState(() {
+      if (!_seatOrder.contains(createdId)) _seatOrder.add(createdId);
+      _firstSpeakerId ??= createdId;
+    });
+  }
+
   Widget _selectRow(PlayerRecord player) {
-    final order = _seatOrder.indexOf(player.id);
-    final checked = order >= 0;
+    final checked = _seatOrder.contains(player.id);
     final theme = Theme.of(context);
     return Material(
       color: checked
@@ -319,18 +419,6 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                 child: Text(player.fullName,
                     style: theme.textTheme.bodyLarge
                         ?.copyWith(fontWeight: FontWeight.w500))),
-            if (checked)
-              Container(
-                width: 26,
-                height: 26,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: theme.colorScheme.primary),
-                child: Text('${order + 1}',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                        color: theme.colorScheme.onPrimary,
-                        fontWeight: FontWeight.bold)),
-              ),
             Checkbox(
                 value: checked,
                 onChanged: (value) => _toggle(player, value ?? false)),
@@ -386,6 +474,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     required bool selected,
     required VoidCallback onTap,
     required Widget child,
+    bool trailingRadio = false,
   }) {
     final theme = Theme.of(context);
     return Padding(
@@ -397,13 +486,21 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
             : theme.colorScheme.surface,
         onTap: onTap,
         child: Row(children: [
-          Icon(
-              selected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              color: theme.colorScheme.primary),
-          const SizedBox(width: 8),
+          if (!trailingRadio) ...[
+            Icon(
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: theme.colorScheme.primary),
+            const SizedBox(width: 8),
+          ],
           Expanded(child: child),
+          if (trailingRadio)
+            Icon(
+                selected
+                    ? Icons.radio_button_checked_rounded
+                    : Icons.radio_button_unchecked_rounded,
+                color: theme.colorScheme.primary),
         ]),
       ),
     );
@@ -635,7 +732,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
               child: Text(l10n.commonCancel)),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text(l10n.deleteGame)),
+              child: Text(l10n.commonDelete)),
         ],
       ),
     );
@@ -675,9 +772,6 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(l10n.kutSeatOrderTitle,
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.bold)),
         Text(l10n.kutSeatOrderSub,
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -692,6 +786,18 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
           BrandCard(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Row(children: [
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.colorScheme.primaryContainer),
+                child: Text('${i + 1}',
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 10),
               PlayerAvatar(
                   label: byId[_seatOrder[i]]?.initials ?? '?',
                   colorIndex: byId[_seatOrder[i]]?.colorIndex ?? 0),
@@ -722,9 +828,6 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(l10n.kutFirstSpeakerTitle,
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.bold)),
         Text(l10n.kutFirstSpeakerSub,
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -732,6 +835,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
         for (final id in _seatOrder)
           _radioCard(
             selected: _firstSpeakerId == id,
+            trailingRadio: true,
             onTap: () => setState(() => _firstSpeakerId = id),
             child: Row(children: [
               PlayerAvatar(
@@ -761,9 +865,6 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(l10n.kutReadyTitle,
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
         BrandCard(
           child: Column(
@@ -803,6 +904,18 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(children: [
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.colorScheme.primaryContainer),
+                child: Text('${i + 1}',
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 10),
               PlayerAvatar(
                   label: byId[_seatOrder[i]]?.initials ?? '?',
                   colorIndex: byId[_seatOrder[i]]?.colorIndex ?? 0),

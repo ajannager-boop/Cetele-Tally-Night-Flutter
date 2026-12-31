@@ -224,8 +224,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
               BrandChip(
                 label: label,
                 selected: _category == value,
-                onSelected:
-                    sending ? null : () => setState(() => _category = value),
+                onSelected: () => setState(() => _category = value),
               ),
           ],
         ),
@@ -233,7 +232,6 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         TextField(
           restorationId: 'feedback-name',
           controller: _nameController,
-          enabled: !sending,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(labelText: l10n.feedbackNameHint),
         ),
@@ -241,7 +239,6 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         TextField(
           restorationId: 'feedback-message',
           controller: _messageController,
-          enabled: !sending,
           minLines: 5,
           maxLines: 8,
           decoration: InputDecoration(

@@ -77,12 +77,13 @@ class SettingsRepository {
   final SharedPreferences _preferences;
 
   AppSettings read() {
-    final language = _string('language', 'tr');
+    // Android paritesi: seçim yoksa sistem dili (desteklenmezse TR).
+    final language = _string('language', 'system');
     final theme = _string('theme', 'dark');
     final normalizedLanguage =
         (language == 'tr' || language == 'en' || language == 'system')
             ? language
-            : 'tr';
+            : 'system';
     final normalizedTheme =
         (theme == 'system' || theme == 'light' || theme == 'dark')
             ? theme

@@ -243,6 +243,12 @@ service cloud.firestore {
       allow create: if signedIn() && validTagCreate();
       // Durum geçişi yalnız etiketlenende ve yalnız status+updatedAt:
       // pending -> accepted/rejected, accepted -> removed.
+      // Sahip, kullanıcı adı değişince etiketteki görünen adını
+      // tazeleyebilir (yalnız ownerUsername+updatedAt).
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly(['ownerUsername', 'updatedAt']);
       allow update: if signedIn()
         && resource.data.taggedUid == request.auth.uid
         && request.resource.data.diff(resource.data)

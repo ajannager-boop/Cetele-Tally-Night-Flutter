@@ -10,6 +10,8 @@ import '../../core/theme/brand_background.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/app_navigator.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../account/account_service.dart';
+import '../account/profile_service.dart';
 import '../profile/player_profile_screen.dart';
 import '../sharing/sharing_widgets.dart';
 import 'linked_player_search.dart';
@@ -26,6 +28,18 @@ class PlayersScreen extends ConsumerStatefulWidget {
 class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   String _query = '';
   final _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Karşı taraf kullanıcı adını değiştirdiyse bağlı kayıt tazelenir.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (ref.read(accountUserProvider).value == null) return;
+      ref
+          .read(playerRepositoryProvider)
+          .refreshLinkedUsernames(ref.read(profileServiceProvider).loadProfile);
+    });
+  }
 
   @override
   void dispose() {
@@ -89,103 +103,137 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                               ),
                             ),
                             Expanded(
-                              child: items.isEmpty
-                                  ? EmptyState(
-                                      icon: allItems.isEmpty
-                                          ? Icons.person_rounded
-                                          : Icons.search_rounded,
-                                      message: allItems.isEmpty
-                                          ? l10n.playersEmptyTitle
-                                          : l10n.playersNoResultTitle,
-                                      subtitle: allItems.isEmpty
-                                          ? l10n.playersEmptySub
-                                          : l10n.playersNoResultSub)
-                                  : ListView.builder(
-                                      padding: const EdgeInsets.fromLTRB(
-                                          16, 0, 16, 80),
-                                      itemCount: items.length,
-                                      itemBuilder: (context, index) {
-                                        final player = items[index];
-                                        return Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 8),
-                                          child: BrandCard(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 14, vertical: 10),
-                                            onTap: () =>
-                                                AppNavigator.pushUnique<void>(
-                                                    context,
-                                                    'profile-${player.id}',
-                                                    (_) => PlayerProfileScreen(
-                                                        player: player)),
-                                            child: Row(children: [
-                                              PlayerAvatar(
-                                                  label: player.initials,
-                                                  colorIndex: player.colorIndex,
-                                                  radius: 26),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(player.fullName,
-                                                        style: Theme.of(context)
-                                                            .textTheme
-                                                            .bodyLarge
-                                                            ?.copyWith(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500)),
-                                                    if (player.isLinked)
-                                                      Text(
-                                                          '@${player.linkedUsername ?? ''} · ${player.linkedCode ?? ''}'),
-                                                  ],
-                                                ),
-                                              ),
-                                              IconButton(
-                                                tooltip: l10n.commonEdit,
-                                                icon: const Icon(
-                                                    Icons.edit_rounded),
-                                                onPressed: () =>
-                                                    showDialog<void>(
+                                child: items.isEmpty
+                                    ? EmptyState(
+                                        icon: allItems.isEmpty
+                                            ? Icons.person_rounded
+                                            : Icons.search_rounded,
+                                        message: allItems.isEmpty
+                                            ? l10n.playersEmptyTitle
+                                            : l10n.playersNoResultTitle,
+                                        subtitle: allItems.isEmpty
+                                            ? l10n.playersEmptySub
+                                            : l10n.playersNoResultSub)
+                                    : LayoutBuilder(
+                                        builder: (context, constraints) {
+                                          Widget playerCard(
+                                              PlayerRecord player) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                  bottom: 8),
+                                              child: BrandCard(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 14,
+                                                        vertical: 10),
+                                                onTap: () => AppNavigator
+                                                    .pushUnique<void>(
+                                                        context,
+                                                        'profile-${player.id}',
+                                                        (_) =>
+                                                            PlayerProfileScreen(
+                                                                player:
+                                                                    player)),
+                                                child: Row(children: [
+                                                  PlayerAvatar(
+                                                      label: player.initials,
+                                                      colorIndex:
+                                                          player.colorIndex,
+                                                      radius: 26),
+                                                  const SizedBox(width: 12),
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
+                                                      children: [
+                                                        Text(player.fullName,
+                                                            style: Theme.of(
+                                                                    context)
+                                                                .textTheme
+                                                                .bodyLarge
+                                                                ?.copyWith(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w500)),
+                                                        if (player.isLinked)
+                                                          Text(
+                                                              '@${player.linkedUsername ?? ''} · ${player.linkedCode ?? ''}'),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  IconButton(
+                                                    tooltip: l10n.commonEdit,
+                                                    icon: const Icon(
+                                                        Icons.edit_rounded),
+                                                    onPressed: () => showDialog<
+                                                            void>(
                                                         context: context,
                                                         builder: (_) =>
                                                             PlayerEditDialog(
                                                                 player:
                                                                     player)),
+                                                  ),
+                                                  if (player.isLinked)
+                                                    PopupMenuButton<String>(
+                                                      onSelected: (action) =>
+                                                          _linkedAction(
+                                                              player, action),
+                                                      itemBuilder: (_) => [
+                                                        PopupMenuItem(
+                                                            value: 'block',
+                                                            child: Text(l10n
+                                                                .blockAction)),
+                                                        PopupMenuItem(
+                                                            value: 'unlink',
+                                                            child: Text(l10n
+                                                                .playerUnlinkAction)),
+                                                      ],
+                                                    ),
+                                                  IconButton(
+                                                    tooltip:
+                                                        l10n.playerRemoveAction,
+                                                    icon: Icon(
+                                                        Icons.delete_rounded,
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .error),
+                                                    onPressed: () =>
+                                                        _confirmDelete(player),
+                                                  ),
+                                                ]),
                                               ),
-                                              if (player.isLinked)
-                                                PopupMenuButton<String>(
-                                                  onSelected: (action) =>
-                                                      _linkedAction(
-                                                          player, action),
-                                                  itemBuilder: (_) => [
-                                                    PopupMenuItem(
-                                                        value: 'block',
-                                                        child: Text(
-                                                            l10n.blockAction)),
-                                                    PopupMenuItem(
-                                                        value: 'unlink',
-                                                        child: Text(l10n
-                                                            .playerUnlinkAction)),
-                                                  ],
-                                                ),
-                                              IconButton(
-                                                tooltip:
-                                                    l10n.playerRemoveAction,
-                                                icon: Icon(Icons.delete_rounded,
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .error),
-                                                onPressed: () =>
-                                                    _confirmDelete(player),
-                                              ),
-                                            ]),
-                                          ),
-                                        );
-                                      }),
-                            ),
+                                            );
+                                          }
+
+                                          final twoColumns =
+                                              constraints.maxWidth >= 600;
+                                          if (!twoColumns) {
+                                            return ListView.builder(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
+                                                      16, 0, 16, 80),
+                                              itemCount: items.length,
+                                              itemBuilder: (context, index) =>
+                                                  playerCard(items[index]),
+                                            );
+                                          }
+                                          // Android: >=600dp iki sütun.
+                                          return GridView.builder(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                16, 0, 16, 80),
+                                            gridDelegate:
+                                                const SliverGridDelegateWithFixedCrossAxisCount(
+                                              crossAxisCount: 2,
+                                              crossAxisSpacing: 8,
+                                              mainAxisExtent: 84,
+                                            ),
+                                            itemCount: items.length,
+                                            itemBuilder: (context, index) =>
+                                                playerCard(items[index]),
+                                          );
+                                        },
+                                      )),
                           ]);
                         },
                       ))))),
@@ -304,18 +352,14 @@ class _PlayerEditDialogState extends ConsumerState<PlayerEditDialog> {
                   restorationId: 'player-first-name',
                   controller: _first,
                   textCapitalization: TextCapitalization.words,
-                  decoration: InputDecoration(labelText: l10n.fieldFirstName)),
+                  onChanged: (_) => setState(() => _error = null),
+                  decoration: InputDecoration(
+                      labelText: l10n.fieldFirstName, errorText: _error)),
               TextField(
                   restorationId: 'player-last-name',
                   controller: _last,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: l10n.fieldLastName)),
-              if (_error != null)
-                Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(_error!,
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.error))),
               if (widget.player == null) ...[
                 const SizedBox(height: 16),
                 const Divider(),

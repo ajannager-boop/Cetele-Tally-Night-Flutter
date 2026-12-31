@@ -331,6 +331,7 @@ class _CreateCustomGameScreenState
                     key: const ValueKey('custom-name'),
                     restorationId: 'custom-name',
                     controller: _name,
+                    onChanged: (_) => setState(() => _error = null),
                     decoration: InputDecoration(
                       labelText: l10n.customGameNameHint,
                       errorText: _error,
@@ -375,13 +376,7 @@ class _CreateCustomGameScreenState
                       ('free', l10n.customGameEndNone),
                     ],
                     _endMode,
-                    (value) => setState(() {
-                      _endMode = value;
-                      if (value == 'hands' &&
-                          (int.tryParse(_endValue.text) ?? 0) > 1000) {
-                        _endValue.text = '10';
-                      }
-                    }),
+                    (value) => setState(() => _endMode = value),
                     'custom-end-mode',
                   ),
                   if (_endMode != 'free') ...[

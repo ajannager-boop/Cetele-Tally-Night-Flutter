@@ -136,11 +136,11 @@ void main() {
     await tester.tap(find.text('Save Hand'));
     await settle(tester);
     expect(find.text('Hand saved'), findsOneWidget);
-    expect(find.widgetWithText(SnackBarAction, 'Undo'), findsOneWidget);
+    expect(find.widgetWithText(SnackBarAction, 'Undo Last Hand'), findsOneWidget);
     expect(find.text('Hand 2'), findsOneWidget);
 
     // Snackbar'daki Geri al → tur silinir, form geri yüklenir
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo Last Hand'));
     await settle(tester);
     expect(find.text('Hand 1'), findsOneWidget);
 

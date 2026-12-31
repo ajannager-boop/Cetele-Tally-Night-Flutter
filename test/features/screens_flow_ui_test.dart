@@ -147,7 +147,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNWidgets(2));
 
-    final saveButton = find.widgetWithText(FilledButton, 'Save');
+    final saveButton = find.widgetWithText(FilledButton, 'OK');
     // Geçersiz giriş → Kaydet kapalı
     await tester.enterText(find.byType(TextField).first, 'abc');
     await tester.pump();

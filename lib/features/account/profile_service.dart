@@ -28,6 +28,17 @@ class UserProfile {
   /// Etiketlenmeye izin (§5.3): kapatılırsa yeni etiket kuralla reddedilir.
   final bool taggable;
 
+  UserProfile copyWith({String? username, bool? searchable, bool? taggable}) =>
+      UserProfile(
+        uid: uid,
+        username: username ?? this.username,
+        code: code,
+        displayName: displayName,
+        photoUrl: photoUrl,
+        searchable: searchable ?? this.searchable,
+        taggable: taggable ?? this.taggable,
+      );
+
   String get displayLabel =>
       (displayName == null || displayName!.trim().isEmpty)
           ? '@$username'
@@ -118,6 +129,14 @@ abstract interface class ProfileService {
     required AccountUser user,
     required String username,
     required bool searchable,
+  });
+
+  /// Kullanıcı adını değiştirir: yeni ad benzersiz olmalı, eski ad
+  /// serbest kalır; sahip olduğu etiket/paylaşılan oyun kayıtlarındaki
+  /// görünen ad da güncellenir.
+  Future<UserProfile> changeUsername({
+    required UserProfile profile,
+    required String newUsername,
   });
   Future<void> setSearchable(UserProfile profile, bool searchable);
   Future<void> setTaggable(UserProfile profile, bool taggable);
@@ -216,6 +235,108 @@ class FirestoreProfileService implements ProfileService {
       }
     }
     throw const ProfileException(ProfileError.unknown, 'code-collision');
+  }
+
+  @override
+  Future<UserProfile> changeUsername({
+    required UserProfile profile,
+    required String newUsername,
+  }) async {
+    final normalized = normalizeUsername(newUsername);
+    if (!isValidUsername(normalized)) {
+      throw const ProfileException(ProfileError.invalidUsername);
+    }
+    if (normalized == profile.username) return profile;
+    if (!await isUsernameAvailable(normalized)) {
+      throw const ProfileException(ProfileError.usernameTaken);
+    }
+    final updated = profile.copyWith(username: normalized);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final batch = _db.batch();
+    batch.set(
+        _db.collection('usernames').doc(normalized), updated.toCardJson());
+    batch.delete(_db.collection('usernames').doc(profile.username));
+    batch.update(_db.collection('users').doc(profile.uid), {
+      'username': normalized,
+      'updatedAt': now,
+    });
+    try {
+      await batch.commit();
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied' &&
+          !await isUsernameAvailable(normalized)) {
+        throw const ProfileException(ProfileError.usernameTaken);
+      }
+      throw ProfileException(ProfileError.unknown, e.code);
+    }
+    try {
+      await _propagateUsername(profile, updated, now);
+    } catch (_) {
+      // Çekirdek değişim tamam; yayılım sonraki senkron/etiket
+      // tazelemesinde kendiliğinden iyileşir, kullanıcıya hata dönme.
+    }
+    return updated;
+  }
+
+  /// Sahip olunan etiket ve paylaşılan oyun aynalarındaki görünen
+  /// kullanıcı adını tazeler. Başkasının bağlı oyuncu kaydı kurallar
+  /// gereği buradan yazılamaz; o cihaz profili canlı okuyup tazeler
+  /// (PlayerRepository.refreshLinkedUsernames).
+  Future<void> _propagateUsername(
+      UserProfile oldProfile, UserProfile newProfile, int now) async {
+    final uid = newProfile.uid;
+    final writes = <void Function(WriteBatch)>[];
+    final tags =
+        await _db.collection('tags').where('ownerUid', isEqualTo: uid).get();
+    for (final doc in tags.docs) {
+      if (doc.data()['ownerUsername'] == newProfile.username) continue;
+      writes.add((b) => b.update(doc.reference, {
+            'ownerUsername': newProfile.username,
+            'updatedAt': now,
+          }));
+    }
+    final shared = await _db
+        .collection('sharedSessions')
+        .where('ownerUid', isEqualTo: uid)
+        .get();
+    for (final doc in shared.docs) {
+      final data = doc.data();
+      List<Map<String, dynamic>> remap(Object? raw, {required bool byUid}) {
+        if (raw is! List) return const [];
+        return [
+          for (final entry in raw)
+            if (entry is Map)
+              {
+                ...entry.cast<String, dynamic>(),
+                if (entry['uid'] == uid ||
+                    (entry['uid'] == null &&
+                        entry['username'] == oldProfile.username))
+                  'username': newProfile.username,
+              },
+        ];
+      }
+
+      final board = data['finalScoreboard'];
+      writes.add((b) => b.update(doc.reference, {
+            'ownerUsername': newProfile.username,
+            'participants': remap(data['participants'], byUid: true),
+            // finalScoreboard bir Map: {finishedAt, ranking:[...]}
+            if (board is Map)
+              'finalScoreboard': {
+                ...board.cast<String, dynamic>(),
+                'ranking': remap(board['ranking'], byUid: true),
+              },
+            'updatedAt': now,
+          }));
+    }
+    // Firestore batch üst sınırı 500; parçalar hâlinde yaz.
+    for (var i = 0; i < writes.length; i += 400) {
+      final batch = _db.batch();
+      for (final write in writes.skip(i).take(400)) {
+        write(batch);
+      }
+      await batch.commit();
+    }
   }
 
   @override

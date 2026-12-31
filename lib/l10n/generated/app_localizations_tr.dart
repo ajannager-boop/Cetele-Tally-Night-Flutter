@@ -3607,4 +3607,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get unblockDone => 'Engel kaldırıldı.';
+
+  @override
+  String get profileChangeUsername => 'Kullanıcı adını değiştir';
+
+  @override
+  String get profileChangeUsernameBody =>
+      'Yeni adın etiketlendiğin ve sahip olduğun oyunlarda da güncellenir. Eski adın başkası tarafından alınabilir.';
+
+  @override
+  String get profileChangeUsernameDone => 'Kullanıcı adın güncellendi.';
+
+  @override
+  String get profileUsernameSame => 'Bu zaten mevcut kullanıcı adın.';
 }

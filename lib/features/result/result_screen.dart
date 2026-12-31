@@ -95,6 +95,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   initialSeatOrder:
                       snap.playersSeatOrder.map((p) => p.id).toList(),
                   initialConfig: snap.config,
+                  initialStep: 1,
                 )),
         (route) => route.isFirst,
       );
@@ -167,10 +168,9 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final snap = snapshotAsync.value;
     final type =
         snap == null ? null : GameType.fromStorageKey(snap.session.gameType);
-    final isKutFinal = snap != null &&
-        type == GameType.kut &&
-        !widget.earlyFinish &&
-        _isFinished(snap, type!);
+    // Erken bitiş de Android KutFinishScreen düzeninde (Geri Al yok).
+    final isKutFinal =
+        snap != null && type == GameType.kut && _isFinished(snap, type!);
 
     return PopScope(
       canPop: false,

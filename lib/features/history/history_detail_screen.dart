@@ -110,10 +110,8 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     }
 
     final scored = snap.scoredRounds;
-    final shownRounds = snap.rounds
-        .where(
-            (r) => r.scoresByPlayerId.isNotEmpty || r.meta['kingMade'] == '1')
-        .toList();
+    // Android tüm turları listeler (ceza turları dahil).
+    final shownRounds = snap.rounds;
     final audits = auditAsync.value ?? const <AuditLog>[];
 
     return SingleChildScrollView(
@@ -352,10 +350,7 @@ class _RoundEditDialogState extends ConsumerState<_RoundEditDialog> {
     final result = <int, int>{};
     for (final player in widget.snapshot.playersSeatOrder) {
       final raw = _controllers[player.id]!.text.trim();
-      if (raw.isEmpty) {
-        result[player.id] = 0;
-        continue;
-      }
+      if (raw.isEmpty) return null;
       final parsed = int.tryParse(raw);
       if (parsed == null || parsed.abs() > 1000000) return null;
       result[player.id] = parsed;
@@ -436,7 +431,7 @@ class _RoundEditDialogState extends ConsumerState<_RoundEditDialog> {
         ),
         FilledButton(
           onPressed: valid && !_busy ? _save : null,
-          child: Text(l10n.commonSave),
+          child: Text(l10n.commonOk),
         ),
       ],
     );
