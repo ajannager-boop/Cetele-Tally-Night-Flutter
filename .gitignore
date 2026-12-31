@@ -49,3 +49,12 @@ app.*.map.json
 
 # Firebase CLI yerel önbelleği
 .firebase/
+
+# Gizli dosyalar (asla commit edilmez)
+.env
+.env.*
+!/.env.example
+**/*.jks
+**/*.keystore
+**/key.properties
+**/service-account*.json
