@@ -149,32 +149,38 @@ class HomeScreen extends ConsumerWidget {
                       const JoinedGamesSection(),
                       const SizedBox(height: 14),
                       if (expanded)
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (var i = 0; i < navCards.length; i++) ...[
-                              if (i > 0) const SizedBox(width: 14),
-                              Expanded(child: navCards[i]),
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < navCards.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 14),
+                                Expanded(child: navCards[i]),
+                              ],
                             ],
-                          ],
+                          ),
                         )
                       else ...[
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: navCards[0]),
-                            const SizedBox(width: 14),
-                            Expanded(child: navCards[1]),
-                          ],
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: navCards[0]),
+                              const SizedBox(width: 14),
+                              Expanded(child: navCards[1]),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 14),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: navCards[2]),
-                            const SizedBox(width: 14),
-                            Expanded(child: navCards[3]),
-                          ],
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: navCards[2]),
+                              const SizedBox(width: 14),
+                              Expanded(child: navCards[3]),
+                            ],
+                          ),
                         ),
                       ],
                       const SizedBox(height: 14),
@@ -410,7 +416,10 @@ class _HomeNavCard extends StatelessWidget {
             child: Icon(icon, color: BrandColors.cream, size: 26),
           ),
           const SizedBox(height: 10),
-          Text(title, style: theme.textTheme.titleMedium),
+          Text(title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium),
           const SizedBox(height: 2),
           Text(subtitle,
               maxLines: 2,
@@ -535,7 +544,10 @@ class _ActiveGameCard extends ConsumerWidget {
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: theme.textTheme.titleMedium),
+          Text(title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium),
           const SizedBox(height: 2),
           Text(names,
               maxLines: 1,
@@ -643,8 +655,10 @@ class GameSelectionScreen extends StatelessWidget {
                 color: BrandColors.gold, size: 24),
             const SizedBox(width: 12),
             Expanded(
-                child:
-                    Text(l10n.guideTitle, style: theme.textTheme.titleMedium)),
+                child: Text(l10n.guideTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium)),
             Icon(Icons.chevron_right_rounded,
                 color: theme.colorScheme.onSurfaceVariant),
           ]),
@@ -652,29 +666,43 @@ class GameSelectionScreen extends StatelessWidget {
 
     Widget gameCard(GameType type) {
       final accent = gameAccent(type);
+      // Izgarada kart daralır: rozet/aralık küçülür, başlık tek satırda
+      // sığacak kadar ölçeklenir ("Backgammon" Backgammo/n bölünmez).
+      final grid = columns > 1;
       return BrandCard(
         onTap: () => _open(context, type),
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(grid ? 14 : 16),
         borderColor: accent.$2.withValues(alpha: .35),
         child: Row(children: [
           GradientBadge(
             colors: accent,
-            size: 62,
-            child: GameGlyph(type: type, size: 40),
+            size: grid ? 52 : 62,
+            child: GameGlyph(type: type, size: grid ? 34 : 40),
           ),
-          const SizedBox(width: 16),
+          SizedBox(width: grid ? 12 : 16),
           Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(gameDisplayName(l10n, type),
-                  style: theme.textTheme.titleLarge),
-              const SizedBox(height: 2),
-              Text(gameSubtitle(l10n, type),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            ]),
+            child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(gameDisplayName(l10n, type),
+                        maxLines: 1,
+                        softWrap: false,
+                        style: theme.textTheme.titleLarge),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(gameSubtitle(l10n, type),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant)),
+                ]),
           ),
-          Icon(Icons.chevron_right_rounded, color: accent.$2),
+          Icon(Icons.chevron_right_rounded,
+              size: grid ? 20 : 24, color: accent.$2),
         ]),
       );
     }
@@ -716,18 +744,20 @@ class GameSelectionScreen extends StatelessWidget {
                   for (var i = 0; i < GameType.values.length; i += columns)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (var j = 0; j < columns; j++) ...[
-                            if (j > 0) const SizedBox(width: 12),
-                            Expanded(
-                              child: i + j < GameType.values.length
-                                  ? gameCard(GameType.values[i + j])
-                                  : const SizedBox.shrink(),
-                            ),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (var j = 0; j < columns; j++) ...[
+                              if (j > 0) const SizedBox(width: 12),
+                              Expanded(
+                                child: i + j < GameType.values.length
+                                    ? gameCard(GameType.values[i + j])
+                                    : const SizedBox.shrink(),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
               ],

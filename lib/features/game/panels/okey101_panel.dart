@@ -284,22 +284,19 @@ class _Okey101PanelState extends State<Okey101Panel> {
           ],
           if (!isFinisher && !isZeroPartner) ...[
             const SizedBox(height: 6),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final s in _statuses) ...[
-                    BrandChip(
-                      label: _statusLabel(s),
-                      kind: BrandChipKind.player,
-                      selected: status == s,
-                      onSelected: () =>
-                          setState(() => _statusByPlayerId[p.id] = s),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                ],
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final s in _statuses)
+                  BrandChip(
+                    label: _statusLabel(s),
+                    kind: BrandChipKind.player,
+                    selected: status == s,
+                    onSelected: () =>
+                        setState(() => _statusByPlayerId[p.id] = s),
+                  ),
+              ],
             ),
           ],
           if (showRemaining) ...[

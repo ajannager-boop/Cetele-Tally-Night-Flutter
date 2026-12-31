@@ -732,22 +732,19 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         ),
         if (quick.isNotEmpty) ...[
           const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final pen in quick) ...[
-                  BrandChip(
-                    label: '${pen.label} (${pen.points})',
-                    selected: false,
-                    kind: BrandChipKind.player,
-                    onSelected: () => setState(() =>
-                        c.text = '${(int.tryParse(c.text) ?? 0) + pen.points}'),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final pen in quick)
+                BrandChip(
+                  label: '${pen.label} (${pen.points})',
+                  selected: false,
+                  kind: BrandChipKind.player,
+                  onSelected: () => setState(() =>
+                      c.text = '${(int.tryParse(c.text) ?? 0) + pen.points}'),
+                ),
+            ],
           ),
         ],
       ],
@@ -888,22 +885,19 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final preset in presets) ...[
-                            BrandChip(
-                              label:
-                                  '${_presetLabel(l, preset)} (${preset.points})',
-                              selected: false,
-                              kind: BrandChipKind.penalty,
-                              onSelected: () => _addPenalty(player, preset),
-                            ),
-                            const SizedBox(width: 8),
-                          ],
-                        ],
-                      ),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final preset in presets)
+                          BrandChip(
+                            label:
+                                '${_presetLabel(l, preset)} (${preset.points})',
+                            selected: false,
+                            kind: BrandChipKind.penalty,
+                            onSelected: () => _addPenalty(player, preset),
+                          ),
+                      ],
                     ),
                   ),
                 ],
@@ -1006,10 +1000,9 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                     ?.copyWith(fontWeight: FontWeight.bold)),
             if (teams) ...[
               const SizedBox(height: 8),
-              Row(children: [
+              Wrap(spacing: 12, runSpacing: 4, children: [
                 Text('${l.teamLabel(1)}: ${teamTotals[0] ?? 0}',
                     style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(width: 12),
                 Text('${l.teamLabel(2)}: ${teamTotals[1] ?? 0}',
                     style: const TextStyle(fontWeight: FontWeight.bold)),
               ]),
@@ -1023,8 +1016,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                     radius: 16),
                 const SizedBox(width: 8),
                 Expanded(
-                    child:
-                        Text(player.fullName, overflow: TextOverflow.ellipsis)),
+                    child: Text(player.fullName,
+                        maxLines: 1, overflow: TextOverflow.ellipsis)),
                 Text('${displayed[player.id] ?? 0}',
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w600)),

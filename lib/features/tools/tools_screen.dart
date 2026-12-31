@@ -199,21 +199,26 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
               padding: const EdgeInsets.all(16),
               children: wide
                   ? [
+                      // İki bağımsız sütun (masonry): kısa kartın altında
+                      // büyük boşluk kalmaz, kartlar dengesiz durmaz.
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(child: dice),
+                          Expanded(
+                            child: Column(children: [
+                              dice,
+                              const SizedBox(height: 16),
+                              timer,
+                            ]),
+                          ),
                           const SizedBox(width: 16),
-                          Expanded(child: coin),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: timer),
-                          const SizedBox(width: 16),
-                          Expanded(child: names),
+                          Expanded(
+                            child: Column(children: [
+                              coin,
+                              const SizedBox(height: 16),
+                              names,
+                            ]),
+                          ),
                         ],
                       ),
                     ]
@@ -232,6 +237,32 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
       ),
     );
   }
+
+  /// Çipleri 48dp dokunma hedefini koruyarak dengeli satırlara böler:
+  /// sığarsa tek satır eşit genişlik, dar ekranda 3+3 / 3+2 gibi.
+  Widget _chipGrid(List<Widget> chips) => LayoutBuilder(
+        builder: (context, constraints) {
+          final maxCols = ((constraints.maxWidth + 8) / 56).floor();
+          final cols = maxCols.clamp(1, chips.length);
+          final rows = (chips.length / cols).ceil();
+          final perRow = (chips.length / rows).ceil();
+          return Column(children: [
+            for (var r = 0; r < rows; r++) ...[
+              if (r > 0) const SizedBox(height: 8),
+              Row(children: [
+                for (var c = 0; c < perRow; c++) ...[
+                  if (c > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: r * perRow + c < chips.length
+                        ? chips[r * perRow + c]
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ]),
+            ],
+          ]);
+        },
+      );
 
   Widget _card({
     required IconData icon,
@@ -252,8 +283,10 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
               ),
               const SizedBox(width: 12),
               Expanded(
-                child:
-                    Text(title, style: Theme.of(context).textTheme.titleLarge),
+                child: Text(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleLarge),
               ),
             ]),
             const SizedBox(height: 12),
@@ -270,7 +303,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
           Text(l10n.toolsDiceCount,
               style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 6),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          _chipGrid([
             for (var count = 1; count <= 6; count++)
               BrandChip(
                 label: '$count',
@@ -284,6 +317,7 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
           if (_dice.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(
+              alignment: WrapAlignment.center,
               spacing: 10,
               runSpacing: 10,
               children: [for (final value in _dice) _DiceFace(value: value)],
@@ -318,12 +352,20 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
                         ?.copyWith(color: const Color(0xFF2E1F00))),
               ),
               const SizedBox(width: 14),
-              Text(
-                _coinHeads.value! ? l10n.toolsCoinHeads : l10n.toolsCoinTails,
-                style: Theme.of(context)
-                    .textTheme
-                    .displaySmall
-                    ?.copyWith(color: Theme.of(context).colorScheme.primary),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _coinHeads.value!
+                        ? l10n.toolsCoinHeads
+                        : l10n.toolsCoinTails,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.primary),
+                  ),
+                ),
               ),
             ]),
             const SizedBox(height: 12),
@@ -339,9 +381,8 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
       accent: (const Color(0xFF0E5A6E), const Color(0xFF1B9AAA)),
       title: l10n.toolsTimerTitle,
       children: [
-        Text(l10n.toolsTimerTitle, style: theme.textTheme.titleSmall),
-        const SizedBox(height: 6),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        // Kart başlığı zaten "Sayaç": yinelenen iç etiket yok, süre çipleri dengeli ızgarada.
+        _chipGrid([
           for (final minutes in const [1, 5, 10, 15, 30])
             BrandChip(
               label: l10n.toolsTimerMinutesFormat(minutes),
@@ -350,14 +391,20 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
             ),
         ]),
         const SizedBox(height: 12),
-        Text(
-          _formatTime(_remainingSeconds.value),
-          style: theme.textTheme.displayMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: _remainingSeconds.value == 0
-                ? theme.colorScheme.error
-                : theme.colorScheme.primary,
-            fontFeatures: const [FontFeature.tabularFigures()],
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            _formatTime(_remainingSeconds.value),
+            maxLines: 1,
+            softWrap: false,
+            style: theme.textTheme.displayMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: _remainingSeconds.value == 0
+                  ? theme.colorScheme.error
+                  : theme.colorScheme.primary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
         const SizedBox(height: 12),

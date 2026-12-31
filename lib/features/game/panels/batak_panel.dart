@@ -213,21 +213,19 @@ class _BatakPanelState extends State<BatakPanel> {
                   .titleSmall
                   ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final b in BatakEngine.bidOptions(_mode)) ...[
-                  BrandChip(
-                    label: '$b',
-                    kind: BrandChipKind.player,
-                    selected: _bid == b,
-                    onSelected: () => setState(() => _bid = b),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
-            ),
+          // Tüm ihale seçenekleri görünür (yatay kaydırma gizlemez).
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final b in BatakEngine.bidOptions(_mode))
+                BrandChip(
+                  label: '$b',
+                  kind: BrandChipKind.player,
+                  selected: _bid == b,
+                  onSelected: () => setState(() => _bid = b),
+                ),
+            ],
           ),
           if (_isTeams && _bidderId != null) ...[
             const SizedBox(height: 12),

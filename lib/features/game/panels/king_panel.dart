@@ -280,26 +280,24 @@ class _KingPanelState extends State<KingPanel> {
                   .titleSmall
                   ?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final shown in shownSections) ...[
-                  BrandChip(
-                    label: shown.key == KingEngine.koz.key
-                        ? _sectionLabel(shown.key)
-                        : l.kingSectionPlayedFormat(_sectionLabel(shown.key),
-                            playCounts[shown.key] ?? 0),
-                    kind: BrandChipKind.player,
-                    selected: shown.key == section.key,
-                    onSelected: availableKeys.contains(shown.key)
-                        ? () => setState(() => _selectedSectionKey = shown.key)
-                        : null,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
-            ),
+          // Tüm bölümler görünür (yatay kaydırma gizlemez).
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final shown in shownSections)
+                BrandChip(
+                  label: shown.key == KingEngine.koz.key
+                      ? _sectionLabel(shown.key)
+                      : l.kingSectionPlayedFormat(
+                          _sectionLabel(shown.key), playCounts[shown.key] ?? 0),
+                  kind: BrandChipKind.player,
+                  selected: shown.key == section.key,
+                  onSelected: availableKeys.contains(shown.key)
+                      ? () => setState(() => _selectedSectionKey = shown.key)
+                      : null,
+                ),
+            ],
           ),
           const SizedBox(height: 12),
         ],

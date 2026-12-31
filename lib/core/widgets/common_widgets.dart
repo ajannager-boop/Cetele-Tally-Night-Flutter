@@ -366,14 +366,22 @@ class BrandChip extends StatelessWidget {
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 14),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: foreground,
-                            fontWeight:
-                                selected ? FontWeight.bold : FontWeight.normal,
-                          ),
+                    // Dar/eşit genişlikli çipte (zar sayısı, süre) etiket
+                    // bölünmez; sığacak kadar ölçeklenir.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: foreground,
+                              fontWeight: selected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                      ),
                     ),
                   ),
                 ),

@@ -184,10 +184,14 @@ class _PistiPanelState extends State<PistiPanel> {
   Widget _checkRow(String label, bool value, ValueChanged<bool> onChanged) {
     return InkWell(
       onTap: () => onChanged(!value),
-      child: Row(children: [
-        Checkbox(value: value, onChanged: (v) => onChanged(v ?? false)),
-        Expanded(child: Text(label)),
-      ]),
+      borderRadius: BorderRadius.circular(12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(children: [
+          Checkbox(value: value, onChanged: (v) => onChanged(v ?? false)),
+          Expanded(child: Text(label)),
+        ]),
+      ),
     );
   }
 
