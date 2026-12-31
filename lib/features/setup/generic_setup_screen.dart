@@ -379,64 +379,76 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                             )
                           : _optionsStep(l10n, startValid),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            _bottomInfo(l10n, selectedCount,
-                                startValid: startValid),
-                            key: _step == 1 && !startValid
-                                ? const ValueKey('setup-incompatible-mode')
-                                : null,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                    color: (_step == 0
-                                            ? stepOneValid
-                                            : startValid)
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant
-                                        : Theme.of(context).colorScheme.error),
-                          ),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              key: ValueKey(
-                                _step == 0 ? 'setup-next' : 'setup-start',
+                    // Kısa yükseklik + büyük yazıda alt bar taşmasın:
+                    // en fazla ekranın yarısı, gerekirse kayar.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                          maxHeight: MediaQuery.sizeOf(context).height * .5),
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                _bottomInfo(l10n, selectedCount,
+                                    startValid: startValid),
+                                key: _step == 1 && !startValid
+                                    ? const ValueKey('setup-incompatible-mode')
+                                    : null,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                        color: (_step == 0
+                                                ? stepOneValid
+                                                : startValid)
+                                            ? Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant
+                                            : Theme.of(context)
+                                                .colorScheme
+                                                .error),
                               ),
-                              onPressed: _step == 0
-                                  ? (stepOneValid
-                                      ? () => setState(() {
-                                            _config = GameDefinitions
-                                                .configForPlayerCount(
-                                              widget.type,
-                                              _config,
-                                              selectedCount,
-                                            );
-                                            _step = 1;
-                                          })
-                                      : null)
-                                  : (_starting || !startValid ? null : _start),
-                              child: _starting
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                          strokeWidth: 2),
-                                    )
-                                  : Text(
-                                      _step == 0
-                                          ? l10n.kutContinue
-                                          : l10n.genericStartGame,
-                                    ),
-                            ),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton(
+                                  key: ValueKey(
+                                    _step == 0 ? 'setup-next' : 'setup-start',
+                                  ),
+                                  onPressed: _step == 0
+                                      ? (stepOneValid
+                                          ? () => setState(() {
+                                                _config = GameDefinitions
+                                                    .configForPlayerCount(
+                                                  widget.type,
+                                                  _config,
+                                                  selectedCount,
+                                                );
+                                                _step = 1;
+                                              })
+                                          : null)
+                                      : (_starting || !startValid
+                                          ? null
+                                          : _start),
+                                  child: _starting
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2),
+                                        )
+                                      : Text(
+                                          _step == 0
+                                              ? l10n.kutContinue
+                                              : l10n.genericStartGame,
+                                        ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ],

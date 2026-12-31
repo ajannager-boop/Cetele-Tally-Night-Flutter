@@ -38,6 +38,11 @@ abstract final class AppTheme {
     ),
     chipTheme: _chipTheme,
     inputDecorationTheme: _inputDecorationTheme,
+    filledButtonTheme: _filledButtonTheme,
+    outlinedButtonTheme: _outlinedButtonTheme,
+    textButtonTheme: _textButtonTheme,
+    elevatedButtonTheme: _elevatedButtonTheme,
+    iconButtonTheme: _iconButtonTheme,
     textTheme: _darkTextTheme,
   );
 
@@ -57,7 +62,31 @@ abstract final class AppTheme {
     ),
     chipTheme: _chipTheme,
     inputDecorationTheme: _inputDecorationTheme,
+    filledButtonTheme: _filledButtonTheme,
+    outlinedButtonTheme: _outlinedButtonTheme,
+    textButtonTheme: _textButtonTheme,
+    elevatedButtonTheme: _elevatedButtonTheme,
+    iconButtonTheme: _iconButtonTheme,
     textTheme: _lightTextTheme,
+  );
+
+  /// Dokunma hedefleri en az 48dp (Android erişilebilirlik kılavuzu):
+  /// Material varsayılanı butonlarda 40dp yükseklik, ikon butonlarında
+  /// 40x40 veriyordu; görsel dil aynı, alan büyür.
+  static final _filledButtonTheme = FilledButtonThemeData(
+    style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+  );
+  static final _outlinedButtonTheme = OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+  );
+  static final _textButtonTheme = TextButtonThemeData(
+    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+  );
+  static final _elevatedButtonTheme = ElevatedButtonThemeData(
+    style: ElevatedButton.styleFrom(minimumSize: const Size(48, 48)),
+  );
+  static final _iconButtonTheme = IconButtonThemeData(
+    style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
   );
 
   /// Kalan Material çipleri (InputChip/ActionChip) de hap biçimli ve

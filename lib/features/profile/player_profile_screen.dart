@@ -143,13 +143,14 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
                                         const SizedBox(height: 12),
                                         BrandCard(
                                             padding: const EdgeInsets.all(12),
-                                            child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
+                                            // Uzun isimler yan yana taşıyordu:
+                                            // rakip adı üstte, skor altta.
+                                            child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                 children: [
-                                                  Expanded(
-                                                      child: Text(entry.$2)),
+                                                  Text(entry.$2),
+                                                  const SizedBox(height: 4),
                                                   Text(
                                                       l10n.profileH2hFormat(
                                                           widget

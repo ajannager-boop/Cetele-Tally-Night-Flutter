@@ -251,7 +251,10 @@ class _ToolsScreenState extends ConsumerState<ToolsScreen>
                 child: Icon(icon, color: BrandColors.cream, size: 24),
               ),
               const SizedBox(width: 12),
-              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              Expanded(
+                child:
+                    Text(title, style: Theme.of(context).textTheme.titleLarge),
+              ),
             ]),
             const SizedBox(height: 12),
             ...children,

@@ -91,33 +91,50 @@ class EmptyState extends StatelessWidget {
   /// Android EmptyState: 88 degrade rozet, 44 altın ikon, headlineSmall
   /// başlık, bodyMedium soluk alt metin, 32 padding, ortalı.
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              GradientBadge(
-                colors: const (BrandColors.deepGreen, BrandColors.green),
-                size: 88,
-                child: Icon(icon, size: 44, color: BrandColors.gold),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(message,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall),
-              ),
-              if (subtitle != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(subtitle!,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color:
-                              Theme.of(context).colorScheme.onSurfaceVariant)),
-                ),
-            ]),
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final content = Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  GradientBadge(
+                    colors: const (BrandColors.deepGreen, BrandColors.green),
+                    size: 88,
+                    child: Icon(icon, size: 44, color: BrandColors.gold),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Text(message,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineSmall),
+                  ),
+                  if (subtitle != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(subtitle!,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant)),
+                    ),
+                ]),
+          );
+          // Kısa yükseklik + büyük yazıda (yatay telefon, textScale 2)
+          // içerik taşmasın: ortalı ama gerekirse kaydırılabilir.
+          if (!constraints.hasBoundedHeight) return content;
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Center(child: content),
+            ),
+          );
+        },
       );
 }
 
@@ -227,21 +244,32 @@ class BrandLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final description = AppLocalizations.of(context)!.loadingContentDescription;
+    final content = Column(mainAxisSize: MainAxisSize.min, children: [
+      const CircularProgressIndicator(color: BrandColors.gold),
+      Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Text(description,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      ),
+    ]);
     return MergeSemantics(
       child: Semantics(
         label: description,
         liveRegion: true,
         child: ExcludeSemantics(
-          child: Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const CircularProgressIndicator(color: BrandColors.gold),
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(description,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
-              ),
-            ]),
+          // Kısa alanda (yatay + büyük yazı) yükleme sütunu taşmasın.
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (!constraints.hasBoundedHeight) return Center(child: content);
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Center(child: content),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -331,12 +359,16 @@ class BrandChip extends StatelessWidget {
               child: InkWell(
                 onTap: onSelected,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Padding(
+                  // Tek rakamlı çiplerde de 48dp dokunma genişliği.
+                  constraints:
+                      const BoxConstraints(minHeight: 48, minWidth: 48),
+                  child: Container(
+                    alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 14),
                     child: Text(
                       label,
+                      textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                             color: foreground,
                             fontWeight:

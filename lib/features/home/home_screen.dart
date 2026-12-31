@@ -260,8 +260,9 @@ class _HomeHeader extends StatelessWidget {
         ]),
       ),
       Container(
-        width: 48,
-        height: 48,
+        // Çerçeve 2px yer kaplar; butonun 48dp hedefi korunur.
+        width: 50,
+        height: 50,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: theme.colorScheme.surfaceContainer.withValues(alpha: .85),
@@ -332,13 +333,18 @@ class _NewGameHero extends StatelessWidget {
                             color: BrandColors.gold,
                             borderRadius: BorderRadius.circular(50),
                           ),
+                          // Dar ekran + büyük yazıda hap metni taşmasın.
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(Icons.play_arrow_rounded,
                                 size: 18, color: Color(0xFF2E1F00)),
                             const SizedBox(width: 6),
-                            Text(l10n.newGame,
-                                style: theme.textTheme.labelLarge
-                                    ?.copyWith(color: const Color(0xFF2E1F00))),
+                            Flexible(
+                              child: Text(l10n.newGame,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                      color: const Color(0xFF2E1F00))),
+                            ),
                           ]),
                         ),
                       ]),
@@ -760,42 +766,52 @@ class _AccountIntroCardState extends ConsumerState<_AccountIntroCard> {
       padding: const EdgeInsets.only(top: 14),
       child: BrandCard(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-        child: Row(children: [
-          const GradientBadge(
-            colors: (Color(0xFF6E520E), BrandColors.gold),
-            size: 44,
-            child:
-                Icon(Icons.cloud_rounded, color: BrandColors.cream, size: 24),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.accountHomeCardTitle,
-                    style: theme.textTheme.titleSmall),
-                Text(
-                  l10n.accountHomeCardBody,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        // Dar ekran + büyük yazıda eylem butonu satıra sığmıyordu
+        // (320dp textScale 2'de taşma): buton alt satırda sağda.
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              const GradientBadge(
+                colors: (Color(0xFF6E520E), BrandColors.gold),
+                size: 44,
+                child: Icon(Icons.cloud_rounded,
+                    color: BrandColors.cream, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.accountHomeCardTitle,
+                        style: theme.textTheme.titleSmall),
+                    Text(
+                      l10n.accountHomeCardBody,
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              IconButton(
+                tooltip: l10n.commonCancel,
+                icon: const Icon(Icons.close_rounded, size: 20),
+                onPressed: () async {
+                  await prefs.setBool('account_intro_dismissed', true);
+                  if (mounted) setState(() => _dismissed = true);
+                },
+              ),
+            ]),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => AppNavigator.pushUnique<void>(
+                    context, 'account', (_) => const AccountScreen()),
+                child: Text(l10n.accountHomeCardAction),
+              ),
             ),
-          ),
-          TextButton(
-            onPressed: () => AppNavigator.pushUnique<void>(
-                context, 'account', (_) => const AccountScreen()),
-            child: Text(l10n.accountHomeCardAction),
-          ),
-          IconButton(
-            tooltip: l10n.commonCancel,
-            icon: const Icon(Icons.close_rounded, size: 20),
-            onPressed: () async {
-              await prefs.setBool('account_intro_dismissed', true);
-              if (mounted) setState(() => _dismissed = true);
-            },
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }

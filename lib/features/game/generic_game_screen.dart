@@ -878,10 +878,14 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
             for (final player in snap.playersSeatOrder) ...[
               Row(
                 children: [
-                  Text(player.fullName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w500)),
+                  // Uzun isim + büyük yazı satırı taşırmasın: isim
+                  // esnek, ceza çipleri kalan alanda kayar.
+                  Flexible(
+                    child: Text(player.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w500)),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: SingleChildScrollView(

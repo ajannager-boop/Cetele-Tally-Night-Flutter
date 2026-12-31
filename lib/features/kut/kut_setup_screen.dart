@@ -232,50 +232,62 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                         _ => _readyStep(l10n),
                       },
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Bilgi/hata satırı altta sabit (Android bottomBar,
-                          // diğer oyunlarla aynı): seçim listesi zıplamaz.
-                          if (_step == 0) ...[
-                            if (_seatOrder.length >= 2 &&
-                                !KutEngine.isUsualPlayerCount(
-                                    _seatOrder.length))
-                              Text(
-                                l10n.kutPlayerCountWarning(_seatOrder.length),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.copyWith(color: const Color(0xFFE8A33D)),
-                              ),
-                            Text(
-                              l10n.kutMinPlayers(_seatOrder.length),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color: _seatOrder.length >= 2
-                                        ? Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant
-                                        : Theme.of(context).colorScheme.error,
+                    // Kısa yükseklik + büyük yazıda alt bar taşmasın:
+                    // en fazla ekranın yarısı, gerekirse kayar.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                          maxHeight: MediaQuery.sizeOf(context).height * .5),
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Bilgi/hata satırı altta sabit (Android bottomBar,
+                              // diğer oyunlarla aynı): seçim listesi zıplamaz.
+                              if (_step == 0) ...[
+                                if (_seatOrder.length >= 2 &&
+                                    !KutEngine.isUsualPlayerCount(
+                                        _seatOrder.length))
+                                  Text(
+                                    l10n.kutPlayerCountWarning(
+                                        _seatOrder.length),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                            color: const Color(0xFFE8A33D)),
                                   ),
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              onPressed: _primaryButton(l10n),
-                              child: Text(switch (_step) {
-                                4 => l10n.kutStartGame,
-                                _ => l10n.kutContinue,
-                              }),
-                            ),
+                                Text(
+                                  l10n.kutMinPlayers(_seatOrder.length),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium
+                                      ?.copyWith(
+                                        color: _seatOrder.length >= 2
+                                            ? Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant
+                                            : Theme.of(context)
+                                                .colorScheme
+                                                .error,
+                                      ),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton(
+                                  onPressed: _primaryButton(l10n),
+                                  child: Text(switch (_step) {
+                                    4 => l10n.kutStartGame,
+                                    _ => l10n.kutContinue,
+                                  }),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ],
@@ -1039,14 +1051,21 @@ class _KutCustomSeriesCreateScreenState
                         ),
                         const SizedBox(height: 18),
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(l10n.kutCustomSelectedTasks,
-                                style: theme.textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.bold)),
-                            Text(l10n.kutCustomSelectedCount(_tasks.length),
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant)),
+                            Expanded(
+                              child: Text(l10n.kutCustomSelectedTasks,
+                                  style: theme.textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold)),
+                            ),
+                            const SizedBox(width: 12),
+                            Flexible(
+                              child: Text(
+                                  l10n.kutCustomSelectedCount(_tasks.length),
+                                  textAlign: TextAlign.end,
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                      color:
+                                          theme.colorScheme.onSurfaceVariant)),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 10),
