@@ -213,7 +213,8 @@ void main() {
       expect(json.keys, isNot(contains('participants')));
       expect(json.keys, isNot(contains('scores')));
       expect(json.keys, isNot(contains('totals')));
-      expect(json['ownerName'], 'Sahip');
+      // Gerçek ad etikete yazılmaz (gizlilik kilidi); handle yoksa alan düşer.
+      expect(json.containsKey('ownerName'), isFalse);
       expect(tag.id, 's1_u2');
     });
 

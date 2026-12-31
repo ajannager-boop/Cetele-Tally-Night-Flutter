@@ -105,7 +105,11 @@ void main() {
 
   test('kural: sahip etiketteki ownerUsername alanını güncelleyebilir', () {
     final rules = File('firestore.rules').readAsStringSync();
-    expect(rules, contains("hasOnly(['ownerUsername', 'updatedAt'])"));
+    // Sahip kullanıcı adını tazelerken eski gerçek ad/fotoğrafı da
+    // temizleyebilir; fotoğraf yeniden yazılamaz.
+    expect(rules, contains("'ownerUsername', 'ownerName',"));
+    expect(rules, contains("'ownerPhotoUrl', 'updatedAt'"));
+    expect(rules, contains("!('ownerPhotoUrl' in request.resource.data)"));
     final source =
         File('lib/features/account/profile_service.dart').readAsStringSync();
     expect(source, contains('_propagateUsername'));

@@ -51,9 +51,15 @@ class FirestoreSyncGateway implements SyncGateway {
         SyncEntity.sharedSession ||
         SyncEntity.sharedRound ||
         SyncEntity.tag =>
-          // Null alan kural tip kilidine takılır; hiç yazılmaz.
-          Map<String, dynamic>.fromEntries(
-              r.data.entries.where((e) => e.value != null)),
+          // Kural şemasına birebir uydurulur: null/şema dışı (eski
+          // sürümden kuyrukta kalmış ownerPhotoUrl, gerçek ad
+          // ownerName) alanlar tek başına bütün aynayı — final
+          // aynası dahil — permission-denied ile düşürmesin.
+          sanitizeSharedPayload(
+            r.entityType,
+            r.data,
+            nowMs: DateTime.now().millisecondsSinceEpoch,
+          ),
         _ => r.toJson(),
       };
 

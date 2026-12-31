@@ -5,6 +5,7 @@
 /// yoktur, `sharedSessions` aynası kabulle açılır (kurallar denetler).
 library;
 
+import '../../core/sync/sync_models.dart' show validOwnerHandle;
 import '../../core/text_normalize.dart';
 
 /// Firestore'a null alan yazılmaz (kural tip kilidi); okurken bozuk
@@ -136,11 +137,12 @@ class GameTag {
         'ownerUid': ownerUid,
         'taggedUid': taggedUid,
         'gameType': gameType,
-        // Kural sınırları (gameName/ownerName <= 80, ownerUsername
-        // <= 20, fotoğraf <= 2048): uzun özel oyun/Google adı etiketi
-        // permission-denied ile düşürmesin (12. tur).
+        // Kural sınırları (gameName <= 80, ownerUsername <= 20):
+        // uzun özel oyun adı etiketi permission-denied ile
+        // düşürmesin (12. tur). ownerName yalnız @nickname olabilir
+        // (gizlilik kilidi); gerçek ad etiketi tümüyle reddettirir.
         'gameName': clampText(gameName, 80),
-        'ownerName': clampText(ownerName, 80),
+        'ownerName': validOwnerHandle(ownerName, ownerUsername),
         'ownerUsername': clampText(ownerUsername, 20),
         'status': status.wire,
         'createdAt': createdAt,

@@ -43,7 +43,17 @@ class _CeteleAppState extends ConsumerState<CeteleApp>
     // Bağlantı dönüşü/öne gelme: bekleyen senkron kendiliğinden sürer.
     if (state == AppLifecycleState.resumed) {
       final uid = ref.read(accountUserProvider).value?.uid;
-      if (uid != null) runSync(ref, uid);
+      if (uid != null) {
+        runSync(ref, uid).then((_) {
+          // Gönderimi doğrulanmamış aynalar (bitiş finali dahil)
+          // yeniden denenir; senkron hatasında bile daha önce
+          // paylaşılmış oyunun aynası iyileşir, needsChoice'da
+          // yerel veri yabancı hesaba yazılmaz.
+          if (ref.read(syncStateProvider).status != SyncStatus.needsChoice) {
+            ref.read(sharingServiceProvider).refreshAllSharing(onlyDirty: true);
+          }
+        });
+      }
     }
   }
 
@@ -65,9 +75,14 @@ class _CeteleAppState extends ConsumerState<CeteleApp>
       if (uid != null && previous?.value?.uid != uid) {
         runSync(ref, uid).then((_) {
           // Yalnız çözülmüş/başarılı senkron sonrası paylaşım tazelenir;
-          // needsChoice/hata durumunda yerel oyunlar paylaşılmaz.
-          if (ref.read(syncStateProvider).status == SyncStatus.synced) {
+          // needsChoice durumunda yerel oyunlar paylaşılmaz. Senkron
+          // hatasında bile daha önce paylaşılmış, gönderimi
+          // doğrulanmamış aynalar (final dahil) yeniden denenir.
+          final status = ref.read(syncStateProvider).status;
+          if (status == SyncStatus.synced) {
             ref.read(sharingServiceProvider).refreshAllSharing();
+          } else if (status != SyncStatus.needsChoice) {
+            ref.read(sharingServiceProvider).refreshAllSharing(onlyDirty: true);
           }
         });
       }

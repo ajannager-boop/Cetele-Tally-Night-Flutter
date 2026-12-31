@@ -300,7 +300,11 @@ class FirestoreProfileService implements ProfileService {
           doc.data()['ownerUsername'] != null) {
         continue;
       }
-      if (doc.data()['ownerUsername'] == newProfile.username) continue;
+      if (doc.data()['ownerUsername'] == newProfile.username &&
+          doc.data()['ownerName'] == '@${newProfile.username}' &&
+          !doc.data().containsKey('ownerPhotoUrl')) {
+        continue;
+      }
       // Kural updatedAt >= mevcut ister; etiket başka cihazın ileri
       // saatiyle yazıldıysa now geride kalıp batch'i düşürür (12. tur).
       final existing = doc.data()['updatedAt'];
@@ -308,6 +312,10 @@ class FirestoreProfileService implements ProfileService {
           existing is num && existing.toInt() > now ? existing.toInt() : now;
       writes.add((b) => b.update(doc.reference, {
             'ownerUsername': newProfile.username,
+            // Eski etiketteki gerçek ad/fotoğraf da temizlenir
+            // (gizlilik kilidi sonrası belge geçerli kalsın).
+            'ownerName': '@${newProfile.username}',
+            'ownerPhotoUrl': FieldValue.delete(),
             'updatedAt': stamp,
           }));
     }
@@ -352,6 +360,8 @@ class FirestoreProfileService implements ProfileService {
               (e['uid'] == uid ||
                   (e['uid'] == null && e['username'] == oldProfile.username)));
       if (data['ownerUsername'] == newProfile.username &&
+          data['ownerName'] == '@${newProfile.username}' &&
+          !data.containsKey('ownerPhotoUrl') &&
           !mentionsOld(participants) &&
           !mentionsOld(ranking)) {
         continue;
@@ -362,6 +372,11 @@ class FirestoreProfileService implements ProfileService {
           : now;
       writes.add((b) => b.update(doc.reference, {
             'ownerUsername': newProfile.username,
+            // Eski aynadaki gerçek ad/fotoğraf kalırsa update'in
+            // sonuç belgesi validSharedDoc kilidine takılır ve
+            // yayılım sessizce düşerdi.
+            'ownerName': '@${newProfile.username}',
+            'ownerPhotoUrl': FieldValue.delete(),
             if (participants is List)
               'participants': remap(participants, byUid: true),
             // finalScoreboard bir Map: {finishedAt, ranking:[...]}

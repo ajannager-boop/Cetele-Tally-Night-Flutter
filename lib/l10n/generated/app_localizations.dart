@@ -1577,6 +1577,12 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get commonOk;
 
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get commonRetry;
+
   /// No description provided for @playersTitle.
   ///
   /// In en, this message translates to:

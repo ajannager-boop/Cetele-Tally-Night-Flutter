@@ -346,6 +346,12 @@ class SyncEngine {
   /// Son flush'ta kalıcı ret/bozukluk yüzünden düşürülen kayıt sayısı.
   int lastDroppedCount = 0;
 
+  /// Düşürülen kayıtların kaçı paylaşım aynasıydı. Ayna düşerse
+  /// karşı taraf oyunu eski durumunda (örn. bitmiş oyun "aktif")
+  /// görmeye devam eder; paylaşım katmanı bunu başarı saymayıp
+  /// aynayı kirli işaretleyerek yeniden dener.
+  int lastDroppedMirrorCount = 0;
+
   Future<int> flushOutbox(String uid) async {
     final allRows = await (_db.select(_db.syncOutbox)
           ..orderBy([(o) => OrderingTerm(expression: o.id)]))
@@ -363,6 +369,9 @@ class SyncEngine {
         await (_db.delete(_db.syncOutbox)..where((o) => o.id.equals(row.id)))
             .go();
         lastDroppedCount++;
+        if (row.entityType == SyncEntity.sharedSession) {
+          lastDroppedMirrorCount++;
+        }
       }
     }
     if (rows.isEmpty) return 0;
@@ -398,8 +407,13 @@ class SyncEngine {
         } catch (singleError) {
           if ('$singleError'.contains('permission-denied')) {
             // Kalıcı ret: kayıt düşürülür ama sessiz kalmaz (syncNow
-            // durumu hataya çevirir), kuyruk ilerler.
+            // durumu hataya çevirir), kuyruk ilerler. Ayna düşerse
+            // paylaşım katmanı kirli işaretiyle yeniden dener; final
+            // aynası sessizce kaybolup oyun karşıda aktif kalmaz.
             lastDroppedCount++;
+            if (records[i].entityType == SyncEntity.sharedSession) {
+              lastDroppedMirrorCount++;
+            }
             await (_db.delete(_db.syncOutbox)
                   ..where((o) => o.id.equals(rows[i].id)))
                 .go();
@@ -963,6 +977,7 @@ class SyncEngine {
     // Önce çek-uygula (uzak düzenleme yerel eski kopyayla ezilmez),
     // sonra yerel görüntüyü gönder.
     lastDroppedCount = 0;
+    lastDroppedMirrorCount = 0;
     final pulled = await pullAndApply(uid);
     await enqueue(await snapshotLocal(), ownerUid: uid);
     final pushed = await flushOutbox(uid);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -197,6 +198,12 @@ class SharingService {
   int _nowMs() => _now().millisecondsSinceEpoch;
 
   String _mirrorSentKey(String syncId) => 'shared_mirror_sent_$syncId';
+
+  /// Ayna kuyruğa girdi ama gönderimi doğrulanmadı (çevrimdışı ya
+  /// da kural reddiyle düşürüldü). İşaret durdukça uygulama öne
+  /// gelince/girişte yalnız bu aynalar yeniden denenir; bitmiş
+  /// oyunun final aynası kaybolup karşıda "aktif" kalmaz.
+  String _mirrorDirtyKey(String syncId) => 'shared_mirror_dirty_$syncId';
   String _roundIdsKey(String syncId) => 'shared_round_ids_$syncId';
   String _summaryKey(String syncId) => 'shared_summary_$syncId';
 
@@ -260,9 +267,14 @@ class SharingService {
       // İşaret bu cihaza özgüdür; oyun başka cihazda paylaşıldıysa
       // işaret yoktur ama ayna canlıdır. Tombstone koşulsuz gönderilir
       // (ayna yoksa zararsız, idempotent).
-      await _enqueueTombstone(syncId, user.uid, snap: snap);
-      if (await _flush(user.uid)) {
+      var flushed = false;
+      for (var attempt = 0; attempt < 2 && !flushed; attempt++) {
+        await _enqueueTombstone(syncId, user.uid, snap: snap);
+        flushed = await _flush(user.uid);
+      }
+      if (flushed) {
         await _prefs.setBool(_mirrorSentKey(syncId), false);
+        await _prefs.setBool(_mirrorDirtyKey(syncId), false);
       }
       return;
     }
@@ -272,8 +284,18 @@ class SharingService {
           .write(GameSessionsCompanion(sharedOwnerUid: Value(user.uid)));
     }
 
-    final profile = await _profileService.loadProfile(user.uid);
-    final ownerName = profile?.displayLabel;
+    // Profil okunamazsa (çevrimdışı/kural) ayna yine de kuyruğa
+    // girer: ownerName/username olmadan da geçerli belgedir.
+    // Eskiden bu hata final aynasını hiç kuyruğa sokmadan
+    // yutuluyor, bitmiş oyun karşıda aktif kalıyordu.
+    UserProfile? profile;
+    try {
+      profile = await _profileService.loadProfile(user.uid);
+    } catch (e) {
+      debugPrint('Çetele paylaşım profili okunamadı: $e');
+    }
+    final ownerName =
+        validOwnerHandle(profile?.displayLabel, profile?.username);
     final records = <SyncRecord>[];
     records.add(SyncRecord(
       syncId: syncId,
@@ -323,11 +345,19 @@ class SharingService {
       ));
     }
 
-    await _engine.enqueue(records, ownerUid: user.uid);
-    final flushed = await _flush(user.uid);
+    // Kirli işareti gönderim doğrulanana dek durur: ayna kural
+    // reddiyle düşürülse bile uygulama öne gelince/girişte yeniden
+    // denenir, final aynası sessizce kaybolmaz.
+    await _prefs.setBool(_mirrorDirtyKey(syncId), true);
+    var flushed = false;
+    for (var attempt = 0; attempt < 2 && !flushed; attempt++) {
+      await _engine.enqueue(records, ownerUid: user.uid);
+      flushed = await _flush(user.uid);
+    }
     if (flushed) {
       // Prefs işaretleri yalnız gönderim başarısından sonra yazılır;
       // çevrimdışı kuyruk "gönderildi" sayılmaz.
+      await _prefs.setBool(_mirrorDirtyKey(syncId), false);
       await _prefs.setBool(_mirrorSentKey(syncId), true);
       await _prefs.setStringList(
           _roundIdsKey(syncId), currentRoundIds.toList());
@@ -336,6 +366,7 @@ class SharingService {
         jsonEncode({
           'gameType': session.gameType,
           'gameName': snap.config['name'],
+          'ownerUid': user.uid,
           'ownerName': ownerName,
           'ownerUsername': profile?.username,
           'createdAt': session.createdAt,
@@ -544,6 +575,7 @@ class SharingService {
       } catch (_) {}
     }
     final now = _nowMs();
+    await _prefs.setBool(_mirrorDirtyKey(syncId), true);
     await _engine.enqueue([
       SyncRecord(
         syncId: syncId,
@@ -553,7 +585,12 @@ class SharingService {
         deleted: true,
         data: {
           'ownerUid': ownerUid,
-          'ownerName': clampText(summary['ownerName'] as String?, 80),
+          // Özet eski sürümden gerçek isim-soyisim taşıyabilir;
+          // kural kilidi tombstone'u da reddederdi.
+          'ownerName': validOwnerHandle(
+            summary['ownerName'] as String?,
+            summary['ownerUsername'] as String?,
+          ),
           'ownerUsername': clampText(summary['ownerUsername'] as String?, 20),
           'gameType': snap?.session.gameType ?? summary['gameType'] ?? '',
           'gameName': clampText(
@@ -586,9 +623,14 @@ class SharingService {
     final syncId = await sessionSyncId(sessionId);
     if (syncId == null) return;
     // Koşulsuz: ayna başka cihazdan gönderilmiş olabilir.
-    await _enqueueTombstone(syncId, ownerUid);
-    if (await _flush(ownerUid)) {
+    var flushed = false;
+    for (var attempt = 0; attempt < 2 && !flushed; attempt++) {
+      await _enqueueTombstone(syncId, ownerUid);
+      flushed = await _flush(ownerUid);
+    }
+    if (flushed) {
       await _prefs.setBool(_mirrorSentKey(syncId), false);
+      await _prefs.setBool(_mirrorDirtyKey(syncId), false);
     }
   }
 
@@ -610,9 +652,13 @@ class SharingService {
   }
 
   Future<bool> _flush(String uid) async {
+    final droppedBefore = _engine.lastDroppedMirrorCount;
     try {
       await _engine.flushOutbox(uid);
-      return true;
+      // Ayna kural reddiyle düşürüldüyse flush hata fırlatmaz ama
+      // gönderim olmamıştır: başarı sayılırsa kirli işareti silinir
+      // ve bitmiş oyun karşıda sonsuza dek aktif görünür.
+      return _engine.lastDroppedMirrorCount == droppedBefore;
     } catch (e) {
       // Çevrimdışı: kayıtlar kuyrukta kalır, senkronla gider (§3.6).
       debugPrint('Çetele paylaşım kuyruğu bekliyor: $e');
@@ -621,16 +667,56 @@ class SharingService {
   }
 
   /// Giriş sonrası paylaşımı açık tüm oyunları tazeler (duraklatılmış
-  /// paylaşım kaldığı yerden sürer, §5.4).
-  Future<void> refreshAllSharing() async {
-    final sessions = await (_db.select(_db.gameSessions)
-          ..where((s) => s.sharingEnabled.equals(true)))
-        .get();
+  /// paylaşım kaldığı yerden sürer, §5.4). [onlyDirty] ile yalnız
+  /// gönderimi doğrulanmamış aynalar (final/tombstone dahil)
+  /// yeniden denenir; uygulama öne gelince çağrılır.
+  Future<void> refreshAllSharing({bool onlyDirty = false}) async {
+    final sessions = onlyDirty
+        ? await _db.select(_db.gameSessions).get()
+        : await (_db.select(_db.gameSessions)
+              ..where((s) => s.sharingEnabled.equals(true)))
+            .get();
+    final handledSyncIds = <String>{};
     for (final session in sessions) {
       try {
+        if (onlyDirty) {
+          final syncId = await sessionSyncId(session.id);
+          if (syncId == null ||
+              _prefs.getBool(_mirrorDirtyKey(syncId)) != true) {
+            continue;
+          }
+          handledSyncIds.add(syncId);
+        }
         await refreshSession(session.id);
       } catch (e) {
         debugPrint('Çetele paylaşım tazeleme hatası: $e');
+      }
+    }
+    if (!onlyDirty) return;
+    // Oturumu silinmiş ama tombstone'u doğrulanmamış aynalar:
+    // özetten yeniden gönderilir, ayna yetim canlı kalmaz.
+    final user = _currentUser();
+    if (user == null) return;
+    for (final key in _prefs.getKeys().toList()) {
+      if (!key.startsWith('shared_mirror_dirty_') ||
+          _prefs.getBool(key) != true) {
+        continue;
+      }
+      final syncId = key.substring('shared_mirror_dirty_'.length);
+      if (handledSyncIds.contains(syncId)) continue;
+      try {
+        final raw = _prefs.getString(_summaryKey(syncId));
+        final summary = raw == null
+            ? const <String, Object?>{}
+            : Map<String, Object?>.from(jsonDecode(raw) as Map);
+        if (summary['ownerUid'] != user.uid) continue;
+        await _enqueueTombstone(syncId, user.uid);
+        if (await _flush(user.uid)) {
+          await _prefs.setBool(_mirrorSentKey(syncId), false);
+          await _prefs.setBool(_mirrorDirtyKey(syncId), false);
+        }
+      } catch (e) {
+        debugPrint('Çetele yetim ayna tazeleme hatası: $e');
       }
     }
   }
@@ -718,11 +804,16 @@ final sharingServiceProvider = Provider<SharingService>((ref) {
 });
 
 /// Bana gelen etiketler (rozet + liste); hesapsızda boş.
-final myTagsProvider = StreamProvider<List<GameTag>>((ref) {
-  final user = ref.watch(accountUserProvider).value;
-  if (user == null) return Stream.value(const []);
-  return ref.watch(sharingGatewayProvider).watchTagsForTagged(user.uid);
-});
+final myTagsProvider = StreamProvider<List<GameTag>>(
+  (ref) {
+    final user = ref.watch(accountUserProvider).value;
+    if (user == null) return Stream.value(const []);
+    return ref.watch(sharingGatewayProvider).watchTagsForTagged(user.uid);
+  },
+  // Riverpod varsayılan retry'ı hatayı uzun süre loading'de tutar;
+  // Firestore dinleyicisi kendi iyileşir, hata hemen görünmeli.
+  retry: (retryCount, error) => null,
+);
 
 final pendingTagCountProvider = Provider<int>((ref) {
   final tags = ref.watch(myTagsProvider).value ?? const [];
@@ -735,10 +826,83 @@ final joinedTagsProvider = Provider<List<GameTag>>((ref) {
   return tags.where((t) => t.status == TagStatus.accepted).toList();
 });
 
-final sharedSessionProvider =
-    StreamProvider.family<SharedSessionView?, String>((ref, sessionId) {
-  return ref.watch(sharingGatewayProvider).watchSharedSession(sessionId);
-});
+/// İlk olay zaman aşımı: Firestore dinleyicisi hiç emit etmezse
+/// (ağ/auth geçişi) izleyici sonsuz loading'de kalmasın; hata
+/// durumuna düşer, ekran yeniden deneme sunar. Sonraki olaylar
+/// zaman aşımına tabi değildir (canlı oyunda uzun sessizlik normal).
+Stream<T> withFirstEventTimeout<T>(Stream<T> source, Duration timeout) {
+  late StreamController<T> controller;
+  StreamSubscription<T>? subscription;
+  Timer? timer;
+  var settled = false;
+  void settle() {
+    settled = true;
+    timer?.cancel();
+  }
+
+  controller = StreamController<T>(
+    onListen: () {
+      timer = Timer(timeout, () {
+        if (settled || controller.isClosed) return;
+        settle();
+        controller
+            .addError(TimeoutException('Paylaşılan oyun yüklenemedi', timeout));
+        subscription?.cancel();
+        controller.close();
+      });
+      subscription = source.listen(
+        (event) {
+          settle();
+          if (!controller.isClosed) controller.add(event);
+        },
+        onError: (Object error, StackTrace stack) {
+          settle();
+          if (!controller.isClosed) controller.addError(error, stack);
+        },
+        onDone: () {
+          settle();
+          if (!controller.isClosed) controller.close();
+        },
+      );
+    },
+    onCancel: () async {
+      timer?.cancel();
+      await subscription?.cancel();
+    },
+  );
+  return controller.stream;
+}
+
+const sharedWatchTimeout = Duration(seconds: 15);
+
+/// Hesap değişince dinleyici yenilenir: aynı cihazda hesap
+/// değiştirildiğinde eski hesabın akışı (hata/loading) yeni
+/// hesapta takılı kalmaz.
+Stream<T> _watchForCurrentAccount<T>(
+  Ref ref,
+  Stream<T> Function() watch,
+  T signedOutValue,
+) {
+  final account = ref.watch(accountUserProvider);
+  if (account.isLoading && account.value == null) {
+    return const Stream.empty();
+  }
+  if (account.value == null) return Stream.value(signedOutValue);
+  return withFirstEventTimeout(watch(), sharedWatchTimeout);
+}
+
+final sharedSessionProvider = StreamProvider.family<SharedSessionView?, String>(
+  (ref, sessionId) {
+    return _watchForCurrentAccount<SharedSessionView?>(
+      ref,
+      () => ref.watch(sharingGatewayProvider).watchSharedSession(sessionId),
+      null,
+    );
+  },
+  // Retry açıkken permission-denied/zaman aşımı ~38 saniye
+  // loading gibi görünüyordu (izleyici takılma bildirimi).
+  retry: (retryCount, error) => null,
+);
 
 /// Ana ekran için yalnız aktif katıldığım oyunlar. Paylaşılan oyun
 /// durumu yüklenene kadar kart gösterilmez; böylece bitmiş oyunlar
@@ -770,19 +934,31 @@ final finishedJoinedTagsProvider = Provider<List<GameTag>>((ref) {
 });
 
 final sharedRoundsProvider =
-    StreamProvider.family<List<SharedRoundView>, String>((ref, sessionId) {
-  return ref.watch(sharingGatewayProvider).watchSharedRounds(sessionId);
-});
+    StreamProvider.family<List<SharedRoundView>, String>(
+  (ref, sessionId) {
+    return _watchForCurrentAccount<List<SharedRoundView>>(
+      ref,
+      () => ref.watch(sharingGatewayProvider).watchSharedRounds(sessionId),
+      const [],
+    );
+  },
+  retry: (retryCount, error) => null,
+);
 
-final myBlocksProvider = StreamProvider<List<BlockRecord>>((ref) {
-  final user = ref.watch(accountUserProvider).value;
-  if (user == null) return Stream.value(const []);
-  return ref.watch(sharingGatewayProvider).watchBlocks(user.uid);
-});
+final myBlocksProvider = StreamProvider<List<BlockRecord>>(
+  (ref) {
+    final user = ref.watch(accountUserProvider).value;
+    if (user == null) return Stream.value(const []);
+    return ref.watch(sharingGatewayProvider).watchBlocks(user.uid);
+  },
+  retry: (retryCount, error) => null,
+);
 
-final ownerTagsProvider =
-    StreamProvider.family<List<GameTag>, int>((ref, sessionId) {
-  // Hesap durumu değişince yeniden kurulur.
-  ref.watch(accountUserProvider);
-  return ref.watch(sharingServiceProvider).watchOwnerTags(sessionId);
-});
+final ownerTagsProvider = StreamProvider.family<List<GameTag>, int>(
+  (ref, sessionId) {
+    // Hesap durumu değişince yeniden kurulur.
+    ref.watch(accountUserProvider);
+    return ref.watch(sharingServiceProvider).watchOwnerTags(sessionId);
+  },
+  retry: (retryCount, error) => null,
+);

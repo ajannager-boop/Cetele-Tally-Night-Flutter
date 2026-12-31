@@ -226,8 +226,13 @@ service cloud.firestore {
     match /sharedSessions/{id} {
       // Kabul etmiş etiketlenen yalnız silinmemiş ve katılımcısı
       // olduğu aynayı okur; geri alınmış ayna kimseye açılmaz.
+      // Var olmayan ayna yoklaması bilgi sızdırmaz (etiket/kullanıcı
+      // deseniyle aynı): resource null iken hata vermek izleyici
+      // dinleyicisini permission-denied'a düşürüyordu, belge yoksa
+      // istemci "paylaşım sona erdi" gösterir.
       allow get: if signedIn()
-        && (resource.data.ownerUid == request.auth.uid
+        && (resource == null
+            || resource.data.ownerUid == request.auth.uid
             || (resource.data.deleted == false
                 && request.auth.uid in resource.data.participantUids
                 && hasAcceptedTag(id, resource.data.ownerUid)));
@@ -275,13 +280,14 @@ service cloud.firestore {
         // Üst belge silinmişse (yarım kalmış hesap silme) yetim eli
         // yalnız sahibi görebilir.
         allow get: if signedIn()
-          && (exists(/databases/$(database)/documents/sharedSessions/$(id))
+          && (resource == null
+              || (exists(/databases/$(database)/documents/sharedSessions/$(id))
               ? (resource.data.ownerUid == parentDoc().ownerUid
                  && (parentDoc().ownerUid == request.auth.uid
                      || (parentDoc().deleted == false
                          && request.auth.uid in parentDoc().participantUids
                          && hasAcceptedTag(id, resource.data.ownerUid))))
-              : resource.data.ownerUid == request.auth.uid);
+              : resource.data.ownerUid == request.auth.uid));
         // Liste ayrı: sorguda resource.data koşulu kanıtlanamadığı için
         // get kuralı listede permission-denied veriyordu (hesap silme
         // ve izleyici el listesi). El oluşturma kuralı ownerUid'i
@@ -356,12 +362,21 @@ service cloud.firestore {
       // Durum geçişi yalnız etiketlenende ve yalnız status+updatedAt:
       // pending -> accepted/rejected, accepted -> removed.
       // Sahip, kullanıcı adı değişince etiketteki görünen adını
-      // tazeleyebilir (yalnız ownerUsername+updatedAt).
+      // tazeleyebilir; eski etiketteki gerçek ad/fotoğraf da bu
+      // güncellemeyle temizlenir (ownerName yalnız @nickname,
+      // ownerPhotoUrl yalnız silinebilir, yeniden yazılamaz).
       allow update: if signedIn()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.diff(resource.data)
-             .affectedKeys().hasOnly(['ownerUsername', 'updatedAt'])
+             .affectedKeys().hasOnly(['ownerUsername', 'ownerName',
+                                      'ownerPhotoUrl', 'updatedAt'])
         && optString(request.resource.data, 'ownerUsername', 20)
+        && (!('ownerName' in request.resource.data)
+            || request.resource.data.ownerName == null
+            || (request.resource.data.ownerName is string
+                && request.resource.data.ownerName
+                     .matches('@[a-z0-9_]{3,20}')))
+        && !('ownerPhotoUrl' in request.resource.data)
         && request.resource.data.updatedAt is number
         && request.resource.data.updatedAt >= resource.data.updatedAt
         && request.resource.data.updatedAt <= request.time.toMillis() + 300000;

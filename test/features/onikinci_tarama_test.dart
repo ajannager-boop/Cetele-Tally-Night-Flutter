@@ -128,7 +128,8 @@ void main() {
         ownerUsername: 'kullanici_adi_cok_uzun_olamaz',
         gameName: 'Özel Oyun ' * 12,
       ).toJson();
-      expect((tag['ownerName'] as String).runes.length, 80);
+      // ownerName gerçek ad olamaz; kullanıcı adı da sınır aşımı olduğundan alan düşer.
+      expect(tag.containsKey('ownerName'), isFalse);
       expect((tag['gameName'] as String).runes.length, 80);
       expect((tag['ownerUsername'] as String).runes.length, 20);
       expect(tag.containsKey('ownerPhotoUrl'), isFalse);

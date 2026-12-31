@@ -231,6 +231,7 @@ Future<void> resetSyncIdentityAfterImport(SharedPreferences prefs) async {
   for (final key in prefs.getKeys().toList()) {
     if (key.startsWith('sync_first_resolved_') ||
         key.startsWith('shared_mirror_sent_') ||
+        key.startsWith('shared_mirror_dirty_') ||
         key.startsWith('shared_round_ids_') ||
         key.startsWith('shared_summary_')) {
       await prefs.remove(key);
@@ -279,6 +280,7 @@ Future<void> cleanupAfterAccountDeletion({
         key == _lastKey(uid) ||
         key == preReplaceBackupKey(uid) ||
         key.startsWith('shared_mirror_sent_') ||
+        key.startsWith('shared_mirror_dirty_') ||
         key.startsWith('shared_round_ids_') ||
         key.startsWith('shared_summary_')) {
       await prefs.remove(key);

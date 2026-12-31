@@ -825,6 +825,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonOk => 'OK';
 
   @override
+  String get commonRetry => 'Try again';
+
+  @override
   String get playersTitle => 'Players';
 
   @override

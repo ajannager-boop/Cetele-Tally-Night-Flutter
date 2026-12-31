@@ -46,9 +46,30 @@ class SharedGameScreen extends ConsumerWidget {
                         message: l10n.sharedEnded,
                         subtitle: l10n.sharedEndedBody,
                       )
+                    // Zaman aşımı/ağ hatası: sonsuz loading yerine
+                    // hata + yeniden deneme (dinleyici tazelenir).
                     : Center(
-                        child: Semantics(
-                            liveRegion: true, child: Text(l10n.loadingError))),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Semantics(
+                                liveRegion: true,
+                                child: Text(l10n.loadingError)),
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              key: const ValueKey('shared-retry'),
+                              onPressed: () {
+                                ref.invalidate(
+                                    sharedSessionProvider(tag.sessionId));
+                                ref.invalidate(
+                                    sharedRoundsProvider(tag.sessionId));
+                              },
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: Text(l10n.commonRetry),
+                            ),
+                          ],
+                        ),
+                      ),
                 data: (shared) {
                   if (shared == null || shared.deleted) {
                     return EmptyState(

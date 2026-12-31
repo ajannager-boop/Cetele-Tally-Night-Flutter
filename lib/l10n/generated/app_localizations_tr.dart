@@ -826,6 +826,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get commonOk => 'Tamam';
 
   @override
+  String get commonRetry => 'Yeniden dene';
+
+  @override
   String get playersTitle => 'Oyuncular';
 
   @override
