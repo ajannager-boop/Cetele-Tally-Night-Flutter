@@ -347,11 +347,65 @@ class _JoinedGameCard extends ConsumerWidget {
             ],
           ),
         ),
+        IconButton(
+          key: ValueKey('joined-remove-${tag.sessionId}'),
+          tooltip: l10n.tagRemove,
+          icon: Icon(Icons.delete_rounded, color: theme.colorScheme.error),
+          onPressed: () => confirmRemoveTags(context, ref, [tag]),
+        ),
         Icon(Icons.chevron_right_rounded,
             color: theme.colorScheme.onSurfaceVariant),
       ]),
     );
   }
+}
+
+/// Etiketli oyun kaldırma onayı + kaldırma (tekli ve toplu aynı
+/// yol): kabul edilmiş/biten oyunda `removed`, bekleyende
+/// `rejected` durumuna geçer, belge silinmez (terminal kural).
+/// Kaldırılan etiket sayısı döner; vazgeçilirse 0.
+Future<int> confirmRemoveTags(
+  BuildContext context,
+  WidgetRef ref,
+  List<GameTag> tags,
+) async {
+  if (tags.isEmpty) return 0;
+  final l10n = AppLocalizations.of(context)!;
+  final theme = Theme.of(context);
+  final single = tags.length == 1;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title:
+          Text(single ? l10n.tagRemove : l10n.tagRemoveManyTitle(tags.length)),
+      content: Text(single ? l10n.tagRemoveConfirm : l10n.tagRemoveManyConfirm),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          key: const ValueKey('tag-remove-confirm'),
+          style: FilledButton.styleFrom(
+            backgroundColor: theme.colorScheme.error,
+            foregroundColor: theme.colorScheme.onError,
+          ),
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: Text(l10n.tagRemove),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return 0;
+  final result = await ref.read(sharingServiceProvider).removeTags(tags);
+  if (context.mounted) {
+    final message = result.failed > 0
+        ? l10n.tagRemoveFailed(result.failed)
+        : l10n.tagRemoved(result.removed);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+  return result.removed;
 }
 
 /// Engelleme onay diyaloğu (§5.3): engellenen etiketleyemez/etiketlenemez.

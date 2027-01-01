@@ -5023,6 +5023,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Score chart'**
   String get chartSummary;
+
+  /// No description provided for @selectionSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectionSelect;
+
+  /// No description provided for @selectionSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectionSelectAll;
+
+  /// No description provided for @selectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectionCount(int count);
+
+  /// No description provided for @historyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this game?'**
+  String get historyDeleteTitle;
+
+  /// No description provided for @historyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This game will be permanently deleted from history and statistics. If it is shared, tagged players will no longer see it either. This cannot be undone.'**
+  String get historyDeleteConfirm;
+
+  /// No description provided for @historyDeleteManyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {count} games?'**
+  String historyDeleteManyTitle(int count);
+
+  /// No description provided for @historyDeleteManyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} games will be permanently deleted from history and statistics. Tagged players will no longer see shared games either. This cannot be undone.'**
+  String historyDeleteManyConfirm(int count);
+
+  /// No description provided for @historyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} game deleted} other{{count} games deleted}}'**
+  String historyDeleted(int count);
+
+  /// No description provided for @historyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The game could not be deleted. Try again.'**
+  String get historyDeleteFailed;
+
+  /// No description provided for @tagRemoveManyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {count} tags?'**
+  String tagRemoveManyTitle(int count);
+
+  /// No description provided for @tagRemoveManyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer see the selected games, and you cannot be tagged in them again. Pending tags will count as declined.'**
+  String get tagRemoveManyConfirm;
+
+  /// No description provided for @tagRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} tag removed} other{{count} tags removed}}'**
+  String tagRemoved(int count);
+
+  /// No description provided for @tagRemoveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tags could not be removed. Check your connection and try again.'**
+  String tagRemoveFailed(int count);
 }
 
 class _AppLocalizationsDelegate

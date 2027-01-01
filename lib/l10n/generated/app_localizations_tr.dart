@@ -2764,4 +2764,71 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get chartSummary => 'Puan grafiği';
+
+  @override
+  String get selectionSelect => 'Seç';
+
+  @override
+  String get selectionSelectAll => 'Tümünü seç';
+
+  @override
+  String selectionCount(int count) {
+    return '$count seçildi';
+  }
+
+  @override
+  String get historyDeleteTitle => 'Oyun silinsin mi?';
+
+  @override
+  String get historyDeleteConfirm =>
+      'Bu oyun geçmişten ve istatistiklerden kalıcı olarak silinir. Paylaşılıyorsa etiketlenenler de artık göremez. Bu işlem geri alınamaz.';
+
+  @override
+  String historyDeleteManyTitle(int count) {
+    return '$count oyun silinsin mi?';
+  }
+
+  @override
+  String historyDeleteManyConfirm(int count) {
+    return '$count oyun geçmişten ve istatistiklerden kalıcı olarak silinir. Paylaşılan oyunları etiketlenenler de artık göremez. Bu işlem geri alınamaz.';
+  }
+
+  @override
+  String historyDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count oyun silindi',
+      one: '$count oyun silindi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyDeleteFailed => 'Oyun silinemedi. Tekrar deneyin.';
+
+  @override
+  String tagRemoveManyTitle(int count) {
+    return '$count etiket kaldırılsın mı?';
+  }
+
+  @override
+  String get tagRemoveManyConfirm =>
+      'Seçili oyunları artık göremezsiniz. Aynı oyunlarda tekrar etiketlenemezsiniz. Bekleyen etiketler reddedilmiş sayılır.';
+
+  @override
+  String tagRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etiket kaldırıldı',
+      one: '$count etiket kaldırıldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRemoveFailed(int count) {
+    return '$count etiket kaldırılamadı. Bağlantınızı kontrol edip tekrar deneyin.';
+  }
 }

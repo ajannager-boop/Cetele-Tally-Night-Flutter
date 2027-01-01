@@ -2772,4 +2772,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chartSummary => 'Score chart';
+
+  @override
+  String get selectionSelect => 'Select';
+
+  @override
+  String get selectionSelectAll => 'Select all';
+
+  @override
+  String selectionCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get historyDeleteTitle => 'Delete this game?';
+
+  @override
+  String get historyDeleteConfirm =>
+      'This game will be permanently deleted from history and statistics. If it is shared, tagged players will no longer see it either. This cannot be undone.';
+
+  @override
+  String historyDeleteManyTitle(int count) {
+    return 'Delete $count games?';
+  }
+
+  @override
+  String historyDeleteManyConfirm(int count) {
+    return '$count games will be permanently deleted from history and statistics. Tagged players will no longer see shared games either. This cannot be undone.';
+  }
+
+  @override
+  String historyDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count games deleted',
+      one: '$count game deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyDeleteFailed => 'The game could not be deleted. Try again.';
+
+  @override
+  String tagRemoveManyTitle(int count) {
+    return 'Remove $count tags?';
+  }
+
+  @override
+  String get tagRemoveManyConfirm =>
+      'You will no longer see the selected games, and you cannot be tagged in them again. Pending tags will count as declined.';
+
+  @override
+  String tagRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tags removed',
+      one: '$count tag removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRemoveFailed(int count) {
+    return '$count tags could not be removed. Check your connection and try again.';
+  }
 }

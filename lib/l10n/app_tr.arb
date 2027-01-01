@@ -1411,5 +1411,67 @@
   "profileUsernameSame": "Bu zaten mevcut kullanıcı adın.",
   "stepperDecrease": "Azalt",
   "stepperIncrease": "Artır",
-  "chartSummary": "Puan grafiği"
+  "chartSummary": "Puan grafiği",
+  "selectionSelect": "Seç",
+  "selectionSelectAll": "Tümünü seç",
+  "selectionCount": "{count} seçildi",
+  "@selectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleteTitle": "Oyun silinsin mi?",
+  "historyDeleteConfirm": "Bu oyun geçmişten ve istatistiklerden kalıcı olarak silinir. Paylaşılıyorsa etiketlenenler de artık göremez. Bu işlem geri alınamaz.",
+  "historyDeleteManyTitle": "{count} oyun silinsin mi?",
+  "@historyDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleteManyConfirm": "{count} oyun geçmişten ve istatistiklerden kalıcı olarak silinir. Paylaşılan oyunları etiketlenenler de artık göremez. Bu işlem geri alınamaz.",
+  "@historyDeleteManyConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleted": "{count, plural, one{{count} oyun silindi} other{{count} oyun silindi}}",
+  "@historyDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleteFailed": "Oyun silinemedi. Tekrar deneyin.",
+  "tagRemoveManyTitle": "{count} etiket kaldırılsın mı?",
+  "@tagRemoveManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRemoveManyConfirm": "Seçili oyunları artık göremezsiniz. Aynı oyunlarda tekrar etiketlenemezsiniz. Bekleyen etiketler reddedilmiş sayılır.",
+  "tagRemoved": "{count, plural, one{{count} etiket kaldırıldı} other{{count} etiket kaldırıldı}}",
+  "@tagRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRemoveFailed": "{count} etiket kaldırılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+  "@tagRemoveFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

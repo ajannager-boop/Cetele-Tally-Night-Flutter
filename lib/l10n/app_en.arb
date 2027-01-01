@@ -1411,5 +1411,67 @@
   "profileUsernameSame": "This is already your username.",
   "stepperDecrease": "Decrease",
   "stepperIncrease": "Increase",
-  "chartSummary": "Score chart"
+  "chartSummary": "Score chart",
+  "selectionSelect": "Select",
+  "selectionSelectAll": "Select all",
+  "selectionCount": "{count} selected",
+  "@selectionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleteTitle": "Delete this game?",
+  "historyDeleteConfirm": "This game will be permanently deleted from history and statistics. If it is shared, tagged players will no longer see it either. This cannot be undone.",
+  "historyDeleteManyTitle": "Delete {count} games?",
+  "@historyDeleteManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleteManyConfirm": "{count} games will be permanently deleted from history and statistics. Tagged players will no longer see shared games either. This cannot be undone.",
+  "@historyDeleteManyConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleted": "{count, plural, one{{count} game deleted} other{{count} games deleted}}",
+  "@historyDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyDeleteFailed": "The game could not be deleted. Try again.",
+  "tagRemoveManyTitle": "Remove {count} tags?",
+  "@tagRemoveManyTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRemoveManyConfirm": "You will no longer see the selected games, and you cannot be tagged in them again. Pending tags will count as declined.",
+  "tagRemoved": "{count, plural, one{{count} tag removed} other{{count} tags removed}}",
+  "@tagRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRemoveFailed": "{count} tags could not be removed. Check your connection and try again.",
+  "@tagRemoveFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

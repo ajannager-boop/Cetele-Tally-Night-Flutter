@@ -773,6 +773,44 @@ class SharingService {
     }
   }
 
+  /// Etiketli oyunu kaldırır: kabul edilmiş/biten oyunda durum
+  /// `removed`, bekleyende `rejected` olur. Belge silinmez; terminal
+  /// durum aynı oyunda tekrar etiketlemeyi engeller ve Firestore
+  /// kurallarının izin verdiği tek geçiş budur. Kaldırılamayan
+  /// (zaten terminal) etikette false döner.
+  Future<bool> removeTag(GameTag tag) async {
+    final target = switch (tag.status) {
+      TagStatus.pending => TagStatus.rejected,
+      TagStatus.accepted => TagStatus.removed,
+      TagStatus.rejected || TagStatus.removed => null,
+    };
+    if (target == null) return false;
+    await respondToTag(tag, target);
+    return true;
+  }
+
+  /// Toplu kaldırma: biri hata verirse diğerleri yine denenir;
+  /// kaldırılan/başarısız sayıları döner, arayüz kısmi sonucu söyler.
+  Future<({int removed, int failed})> removeTags(List<GameTag> tags) async {
+    var removed = 0;
+    var failed = 0;
+    final seen = <String>{};
+    for (final tag in tags) {
+      if (!seen.add(tag.id)) continue;
+      try {
+        if (await removeTag(tag)) {
+          removed++;
+        } else {
+          failed++;
+        }
+      } catch (e) {
+        debugPrint('Çetele etiket kaldırma hatası: $e');
+        failed++;
+      }
+    }
+    return (removed: removed, failed: failed);
+  }
+
   Future<void> respondToTag(GameTag tag, TagStatus status) async {
     if (!tag.status.canTransitionTo(status)) return;
     // Kural updatedAt >= etiketin damgası ister; sahip cihazı saati

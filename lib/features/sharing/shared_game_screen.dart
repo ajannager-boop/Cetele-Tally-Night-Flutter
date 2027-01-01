@@ -277,30 +277,11 @@ class SharedGameScreen extends ConsumerWidget {
                       OutlinedButton.icon(
                         key: const ValueKey('shared-leave'),
                         onPressed: () async {
-                          final confirmed = await showDialog<bool>(
-                            context: context,
-                            builder: (dialogContext) => AlertDialog(
-                              title: Text(l10n.tagRemove),
-                              content: Text(l10n.tagRemoveConfirm),
-                              actions: [
-                                TextButton(
-                                  onPressed: () =>
-                                      Navigator.pop(dialogContext, false),
-                                  child: Text(l10n.commonCancel),
-                                ),
-                                FilledButton(
-                                  onPressed: () =>
-                                      Navigator.pop(dialogContext, true),
-                                  child: Text(l10n.tagRemove),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (confirmed != true || !context.mounted) return;
-                          await ref
-                              .read(sharingServiceProvider)
-                              .respondToTag(tag, TagStatus.removed);
-                          if (context.mounted) Navigator.of(context).pop();
+                          final removed =
+                              await confirmRemoveTags(context, ref, [tag]);
+                          if (removed > 0 && context.mounted) {
+                            Navigator.of(context).pop();
+                          }
                         },
                         icon: const Icon(Icons.logout_rounded),
                         label: Text(l10n.sharedLeave),

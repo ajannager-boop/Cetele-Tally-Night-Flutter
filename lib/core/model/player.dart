@@ -23,6 +23,10 @@ class PlayerRecord {
 
   bool get isLinked => linkedUid != null;
 
+  /// Sahibin kendi oyuncusu mu? Kendi oyuncusu silinemez/bağlantısı
+  /// koparılamaz: silinse bile kimlik tazeleme geri oluşturur.
+  bool isSelfOf(String? uid) => uid != null && linkedUid == uid;
+
   PlayerRecord copyWith({
     String? firstName,
     String? lastName,

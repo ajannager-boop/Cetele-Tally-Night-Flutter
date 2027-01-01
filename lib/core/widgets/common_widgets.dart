@@ -9,12 +9,14 @@ class BrandCard extends StatelessWidget {
       {super.key,
       required this.child,
       this.onTap,
+      this.onLongPress,
       this.padding = const EdgeInsets.all(16),
       this.borderColor,
       this.backgroundColor,
       this.radius = BrandRadii.card});
   final Widget child;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final EdgeInsetsGeometry padding;
   final Color? borderColor;
   final Color? backgroundColor;
@@ -38,8 +40,77 @@ class BrandCard extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-            onTap: onTap, child: Padding(padding: padding, child: child)),
+            onTap: onTap,
+            onLongPress: onLongPress,
+            child: Padding(padding: padding, child: child)),
       );
+}
+
+/// Çoklu seçim çubuğu (geçmiş/etiket toplu silme): seçili sayısı,
+/// tümünü seç, toplu eylem ve seçimden çıkış.
+class SelectionToolbar extends StatelessWidget {
+  const SelectionToolbar({
+    super.key,
+    required this.count,
+    required this.allSelected,
+    required this.onSelectAll,
+    required this.onCancel,
+    required this.actionLabel,
+    required this.onAction,
+    this.actionKey,
+    this.selectAllKey,
+    this.busy = false,
+  });
+
+  final int count;
+  final bool allSelected;
+  final VoidCallback onSelectAll;
+  final VoidCallback onCancel;
+  final String actionLabel;
+  final VoidCallback? onAction;
+  final Key? actionKey;
+  final Key? selectAllKey;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return Row(children: [
+      IconButton(
+        tooltip: l10n.commonCancel,
+        icon: const Icon(Icons.close_rounded),
+        onPressed: busy ? null : onCancel,
+      ),
+      Expanded(
+        child: Text(l10n.selectionCount(count),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w600)),
+      ),
+      TextButton(
+        key: selectAllKey,
+        onPressed: busy || allSelected ? null : onSelectAll,
+        child: Text(l10n.selectionSelectAll),
+      ),
+      FilledButton.icon(
+        key: actionKey,
+        style: FilledButton.styleFrom(
+          backgroundColor: theme.colorScheme.error,
+          foregroundColor: theme.colorScheme.onError,
+        ),
+        onPressed: busy || count == 0 ? null : onAction,
+        icon: busy
+            ? const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.delete_rounded, size: 18),
+        label: Text(actionLabel),
+      ),
+    ]);
+  }
 }
 
 class PlayerAvatar extends StatelessWidget {

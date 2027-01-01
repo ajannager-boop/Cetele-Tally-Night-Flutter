@@ -164,14 +164,21 @@ class PlayerRepository {
   }
 
   /// Hesap bağlantısını kaldırır (§4.2); geçmiş oyunlar kalır.
-  Future<void> unlinkPlayer(PlayerRecord player) async {
+  /// Sahibin kendi oyuncusunun bağlantısı koparılamaz ([selfUid]):
+  /// kimlik tazeleme aynı kaydı geri bağlar. Kaldırıldıysa true.
+  Future<bool> unlinkPlayer(PlayerRecord player, {String? selfUid}) async {
+    if (player.isSelfOf(selfUid)) return false;
     final row = await _dao.getById(player.id);
-    if (row == null) return;
+    if (row != null && selfUid != null && row.linkedUid == selfUid) {
+      return false;
+    }
+    if (row == null) return false;
     await _dao.updatePlayer(row.copyWith(
       linkedUid: const Value(null),
       linkedUsername: const Value(null),
       linkedCode: const Value(null),
     ));
+    return true;
   }
 
   Future<void> updatePlayer(PlayerRecord player) async {
@@ -183,7 +190,20 @@ class PlayerRepository {
     ));
   }
 
-  Future<void> archive(PlayerRecord player) => _dao.archive(player.id);
+  /// Oyuncuyu listeden kaldırır (arşiv). Sahibin kendi oyuncusu
+  /// kaldırılamaz ([selfUid]): silinse bile kimlik tazeleme geri
+  /// oluşturur, o yüzden seçenek yüzeylerde de gösterilmez.
+  /// Kaldırıldıysa true.
+  Future<bool> archive(PlayerRecord player, {String? selfUid}) async {
+    if (player.isSelfOf(selfUid)) return false;
+    if (selfUid != null) {
+      // Bayat kayıt: satır sonradan sahibe bağlanmış olabilir.
+      final row = await _dao.getById(player.id);
+      if (row == null || row.linkedUid == selfUid) return false;
+    }
+    await _dao.archive(player.id);
+    return true;
+  }
 
   Future<bool> isDuplicate(String firstName, String lastName,
       {int? excludeId}) async {

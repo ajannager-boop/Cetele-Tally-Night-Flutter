@@ -18,6 +18,7 @@ import '../account/account_service.dart';
 import '../account/profile_service.dart';
 import '../result/result_content.dart';
 import '../result/share_card.dart';
+import 'history_delete.dart';
 import 'history_providers.dart';
 
 class HistoryDetailScreen extends ConsumerStatefulWidget {
@@ -78,7 +79,24 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: BrandAppBar(
-          title: l10n.historyDetailTitle, backTooltip: l10n.commonBack),
+        title: l10n.historyDetailTitle,
+        backTooltip: l10n.commonBack,
+        actions: [
+          IconButton(
+            key: const ValueKey('history-detail-delete'),
+            tooltip: l10n.commonDelete,
+            icon: Icon(Icons.delete_rounded,
+                color: Theme.of(context).colorScheme.error),
+            onPressed: () async {
+              final deleted = await confirmDeleteHistoryGames(
+                  context, ref, [widget.sessionId]);
+              if (deleted > 0 && context.mounted) {
+                Navigator.of(context).pop();
+              }
+            },
+          ),
+        ],
+      ),
       body: BrandBackground(
         child: SafeArea(
           top: false,

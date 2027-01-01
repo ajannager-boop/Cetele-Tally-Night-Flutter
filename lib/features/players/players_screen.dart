@@ -55,6 +55,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final players = ref.watch(playersProvider);
+    final selfUid = ref.watch(accountUserProvider).value?.uid;
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar:
@@ -123,6 +124,13 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                         builder: (context, constraints) {
                                           Widget playerCard(
                                               PlayerRecord player) {
+                                            // Kendi oyuncusu silinemez/
+                                            // bağlantısı koparılamaz/
+                                            // engellenemez: silinse bile
+                                            // kimlik tazeleme geri
+                                            // oluşturur, seçenek gösterilmez.
+                                            final isSelf =
+                                                player.isSelfOf(selfUid);
                                             return Padding(
                                               padding: const EdgeInsets.only(
                                                   bottom: 8),
@@ -165,7 +173,11 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                                     fontWeight:
                                                                         FontWeight
                                                                             .w500)),
-                                                        if (player.isLinked)
+                                                        if (isSelf)
+                                                          Text(
+                                                              '${l10n.playerYouBadge} · ${player.linkedCode ?? ''}'),
+                                                        if (player.isLinked &&
+                                                            !isSelf)
                                                           Text(player
                                                                   .linkedCode ??
                                                               ''),
@@ -184,7 +196,8 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                                 player:
                                                                     player)),
                                                   ),
-                                                  if (player.isLinked)
+                                                  if (player.isLinked &&
+                                                      !isSelf)
                                                     PopupMenuButton<String>(
                                                       onSelected: (action) =>
                                                           _linkedAction(
@@ -200,17 +213,22 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                                                                 .playerUnlinkAction)),
                                                       ],
                                                     ),
-                                                  IconButton(
-                                                    tooltip:
-                                                        l10n.playerRemoveAction,
-                                                    icon: Icon(
-                                                        Icons.delete_rounded,
-                                                        color: Theme.of(context)
-                                                            .colorScheme
-                                                            .error),
-                                                    onPressed: () =>
-                                                        _confirmDelete(player),
-                                                  ),
+                                                  if (!isSelf)
+                                                    IconButton(
+                                                      key: ValueKey(
+                                                          'player-delete-${player.id}'),
+                                                      tooltip: l10n
+                                                          .playerRemoveAction,
+                                                      icon: Icon(
+                                                          Icons.delete_rounded,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .error),
+                                                      onPressed: () =>
+                                                          _confirmDelete(
+                                                              player),
+                                                    ),
                                                 ]),
                                               ),
                                             );
@@ -256,17 +274,23 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   }
 
   Future<void> _linkedAction(PlayerRecord player, String action) async {
+    final selfUid = ref.read(accountUserProvider).value?.uid;
+    if (player.isSelfOf(selfUid)) return;
     if (action == 'block' && player.linkedUid != null) {
       await confirmBlock(context, ref,
           blockedUid: player.linkedUid!,
           displayName: player.fullName,
           username: player.linkedUsername);
     } else if (action == 'unlink') {
-      await ref.read(playerRepositoryProvider).unlinkPlayer(player);
+      await ref
+          .read(playerRepositoryProvider)
+          .unlinkPlayer(player, selfUid: selfUid);
     }
   }
 
   Future<void> _confirmDelete(PlayerRecord player) async {
+    final selfUid = ref.read(accountUserProvider).value?.uid;
+    if (player.isSelfOf(selfUid)) return;
     final l10n = AppLocalizations.of(context)!;
     final yes = await showDialog<bool>(
         context: context,
@@ -282,7 +306,9 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                       child: Text(l10n.playerRemoveAction))
                 ]));
     if (yes == true && mounted) {
-      await ref.read(playerRepositoryProvider).archive(player);
+      await ref
+          .read(playerRepositoryProvider)
+          .archive(player, selfUid: selfUid);
     }
   }
 }

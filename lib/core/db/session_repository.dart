@@ -406,19 +406,42 @@ class SessionRepository {
             GameSessionsCompanion(configJson: Value(MetaCodec.encode(config))));
   }
 
-  Future<void> deleteSession(int sessionId) async {
-    final session = await (_db.select(_db.gameSessions)
-          ..where((row) => row.id.equals(sessionId)))
-        .getSingleOrNull();
-    await (_db.delete(_db.gameSessions)
-          ..where((session) => session.id.equals(sessionId)))
-        .go();
-    if (session != null) {
-      onSessionChanged?.call(sessionId,
+  Future<void> deleteSession(int sessionId) => deleteSessions([sessionId]);
+
+  /// Oturumları tek transaction'da siler (geçmiş toplu silme).
+  /// Çocuk kayıtlar FK cascade ile düşer. Her silinen oturum için
+  /// paylaşım aynası geri alma bildirimi gider; bulut senkronunda
+  /// eşlemesi kalan kayıt tombstone olur, silme diğer cihazlara da
+  /// yayılır. Silinen oturum sayısı döner.
+  Future<int> deleteSessions(List<int> sessionIds) async {
+    final ids = sessionIds.toSet().toList();
+    if (ids.isEmpty) return 0;
+    final sessions = <GameSession>[];
+    // SQLite değişken sınırı: parça parça sor/sil.
+    for (var i = 0; i < ids.length; i += 400) {
+      final chunk = ids.sublist(i, i + 400 > ids.length ? ids.length : i + 400);
+      sessions.addAll(await (_db.select(_db.gameSessions)
+            ..where((row) => row.id.isIn(chunk)))
+          .get());
+    }
+    if (sessions.isEmpty) return 0;
+    final foundIds = [for (final s in sessions) s.id];
+    await _db.transaction(() async {
+      for (var i = 0; i < foundIds.length; i += 400) {
+        final chunk = foundIds.sublist(
+            i, i + 400 > foundIds.length ? foundIds.length : i + 400);
+        await (_db.delete(_db.gameSessions)
+              ..where((session) => session.id.isIn(chunk)))
+            .go();
+      }
+    });
+    for (final session in sessions) {
+      onSessionChanged?.call(session.id,
           deleted: true,
           sharingEnabled: session.sharingEnabled,
           sharedOwnerUid: session.sharedOwnerUid);
     }
+    return sessions.length;
   }
 
   Future<SessionSnapshot?> loadSnapshot(int sessionId) async {
