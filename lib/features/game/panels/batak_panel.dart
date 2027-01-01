@@ -309,31 +309,40 @@ class _BatakPanelState extends State<BatakPanel> {
             children: [
               Text(l.batakPreviewTitle,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
-              if (!_isKozMaca && _bidderId != null) ...[
+              // El girilmeden "İhale battı -8" gibi yanıltıcı önizleme yok.
+              if (_hands.values.every((v) => v == 0)) ...[
                 const SizedBox(height: 4),
-                Text(_bidMade ? l.batakMade : l.batakFailed,
+                Text(l.batakEnterHands,
                     style: TextStyle(
-                        color: _bidMade
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.error)),
-              ],
-              for (final p in widget.players) ...[
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                        child: Text(p.fullName,
-                            maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    Text('${preview[p.id] ?? 0}',
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
-                  ],
-                ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              ] else ...[
+                if (!_isKozMaca && _bidderId != null) ...[
+                  const SizedBox(height: 4),
+                  Text(_bidMade ? l.batakMade : l.batakFailed,
+                      style: TextStyle(
+                          color: _bidMade
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.error)),
+                ],
+                for (final p in widget.players) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                          child: Text(p.fullName,
+                              maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      Text('${preview[p.id] ?? 0}',
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ],
               ],
             ],
           ),
         ),
         const SizedBox(height: 12),
+        if (!_isKozMaca && _bidderId == null) PanelHint(l.batakSelectBidder),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(

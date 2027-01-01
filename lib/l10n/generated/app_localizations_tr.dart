@@ -294,9 +294,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kutAvailableTasks => 'Uygun Görevler';
 
   @override
-  String get kutFinalRound => 'Final eli';
-
-  @override
   String kutIslerPenaltyChip(Object points) {
     return 'İş +$points';
   }
@@ -1366,7 +1363,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String genericPlayersNeededOptions(String arg1, int arg2) {
-    return '$arg1 oyuncu seçin ($arg2 seçildi)';
+    return 'Oyuncu sayısı $arg1 olmalı ($arg2 seçildi)';
   }
 
   @override
@@ -2045,7 +2042,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pistiNo => 'Hayır';
 
   @override
-  String get pistiWarningTitle => 'Doğrulama';
+  String get pistiWarningTitle => 'El henüz kaydedilemez';
 
   @override
   String pistiWarnCards(int arg1) {
@@ -2296,9 +2293,6 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get kutSpeakerStar => '★';
 
   @override
   String get accountTitle => 'Hesap';
@@ -2831,4 +2825,84 @@ class AppLocalizationsTr extends AppLocalizations {
   String tagRemoveFailed(int count) {
     return '$count etiket kaldırılamadı. Bağlantınızı kontrol edip tekrar deneyin.';
   }
+
+  @override
+  String playersSelectedCount(int arg1) {
+    return '$arg1 oyuncu seçildi';
+  }
+
+  @override
+  String get saveSelectWinner => 'Kaydetmek için kazananı seçin.';
+
+  @override
+  String get saveSelectFinisher =>
+      'Kaydetmek için bitireni seçin; bitiren yoksa “Bitiren yok”a dokunun.';
+
+  @override
+  String okey101SelectStatuses(String arg1) {
+    return 'Kaydetmek için durumu seçilmeyen oyuncular: $arg1';
+  }
+
+  @override
+  String get batakSelectBidder => 'Kaydetmek için ihaleciyi seçin.';
+
+  @override
+  String get batakEnterHands => 'Önizleme, alınan elleri girince görünür.';
+
+  @override
+  String get kingSelectPlayer => 'Kaydetmek için oyuncuyu seçin.';
+
+  @override
+  String get customEmptyScoresTitle => 'Boş puanlar var';
+
+  @override
+  String customEmptyScoresBody(String arg1) {
+    return '$arg1 için puan girilmedi. Boş puanlar 0 sayılarak el kaydedilsin mi?';
+  }
+
+  @override
+  String get customEmptyScoresConfirm => 'Boşları 0 say ve kaydet';
+
+  @override
+  String kutScoreMissing(String arg1) {
+    return 'Puanı eksik: $arg1. Her oyuncu için puan girin (bitiren için Bitti ya da 0).';
+  }
+
+  @override
+  String get kutSelectFirstSpeaker => 'Devam etmek için ilk konuşmacıyı seçin.';
+
+  @override
+  String get resultWinnersTitle => 'Kazananlar';
+
+  @override
+  String get resultLoser => 'Kaybeden';
+
+  @override
+  String get historyFilterTitle => 'Oyun türü';
+
+  @override
+  String get okey101LossTitle => 'Kaybeden kuralı';
+
+  @override
+  String get customWinnerTitle => 'Kazanan kuralı';
+
+  @override
+  String get customPresetLabelHint => 'Etiket (örn. Ceza)';
+
+  @override
+  String get pistiStartHint =>
+      'İki tarafın aldığı kart sayısını girin; toplam 52 olmalı.';
+
+  @override
+  String get setupSeatOrderHint =>
+      'Seçim sırası masa sırası olur; eşli oyunlarda takımlar bu sıraya göre kurulur.';
+
+  @override
+  String get handHistoryTitle => 'Oynanan eller';
+
+  @override
+  String get resultHandBreakdown => 'El el puanlar';
+
+  @override
+  String get kutPlayed => 'Oynandı';
 }

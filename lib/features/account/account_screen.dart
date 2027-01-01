@@ -204,7 +204,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           BrandAppBar(title: l10n.accountTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(

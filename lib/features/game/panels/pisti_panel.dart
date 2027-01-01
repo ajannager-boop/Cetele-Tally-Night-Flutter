@@ -164,6 +164,16 @@ class _PistiPanelState extends State<PistiPanel> {
     return {'sides': '${sideString(0)}|${sideString(1)}'};
   }
 
+  bool get _isPristine =>
+      _pisti.every((v) => v == 0) &&
+      _valePisti.every((v) => v == 0) &&
+      _ace.every((v) => v == 0) &&
+      _jack.every((v) => v == 0) &&
+      _sinek2.every((v) => !v) &&
+      _karo10.every((v) => !v) &&
+      _mostCards.every((v) => !v) &&
+      _cardsTaken.every((v) => v == null);
+
   Set<PistiValidationError> _errors() => PistiEngine.validate(
         _sideInput(0),
         _sideInput(1),
@@ -182,15 +192,23 @@ class _PistiPanelState extends State<PistiPanel> {
   }
 
   Widget _checkRow(String label, bool value, ValueChanged<bool> onChanged) {
-    return InkWell(
+    return Semantics(
+      button: true,
+      checked: value,
+      label: label,
       onTap: () => onChanged(!value),
-      borderRadius: BorderRadius.circular(12),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(children: [
-          Checkbox(value: value, onChanged: (v) => onChanged(v ?? false)),
-          Expanded(child: Text(label)),
-        ]),
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: () => onChanged(!value),
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(children: [
+              Checkbox(value: value, onChanged: (v) => onChanged(v ?? false)),
+              Expanded(child: Text(label)),
+            ]),
+          ),
+        ),
       ),
     );
   }
@@ -288,7 +306,10 @@ class _PistiPanelState extends State<PistiPanel> {
           ),
           const SizedBox(height: 16),
         ],
-        if (warnings.isNotEmpty) ...[
+        // Hiç giriş yokken uzun doğrulama listesi yerine tek ipucu.
+        if (_isPristine)
+          PanelHint(l.pistiStartHint)
+        else if (warnings.isNotEmpty) ...[
           BrandCard(
             padding: const EdgeInsets.all(12),
             child: Column(

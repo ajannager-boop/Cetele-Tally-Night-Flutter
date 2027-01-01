@@ -28,7 +28,6 @@ class StatisticsScreen extends ConsumerWidget {
           title: l10n.statisticsTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(

@@ -92,7 +92,6 @@
   "kutEditScores": "Edit Scores",
   "kutTaskLabel": "Task: {name}",
   "kutAvailableTasks": "Available Tasks",
-  "kutFinalRound": "Final round",
   "kutIslerPenaltyChip": "İş +{points}",
   "kutSpeakerBonusChip": "Bonus {points}",
   "kutScoreValue": "Score for {name}",
@@ -656,7 +655,7 @@
       }
     }
   },
-  "genericPlayersNeededOptions": "Select {arg1} players ({arg2} selected)",
+  "genericPlayersNeededOptions": "Player count must be {arg1} ({arg2} selected)",
   "@genericPlayersNeededOptions": {
     "placeholders": {
       "arg1": {
@@ -982,7 +981,7 @@
   },
   "pistiYes": "Yes",
   "pistiNo": "No",
-  "pistiWarningTitle": "Validation",
+  "pistiWarningTitle": "Hand can’t be saved yet",
   "pistiWarnCards": "Card total is {arg1} (should be 52); enter both sides’ card counts.",
   "@pistiWarnCards": {
     "placeholders": {
@@ -1208,7 +1207,6 @@
       }
     }
   },
-  "kutSpeakerStar": "★",
   "accountTitle": "Account",
   "accountGuestTitle": "You are using Çetele without an account",
   "accountGuestBody": "Çetele works fully offline without an account. Sign in with Google and your records will also be kept in the cloud, so you can restore them after reinstalling.",
@@ -1473,5 +1471,56 @@
         "type": "int"
       }
     }
-  }
+  },
+  "playersSelectedCount": "{arg1} players selected",
+  "@playersSelectedCount": {
+    "placeholders": {
+      "arg1": {
+        "type": "int"
+      }
+    }
+  },
+  "saveSelectWinner": "Select the winner to save.",
+  "saveSelectFinisher": "Select who finished to save; if nobody finished, tap “No finisher”.",
+  "okey101SelectStatuses": "Select a status for: {arg1}",
+  "@okey101SelectStatuses": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "batakSelectBidder": "Select the bidder to save.",
+  "batakEnterHands": "The preview appears once you enter the tricks taken.",
+  "kingSelectPlayer": "Select the player to save.",
+  "customEmptyScoresTitle": "Some scores are empty",
+  "customEmptyScoresBody": "No score was entered for {arg1}. Save the hand counting empty scores as 0?",
+  "@customEmptyScoresBody": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "customEmptyScoresConfirm": "Count as 0 and save",
+  "kutScoreMissing": "Missing score: {arg1}. Enter a score for every player (Finished or 0 for who finished).",
+  "@kutScoreMissing": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "kutSelectFirstSpeaker": "Select the first speaker to continue.",
+  "resultWinnersTitle": "Winners",
+  "resultLoser": "Loser",
+  "historyFilterTitle": "Game type",
+  "okey101LossTitle": "Loser rule",
+  "customWinnerTitle": "Winner rule",
+  "customPresetLabelHint": "Label (e.g. Penalty)",
+  "pistiStartHint": "Enter how many cards each side took; the total must be 52.",
+  "setupSeatOrderHint": "Selection order becomes seat order; teams are formed from this order.",
+  "handHistoryTitle": "Hands played",
+  "resultHandBreakdown": "Hand-by-hand scores",
+  "kutPlayed": "Played"
 }

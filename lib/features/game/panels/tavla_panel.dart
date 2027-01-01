@@ -214,6 +214,7 @@ class _TavlaPanelState extends State<TavlaPanel> {
         Text(l.tavlaPointsFormat(_winnerPoints),
             style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
+        if (!_saveEnabled) PanelHint(l.saveSelectWinner),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(

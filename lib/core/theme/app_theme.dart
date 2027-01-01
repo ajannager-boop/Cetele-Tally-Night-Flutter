@@ -43,6 +43,7 @@ abstract final class AppTheme {
     textButtonTheme: _textButtonTheme,
     elevatedButtonTheme: _elevatedButtonTheme,
     iconButtonTheme: _iconButtonTheme,
+    snackBarTheme: _snackBarTheme,
     textTheme: _darkTextTheme,
   );
 
@@ -67,6 +68,7 @@ abstract final class AppTheme {
     textButtonTheme: _textButtonTheme,
     elevatedButtonTheme: _elevatedButtonTheme,
     iconButtonTheme: _iconButtonTheme,
+    snackBarTheme: _snackBarTheme,
     textTheme: _lightTextTheme,
   );
 
@@ -87,6 +89,15 @@ abstract final class AppTheme {
   );
   static final _iconButtonTheme = IconButtonThemeData(
     style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+  );
+
+  /// Snackbar yüzer, tam genişlik bar olup alttaki düğmeyi kapatmaz;
+  /// kuyruk ve ekranlar arası taşıma showBrandSnackBar + navigasyon
+  /// gözlemcisiyle engellenir.
+  static const _snackBarTheme = SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    showCloseIcon: true,
+    insetPadding: EdgeInsets.fromLTRB(16, 8, 16, 16),
   );
 
   /// Kalan Material çipleri (InputChip/ActionChip) de hap biçimli ve

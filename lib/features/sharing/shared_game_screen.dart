@@ -32,7 +32,6 @@ class SharedGameScreen extends ConsumerWidget {
       appBar: BrandAppBar(title: title, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(

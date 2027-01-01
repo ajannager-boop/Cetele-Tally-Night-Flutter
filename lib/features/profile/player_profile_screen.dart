@@ -74,7 +74,6 @@ class _PlayerProfileScreenState extends ConsumerState<PlayerProfileScreen> {
             title: l10n.playerProfileTitle, backTooltip: l10n.commonBack),
         body: BrandBackground(
             child: SafeArea(
-                top: false,
                 minimum: const EdgeInsets.only(top: 64),
                 child: Center(
                     child: ConstrainedBox(

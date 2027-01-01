@@ -34,7 +34,7 @@ Widget wrap(Widget child,
     );
 
 void main() {
-  testWidgets('BrandChip hap, min 48dp, secili altin/yesil, tik yok',
+  testWidgets('BrandChip hap, min 48dp, secili her yerde altin, tik yok',
       (tester) async {
     await tester.pumpWidget(wrap(Wrap(spacing: 8, children: [
       BrandChip(label: 'Seçenek', selected: true, onSelected: () {}),
@@ -63,7 +63,7 @@ void main() {
     }
 
     expect(chipColor('Seçenek'), BrandColors.gold);
-    expect(chipColor('Oyuncu'), AppTheme.dark.colorScheme.primaryContainer);
+    expect(chipColor('Oyuncu'), BrandColors.gold);
   });
 
   testWidgets('BrandAppBar serif baslik + geri dairesi', (tester) async {

@@ -293,9 +293,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kutAvailableTasks => 'Available Tasks';
 
   @override
-  String get kutFinalRound => 'Final round';
-
-  @override
   String kutIslerPenaltyChip(Object points) {
     return 'İş +$points';
   }
@@ -1369,7 +1366,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String genericPlayersNeededOptions(String arg1, int arg2) {
-    return 'Select $arg1 players ($arg2 selected)';
+    return 'Player count must be $arg1 ($arg2 selected)';
   }
 
   @override
@@ -2054,7 +2051,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pistiNo => 'No';
 
   @override
-  String get pistiWarningTitle => 'Validation';
+  String get pistiWarningTitle => 'Hand can’t be saved yet';
 
   @override
   String pistiWarnCards(int arg1) {
@@ -2305,9 +2302,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get kutSpeakerStar => '★';
 
   @override
   String get accountTitle => 'Account';
@@ -2839,4 +2833,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String tagRemoveFailed(int count) {
     return '$count tags could not be removed. Check your connection and try again.';
   }
+
+  @override
+  String playersSelectedCount(int arg1) {
+    return '$arg1 players selected';
+  }
+
+  @override
+  String get saveSelectWinner => 'Select the winner to save.';
+
+  @override
+  String get saveSelectFinisher =>
+      'Select who finished to save; if nobody finished, tap “No finisher”.';
+
+  @override
+  String okey101SelectStatuses(String arg1) {
+    return 'Select a status for: $arg1';
+  }
+
+  @override
+  String get batakSelectBidder => 'Select the bidder to save.';
+
+  @override
+  String get batakEnterHands =>
+      'The preview appears once you enter the tricks taken.';
+
+  @override
+  String get kingSelectPlayer => 'Select the player to save.';
+
+  @override
+  String get customEmptyScoresTitle => 'Some scores are empty';
+
+  @override
+  String customEmptyScoresBody(String arg1) {
+    return 'No score was entered for $arg1. Save the hand counting empty scores as 0?';
+  }
+
+  @override
+  String get customEmptyScoresConfirm => 'Count as 0 and save';
+
+  @override
+  String kutScoreMissing(String arg1) {
+    return 'Missing score: $arg1. Enter a score for every player (Finished or 0 for who finished).';
+  }
+
+  @override
+  String get kutSelectFirstSpeaker => 'Select the first speaker to continue.';
+
+  @override
+  String get resultWinnersTitle => 'Winners';
+
+  @override
+  String get resultLoser => 'Loser';
+
+  @override
+  String get historyFilterTitle => 'Game type';
+
+  @override
+  String get okey101LossTitle => 'Loser rule';
+
+  @override
+  String get customWinnerTitle => 'Winner rule';
+
+  @override
+  String get customPresetLabelHint => 'Label (e.g. Penalty)';
+
+  @override
+  String get pistiStartHint =>
+      'Enter how many cards each side took; the total must be 52.';
+
+  @override
+  String get setupSeatOrderHint =>
+      'Selection order becomes seat order; teams are formed from this order.';
+
+  @override
+  String get handHistoryTitle => 'Hands played';
+
+  @override
+  String get resultHandBreakdown => 'Hand-by-hand scores';
+
+  @override
+  String get kutPlayed => 'Played';
 }

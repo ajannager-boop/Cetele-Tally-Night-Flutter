@@ -177,7 +177,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           BrandAppBar(title: l10n.settingsTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
@@ -437,6 +436,7 @@ class _SettingsRadioRow extends StatelessWidget {
       button: true,
       selected: selected,
       label: label,
+      onTap: onTap,
       child: ExcludeSemantics(
         child: InkWell(
           onTap: onTap,

@@ -42,6 +42,9 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
   ];
 
   int? _finisherId;
+
+  /// Bitiren (ya da "Bitiren yok") açıkça seçilmeden kaydedilemez.
+  bool _finisherChosen = false;
   int? _indicatorId;
   String _finishType = TileOkeyScoring.classicNormal;
 
@@ -61,6 +64,7 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
   void _applyRestore() {
     final meta = widget.restoreMeta;
     if (meta == null) return;
+    _finisherChosen = true;
     final finisher = int.tryParse(meta['finisher'] ?? '');
     if (finisher != null && widget.players.any((p) => p.id == finisher)) {
       _finisherId = finisher;
@@ -148,8 +152,11 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
         const SizedBox(height: 8),
         _playerChips(
           noneLabel: l.okeyNoFinisher,
-          selected: _finisherId,
-          onSelect: (id) => setState(() => _finisherId = id),
+          selected: _finisherChosen ? _finisherId : -1,
+          onSelect: (id) => setState(() {
+            _finisherId = id;
+            _finisherChosen = true;
+          }),
         ),
         if (_finisherId != null) ...[
           const SizedBox(height: 12),
@@ -209,11 +216,14 @@ class _OkeyClassicPanelState extends State<OkeyClassicPanel> {
           ),
         ),
         const SizedBox(height: 12),
+        if (!_finisherChosen) PanelHint(l.saveSelectFinisher),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
             icon: const Icon(Icons.check_rounded),
-            onPressed: () => widget.onSave(_computeScores(), _buildMeta()),
+            onPressed: _finisherChosen
+                ? () => widget.onSave(_computeScores(), _buildMeta())
+                : null,
             label: Text(l.genericSaveHand),
           ),
         ),

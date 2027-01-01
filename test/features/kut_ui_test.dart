@@ -83,7 +83,9 @@ void main() {
 
     // Küt paneli ve round etiketi render edilir
     expect(find.byType(KutPanel), findsOneWidget);
-    expect(find.textContaining('Hand 1 /'), findsOneWidget);
+    // Tur hapı panelde; jenerik "Hand X / Y" başlığı tekrarlanmaz.
+    expect(find.textContaining('Game 1 /'), findsOneWidget);
+    expect(find.textContaining('Hand 1 /'), findsNothing);
   });
 
   test('Küt undo boş sessionda null döner', () async {

@@ -53,6 +53,11 @@ class _Okey101PanelState extends State<Okey101Panel> {
   ];
 
   int? _finisherId;
+
+  /// Tehlikeli varsayılan yok: bitiren (ya da "Bitiren yok") ve her
+  /// oyuncunun durumu açıkça seçilmeden el kaydedilemez.
+  bool _finisherChosen = false;
+  final Set<int> _statusChosen = {};
   String _finishType = TileOkeyScoring.finishNormal;
   final Map<int, String> _statusByPlayerId = {};
   final Map<int, int> _remainingByPlayerId = {};
@@ -72,6 +77,7 @@ class _Okey101PanelState extends State<Okey101Panel> {
   void _applyRestore() {
     final meta = widget.restoreMeta;
     if (meta == null) return;
+    _finisherChosen = true;
     final finisher = int.tryParse(meta['finisher'] ?? '');
     if (finisher != null && widget.players.any((p) => p.id == finisher)) {
       _finisherId = finisher;
@@ -93,7 +99,10 @@ class _Okey101PanelState extends State<Okey101Panel> {
     }
 
     readMap(meta['statuses'], (id, v) {
-      if (_statuses.contains(v)) _statusByPlayerId[id] = v;
+      if (_statuses.contains(v)) {
+        _statusByPlayerId[id] = v;
+        _statusChosen.add(id);
+      }
     });
     readMap(meta['remaining'], (id, v) {
       final n = int.tryParse(v);
@@ -104,6 +113,16 @@ class _Okey101PanelState extends State<Okey101Panel> {
       if (n != null) _jokerCountByPlayerId[id] = n.clamp(0, 2).toInt();
     });
   }
+
+  List<String> get _missingStatusNames => [
+        for (final p in widget.players)
+          if (p.id != _finisherId &&
+              !(p.id == _partnerId && _partnerWritesZero) &&
+              !_statusChosen.contains(p.id))
+            p.fullName,
+      ];
+
+  bool get _saveEnabled => _finisherChosen && _missingStatusNames.isEmpty;
 
   bool get _teams =>
       widget.config['mode'] == 'teams' && widget.players.length == 4;
@@ -200,15 +219,21 @@ class _Okey101PanelState extends State<Okey101Panel> {
             BrandChip(
               label: l.okey101NoFinisher,
               kind: BrandChipKind.player,
-              selected: _finisherId == null,
-              onSelected: () => setState(() => _finisherId = null),
+              selected: _finisherChosen && _finisherId == null,
+              onSelected: () => setState(() {
+                _finisherId = null;
+                _finisherChosen = true;
+              }),
             ),
             for (final p in widget.players)
               BrandChip(
                 label: p.fullName,
                 kind: BrandChipKind.player,
-                selected: _finisherId == p.id,
-                onSelected: () => setState(() => _finisherId = p.id),
+                selected: _finisherChosen && _finisherId == p.id,
+                onSelected: () => setState(() {
+                  _finisherId = p.id;
+                  _finisherChosen = true;
+                }),
               ),
           ],
         ),
@@ -235,11 +260,17 @@ class _Okey101PanelState extends State<Okey101Panel> {
         ],
         const SizedBox(height: 12),
         for (final p in widget.players) _playerRow(p, preview),
+        if (!_finisherChosen)
+          PanelHint(l.saveSelectFinisher)
+        else if (_missingStatusNames.isNotEmpty)
+          PanelHint(l.okey101SelectStatuses(_missingStatusNames.join(', '))),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
             icon: const Icon(Icons.check_rounded),
-            onPressed: () => widget.onSave(_computeScores(), _buildMeta()),
+            onPressed: _saveEnabled
+                ? () => widget.onSave(_computeScores(), _buildMeta())
+                : null,
             label: Text(l.genericSaveHand),
           ),
         ),
@@ -271,7 +302,13 @@ class _Okey101PanelState extends State<Okey101Panel> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w500)),
               ),
-              Text('${preview[p.id] ?? 0}',
+              Text(
+                  _finisherChosen &&
+                          (isFinisher ||
+                              isZeroPartner ||
+                              _statusChosen.contains(p.id))
+                      ? '${preview[p.id] ?? 0}'
+                      : '—',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
@@ -292,9 +329,11 @@ class _Okey101PanelState extends State<Okey101Panel> {
                   BrandChip(
                     label: _statusLabel(s),
                     kind: BrandChipKind.player,
-                    selected: status == s,
-                    onSelected: () =>
-                        setState(() => _statusByPlayerId[p.id] = s),
+                    selected: _statusChosen.contains(p.id) && status == s,
+                    onSelected: () => setState(() {
+                      _statusByPlayerId[p.id] = s;
+                      _statusChosen.add(p.id);
+                    }),
                   ),
               ],
             ),

@@ -241,6 +241,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
                   decoration: InputDecoration(
                       labelText: l10n.fieldFirstName, errorText: error),
                 ),
+                const SizedBox(height: 12),
                 TextField(
                   key: const ValueKey('setup-add-last-name'),
                   controller: last,
@@ -392,7 +393,6 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         ),
         body: BrandBackground(
           child: SafeArea(
-            top: false,
             minimum: const EdgeInsets.only(top: 64),
             child: Center(
               child: ConstrainedBox(
@@ -494,14 +494,10 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
   String _bottomInfo(AppLocalizations l10n, int count,
       {bool startValid = true}) {
     if (_step == 1 && !startValid) return l10n.setupIncompatibleMode;
-    if (_step == 1) {
-      final minP = GameDefinitions.minPlayers(widget.type, _config);
-      final maxP = GameDefinitions.maxPlayers(widget.type, _config);
-      return minP == maxP
-          ? l10n.genericExactPlayersNeeded(minP, count)
-          : l10n.genericPlayersNeeded(minP, maxP, count);
-    }
+    // Geçerliyken "en az 2 oyuncu seçin (4 seçildi)" uyarısı kalmaz.
+    if (_step == 1) return l10n.playersSelectedCount(count);
     final counts = GameDefinitions.setupValidPlayerCounts(widget.type, _config);
+    if (counts.contains(count)) return l10n.playersSelectedCount(count);
     if (counts.length == 1) {
       return l10n.genericExactPlayersNeeded(counts.first, count);
     }
@@ -517,41 +513,47 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     int count,
     bool validCount,
   ) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Text(
-              l10n.kutSelectPlayersTitle,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ),
-          Expanded(
-            child: players.when(
-              data: (items) => ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+      // Başlık+ipucu listeyle kayar: yatay + büyük yazıda taşma yok.
+      players.when(
+        data: (items) => ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final player in items) ...[
-                    _playerSelectRow(player),
-                    const SizedBox(height: 12),
-                  ],
-                  OutlinedButton.icon(
-                    key: const ValueKey('setup-add-player'),
-                    onPressed: () => _addPlayerInline(l10n),
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(l10n.playersAdd),
+                  Text(
+                    l10n.kutSelectPlayersTitle,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.setupSeatOrderHint,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
-              error: (error, stack) => Center(child: Text(l10n.loadingError)),
-              loading: () => const BrandLoading(),
             ),
-          ),
-        ],
+            for (final player in items) ...[
+              _playerSelectRow(player),
+              const SizedBox(height: 12),
+            ],
+            OutlinedButton.icon(
+              key: const ValueKey('setup-add-player'),
+              onPressed: () => _addPlayerInline(l10n),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.playersAdd),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+        error: (error, stack) => Center(child: Text(l10n.loadingError)),
+        loading: () => const BrandLoading(),
       );
 
   /// Android PlayerSelectRow: düz satır, seçimde primaryContainer zemin,
@@ -566,6 +568,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
       label: checked
           ? '${player.fullName}, ${AppLocalizations.of(context)!.selectionOrder(order + 1)}'
           : player.fullName,
+      onTap: () => _toggle(player, !checked),
       child: ExcludeSemantics(
         child: Material(
           color: checked
@@ -733,7 +736,7 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         if (_config['mode'] != 'teams')
           // 2 oyuncuda last2 kilitli (herkes kaybederdi).
           _chips(
-              l10n.okey101LossLast1,
+              l10n.okey101LossTitle,
               'lossRule',
               [
                 ('last1', l10n.okey101LossLast1),
@@ -783,7 +786,10 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
         ('esli', l10n.batakModeTeams),
         ('koz_maca', l10n.batakModeKozMaca),
         ('gommeli', l10n.batakModeGommeli),
-      ]),
+      ], disabledValues: {
+        if (_selected.length != 4) 'esli',
+        if (_selected.length != 3) 'gommeli',
+      }),
       if (_config['mode'] != 'gommeli')
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -901,11 +907,36 @@ class _GenericSetupScreenState extends ConsumerState<GenericSetupScreen> {
     ];
   }
 
-  /// Android özel oyun kurulumu: tek satır oyuncu aralığı (bodyMedium).
+  /// Özel oyun kurulumu: tanım özeti kartı (oyuncu aralığı, kazanan
+  /// kuralı, bitiş) — ekran tek satırla boş kalmaz.
   List<Widget> _customSummary(AppLocalizations l10n) => [
-        Text(
-          l10n.customGamePlayersRangeFormat(_int('minP', 2), _int('maxP', 8)),
-          style: Theme.of(context).textTheme.bodyMedium,
+        BrandCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _config['name'] ?? l10n.gameNameCustom,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              Text(l10n.customGamePlayersRangeFormat(
+                  _int('minP', 2), _int('maxP', 8))),
+              const SizedBox(height: 4),
+              Text(_config['winnerHigh'] == 'false'
+                  ? l10n.customGameWinnerLow
+                  : l10n.customGameWinnerHigh),
+              const SizedBox(height: 4),
+              Text(switch (_config['endMode']) {
+                'hands' =>
+                  '${l10n.genericEndHands}: ${_config['endValue'] ?? ''}',
+                'free' => l10n.customGameEndNone,
+                _ => '${l10n.genericEndTarget}: ${_config['endValue'] ?? ''}',
+              }),
+            ],
+          ),
         ),
       ];
 

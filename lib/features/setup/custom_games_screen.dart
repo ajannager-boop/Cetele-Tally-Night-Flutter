@@ -26,22 +26,23 @@ class CustomGamesScreen extends ConsumerWidget {
       extendBodyBehindAppBar: true,
       appBar: BrandAppBar(
           title: l10n.customGamesTitle, backTooltip: l10n.commonBack),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(16),
-        child: FilledButton.icon(
-          key: const ValueKey('custom-create-button'),
-          onPressed: () => AppNavigator.pushUnique<void>(
-            context,
-            'custom-create',
-            (_) => const CreateCustomGameScreen(),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton.icon(
+            key: const ValueKey('custom-create-button'),
+            onPressed: () => AppNavigator.pushUnique<void>(
+              context,
+              'custom-create',
+              (_) => const CreateCustomGameScreen(),
+            ),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(l10n.customGameCreateButton),
           ),
-          icon: const Icon(Icons.add_rounded),
-          label: Text(l10n.customGameCreateButton),
         ),
       ),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
@@ -58,20 +59,9 @@ class CustomGamesScreen extends ConsumerWidget {
                   }
                   final games = snapshot.data ?? const <CustomGame>[];
                   if (games.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Center(
-                        child: Text(
-                          l10n.customGameEmpty,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyLarge
-                              ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant),
-                        ),
-                      ),
+                    return EmptyState(
+                      icon: Icons.extension_rounded,
+                      message: l10n.customGameEmpty,
                     );
                   }
                   return ListView.builder(
@@ -306,29 +296,30 @@ class _CreateCustomGameScreenState
       extendBodyBehindAppBar: true,
       appBar: BrandAppBar(
           title: l10n.customGameCreateTitle, backTooltip: l10n.commonBack),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(16),
-        child: FilledButton(
-          key: const ValueKey('custom-save'),
-          onPressed: _saving ? null : () => _save(l10n),
-          child: _saving
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(l10n.commonSave),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            key: const ValueKey('custom-save'),
+            onPressed: _saving ? null : () => _save(l10n),
+            child: _saving
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(l10n.commonSave),
+          ),
         ),
       ),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 840),
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
                   TextField(
                     key: const ValueKey('custom-name'),
@@ -365,7 +356,7 @@ class _CreateCustomGameScreenState
                   ),
                   const SizedBox(height: 8),
                   _chips(
-                    l10n.customGameWinnerHigh,
+                    l10n.customWinnerTitle,
                     [
                       ('true', l10n.customGameWinnerHigh),
                       ('false', l10n.customGameWinnerLow),
@@ -517,7 +508,7 @@ class _CreateCustomGameScreenState
                     // Ceza etiketi yedek sınırıyla aynı: <= 120.
                     inputFormatters: [LengthLimitingTextInputFormatter(120)],
                     decoration:
-                        InputDecoration(labelText: l10n.customGameNameHint),
+                        InputDecoration(labelText: l10n.customPresetLabelHint),
                   ),
                 ),
                 const SizedBox(width: 8),

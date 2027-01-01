@@ -329,7 +329,7 @@ void main() {
     await pumpScreen(tester, h, ResultScreen(sessionId: sessionId));
     expect(find.text('King made! Game over.'), findsOneWidget);
 
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('Undo Last Hand'));
     await settle(tester);
 
     final snap = await h.snapshot();

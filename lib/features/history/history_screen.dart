@@ -80,7 +80,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           BrandAppBar(title: l10n.historyTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(
@@ -125,7 +124,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(l10n.historyFilterAll,
+                            Text(l10n.historyFilterTitle,
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleSmall

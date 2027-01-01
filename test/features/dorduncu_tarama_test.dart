@@ -130,7 +130,9 @@ void main() {
       home: Scaffold(body: SingleChildScrollView(child: content)),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Kazanan'), findsOneWidget);
+    // last1: kaybeden dışında herkes kazanan → çoğul başlık + isimler.
+    expect(find.text('Kazananlar'), findsOneWidget);
+    expect(find.text('Ali, Veli, Can'), findsOneWidget);
     final context = tester.element(find.byType(ResultContent));
     final l10n = AppLocalizations.of(context)!;
     expect(content.shareText(l10n), contains('Ali'));

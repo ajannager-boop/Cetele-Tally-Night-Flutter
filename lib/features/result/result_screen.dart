@@ -195,7 +195,6 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
               ),
         body: BrandBackground(
           child: SafeArea(
-            top: false,
             minimum: EdgeInsets.only(top: isKutFinal ? 0 : 64),
             child: snapshotAsync.when(
               loading: () => const BrandLoading(),
@@ -330,12 +329,29 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final isFinished = _isFinished(snap, type);
     final effectiveEarlyFinish = widget.earlyFinish || !isFinished;
 
+    final memberToPlayer = {
+      for (final e in snap.sessionPlayerIdByPlayerId.entries) e.value: e.key,
+    };
     final content = ResultContent(
       type: type,
       config: snap.config,
       players: snap.playersSeatOrder,
       totals: snap.totalsByPlayerId,
       earlyFinish: effectiveEarlyFinish,
+      handScores: [
+        for (final round in snap.scoredRounds)
+          (
+            roundIndex: round.roundIndex,
+            scores: {
+              for (final player in snap.playersSeatOrder)
+                player.id: (round.scoresByPlayerId[player.id] ?? 0) +
+                    round.penalties
+                        .where((pen) =>
+                            memberToPlayer[pen.sessionPlayerId] == player.id)
+                        .fold(0, (sum, pen) => sum + pen.points),
+            },
+          ),
+      ],
     );
 
     return SingleChildScrollView(
@@ -384,7 +400,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                       onPressed: snap.scoredRoundCount > 0
                           ? () => _undoLastHand(snap, type)
                           : null,
-                      child: Text(l10n.commonUndo)),
+                      child: Text(l10n.genericUndoSavedHand)),
                 ),
               ]),
             ],

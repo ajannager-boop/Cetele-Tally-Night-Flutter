@@ -61,7 +61,6 @@ class _TagsScreenState extends ConsumerState<TagsScreen> {
       appBar: BrandAppBar(title: l10n.tagsTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(

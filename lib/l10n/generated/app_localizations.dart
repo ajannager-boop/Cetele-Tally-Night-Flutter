@@ -647,12 +647,6 @@ abstract class AppLocalizations {
   /// **'Available Tasks'**
   String get kutAvailableTasks;
 
-  /// No description provided for @kutFinalRound.
-  ///
-  /// In en, this message translates to:
-  /// **'Final round'**
-  String get kutFinalRound;
-
   /// No description provided for @kutIslerPenaltyChip.
   ///
   /// In en, this message translates to:
@@ -2558,7 +2552,7 @@ abstract class AppLocalizations {
   /// No description provided for @genericPlayersNeededOptions.
   ///
   /// In en, this message translates to:
-  /// **'Select {arg1} players ({arg2} selected)'**
+  /// **'Player count must be {arg1} ({arg2} selected)'**
   String genericPlayersNeededOptions(String arg1, int arg2);
 
   /// No description provided for @kingThresholdTitle.
@@ -3836,7 +3830,7 @@ abstract class AppLocalizations {
   /// No description provided for @pistiWarningTitle.
   ///
   /// In en, this message translates to:
-  /// **'Validation'**
+  /// **'Hand can’t be saved yet'**
   String get pistiWarningTitle;
 
   /// No description provided for @pistiWarnCards.
@@ -4188,12 +4182,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{arg1, plural, one{{arg1} game} other{{arg1} games}}'**
   String kutGamesCount(int arg1);
-
-  /// No description provided for @kutSpeakerStar.
-  ///
-  /// In en, this message translates to:
-  /// **'★'**
-  String get kutSpeakerStar;
 
   /// No description provided for @accountTitle.
   ///
@@ -5101,6 +5089,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} tags could not be removed. Check your connection and try again.'**
   String tagRemoveFailed(int count);
+
+  /// No description provided for @playersSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{arg1} players selected'**
+  String playersSelectedCount(int arg1);
+
+  /// No description provided for @saveSelectWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the winner to save.'**
+  String get saveSelectWinner;
+
+  /// No description provided for @saveSelectFinisher.
+  ///
+  /// In en, this message translates to:
+  /// **'Select who finished to save; if nobody finished, tap “No finisher”.'**
+  String get saveSelectFinisher;
+
+  /// No description provided for @okey101SelectStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a status for: {arg1}'**
+  String okey101SelectStatuses(String arg1);
+
+  /// No description provided for @batakSelectBidder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the bidder to save.'**
+  String get batakSelectBidder;
+
+  /// No description provided for @batakEnterHands.
+  ///
+  /// In en, this message translates to:
+  /// **'The preview appears once you enter the tricks taken.'**
+  String get batakEnterHands;
+
+  /// No description provided for @kingSelectPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the player to save.'**
+  String get kingSelectPlayer;
+
+  /// No description provided for @customEmptyScoresTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some scores are empty'**
+  String get customEmptyScoresTitle;
+
+  /// No description provided for @customEmptyScoresBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No score was entered for {arg1}. Save the hand counting empty scores as 0?'**
+  String customEmptyScoresBody(String arg1);
+
+  /// No description provided for @customEmptyScoresConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Count as 0 and save'**
+  String get customEmptyScoresConfirm;
+
+  /// No description provided for @kutScoreMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing score: {arg1}. Enter a score for every player (Finished or 0 for who finished).'**
+  String kutScoreMissing(String arg1);
+
+  /// No description provided for @kutSelectFirstSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the first speaker to continue.'**
+  String get kutSelectFirstSpeaker;
+
+  /// No description provided for @resultWinnersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Winners'**
+  String get resultWinnersTitle;
+
+  /// No description provided for @resultLoser.
+  ///
+  /// In en, this message translates to:
+  /// **'Loser'**
+  String get resultLoser;
+
+  /// No description provided for @historyFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Game type'**
+  String get historyFilterTitle;
+
+  /// No description provided for @okey101LossTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Loser rule'**
+  String get okey101LossTitle;
+
+  /// No description provided for @customWinnerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Winner rule'**
+  String get customWinnerTitle;
+
+  /// No description provided for @customPresetLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Label (e.g. Penalty)'**
+  String get customPresetLabelHint;
+
+  /// No description provided for @pistiStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many cards each side took; the total must be 52.'**
+  String get pistiStartHint;
+
+  /// No description provided for @setupSeatOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection order becomes seat order; teams are formed from this order.'**
+  String get setupSeatOrderHint;
+
+  /// No description provided for @handHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands played'**
+  String get handHistoryTitle;
+
+  /// No description provided for @resultHandBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand-by-hand scores'**
+  String get resultHandBreakdown;
+
+  /// No description provided for @kutPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get kutPlayed;
 }
 
 class _AppLocalizationsDelegate

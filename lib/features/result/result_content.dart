@@ -17,12 +17,17 @@ class ResultContent extends StatelessWidget {
       required this.config,
       required this.players,
       required this.totals,
-      this.earlyFinish = false});
+      this.earlyFinish = false,
+      this.handScores = const []});
   final GameType type;
   final Map<String, String> config;
   final List<PlayerRecord> players;
   final Map<int, int> totals;
   final bool earlyFinish;
+
+  /// El el puanlar (cezalar dahil, el sırasıyla); verilirse sonuç
+  /// kartlarının altında döküm gösterilir.
+  final List<({int roundIndex, Map<int, int> scores})> handScores;
 
   @override
   Widget build(BuildContext context) {
@@ -55,14 +60,45 @@ class ResultContent extends StatelessWidget {
             : va.compareTo(vb);
       });
 
+    final winnerNames = players
+        .where((p) => winners.contains(p.id))
+        .map((p) => p.fullName)
+        .join(', ');
+    // Kaybeden: beraberlik yoksa sıralamanın sonundaki(ler); kazananla
+    // aynı puandaysa işaretlenmez.
+    final displayedValues = displayed.values.toList();
+    final worstValue = displayedValues.isEmpty
+        ? null
+        : (GameDefinitions.winnerHighest(type, config)
+            ? displayedValues.reduce((a, b) => a < b ? a : b)
+            : displayedValues.reduce((a, b) => a > b ? a : b));
+    final loserIds = (tied || teams || worstValue == null)
+        ? const <int>{}
+        : {
+            for (final p in players)
+              if (displayed[p.id] == worstValue && !winners.contains(p.id))
+                p.id,
+          };
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Icon(Icons.emoji_events_rounded,
           size: 56, color: theme.colorScheme.primary),
       const SizedBox(height: 8),
-      Text(tied ? l10n.kutTieTitle : l10n.kutWinnerTitle,
+      Text(
+          tied
+              ? l10n.kutTieTitle
+              : winners.length > 1
+                  ? l10n.resultWinnersTitle
+                  : l10n.kutWinnerTitle,
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall
               ?.copyWith(fontWeight: FontWeight.bold)),
+      if (winnerNames.isNotEmpty) ...[
+        const SizedBox(height: 4),
+        Text(winnerNames,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700, color: theme.colorScheme.primary)),
+      ],
       if (offset != 0)
         Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -80,7 +116,9 @@ class ResultContent extends StatelessWidget {
         Text(l10n.kingEarlyFinishNote,
             textAlign: TextAlign.center,
             style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-      ] else if (type == GameType.king) ...[
+      ] else if (type == GameType.king && !earlyFinish) ...[
+        // Erken bitirmede toplam dengesi beklenmez; iç doğrulama
+        // mesajı kullanıcıya gösterilmez.
         const SizedBox(height: 8),
         Builder(builder: (context) {
           final expected = KingEngine.expectedMatchTotal(config);
@@ -159,32 +197,46 @@ class ResultContent extends StatelessWidget {
                   label: player.initials, colorIndex: player.colorIndex),
               const SizedBox(width: 12),
               Expanded(
-                  child: Text(player.fullName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600))),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(player.fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                    // Etiket ismin altında: dar ekran + büyük yazıda
+                    // satır sağa taşmaz.
+                    if (loserIds.contains(id) && status == null)
+                      Text(l10n.resultLoser,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.error)),
+                    if (status != null)
+                      Text(
+                        switch (status) {
+                          KingStatus.out => l10n.kingOut,
+                          KingStatus.between => l10n.kingBetween,
+                          KingStatus.batan => l10n.kingIn,
+                        },
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: switch (status) {
+                            KingStatus.out => theme.colorScheme.primary,
+                            KingStatus.between =>
+                              theme.colorScheme.onSurfaceVariant,
+                            KingStatus.batan => theme.colorScheme.error,
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               if (isWinner)
                 Icon(Icons.emoji_events_rounded,
                     color: theme.colorScheme.primary),
-              if (status != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  switch (status) {
-                    KingStatus.out => l10n.kingOut,
-                    KingStatus.between => l10n.kingBetween,
-                    KingStatus.batan => l10n.kingIn,
-                  },
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: switch (status) {
-                      KingStatus.out => theme.colorScheme.primary,
-                      KingStatus.between => theme.colorScheme.onSurfaceVariant,
-                      KingStatus.batan => theme.colorScheme.error,
-                    },
-                  ),
-                ),
-              ],
               const SizedBox(width: 12),
               Text('${displayed[id] ?? 0}',
                   style: theme.textTheme.titleLarge
@@ -192,6 +244,48 @@ class ResultContent extends StatelessWidget {
             ]),
           );
         }),
+        const SizedBox(height: 12),
+      ],
+      if (handScores.isNotEmpty) ...[
+        const SizedBox(height: 4),
+        Text(l10n.resultHandBreakdown,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        BrandCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final hand in handScores) ...[
+                if (hand != handScores.first) const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 64,
+                      child: Text(l10n.genericHandFormat(hand.roundIndex),
+                          style: theme.textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700)),
+                    ),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          for (final player in players)
+                            Text(
+                                '${player.fullName}: ${hand.scores[player.id] ?? 0}',
+                                style: theme.textTheme.bodyMedium),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
         const SizedBox(height: 12),
       ],
     ]);

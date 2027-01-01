@@ -396,6 +396,7 @@ class _KingPanelState extends State<KingPanel> {
           ],
         ],
         const SizedBox(height: 12),
+        if (!_saveEnabled) PanelHint(l.kingSelectPlayer),
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(

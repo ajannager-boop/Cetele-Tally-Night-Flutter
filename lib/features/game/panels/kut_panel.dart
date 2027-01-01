@@ -123,7 +123,6 @@ class _KutRoundResultScreen extends StatelessWidget {
         ),
         body: BrandBackground(
           child: SafeArea(
-            top: false,
             minimum: const EdgeInsets.only(top: 64),
             child: Center(
               child: ConstrainedBox(
@@ -423,7 +422,17 @@ class _KutPanelState extends State<KutPanel> {
       return;
     }
     if (!_scoresValid) {
-      setState(() => _error = widget.l.kutScoreEntryError);
+      final missing = [
+        for (final p in widget.players)
+          if ((_controllers[p.id]?.text.trim() ?? '').isEmpty ||
+              int.tryParse(_controllers[p.id]!.text.trim()) == null ||
+              int.parse(_controllers[p.id]!.text.trim()) < 0 ||
+              int.parse(_controllers[p.id]!.text.trim()) > KutEngine.maxScore)
+            p.fullName,
+      ];
+      setState(() => _error = missing.isEmpty
+          ? widget.l.kutScoreEntryError
+          : widget.l.kutScoreMissing(missing.join(', ')));
       return;
     }
     setState(() => _error = null);
@@ -469,8 +478,7 @@ class _KutPanelState extends State<KutPanel> {
     final total = _allTaskKeys().length;
     return Wrap(spacing: 8, runSpacing: 8, children: [
       _pill(l.kutRoundFormat(widget.roundIndex + 1, total), highlighted: true),
-      if (speakerName != null)
-        _pill('${l.kutSpeaker}: $speakerName ${l.kutSpeakerStar}'),
+      if (speakerName != null) _pill('${l.kutSpeaker}: $speakerName'),
       if (leaderName != null) _pill('★ ${l.kutLeader}: $leaderName'),
     ]);
   }
@@ -546,9 +554,7 @@ class _KutPanelState extends State<KutPanel> {
                       subtitle: locked
                           ? Text(l.kutLockedFinal)
                           : isPlayed
-                              ? Text(l.kutFinalRound == kutTaskName(l, key)
-                                  ? ''
-                                  : '✓')
+                              ? Text(l.kutPlayed)
                               : null,
                     ),
                   ),
@@ -683,7 +689,7 @@ class _KutPanelState extends State<KutPanel> {
             flex: 2,
             child: Text(
               '${p.fullName}'
-              '${p.id == speakerId ? ' ${widget.l.kutSpeakerStar}' : ''}'
+              '${p.id == speakerId ? ' (${widget.l.kutSpeaker})' : ''}'
               '${isLeader ? ' ★' : ''}',
               overflow: TextOverflow.ellipsis,
             ),
@@ -696,6 +702,7 @@ class _KutPanelState extends State<KutPanel> {
               controller: c,
               onChanged: (_) => setState(() {
                 if (c.text.trim() != '0') _bitirdiIds.remove(p.id);
+                if (_scoresValid) _error = null;
               }),
               keyboardType: TextInputType.number,
               inputFormatters: [

@@ -102,7 +102,8 @@ void main() {
     await settle(tester);
 
     // Tür filtresi: Tümü + mevcut tür (Pişti); kartta da oyun adı
-    expect(find.text('All'), findsNWidgets(2)); // başlık + çip
+    expect(find.text('Game type'), findsOneWidget); // filtre başlığı
+    expect(find.text('All'), findsOneWidget); // yalnız çip
     expect(find.widgetWithText(BrandChip, 'Pişti'), findsOneWidget);
     expect(find.widgetWithText(BrandChip, 'Batak'), findsNothing);
     expect(find.text('Pişti'), findsNWidgets(2));

@@ -408,7 +408,7 @@ class _HomeNavCard extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.all(16),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 116),
+        constraints: const BoxConstraints(minHeight: 100),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           GradientBadge(
             colors: accent,
@@ -671,15 +671,15 @@ class GameSelectionScreen extends StatelessWidget {
       final grid = columns > 1;
       return BrandCard(
         onTap: () => _open(context, type),
-        padding: EdgeInsets.all(grid ? 14 : 16),
+        padding: EdgeInsets.all(grid ? 14 : 12),
         borderColor: accent.$2.withValues(alpha: .35),
         child: Row(children: [
           GradientBadge(
             colors: accent,
-            size: grid ? 52 : 62,
-            child: GameGlyph(type: type, size: grid ? 34 : 40),
+            size: grid ? 52 : 48,
+            child: GameGlyph(type: type, size: grid ? 34 : 30),
           ),
-          SizedBox(width: grid ? 12 : 16),
+          SizedBox(width: grid ? 12 : 12),
           Expanded(
             child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -695,7 +695,7 @@ class GameSelectionScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(gameSubtitle(l10n, type),
-                      maxLines: 2,
+                      maxLines: grid ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant)),

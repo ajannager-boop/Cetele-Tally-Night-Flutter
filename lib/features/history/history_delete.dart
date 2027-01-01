@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/db/providers.dart';
+import '../../core/widgets/common_widgets.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'history_providers.dart';
 
@@ -51,14 +52,12 @@ Future<int> confirmDeleteHistoryGames(
         await ref.read(sessionRepositoryProvider).deleteSessions(sessionIds);
     ref.invalidate(finishedSessionsProvider);
     if (context.mounted && deleted > 0) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.historyDeleted(deleted))));
+      showBrandSnackBar(context, l10n.historyDeleted(deleted));
     }
     return deleted;
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.historyDeleteFailed)));
+      showBrandSnackBar(context, l10n.historyDeleteFailed);
     }
     return 0;
   }

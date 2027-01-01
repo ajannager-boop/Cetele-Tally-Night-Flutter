@@ -59,6 +59,10 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
   int? _restoreForScoredCount;
   SessionSnapshot? _snapshot;
   Object? _loadError;
+
+  /// El kaydedilince yeni elin başına dönülür (ceza/bölüm ortasında
+  /// kalınmaz).
+  final ScrollController _scrollController = ScrollController();
   bool _firstLoad = true;
 
   @override
@@ -66,7 +70,16 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     for (final c in _controllers.values) {
       c.dispose();
     }
+    _scrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollToTop() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(0,
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    });
   }
 
   SessionRepository get _repo => ref.read(sessionRepositoryProvider);
@@ -133,16 +146,37 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       if (snapshot == null) return;
       if (!mounted) return;
       final scores = <int, int>{};
+      final emptyNames = <String>[];
       for (final p in snapshot.playersSeatOrder) {
         final raw = _controllerFor(p.id).text.trim();
+        if (raw.isEmpty) emptyNames.add(p.fullName);
         final v = raw.isEmpty ? 0 : int.tryParse(raw);
         if (v == null || v.abs() > 1000000) {
           if (!mounted) return;
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.saveInvalid)));
+          showBrandSnackBar(context, l10n.saveInvalid);
           return;
         }
         scores[p.id] = v;
+      }
+      // Boş puan sessizce 0-0 el olmaz: açık onay istenir.
+      if (emptyNames.isNotEmpty) {
+        if (!mounted) return;
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(l10n.customEmptyScoresTitle),
+            content: Text(l10n.customEmptyScoresBody(emptyNames.join(', '))),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: Text(l10n.commonCancel)),
+              FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: Text(l10n.customEmptyScoresConfirm)),
+            ],
+          ),
+        );
+        if (confirmed != true) return;
       }
       await _commitRound(scores, const {});
     });
@@ -164,8 +198,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
     } catch (_) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.genericSaveFailed)));
+      showBrandSnackBar(context, l10n.genericSaveFailed);
       await _refresh();
     }
   }
@@ -314,6 +347,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           ),
         );
         if (!mounted) return;
+        _scrollToTop();
         switch (action) {
           case KutRoundResultAction.editScores:
             await _undoLatest(roundIndex);
@@ -326,14 +360,14 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
       });
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(l10n.genericHandSaved),
+    _scrollToTop();
+    showBrandSnackBar(
+      context,
+      l10n.genericHandSaved,
       duration: const Duration(seconds: 4),
-      showCloseIcon: true,
-      action: SnackBarAction(
-          label: l10n.genericUndoSavedHand,
-          onPressed: () => _undoLatest(roundIndex)),
-    ));
+      actionLabel: l10n.genericUndoSavedHand,
+      onAction: () => _undoLatest(roundIndex),
+    );
   }
 
   /// Son scored round'u siler; formu geri alınan elin verisiyle doldurur.
@@ -451,8 +485,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         await _refresh();
       } catch (_) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(AppLocalizations.of(context)!.genericSaveFailed)));
+          showBrandSnackBar(
+              context, AppLocalizations.of(context)!.genericSaveFailed);
         }
       }
     });
@@ -873,36 +907,36 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           const SizedBox(height: 8),
           if (type != GameType.kut)
             for (final player in snap.playersSeatOrder) ...[
-              Row(
+              // İsim kendi satırında, ceza çipleri tam genişlikte altında:
+              // hangi çipin kime ait olduğu belli, sağ yarı boş kalmaz.
+              Row(children: [
+                PlayerAvatar(
+                    label: player.initials,
+                    colorIndex: player.colorIndex,
+                    radius: 14),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(player.fullName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ]),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  // Uzun isim + büyük yazı satırı taşırmasın: isim
-                  // esnek, ceza çipleri kalan alanda kayar.
-                  Flexible(
-                    child: Text(player.fullName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w500)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final preset in presets)
-                          BrandChip(
-                            label:
-                                '${_presetLabel(l, preset)} (${preset.points})',
-                            selected: false,
-                            kind: BrandChipKind.penalty,
-                            onSelected: () => _addPenalty(player, preset),
-                          ),
-                      ],
+                  for (final preset in presets)
+                    BrandChip(
+                      label: '${_presetLabel(l, preset)} (${preset.points})',
+                      selected: false,
+                      kind: BrandChipKind.penalty,
+                      onSelected: () => _addPenalty(player, preset),
                     ),
-                  ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
             ],
           if (currentRound != null)
             for (final penalty in currentRound.penalties)
@@ -1007,21 +1041,92 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                     style: const TextStyle(fontWeight: FontWeight.bold)),
               ]),
             ],
-            for (final player in players) ...[
-              const SizedBox(height: 8),
-              Row(children: [
-                PlayerAvatar(
-                    label: player.initials.characters.first,
-                    colorIndex: player.colorIndex,
-                    radius: 16),
-                const SizedBox(width: 8),
-                Expanded(
-                    child: Text(player.fullName,
-                        maxLines: 1, overflow: TextOverflow.ellipsis)),
-                Text('${displayed[player.id] ?? 0}',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600)),
-              ]),
+            const SizedBox(height: 8),
+            // İki sütun ızgara: kartın sağ yarısı boş kalmaz, isim-puan
+            // yan yana okunur. Dar alanda tek sütuna düşer.
+            LayoutBuilder(builder: (context, constraints) {
+              final twoCols =
+                  players.length >= 3 && constraints.maxWidth >= 340;
+              final itemWidth = twoCols
+                  ? (constraints.maxWidth - 16) / 2
+                  : constraints.maxWidth;
+              return Wrap(
+                spacing: 16,
+                runSpacing: 8,
+                children: [
+                  for (final player in players)
+                    SizedBox(
+                      width: itemWidth,
+                      child: Row(children: [
+                        PlayerAvatar(
+                            label: player.initials.characters.first,
+                            colorIndex: player.colorIndex,
+                            radius: 16),
+                        const SizedBox(width: 8),
+                        Expanded(
+                            child: Text(player.fullName,
+                                maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        Text('${displayed[player.id] ?? 0}',
+                            style: theme.textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600)),
+                      ]),
+                    ),
+                ],
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Oynanan eller (son el üstte): ekranın altındaki boşluğu doldurur,
+  /// oyuncu el el ne yazıldığını görmeden geri almak zorunda kalmaz.
+  Widget _handHistorySection(AppLocalizations l, SessionSnapshot snap) {
+    final rounds = [...snap.scoredRounds]
+      ..sort((a, b) => b.roundIndex.compareTo(a.roundIndex));
+    if (rounds.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final memberToPlayer = {
+      for (final e in snap.sessionPlayerIdByPlayerId.entries) e.value: e.key,
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 16),
+      child: BrandCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.handHistoryTitle,
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold)),
+            for (final round in rounds) ...[
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: Text(l.genericHandFormat(round.roundIndex),
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                  ),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      children: [
+                        for (final player in snap.playersSeatOrder)
+                          Text(
+                            '${player.fullName}: '
+                            '${(round.scoresByPlayerId[player.id] ?? 0) + round.penalties.where((pen) => memberToPlayer[pen.sessionPlayerId] == player.id).fold(0, (sum, pen) => sum + pen.points)}',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ],
           ],
         ),
@@ -1062,7 +1167,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
                           if (confirmed == true) _undoLatest();
                         }
                       : null,
-                  child: Text(l.commonUndo),
+                  child: Text(l.genericUndoSavedHand),
                 ),
               ),
               const SizedBox(width: 12),
@@ -1151,7 +1256,6 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         ),
         body: BrandBackground(
           child: SafeArea(
-              top: false,
               minimum: const EdgeInsets.only(top: 64),
               child: _buildBody(snap, l10n)),
         ),
@@ -1163,10 +1267,8 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         extendBodyBehindAppBar: true,
         appBar: BrandAppBar(title: l.homeTitle, backTooltip: l.commonBack),
         body: BrandBackground(
-            child: SafeArea(
-                top: false,
-                minimum: const EdgeInsets.only(top: 64),
-                child: body)),
+            child:
+                SafeArea(minimum: const EdgeInsets.only(top: 64), child: body)),
       );
 
   Widget _loadingBody(AppLocalizations l) =>
@@ -1344,6 +1446,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
         : l.genericHandFormat(snap.scoredRoundCount + 1);
 
     return SingleChildScrollView(
+      controller: _scrollController,
       padding: const EdgeInsets.all(16),
       child: AdaptiveContent(
         maxWidth: expanded ? Adaptive.gridMaxWidth : Adaptive.listMaxWidth,
@@ -1351,8 +1454,12 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Android HandHeader: "El X / Y" solda, serif headlineSmall.
-            Text(handTitle, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
+            // Küt'te panel hapı turu zaten gösterir; tekrar yok.
+            if (type != GameType.kut) ...[
+              Text(handTitle,
+                  style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 8),
+            ],
             _buildGameHeader(l, snap),
             if (leaderLine != null)
               Padding(
@@ -1368,7 +1475,12 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: _totalsSection(l, snap)),
+                  Expanded(
+                    child: Column(children: [
+                      _totalsSection(l, snap),
+                      _handHistorySection(l, snap),
+                    ]),
+                  ),
                   const SizedBox(width: 16),
                   SizedBox(width: Adaptive.panelWidth, child: entry),
                 ],
@@ -1376,6 +1488,7 @@ class _GenericGameScreenState extends ConsumerState<GenericGameScreen> {
             else ...[
               _totalsSection(l, snap),
               entry,
+              _handHistorySection(l, snap),
             ],
           ],
         ),

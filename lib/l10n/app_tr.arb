@@ -92,8 +92,6 @@
   "kutEditScores": "Skoru Düzenle",
   "kutTaskLabel": "Görev: {name}",
   "kutAvailableTasks": "Uygun Görevler",
-  "kutFinalRound": "Final eli",
-  "kutSpeakerStar": "★",
   "kutIslerPenaltyChip": "İş +{points}",
   "kutSpeakerBonusChip": "Bonus {points}",
   "kutScoreValue": "{name} için skor",
@@ -657,7 +655,7 @@
       }
     }
   },
-  "genericPlayersNeededOptions": "{arg1} oyuncu seçin ({arg2} seçildi)",
+  "genericPlayersNeededOptions": "Oyuncu sayısı {arg1} olmalı ({arg2} seçildi)",
   "@genericPlayersNeededOptions": {
     "placeholders": {
       "arg1": {
@@ -983,7 +981,7 @@
   },
   "pistiYes": "Evet",
   "pistiNo": "Hayır",
-  "pistiWarningTitle": "Doğrulama",
+  "pistiWarningTitle": "El henüz kaydedilemez",
   "pistiWarnCards": "Kart toplamı {arg1} (52 olmalı); iki tarafın kart sayısını da girin.",
   "@pistiWarnCards": {
     "placeholders": {
@@ -1473,5 +1471,56 @@
         "type": "int"
       }
     }
-  }
+  },
+  "playersSelectedCount": "{arg1} oyuncu seçildi",
+  "@playersSelectedCount": {
+    "placeholders": {
+      "arg1": {
+        "type": "int"
+      }
+    }
+  },
+  "saveSelectWinner": "Kaydetmek için kazananı seçin.",
+  "saveSelectFinisher": "Kaydetmek için bitireni seçin; bitiren yoksa “Bitiren yok”a dokunun.",
+  "okey101SelectStatuses": "Kaydetmek için durumu seçilmeyen oyuncular: {arg1}",
+  "@okey101SelectStatuses": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "batakSelectBidder": "Kaydetmek için ihaleciyi seçin.",
+  "batakEnterHands": "Önizleme, alınan elleri girince görünür.",
+  "kingSelectPlayer": "Kaydetmek için oyuncuyu seçin.",
+  "customEmptyScoresTitle": "Boş puanlar var",
+  "customEmptyScoresBody": "{arg1} için puan girilmedi. Boş puanlar 0 sayılarak el kaydedilsin mi?",
+  "@customEmptyScoresBody": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "customEmptyScoresConfirm": "Boşları 0 say ve kaydet",
+  "kutScoreMissing": "Puanı eksik: {arg1}. Her oyuncu için puan girin (bitiren için Bitti ya da 0).",
+  "@kutScoreMissing": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "kutSelectFirstSpeaker": "Devam etmek için ilk konuşmacıyı seçin.",
+  "resultWinnersTitle": "Kazananlar",
+  "resultLoser": "Kaybeden",
+  "historyFilterTitle": "Oyun türü",
+  "okey101LossTitle": "Kaybeden kuralı",
+  "customWinnerTitle": "Kazanan kuralı",
+  "customPresetLabelHint": "Etiket (örn. Ceza)",
+  "pistiStartHint": "İki tarafın aldığı kart sayısını girin; toplam 52 olmalı.",
+  "setupSeatOrderHint": "Seçim sırası masa sırası olur; eşli oyunlarda takımlar bu sıraya göre kurulur.",
+  "handHistoryTitle": "Oynanan eller",
+  "resultHandBreakdown": "El el puanlar",
+  "kutPlayed": "Oynandı"
 }

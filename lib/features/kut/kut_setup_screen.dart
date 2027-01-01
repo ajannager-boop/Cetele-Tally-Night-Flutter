@@ -83,7 +83,9 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
       );
     });
     _seatOrder.addAll(widget.initialSeatOrder);
-    _firstSpeakerId = _seatOrder.firstOrNull;
+    // Rövanşta ilk konuşan koltuk başına döner; yeni oyunda sessiz
+    // varsayılan yok, konuşmacı adımında açıkça seçilir.
+    _firstSpeakerId = widget.initialStep > 0 ? _seatOrder.firstOrNull : null;
     final init = widget.initialConfig;
     for (final key in const [
       'mode',
@@ -115,9 +117,10 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
         } else {
           _seatOrder.remove(player.id);
         }
-        // Konuşan varsayılan ilk kişi; çıkarılırsa ilk kişiye döner.
-        if (_firstSpeakerId == null || !_seatOrder.contains(_firstSpeakerId)) {
-          _firstSpeakerId = _seatOrder.firstOrNull;
+        // Seçili konuşan çıkarılırsa seçim boşalır (sessizce başkasına
+        // geçmez); adımda yeniden seçilir.
+        if (!_seatOrder.contains(_firstSpeakerId)) {
+          _firstSpeakerId = null;
         }
       });
 
@@ -223,7 +226,6 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
         ),
         body: BrandBackground(
           child: SafeArea(
-            top: false,
             minimum: const EdgeInsets.only(top: 64),
             child: Center(
               child: ConstrainedBox(
@@ -266,7 +268,10 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                                             color: const Color(0xFFE8A33D)),
                                   ),
                                 Text(
-                                  l10n.kutMinPlayers(_seatOrder.length),
+                                  _seatOrder.length >= 2
+                                      ? l10n.playersSelectedCount(
+                                          _seatOrder.length)
+                                      : l10n.kutMinPlayers(_seatOrder.length),
                                   style: Theme.of(context)
                                       .textTheme
                                       .bodyMedium
@@ -320,32 +325,35 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
 
   Widget _playersStep(
           AppLocalizations l10n, AsyncValue<List<PlayerRecord>> players) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(
-          child: players.when(
-            data: (items) {
-              final active = items.where((p) => !p.archived).toList();
-              return ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  for (final player in active) ...[
-                    _selectRow(player),
-                    const SizedBox(height: 12),
-                  ],
-                  OutlinedButton.icon(
-                    key: const ValueKey('kut-setup-add-player'),
-                    onPressed: () => _addPlayerInline(l10n),
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(l10n.playersAdd),
-                  ),
-                ],
-              );
-            },
-            error: (error, stack) => Center(child: Text(l10n.loadingError)),
-            loading: () => const BrandLoading(),
-          ),
-        ),
-      ]);
+      players.when(
+        data: (items) {
+          final active = items.where((p) => !p.archived).toList();
+          return ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 16, 0, 12),
+                child: Text(l10n.setupSeatOrderHint,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant)),
+              ),
+              for (final player in active) ...[
+                _selectRow(player),
+                const SizedBox(height: 12),
+              ],
+              OutlinedButton.icon(
+                key: const ValueKey('kut-setup-add-player'),
+                onPressed: () => _addPlayerInline(l10n),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.playersAdd),
+              ),
+              const SizedBox(height: 16),
+            ],
+          );
+        },
+        error: (error, stack) => Center(child: Text(l10n.loadingError)),
+        loading: () => const BrandLoading(),
+      );
 
   /// Android KutAddPlayerDialog paritesi: kurulumdan ayrılmadan ekle,
   /// eklenen oyuncu otomatik seçilir. Bağlı oyuncu araması da burada.
@@ -368,6 +376,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
                 decoration: InputDecoration(
                     labelText: l10n.fieldFirstName, errorText: error),
               ),
+              const SizedBox(height: 12),
               TextField(
                 key: const ValueKey('kut-add-last-name'),
                 controller: last,
@@ -438,7 +447,6 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     if (createdId == null || !mounted) return;
     setState(() {
       if (!_seatOrder.contains(createdId)) _seatOrder.add(createdId);
-      _firstSpeakerId ??= createdId;
     });
   }
 
@@ -449,6 +457,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
       button: true,
       selected: checked,
       label: player.fullName,
+      onTap: () => _toggle(player, !checked),
       child: ExcludeSemantics(
         child: Material(
           color: checked
@@ -544,6 +553,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: BrandCard(
+        selected: selected,
         padding: const EdgeInsets.all(12),
         backgroundColor: selected
             ? theme.colorScheme.primaryContainer
@@ -896,6 +906,7 @@ class _KutSetupScreenState extends ConsumerState<KutSetupScreen> {
             style: theme.textTheme.bodyMedium
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 12),
+        if (_firstSpeakerId == null) PanelHint(l10n.kutSelectFirstSpeaker),
         for (final id in _seatOrder)
           _radioCard(
             selected: _firstSpeakerId == id,
@@ -1065,7 +1076,6 @@ class _KutCustomSeriesCreateScreenState
           title: l10n.kutCustomCreateTitle, backTooltip: l10n.commonBack),
       body: BrandBackground(
         child: SafeArea(
-          top: false,
           minimum: const EdgeInsets.only(top: 64),
           child: Center(
             child: ConstrainedBox(

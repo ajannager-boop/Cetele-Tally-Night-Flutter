@@ -203,6 +203,11 @@ void main() {
   testWidgets('101 bitiren yok: deste bitimi herkes açmadı 202',
       (tester) async {
     final h = await startGame(tester, type: GameType.okey101, playerCount: 4);
+    // Tehlikeli varsayılan yok: bitiren yok + durumlar açıkça seçilir.
+    await tapText(tester, 'No finisher (tiles ran out)');
+    for (var i = 0; i < 4; i++) {
+      await tapText(tester, 'Did not open', nth: i);
+    }
     await save(tester);
     final snap = await h.snapshot();
     expect(snap.totalsByPlayerId, {1: 202, 2: 202, 3: 202, 4: 202});

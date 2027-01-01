@@ -13,7 +13,8 @@ class BrandCard extends StatelessWidget {
       this.padding = const EdgeInsets.all(16),
       this.borderColor,
       this.backgroundColor,
-      this.radius = BrandRadii.card});
+      this.radius = BrandRadii.card,
+      this.selected});
   final Widget child;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -21,29 +22,91 @@ class BrandCard extends StatelessWidget {
   final Color? borderColor;
   final Color? backgroundColor;
   final Radius radius;
+
+  /// Seçim kartlarında (radyo satırları) erişilebilirlikte seçili
+  /// durumu ve dokunma eylemini duyurur; null ise kart sıradan karttır.
+  final bool? selected;
   @override
-  Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        color: backgroundColor ??
-            Theme.of(context)
-                .colorScheme
-                .surfaceContainer
-                .withValues(alpha: .92),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(radius),
-          side: BorderSide(
-              color: borderColor ??
-                  Theme.of(context)
-                      .colorScheme
-                      .outlineVariant
-                      .withValues(alpha: .7)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-            onTap: onTap,
-            onLongPress: onLongPress,
-            child: Padding(padding: padding, child: child)),
-      );
+  Widget build(BuildContext context) {
+    final card = Card(
+      margin: EdgeInsets.zero,
+      color: backgroundColor ??
+          Theme.of(context).colorScheme.surfaceContainer.withValues(alpha: .92),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(radius),
+        side: BorderSide(
+            color: borderColor ??
+                Theme.of(context)
+                    .colorScheme
+                    .outlineVariant
+                    .withValues(alpha: .7)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: Padding(padding: padding, child: child)),
+    );
+    if (selected == null) return card;
+    return Semantics(
+      button: true,
+      selected: selected,
+      onTap: onTap,
+      child: card,
+    );
+  }
+}
+
+/// Tek snackbar kuralı: yenisi eskisini kuyruğa atmadan değiştirir,
+/// yüzen (floating) ve kapatılabilir olur; ekran değişince
+/// [AppNavigationObserver] temizler. Böylece "El kaydedildi" mesajları
+/// birikip alttaki düğmeyi kilitlemez.
+void showBrandSnackBar(
+  BuildContext context,
+  String message, {
+  String? actionLabel,
+  VoidCallback? onAction,
+  Duration duration = const Duration(seconds: 3),
+}) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.clearSnackBars();
+  messenger.showSnackBar(SnackBar(
+    content: Text(message),
+    duration: duration,
+    behavior: SnackBarBehavior.floating,
+    showCloseIcon: true,
+    dismissDirection: DismissDirection.horizontal,
+    action: actionLabel == null
+        ? null
+        : SnackBarAction(label: actionLabel, onPressed: onAction ?? () {}),
+  ));
+}
+
+/// Kaydet düğmesi neden pasif / ne eksik ipucu (sessiz pasif düğme yok).
+class PanelHint extends StatelessWidget {
+  const PanelHint(this.message, {super.key});
+  final String message;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        liveRegion: true,
+        child: Row(children: [
+          Icon(Icons.info_outline_rounded,
+              size: 18, color: theme.colorScheme.primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(message,
+                style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ]),
+      ),
+    );
+  }
 }
 
 /// Çoklu seçim çubuğu (geçmiş/etiket toplu silme): seçili sayısı,
@@ -275,6 +338,7 @@ class IntStepper extends StatelessWidget {
     Widget button(String glyph, int next, String label) => Semantics(
           button: true,
           label: label,
+          onTap: () => onChanged(next.clamp(min, max)),
           child: ExcludeSemantics(
             child: InkWell(
               onTap: () => onChanged(next.clamp(min, max)),
@@ -299,7 +363,10 @@ class IntStepper extends StatelessWidget {
             label: '$value',
             child: ExcludeSemantics(
               child: Text('$value',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold)),
             ),
           ),
         ),
@@ -360,8 +427,9 @@ class FormStatus {
       phase == FormPhase.validating || phase == FormPhase.submitting;
 }
 
-/// Android iki çip dili: OptionChips seçili altın, PlayerChips seçili
-/// yeşil (primaryContainer). İkisi de dolu hap, min 48dp, ✓ işareti yok.
+/// Tek seçim dili (kullanıcı testi 2027-01-01): seçili çip her yerde
+/// altın, seçilmemiş çip okunaklı zemin+çerçeve; ceza çipleri eylem
+/// olduğu için kırmızı kalır. Dolu hap, min 48dp, içerik genişliğinde.
 enum BrandChipKind { option, player, penalty }
 
 class BrandChip extends StatelessWidget {
@@ -391,19 +459,19 @@ class BrandChip extends StatelessWidget {
           BrandColors.gold
         ),
       (BrandChipKind.player, true) => (
-          colors.primaryContainer,
-          colors.onPrimaryContainer,
-          colors.primaryContainer
+          BrandColors.gold,
+          const Color(0xFF2E1F00),
+          BrandColors.gold
         ),
       (BrandChipKind.option, false) => (
-          colors.surfaceContainer.withValues(alpha: .9),
-          colors.onSurfaceVariant,
-          colors.outlineVariant
+          colors.surfaceContainerHighest,
+          colors.onSurface,
+          colors.outline
         ),
       (BrandChipKind.player, false) => (
           colors.surfaceContainerHighest,
-          colors.onSurfaceVariant,
-          colors.surfaceContainerHighest
+          colors.onSurface,
+          colors.outline
         ),
       (BrandChipKind.penalty, _) => (
           colors.errorContainer,
@@ -417,6 +485,7 @@ class BrandChip extends StatelessWidget {
         selected: selected,
         enabled: enabled,
         label: label,
+        onTap: onSelected,
         child: ExcludeSemantics(
           child: Opacity(
             opacity: enabled ? 1 : .45,
@@ -433,25 +502,30 @@ class BrandChip extends StatelessWidget {
                   // Tek rakamlı çiplerde de 48dp dokunma genişliği.
                   constraints:
                       const BoxConstraints(minHeight: 48, minWidth: 48),
-                  child: Container(
-                    alignment: Alignment.center,
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 14),
+                    // widthFactor: çip içerik genişliğinde kalır (Wrap'ta
+                    // tam genişliğe yayılmaz), metin dikeyde ortalanır.
                     // Dar/eşit genişlikli çipte (zar sayısı, süre) etiket
                     // bölünmez; sığacak kadar ölçeklenir.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        softWrap: false,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: foreground,
-                              fontWeight: selected
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                            ),
+                    child: Align(
+                      widthFactor: 1,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          textAlign: TextAlign.center,
+                          style:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: foreground,
+                                    fontWeight: selected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                        ),
                       ),
                     ),
                   ),
@@ -513,26 +587,40 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SafeArea(
-      bottom: false,
-      child: SizedBox(
-        height: 64,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Row(
-            children: [
-              BrandBackButton(onPressed: onBack, tooltip: backTooltip),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: theme.textTheme.headlineSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+    // Opak zemin: kaydırılan içerik başlık/geri düğmesinin altına
+    // girip çakışmaz (kullanıcı testi 2027-01-01). Renk, BrandBackground
+    // üst gradyanıyla aynıdır; ince alt çizgi ayrımı belli eder.
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.brightness == Brightness.dark
+            ? const Color(0xFF0A2E18)
+            : const Color(0xFFEAF3E2),
+        border: Border(
+          bottom: BorderSide(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: .6)),
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 64,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 7, 16, 7),
+            child: Row(
+              children: [
+                BrandBackButton(onPressed: onBack, tooltip: backTooltip),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.headlineSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-              ...?actions,
-            ],
+                ...?actions,
+              ],
+            ),
           ),
         ),
       ),
