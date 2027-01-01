@@ -117,7 +117,7 @@ void main() {
 
     test('öneri Google adından türetilir', () {
       expect(suggestUsername('Ercan Ilman', null), 'ercanilman');
-      expect(suggestUsername(null, 'ajannager@gmail.com'), 'ajannager');
+      expect(suggestUsername(null, 'nagerlabs@gmail.com'), 'nagerlabs');
     });
 
     test('CT kodu formatı karışan harfsiz (§4.1)', () {

@@ -1,14 +1,14 @@
 # Çetele - Tally Night Gizlilik Politikası — TASLAK (Flutter / hesaplı sürüm)
 
 > TASLAK: Yayınlanmadı. Flutter sürümü Play'e çıkmadan önce bu metin
-> `https://ajannager-boop.github.io/Cetele-Tally-Night/privacy.html`
+> `https://nagerlabs.github.io/Cetele-Tally-Night/privacy.html`
 > adresindeki mevcut (offline Android) metnin yerine konmalı ve uygulama
 > içi bağlantının aynı adresi gösterdiği doğrulanmalı. Ocak 2027 üretim
 > başvurusu Android 1.0.2 ile, eski metinle yapılır; bu taslak o başvuruda
 > kullanılmaz.
 > Son güncelleme: [yayın tarihinde doldurulacak]
 > Geliştirici: Ercan Ilman (Nager Labs), Eindhoven, Hollanda
-> İletişim: ajannager@gmail.com
+> İletişim: nagerlabs@gmail.com
 
 ## Özet
 
@@ -98,4 +98,4 @@ ads, analytics or tracking; data is never sold. Feedback you choose to send
 is delivered via Formspree over HTTPS. You can delete local data in the app
 or by uninstalling, and delete your account (including cloud records,
 username and CT code) inside the app. Contact: Ercan Ilman (Nager Labs),
-Eindhoven, Netherlands — ajannager@gmail.com.
+Eindhoven, Netherlands — nagerlabs@gmail.com.
